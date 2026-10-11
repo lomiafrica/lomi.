@@ -1,16 +1,21 @@
 ---
 title: 'Qu’est-ce que π-SPI ?'
-description: 'Couverture π-SPI dans les huit pays de l’UEMOA, checkout, encaissements et retraits XOF.'
+description: 'Comment l’intégration π-SPI de lomi. est conçue : pays de l’UEMOA, checkout, encaissements et retraits XOF. Conçu pour π-SPI avec un partenaire agréé ; non disponible.'
 docType: explanation
 ---
 
+import { Callout } from '@/components/docs/docs-callout';
 import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 
 <DocsAgentIndex />
 
+<Callout type="info">
+  **Statut :** Conçu pour π-SPI avec un partenaire agréé. π-SPI n’est pas disponible sur lomi. : vous ne pouvez ni encaisser ni verser via π-SPI aujourd’hui. Cette page décrit la façon dont l’intégration est conçue.
+</Callout>
+
 **π-SPI** est le rail de compte à compte instantané de la BCEAO pour l’UEMOA. La devise est le **XOF**. Dans l’API l’identifiant reste `SPI`.
 
-## Pays
+## Pays couverts par le rail
 
 | Code | Pays |
 | --- | --- |
@@ -23,9 +28,9 @@ import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 | SN | Sénégal |
 | TG | Togo |
 
-Un compte bancaire dans l’un de ces pays est une destination π-SPI. Les retraits en euro et en dollar restent sur le rail de trésorerie.
+Tel que conçu, un compte bancaire dans l’un de ces pays peut être une destination π-SPI. Les retraits en euro et en dollar restent sur le rail de trésorerie.
 
-## En bref
+## En bref (tel que conçu, non disponible)
 
 | | |
 | --- | --- |
@@ -37,16 +42,18 @@ Un compte bancaire dans l’un de ces pays est une destination π-SPI. Les retra
 
 Mêmes colonnes que [Canaux de paiement](/build/payment-channels#channel-capabilities).
 
-## Où ça apparaît
+## Où π-SPI est prévu
 
-- **Retraits du tableau de bord.** Un compte bancaire UEMOA est marqué π-SPI. Le retrait part quand la banque confirme, pas en plusieurs jours ouvrés.
+Aucune de ces surfaces ne propose π-SPI aujourd’hui. Quand π-SPI est activé pour une organisation, l’intégration est conçue ainsi :
+
+- **Retraits du tableau de bord.** Un compte bancaire UEMOA est marqué π-SPI, et le retrait part quand la banque confirme, pas en plusieurs jours ouvrés.
 - **lomi.** Le même compte affiche π-SPI sur l’écran de retrait.
-- **Checkout.** π-SPI est proposé quand l’organisation l’a connecté et que l’environnement peut encaisser. Le payeur saisit son alias.
+- **Checkout.** π-SPI n’apparaît que si l’organisation l’a connecté et que l’environnement peut encaisser. Le payeur saisit son alias.
 - **Factures.** Une demande de paiement exige l’alias du client. La facture affiche cet alias et le QR quand ils sont sur les détails de paiement.
 
 ## Reversements
 
-Les retraits XOF avec `rail: "bank"` ou `rail: "spi"` sont des virements π-SPI vers un moyen de retrait enregistré. Voir [Virements](/build/money/payouts).
+Tel que conçu, les retraits XOF avec `rail: "spi"` sont des virements π-SPI vers un moyen de retrait enregistré. Les retraits π-SPI ne sont pas disponibles ; voir [Virements](/build/money/payouts) pour les rails de retrait utilisables aujourd’hui.
 
 <DocsNextSteps>
   <DocsNextStep href="/build/payment-channels" hint="Couverture par pays">

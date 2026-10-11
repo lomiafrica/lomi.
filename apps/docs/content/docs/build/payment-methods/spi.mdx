@@ -1,16 +1,21 @@
 ---
 title: 'What is π-SPI?'
-description: 'π-SPI coverage in the eight UEMOA countries, checkout, charges, and XOF payouts.'
+description: 'How the lomi. π-SPI integration is built: UEMOA countries, checkout, charges, and XOF payouts. Built for π-SPI with a licensed partner; not live.'
 docType: explanation
 ---
 
+import { Callout } from '@/components/docs/docs-callout';
 import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 
 <DocsAgentIndex />
 
+<Callout type="info">
+  **Status:** Built for π-SPI with a licensed partner. π-SPI is not live on lomi.: you cannot collect or pay out through π-SPI today. This page describes how the integration is built.
+</Callout>
+
 **π-SPI** is the BCEAO instant account-to-account rail for the UEMOA. Currency is **XOF**. In the API the identifier stays `SPI`.
 
-## Countries
+## Countries the rail covers
 
 | Code | Country |
 | --- | --- |
@@ -23,9 +28,9 @@ import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 | SN | Senegal |
 | TG | Togo |
 
-A bank account in one of these countries is a π-SPI destination. Euro and dollar payouts stay on the treasury rail.
+As built, a bank account in one of these countries can be a π-SPI destination. Euro and dollar payouts stay on the treasury rail.
 
-## At a glance
+## At a glance (as built, not live)
 
 | | |
 | --- | --- |
@@ -37,16 +42,18 @@ A bank account in one of these countries is a π-SPI destination. Euro and dolla
 
 Same columns as [Payment channels](/build/payment-channels#channel-capabilities).
 
-## Where it shows up
+## Where it is designed to show up
 
-- **Dashboard payouts.** A UEMOA bank account is marked π-SPI. The withdrawal is sent when the bank confirms, not over several business days.
+None of these surfaces offers π-SPI today. When π-SPI is enabled for an organization, the integration is built as follows:
+
+- **Dashboard payouts.** A UEMOA bank account is marked π-SPI, and the withdrawal is sent when the bank confirms, not over several business days.
 - **lomi.** The same account shows π-SPI on the withdraw screen. QR pay follows the org’s π-SPI status.
-- **Checkout.** π-SPI is offered when the organization has it connected and the environment can take the payment. The payer enters their alias.
+- **Checkout.** π-SPI appears only when the organization has it connected and the environment can take the payment. The payer enters their alias.
 - **Invoices.** A request-to-pay needs the customer alias. The invoice shows that alias and the QR when they are on the payment details.
 
 ## Payouts
 
-XOF withdrawals with `rail: "bank"` or `rail: "spi"` are π-SPI credit transfers to a registered payout method. See [Payouts](/build/money/payouts).
+As built, XOF withdrawals with `rail: "spi"` are π-SPI credit transfers to a registered payout method. π-SPI payouts are not live; see [Payouts](/build/money/payouts) for the payout rails you can use today.
 
 <DocsNextSteps>
   <DocsNextStep href="/build/payment-channels" hint="Country coverage">
