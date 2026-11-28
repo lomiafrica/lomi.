@@ -23,12 +23,6 @@ on:
         description: Branch to deploy
         type: string
         default: main
-        description: Vercel target (preview or production)
-        type: choice
-        options:
-          - production
-          - preview
-        default: production
 
 concurrency:
   group: lomi-deploy-dashboard-${{ github.event.client_payload.pr_number || github.ref }}

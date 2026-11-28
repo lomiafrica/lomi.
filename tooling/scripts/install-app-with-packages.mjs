@@ -1,23 +1,16 @@
 #!/usr/bin/env node
 
 /**
- * Install a monorepo app plus `@lomi./` packages for Vercel/CI.
+ * Install a monorepo app plus `@lomi./` packages for CI.
  *
  * Root `package.json` / `pnpm-lock.yaml` are gitignored (local anti-slop),
  * so Git clones and umbrella uploads cannot `pnpm install` at the repo root.
  * Docs/website use `file:../../packages/*` and must pass `--ignore-workspace`
  * so the parent `pnpm-workspace.yaml` does not swallow the install.
  * Admin/dashboard use `workspace:*`; the installer rewrites those to `file:`
- * for this run so Vercel does not need a root workspace.
- *
- * Umbrella Vercel uploads (website/admin) use npm so they can keep the
- * project Node version (24.x). pnpm on those uploads hits ERR_INVALID_THIS
- * talking to the registry. Do not pin engines.node or a root .node-version
- * to 22: Vercel treats that as an override of the project 24.x setting.
- * Docs uses npm on Vercel too: pnpm 9/10 both hit ERR_INVALID_THIS
- * talking to the registry on Fluid builders.
+ * for this run so CI does not need a root workspace.
  * Website also links apps/website/node_modules/next to the upload root:
- * @vercel/next resolves next/package.json from cwd, not the app directory.
+ * Next resolves next/package.json from cwd, not the app directory.
  * Source-only packages (@lomi./ui) still get their own install: Next compiles
  * those package sources and cannot see the app node_modules tree. Docs keeps
  * pnpm for that install (npm 10 `--omit=peer` crashes with edgesOut on Node
@@ -107,7 +100,7 @@ function neededPackageDirs(pkg) {
 }
 
 function useNpm(appRel) {
-  return Boolean(process.env.VERCEL);
+  return false;
 }
 
 function rewritePnpmScriptsForNpm(appDir) {
@@ -164,7 +157,7 @@ function hoistNodeModules(fromDir) {
   );
 }
 
-function hoistNextForVercelBuilder(appRel) {
+function hoistNextToRepoRoot(appRel) {
   const from = path.join(ROOT, appRel, "node_modules", "next");
   if (!existsSync(path.join(from, "package.json"))) {
     console.error(`next was not installed at ${path.relative(ROOT, from)}`);
@@ -179,7 +172,7 @@ function hoistNextForVercelBuilder(appRel) {
 }
 
 function wipeCachedNodeModules(dir) {
-  if (!process.env.VERCEL && !process.env.CI) return;
+  if (!process.env.CI) return;
   const nm = path.join(dir, "node_modules");
   if (!existsSync(nm)) return;
   rmSync(nm, { recursive: true, force: true });
@@ -187,13 +180,13 @@ function wipeCachedNodeModules(dir) {
 }
 
 /**
- * Vercel restores `apps/<app>/node_modules` from a lockfile-keyed cache.
+ * CI restores `apps/<app>/node_modules` from a lockfile-keyed cache.
  * `file:` specs do not change when a new module is added to `@lomi./ui`,
  * so npm keeps the stale copy and Turbopack cannot resolve it. Drop the
  * scoped packages so the next install recopies them from `packages/`.
  */
 function wipeCachedLomiPackages(dir) {
-  if (!process.env.VERCEL && !process.env.CI) return;
+  if (!process.env.CI) return;
   const scoped = path.join(dir, "node_modules", "@lomi.");
   if (!existsSync(scoped)) return;
   rmSync(scoped, { recursive: true, force: true });
@@ -365,7 +358,7 @@ function linkNestedFilePackages(appDir) {
 }
 
 /**
- * npm `file:` copies can stay stale (lockfile-keyed Vercel cache, or a
+ * npm `file:` copies can stay stale (lockfile-keyed CI cache, or a
  * packed tarball keyed by package version). Point every `@lomi.` file:
  * dep at the uploaded `packages/` tree so Turbopack sees new modules.
  */
@@ -450,7 +443,7 @@ function main() {
       appRel === "apps/storefront" ||
       appRel === "apps/customers")
   ) {
-    hoistNextForVercelBuilder(appRel);
+    hoistNextToRepoRoot(appRel);
   }
 }
 
