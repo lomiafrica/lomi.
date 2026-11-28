@@ -4,7 +4,6 @@
 
 # Environment
 .env*
-.vercel
 
 # Google OAuth client
 client_secret*.json

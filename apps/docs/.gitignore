@@ -7,7 +7,6 @@
 /.next/
 /build
 *.tsbuildinfo
-.vercel
 
 # Generated
 .source
