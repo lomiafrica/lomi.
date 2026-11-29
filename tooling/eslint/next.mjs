@@ -17,6 +17,7 @@ export function nextEslintConfig({ extraIgnores = [] } = {}) {
     {
       ignores: [
         ".next/**",
+        ".cloudflare/**",
         "out/**",
         "build/**",
         "next-env.d.ts",

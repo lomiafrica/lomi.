@@ -34,6 +34,9 @@ const SKIP_FORMAT_WALK = new Set([
   ".git",
   "dist",
   ".next",
+  ".open-next",
+  ".cloudflare",
+  ".nx",
   "coverage",
   "vendor",
   "eas-vendor",
@@ -45,6 +48,10 @@ const SKIP_FORMAT_WALK = new Set([
 const SKIP_FORMAT_REL = new Set([
   "apps/dashboard/apps",
   "apps/plugins/references",
+  // Upstream forks: format via their own tooling, not the leftover walker.
+  "apps/tools/crm",
+  "apps/tools/plane",
+  "apps/tools/outline",
 ]);
 
 const PRETTIER_SOURCE_GLOB = "**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css}";

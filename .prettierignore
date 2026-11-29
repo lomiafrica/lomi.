@@ -1,6 +1,9 @@
 **/node_modules
 **/dist
 **/.next
+**/.open-next
+**/.cloudflare
+**/.nx
 **/coverage
 **/vendor
 **/eas-vendor
@@ -25,3 +28,8 @@ apps/sdks/python
 apps/tools/doctool/crates
 apps/tools/geolook
 apps/tools/payterm
+# Nomad shipped web snapshot + asset catalogs (not source)
+apps/nomad/public/**
+apps/nomad/apps/browser/public/nomad/assets/**
+apps/nomad/apps/ios/**/Assets.xcassets/**
+apps/nomad/apps/website/.open-next/**

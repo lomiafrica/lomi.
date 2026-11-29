@@ -200,7 +200,14 @@ function installDeps(appRel, dir, { frozen }) {
     run("npm", args, dir);
     return;
   }
-  const args = ["install", "--ignore-workspace"];
+  // Apps that ship their own pnpm-workspace.yaml (website/checkout/docs/…)
+  // keep overrides + allowBuilds there. `--ignore-workspace` drops that file
+  // and then frozen installs fail (overrides mismatch / ignored esbuild builds).
+  // Only ignore a parent workspace when this directory has no local one.
+  const args = ["install"];
+  if (!existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
+    args.push("--ignore-workspace");
+  }
   if (frozen && existsSync(path.join(dir, "pnpm-lock.yaml"))) {
     args.push("--frozen-lockfile");
   } else {
