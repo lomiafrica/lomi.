@@ -205,16 +205,20 @@ function installDeps(appRel, dir, { frozen }) {
   // and then frozen installs fail (overrides mismatch / ignored esbuild builds).
   // Only ignore a parent workspace when this directory has no local one.
   // pnpm 12 fails the install when build scripts are pending approval; allow
-  // the toolchain packages CI always needs (esbuild via tsx, etc.).
-  const args = [
-    "install",
-    "--allow-build=esbuild",
-    "--allow-build=workerd",
-    "--allow-build=sharp",
-    "--allow-build=unrs-resolver",
-    "--allow-build=@parcel/watcher",
-    "--allow-build=@swc/core",
-  ];
+  // the toolchain packages CI always needs (esbuild via tsx, etc.). `--allow-build`
+  // does not exist on pnpm 10 (docs), so gate it on the running major version.
+  const args = ["install"];
+  const major = pnpmMajorVersion();
+  if (major >= 12) {
+    args.push(
+      "--allow-build=esbuild",
+      "--allow-build=workerd",
+      "--allow-build=sharp",
+      "--allow-build=unrs-resolver",
+      "--allow-build=@parcel/watcher",
+      "--allow-build=@swc/core",
+    );
+  }
   if (!existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
     args.push("--ignore-workspace");
   }
@@ -224,6 +228,16 @@ function installDeps(appRel, dir, { frozen }) {
     args.push("--no-frozen-lockfile");
   }
   run("pnpm", args, dir);
+}
+
+function pnpmMajorVersion() {
+  const result = spawnSync("pnpm", ["--version"], {
+    encoding: "utf8",
+    env: process.env,
+  });
+  const text = `${result.stdout || ""}${result.stderr || ""}`.trim();
+  const match = /^(\d+)/.exec(text);
+  return match ? Number(match[1]) : 0;
 }
 
 function stripLeakedReactTypes(dir) {
@@ -299,15 +313,11 @@ function installSourceOnlyPackage(appRel, dir) {
   // CI freezes the lockfile. The peer flag has to match settings.autoInstallPeers
   // or pnpm exits ERR_PNPM_LOCKFILE_CONFIG_MISMATCH (@lomi./ui is false, pay is true).
   const peers = lockfileAutoInstallPeers(dir);
-  const args = [
-    "install",
-    "--ignore-workspace",
-    "--ignore-scripts",
-    "--prod",
-    "--allow-build=esbuild",
-    "--allow-build=sharp",
-    `--config.auto-install-peers=${peers}`,
-  ];
+  const args = ["install", "--ignore-workspace", "--ignore-scripts", "--prod"];
+  if (pnpmMajorVersion() >= 12) {
+    args.push("--allow-build=esbuild", "--allow-build=sharp");
+  }
+  args.push(`--config.auto-install-peers=${peers}`);
   if (!existsSync(path.join(dir, "pnpm-lock.yaml"))) {
     args.push("--no-frozen-lockfile");
   }

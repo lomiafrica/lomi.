@@ -87,6 +87,44 @@ jobs:
       - name: Install app with workspace packages
         run: node tooling/scripts/install-app-with-packages.mjs ${{ inputs.submodule-path }}
 
+      - name: Materialize build .env from Actions vars
+        env:
+          APP: ${{ inputs.app }}
+          APP_DIR: ${{ steps.wd.outputs.dir }}
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
+          NEXT_PUBLIC_SANITY_API_VERSION: ${{ vars.NEXT_PUBLIC_SANITY_API_VERSION }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
+          NEXT_PUBLIC_POSTHOG_HOST: ${{ vars.NEXT_PUBLIC_POSTHOG_HOST }}
+          NEXT_PUBLIC_ORAMA_PROJECT_ID: ${{ vars.NEXT_PUBLIC_ORAMA_PROJECT_ID }}
+          NEXT_PUBLIC_ORAMA_API_KEY: ${{ vars.NEXT_PUBLIC_ORAMA_API_KEY }}
+          NEXT_PUBLIC_MIXPANEL_TOKEN: ${{ vars.NEXT_PUBLIC_MIXPANEL_TOKEN }}
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY_TEST: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY_TEST }}
+          NEXT_PUBLIC_STRIPE_US_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_US_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_STRIPE_US_PUBLISHABLE_KEY_TEST: ${{ vars.NEXT_PUBLIC_STRIPE_US_PUBLISHABLE_KEY_TEST }}
+          NEXT_PUBLIC_SPI_OPERATIONAL: ${{ vars.NEXT_PUBLIC_SPI_OPERATIONAL }}
+          NEXT_PUBLIC_TELEMETRY_SAMPLE_RATE: ${{ vars.NEXT_PUBLIC_TELEMETRY_SAMPLE_RATE }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_ORAMA_PROJECT_ID: ${{ vars.VITE_ORAMA_PROJECT_ID }}
+          VITE_ORAMA_API_KEY: ${{ vars.VITE_ORAMA_API_KEY }}
+          VITE_SHOPIFY_APP_URL: ${{ vars.VITE_SHOPIFY_APP_URL }}
+          VITE_PASSKEY_AUTH_ENABLED: ${{ vars.VITE_PASSKEY_AUTH_ENABLED }}
+          VITE_TELEMETRY_ENABLED: ${{ vars.VITE_TELEMETRY_ENABLED }}
+          VITE_TELEMETRY_LEVEL: ${{ vars.VITE_TELEMETRY_LEVEL }}
+          VITE_TELEMETRY_SAMPLE_RATE: ${{ vars.VITE_TELEMETRY_SAMPLE_RATE }}
+          VITE_ADMIN_EMAIL: ${{ vars.VITE_ADMIN_EMAIL }}
+        run: node .github/scripts/write-app-build-env.mjs
+
       - name: Deploy vinext app to Cloudflare Workers
         if: inputs.deploy-kind == 'vinext'
         working-directory: ${{ steps.wd.outputs.dir }}
