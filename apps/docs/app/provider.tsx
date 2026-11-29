@@ -5,6 +5,7 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import dynamic from 'next/dynamic';
 import { useEffect, type ReactNode } from 'react';
+import { useTheme } from 'fumadocs-ui/provider/base';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import {
   TranslationProvider,
@@ -71,6 +72,7 @@ function RootProviderWithLanguage({ children }: { children: ReactNode }) {
       theme={{
         storageKey: 'lomi-theme',
         defaultTheme: 'light',
+        enableSystem: true,
         disableTransitionOnChange: false,
       }}
       i18n={{
@@ -96,6 +98,7 @@ function RootProviderWithLanguage({ children }: { children: ReactNode }) {
         },
       }}
     >
+      <SystemThemeSync />
       <TooltipProvider>
         <DocsWorkspaceProvider>
           {children}
@@ -104,4 +107,35 @@ function RootProviderWithLanguage({ children }: { children: ReactNode }) {
       </TooltipProvider>
     </RootProvider>
   );
+}
+
+/**
+ * next-themes writes a single `color-scheme`, which freezes
+ * `prefers-color-scheme`. While the choice is System, keep both schemes so an
+ * OS change updates the page.
+ */
+function SystemThemeSync() {
+  const { theme } = useTheme();
+
+  useEffect(() => {
+    if (theme !== 'system') return;
+    const root = document.documentElement;
+    root.style.colorScheme = 'light dark';
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      root.style.colorScheme = 'light dark';
+      const dark = media.matches;
+      root.classList.remove('light', 'dark');
+      root.classList.add(dark ? 'dark' : 'light');
+    };
+    apply();
+    const later = window.setTimeout(apply, 0);
+    media.addEventListener('change', apply);
+    return () => {
+      window.clearTimeout(later);
+      media.removeEventListener('change', apply);
+    };
+  }, [theme]);
+
+  return null;
 }

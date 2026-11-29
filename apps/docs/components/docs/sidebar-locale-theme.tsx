@@ -252,7 +252,11 @@ export function DocsSidebarLocaleAndTheme({
     },
   ];
 
-  function flyout(id: SubmenuId, panel: ReactNode) {
+  function flyout(
+    id: SubmenuId,
+    panel: ReactNode,
+    align: 'top' | 'bottom' = 'top',
+  ) {
     if (submenu !== id) return null;
     if (mobile) {
       return (
@@ -265,7 +269,8 @@ export function DocsSidebarLocaleAndTheme({
       <div
         role="menu"
         className={cn(
-          'absolute start-full top-0 z-[90] ms-1 min-w-44',
+          'absolute start-full z-[90] ms-1 min-w-44',
+          align === 'bottom' ? 'bottom-0' : 'top-0',
           r,
           'border border-[color:var(--docs-sidebar-hairline)] bg-[var(--sidebar)] p-1 shadow-[var(--docs-sidebar-float)]',
         )}
@@ -523,6 +528,7 @@ export function DocsSidebarLocaleAndTheme({
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 </a>
               )),
+              'bottom',
             )}
           </div>
         </div>
