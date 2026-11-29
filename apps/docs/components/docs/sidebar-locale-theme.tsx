@@ -110,14 +110,18 @@ export function DocsSidebarLocaleAndTheme({
   const router = useRouter();
   const { currentLanguage, setLanguage } = useTranslation();
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const { signedIn, organizations, selectedOrganizationId } =
+  const { signedIn, displayName, organizations, selectedOrganizationId } =
     useDocsWorkspace();
   const t = (key: string) => translate(key, currentLanguage);
   const selectedOrg =
     organizations.find((org) => org.id === selectedOrganizationId) ??
     (organizations.length === 1 ? organizations[0] : undefined);
-  const orgName = signedIn ? selectedOrg?.name.trim() || null : null;
-  const avatarSeed = orgName ? (selectedOrg?.id ?? orgName) : 'docs-guest';
+  const accountName = signedIn
+    ? displayName?.trim() || selectedOrg?.name.trim() || null
+    : null;
+  const avatarSeed = accountName
+    ? (selectedOrg?.id ?? accountName)
+    : 'docs-guest';
   const [open, setOpen] = useState(false);
   const [submenu, setSubmenu] = useState<SubmenuId | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -314,11 +318,11 @@ export function DocsSidebarLocaleAndTheme({
             gridCells={24}
             fill
             rounded="full"
-            title={orgName ?? t('docs.shell.accountMenu')}
+            title={accountName ?? t('docs.shell.accountMenu')}
           />
         </span>
-        {orgName ? (
-          <span className="min-w-0 flex-1 truncate">{orgName}</span>
+        {accountName ? (
+          <span className="min-w-0 flex-1 truncate">{accountName}</span>
         ) : (
           <span className="min-w-0 flex-1" />
         )}

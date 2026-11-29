@@ -32,6 +32,7 @@ export type DocsVolumeTier =
 
 type TryitContextResponse = {
   signedIn: boolean;
+  displayName: string | null;
   organizations: DocsWorkspaceOrg[];
   selectedOrganizationId: string | null;
   testApiKey?: string | null;
@@ -43,6 +44,7 @@ type DocsWorkspaceValue = {
   ready: boolean;
   pending: boolean;
   signedIn: boolean;
+  displayName: string | null;
   organizations: DocsWorkspaceOrg[];
   selectedOrganizationId: string | null;
   apiKeyResolution: ApiKeyResolution;
@@ -54,6 +56,27 @@ type DocsWorkspaceValue = {
 };
 
 const DocsWorkspaceContext = createContext<DocsWorkspaceValue | null>(null);
+
+const SESSION_PROBE_KEY = 'lomi.docs.session-probe';
+
+/** Once per tab, ask the dashboard to mint a docs session if the merchant is signed in. */
+function offerDashboardSession(): void {
+  if (typeof window === 'undefined') return;
+  if (window.location.pathname.startsWith('/tryit/handoff')) return;
+  try {
+    if (sessionStorage.getItem(SESSION_PROBE_KEY) === '1') return;
+    sessionStorage.setItem(SESSION_PROBE_KEY, '1');
+  } catch {
+    return;
+  }
+  const dashboard = (
+    process.env.NEXT_PUBLIC_DASHBOARD_URL ?? 'https://dashboard.lomi.africa'
+  ).replace(/\/$/, '');
+  const next = `${window.location.pathname}${window.location.search}`;
+  window.location.assign(
+    `${dashboard}/docs-handoff?probe=1&next=${encodeURIComponent(next)}`,
+  );
+}
 
 function isPricingPlan(
   value: string | undefined,
@@ -88,6 +111,7 @@ function parseTryitContext(value: JsonValue): TryitContextResponse | null {
   const volumeTierRaw = readString(value, 'volumeTier');
   return {
     signedIn: value.signedIn === true,
+    displayName: readString(value, 'displayName') ?? null,
     organizations,
     selectedOrganizationId: readString(value, 'selectedOrganizationId') ?? null,
     testApiKey: readString(value, 'testApiKey') ?? null,
@@ -124,8 +148,9 @@ export function DocsWorkspaceProvider({ children }: { children: ReactNode }) {
     const load = async () => {
       try {
         const body = await fetchTryitContext();
-        if (cancelled || !body) return;
-        setCtx(body);
+        if (cancelled) return;
+        if (body) setCtx(body);
+        if (!body?.signedIn) offerDashboardSession();
       } catch {
         /* signed-out / offline */
       } finally {
@@ -167,6 +192,7 @@ export function DocsWorkspaceProvider({ children }: { children: ReactNode }) {
       ready,
       pending,
       signedIn: Boolean(ctx?.signedIn),
+      displayName: ctx?.displayName ?? null,
       organizations: ctx?.organizations ?? [],
       selectedOrganizationId: ctx?.selectedOrganizationId ?? null,
       apiKeyResolution,
@@ -202,6 +228,7 @@ const EMPTY_WORKSPACE: DocsWorkspaceValue = {
   ready: true,
   pending: false,
   signedIn: false,
+  displayName: null,
   organizations: [],
   selectedOrganizationId: null,
   apiKeyResolution: { kind: 'placeholder' },

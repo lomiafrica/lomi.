@@ -13,6 +13,7 @@ type TryitOrg = { id: string; name: string };
 
 type TryitContextPayload = {
   signedIn: boolean;
+  displayName: string | null;
   organizations: TryitOrg[];
   selectedOrganizationId: string | null;
   needsOrganizationChoice: boolean;
@@ -29,6 +30,7 @@ export async function GET() {
   if (!token) {
     const signedOut: TryitContextPayload = {
       signedIn: false,
+      displayName: null,
       organizations: [],
       selectedOrganizationId: null,
       needsOrganizationChoice: false,
@@ -54,9 +56,15 @@ export async function GET() {
     context && isJsonObject(context) && context.signedIn === true,
   );
 
+  const displayName =
+    context && isJsonObject(context)
+      ? (readString(context, 'displayName') ?? null)
+      : null;
+
   if (!signedIn || organizations.length === 0) {
     const payload: TryitContextPayload = {
       signedIn,
+      displayName,
       organizations,
       selectedOrganizationId: null,
       needsOrganizationChoice: false,
@@ -85,6 +93,7 @@ export async function GET() {
 
   const res = NextResponse.json({
     signedIn: true,
+    displayName,
     organizations,
     selectedOrganizationId,
     needsOrganizationChoice:
