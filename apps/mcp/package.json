@@ -56,7 +56,7 @@
       "@vitest/mocker": "4.1.12",
       "qs": "^6.16.1",
       "glob@>=9.0.0 <14.0.2": "14.0.3",
-      "minimatch@<11.0.1": "11.0.4"
+      "minimatch": "11.0.4"
     },
     "auditConfig": {
       "ignoreGhsas": [
