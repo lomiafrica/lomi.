@@ -7,7 +7,31 @@
 @import 'fumadocs-ui/css/preset.css';
 @import 'fumadocs-openapi/css/preset.css';
 
+/* The vinext (vite) CSS pipeline inlines these imports without honoring the
+   `@source inline(...)` directives inside them (the postcss/next build did),
+   so curated utilities such as `inset-s-0`, `border-e` and the
+   `md:layout:[--fd-*]` variable classes never got generated and the docs
+   layout broke on Cloudflare. Scanning the fumadocs css files as text picks
+   those inline payloads up as class candidates again; the dist scans cover
+   plain component usage. */
+@source '../node_modules/fumadocs-ui/css';
+@source '../node_modules/fumadocs-openapi/css';
+@source '../node_modules/fumadocs-ui/dist';
+@source '../node_modules/fumadocs-openapi/dist';
+
 @custom-variant dark (&:is(.dark *));
+/* fumadocs defines this via `@variant layout` inside its imported css, but the
+   vinext pipeline only runs the Tailwind engine over this entry file — custom
+   variants in imports never register, so every `layout:` utility is skipped.
+   Re-declare it here, verbatim from fumadocs-ui/css/lib/base.css. */
+@variant layout {
+  #nd-docs-layout:has(&),
+  #nd-notebook-layout:has(&),
+  #nd-home-layout:has(&),
+  #nd-flux-layout:has(&) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
