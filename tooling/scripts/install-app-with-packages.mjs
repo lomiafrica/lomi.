@@ -204,7 +204,17 @@ function installDeps(appRel, dir, { frozen }) {
   // keep overrides + allowBuilds there. `--ignore-workspace` drops that file
   // and then frozen installs fail (overrides mismatch / ignored esbuild builds).
   // Only ignore a parent workspace when this directory has no local one.
-  const args = ["install"];
+  // pnpm 12 fails the install when build scripts are pending approval; allow
+  // the toolchain packages CI always needs (esbuild via tsx, etc.).
+  const args = [
+    "install",
+    "--allow-build=esbuild",
+    "--allow-build=workerd",
+    "--allow-build=sharp",
+    "--allow-build=unrs-resolver",
+    "--allow-build=@parcel/watcher",
+    "--allow-build=@swc/core",
+  ];
   if (!existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
     args.push("--ignore-workspace");
   }
@@ -294,6 +304,8 @@ function installSourceOnlyPackage(appRel, dir) {
     "--ignore-workspace",
     "--ignore-scripts",
     "--prod",
+    "--allow-build=esbuild",
+    "--allow-build=sharp",
     `--config.auto-install-peers=${peers}`,
   ];
   if (!existsSync(path.join(dir, "pnpm-lock.yaml"))) {
