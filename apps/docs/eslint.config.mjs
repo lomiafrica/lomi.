@@ -12,6 +12,7 @@ const eslintConfig = [
       'node_modules',
       '.next/',
       '.source/',
+      '.cloudflare/',
       'out/',
       'next.config.mjs',
       'postcss.config.js',

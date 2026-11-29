@@ -73,6 +73,8 @@ function offerDashboardSession(): void {
     process.env.NEXT_PUBLIC_DASHBOARD_URL ?? 'https://dashboard.lomi.africa'
   ).replace(/\/$/, '');
   const next = `${window.location.pathname}${window.location.search}`;
+  // Cross-app redirect to the dashboard; the Next router only covers docs pages.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(
     `${dashboard}/docs-handoff?probe=1&next=${encodeURIComponent(next)}`,
   );
