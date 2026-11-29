@@ -31,10 +31,27 @@ export function registerDocsStaleChunkRecovery(): void {
     (event) => {
       const message = event.message || '';
       const target = event.target;
-      const fromScript =
-        target instanceof HTMLScriptElement &&
-        (target.type === 'module' || Boolean(target.src));
-      if (fromScript || (message && isStaleChunkMessage(message))) {
+      let fromOwnAsset = false;
+      if (target instanceof HTMLScriptElement) {
+        try {
+          const parsed = new URL(target.src, window.location.origin);
+          fromOwnAsset =
+            parsed.origin === window.location.origin &&
+            parsed.pathname.startsWith('/_next/');
+        } catch {
+          fromOwnAsset = false;
+        }
+      } else if (target instanceof HTMLLinkElement) {
+        try {
+          const parsed = new URL(target.href, window.location.origin);
+          fromOwnAsset =
+            parsed.origin === window.location.origin &&
+            parsed.pathname.startsWith('/_next/');
+        } catch {
+          fromOwnAsset = false;
+        }
+      }
+      if (fromOwnAsset) {
         if (reloadOnce(message || 'script')) {
           event.preventDefault();
         }

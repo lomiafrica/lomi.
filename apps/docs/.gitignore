@@ -21,3 +21,4 @@ next-env.d.ts
 .env*
 .vinext/
 .cloudflare/
+.wrangler/

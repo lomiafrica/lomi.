@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "lomi-docs",
+    name: "docs",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-28",
     assets: {

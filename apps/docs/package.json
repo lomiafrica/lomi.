@@ -6,38 +6,6 @@
   "overrides": {
     "mdast-util-to-markdown": "2.1.2"
   },
-  "pnpm": {
-    "overrides": {
-      "fast-xml-parser": "^5.3.4",
-      "@isaacs/brace-expansion": "^5.0.1",
-      "js-yaml": "^4.3.1",
-      "undici": "^5.28.4",
-      "lodash": "^4.17.21",
-      "postcss": "^8.5.28",
-      "yaml": "^2.8.3",
-      "sharp": "^0.35.3",
-      "fast-uri": "^3.1.7",
-      "brace-expansion": "^2.1.7",
-      "brace-expansion@^5": "^5.0.10",
-      "source-map-js": "1.2.2",
-      "katex": "0.18.2",
-      "tar": "^7.5.21",
-      "nanoid": "^3.3.18",
-      "mdast-util-to-markdown": "2.1.2",
-      "zod": "^4.6.6",
-      "glob@>=9.0.0 <14.0.2": "14.0.3",
-      "minimatch@<11.0.1": "11.0.4"
-    },
-    "patchedDependencies": {
-      "@vinext/cloudflare@1.5.0": "patches/@vinext__cloudflare@1.5.0.patch",
-      "vinext@1.4.7": "patches/vinext@1.4.7.patch"
-    },
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "workerd",
-      "sharp"
-    ]
-  },
   "scripts": {
     "build": "pnpm build:pre && NODE_OPTIONS='--max-old-space-size=5120' next build && pnpm build:post",
     "build:pre": "pnpm exec tsx ./lib/scripts/pre-build.ts",
