@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Payments for merchants across Africa. Existing accounts use OAuth. A new merchant can open an account and finish identity or business checks in chat.",
   "author": {
-    "name": "lomi. Technologies Africa S.A.",
+    "name": "LOMI. INC",
     "email": "hello@lomi.africa",
     "url": "https://lomi.africa"
   },
@@ -17,7 +17,7 @@
         "displayName": "lomi.",
         "shortDescription": "Take payments and open a merchant account",
         "longDescription": "Create a checkout, list customers, and run the lomi. merchant API. An existing merchant signs in with OAuth at https://mcp.lomi.africa/mcp. A new merchant starts at https://mcp.lomi.africa/mcp/guest, uploads an identity document, and follows next_step until the check finishes. Test mode works in the chat. Live money needs the person on the dashboard.",
-        "developerName": "lomi. Technologies Africa S.A.",
+        "developerName": "LOMI. INC",
         "category": "Finance",
         "capabilities": [
           "Create a checkout",

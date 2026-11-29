@@ -15,7 +15,7 @@ Canonical: ${origin}/.well-known/security.txt
 Policy: ${origin}/build/reliability/security-best-practices
 Acknowledgments: ${origin}/build/reliability/security-best-practices
 
-# lomi. Technologies Africa S.A welcomes responsible disclosure.
+# LOMI. INC welcomes responsible disclosure.
 # Do not test against other users' data. Prefer sandbox and test accounts.
 `;
 
