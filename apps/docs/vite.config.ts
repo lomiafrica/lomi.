@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import vinext from 'vinext';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { kvDataAdapter } from '@vinext/cloudflare/cache/kv-data-adapter';
@@ -13,6 +14,10 @@ export default defineConfig(async () => ({
     sourcemap: false,
   },
   plugins: [
+    // Vite inlines @import before PostCSS, so Tailwind never saw @theme,
+    // @plugin, @apply, or @variant inside fumadocs css. This plugin compiles
+    // that graph first. PostCSS stays for `next build`.
+    tailwindcss(),
     await mdx(sourceConfig),
     vinext({
       prerender: true,

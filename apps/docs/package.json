@@ -91,6 +91,7 @@
     "@next/env": "^16.3.7",
     "@next/eslint-plugin-next": "^16.3.7",
     "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/vite": "4.3.3",
     "@types/d3-force": "^3.0.10",
     "@types/hast": "^3.0.5",
     "@types/mdx": "^2.0.14",
