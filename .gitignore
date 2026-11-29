@@ -36,3 +36,4 @@ node_modules/
 # Agent skills installed by `npx skills add` do not belong at the repo root
 .agents/
 skills-lock.json
+.wrangler/
