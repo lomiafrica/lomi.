@@ -465,11 +465,7 @@ async function handleMcpTransport(
     guest ? `${basePath}/guest` : basePath,
     MCP_SERVE_OPTIONS,
   );
-  return handler.fetch(
-    request,
-    env,
-    props ? withProps(ctx, props) : ctx,
-  );
+  return handler.fetch(request, env, props ? withProps(ctx, props) : ctx);
 }
 
 function sendDiscoveryJson(body: JsonValue): Response {
@@ -549,11 +545,14 @@ export default {
     }
     const basePath = mcpHttpBasePath();
 
-    if (
-      path === basePath ||
-      path === `${basePath}/guest`
-    ) {
-      return handleMcpTransport(request, env, ctx, path.endsWith("/guest"), basePath);
+    if (path === basePath || path === `${basePath}/guest`) {
+      return handleMcpTransport(
+        request,
+        env,
+        ctx,
+        path.endsWith("/guest"),
+        basePath,
+      );
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -624,9 +623,14 @@ export default {
       });
     }
     if (path === "/icon.svg" || path === "/favicon.svg") {
-      return textResponse(CONNECTOR_ICON_SVG, "image/svg+xml; charset=utf-8", 200, {
-        "Cache-Control": "public, max-age=86400",
-      });
+      return textResponse(
+        CONNECTOR_ICON_SVG,
+        "image/svg+xml; charset=utf-8",
+        200,
+        {
+          "Cache-Control": "public, max-age=86400",
+        },
+      );
     }
     if (path === "/robots.txt") {
       return textResponse(MCP_ROBOTS_TXT, "text/plain; charset=utf-8");

@@ -38,8 +38,13 @@
     "node": ">=18"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "workerd"],
-    "ignoredBuiltDependencies": ["core-js-pure"],
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ],
+    "ignoredBuiltDependencies": [
+      "core-js-pure"
+    ],
     "overrides": {
       "@modelcontextprotocol/sdk": "^1.32.0",
       "esbuild": "^0.28.1",
