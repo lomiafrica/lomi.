@@ -1,7 +1,13 @@
 /* @proprietary license */
 
-import { loadEnvConfig } from '@next/env';
+// @next/env is a webpack CJS bundle whose named exports Node's ESM loader
+// cannot statically detect, so a named import throws "does not provide an
+// export named 'loadEnvConfig'". The default import is the module.exports
+// object, which carries the runtime getters.
+import nextEnv from '@next/env';
 import { updateSearchIndexes } from './update-orama-index';
+
+const { loadEnvConfig } = nextEnv;
 
 loadEnvConfig(process.cwd());
 
