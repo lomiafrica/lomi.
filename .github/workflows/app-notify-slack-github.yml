@@ -27,15 +27,7 @@ jobs:
 
             if (context.eventName === 'workflow_dispatch') {
               payload = {
-                blocks: [
-                  {
-                    type: 'section',
-                    text: {
-                      type: 'mrkdwn',
-                      text: `:white_check_mark: *GitHub → Slack test* for \`${context.repo.owner}/${context.repo.repo}\`\nNotifications for new issues and pull requests will post to *#devops*.`,
-                    },
-                  },
-                ],
+                text: `:white_check_mark: *GitHub → Slack test* for \`${context.repo.owner}/${context.repo.repo}\`\nNotifications for new issues and pull requests will post to *#devops*.`,
               };
             } else {
               const isIssue = context.eventName === 'issues';
@@ -44,15 +36,7 @@ jobs:
               const emoji = isIssue ? ':issue-opened:' : ':pull-request:';
 
               payload = {
-                blocks: [
-                  {
-                    type: 'section',
-                    text: {
-                      type: 'mrkdwn',
-                      text: `${emoji} *New ${kind}* in \`${context.repo.owner}/${context.repo.repo}\`\n<${item.html_url}|${item.title}>\nOpened by *${item.user.login}*`,
-                    },
-                  },
-                ],
+                text: `${emoji} *New ${kind}* in \`${context.repo.owner}/${context.repo.repo}\`\n${item.title}\n${item.html_url}\nOpened by *${item.user.login}*`,
               };
             }
 
