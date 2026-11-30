@@ -27,9 +27,6 @@
   <a href="https://www.linkedin.com/company/lomiafrica">
     <img src="https://img.shields.io/badge/LinkedIn-lomiafrica-blue?style=flat&logo=linkedin" alt="LinkedIn" />
   </a>
-  <a href="https://join.slack.com/t/lomi-a/shared_invite/zt-3hezykfvo-eW1jX6IkXAqht875Y1wUOw">
-    <img src="https://img.shields.io/badge/Slack-lomi--a-4A154B?style=flat&logo=slack" alt="Join us on Slack" />
-  </a>
 </p>
 
 </div>
@@ -114,7 +111,7 @@ For detailed contribution guidelines, please see our [CONTRIBUTING.md](https://g
 
 ### Community & support
 
-Join our [community Discord](https://discord.gg/yb4FnBmh) for discussions and help, follow [@lomiafrica](https://twitter.com/lomiafrica) on Twitter for updates, or connect with us on [Slack](https://join.slack.com/t/lomi-a/shared_invite/zt-3hezykfvo-eW1jX6IkXAqht875Y1wUOw). Submit [issues](https://github.com/lomiafrica/lomi./issues) on GitHub for bug reports and feature requests, or contact us directly at [hello@lomi.africa](mailto:hello@lomi.africa).
+Join our [community Discord](https://discord.gg/yb4FnBmh) for discussions and help, or follow [@lomiafrica](https://twitter.com/lomiafrica) on Twitter for updates. Submit [issues](https://github.com/lomiafrica/lomi./issues) on GitHub for bug reports and feature requests, or contact us directly at [hello@lomi.africa](mailto:hello@lomi.africa).
 
 ### Security
 

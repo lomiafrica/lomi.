@@ -112,3 +112,7 @@
 	path = buzz
 	url = https://github.com/lomiafrica/buzz.git
 	branch = main
+[submodule "buzz-app"]
+	path = buzz-app
+	url = https://github.com/lomiafrica/buzz-app.git
+	branch = main
