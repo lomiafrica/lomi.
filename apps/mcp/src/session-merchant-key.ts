@@ -1,6 +1,15 @@
-import type { Request } from "express";
-
 import { isMcpTransportBearerToken } from "./env-config.js";
+
+/** Headers the session extractors read. Express `Request` satisfies this. */
+export type HeaderSource = {
+  headers: {
+    authorization?: string | string[];
+    "x-lomi-api-key"?: string | string[];
+    "x-api-key"?: string | string[];
+    "x-lomi-provisioning-key"?: string | string[];
+    "x-lomi-partner-key"?: string | string[];
+  };
+};
 
 export type IsTransportBearerFn = (token: string) => boolean;
 
@@ -35,7 +44,7 @@ export function looksLikePartnerCredential(token: string): boolean {
 }
 
 export function extractSessionProvisioningKey(
-  req: Request,
+  req: HeaderSource,
   isTransportBearer: IsTransportBearerFn = isMcpTransportBearerToken,
 ): string | null {
   const headerKey = firstHeaderValue(req.headers["x-lomi-provisioning-key"]);
@@ -52,7 +61,7 @@ export function extractSessionProvisioningKey(
 }
 
 export function extractSessionPartnerKey(
-  req: Request,
+  req: HeaderSource,
   isTransportBearer: IsTransportBearerFn = isMcpTransportBearerToken,
 ): string | null {
   const headerKey = firstHeaderValue(req.headers["x-lomi-partner-key"]);
@@ -70,7 +79,7 @@ export function extractSessionPartnerKey(
 
 /** Bearer token that may be an OAuth access token (resolved via introspection in HTTP layer). */
 export function extractOAuthAccessToken(
-  req: Request,
+  req: HeaderSource,
   isTransportBearer: IsTransportBearerFn = isMcpTransportBearerToken,
 ): string | null {
   const auth = firstHeaderValue(req.headers.authorization);
@@ -94,7 +103,7 @@ export function extractOAuthAccessToken(
  * because `Authorization` is reserved for the MCP transport gate.
  */
 export function extractSessionMerchantApiKey(
-  req: Request,
+  req: HeaderSource,
   isTransportBearer: IsTransportBearerFn = isMcpTransportBearerToken,
 ): string | null {
   const headerKey =

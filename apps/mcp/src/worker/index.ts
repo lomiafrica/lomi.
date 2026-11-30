@@ -11,12 +11,11 @@
  */
 import { McpAgent } from "agents/mcp";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { Request as ExpressRequest } from "express";
 
 import manifestJson from "../generated/tools-manifest.json" with { type: "json" };
 import type { ToolsManifest } from "../manifest.js";
 import { parseManifest } from "../manifest-parse.js";
-import { validateJsonValue } from "@lomi./shared";
+import { validateJsonValue, type JsonValue } from "@lomi./shared";
 import { wireMcpServer } from "../wire-mcp-server.js";
 import {
   getMcpHttpBearerTokens,
@@ -29,6 +28,7 @@ import {
   extractSessionPartnerKey,
   extractSessionProvisioningKey,
   extractOAuthAccessToken,
+  type HeaderSource,
 } from "../session-merchant-key.js";
 import {
   fingerprintSessionCredential,
@@ -81,7 +81,7 @@ export type SessionProps = {
 
 const manifest: ToolsManifest = parseManifest(validateJsonValue(manifestJson));
 
-const OAUTH_CORS_HEADERS: Record<string, string> = {
+const OAUTH_CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id",
   "Access-Control-Allow-Headers":
@@ -97,7 +97,7 @@ function oauthUnauthorizedChallenge(error?: string): string {
 }
 
 function jsonResponse(
-  body: unknown,
+  body: JsonValue,
   status = 200,
   extraHeaders: Record<string, string> = {},
 ): Response {
@@ -128,13 +128,18 @@ function clientIp(request: Request): string {
   return request.headers.get("cf-connecting-ip")?.trim() || "unknown";
 }
 
-/** Shim so the Express-typed credential extractors work with fetch Headers. */
-function asExpressReq(headers: Headers): ExpressRequest {
-  const flat: Record<string, string> = {};
-  headers.forEach((value, key) => {
-    flat[key] = value;
-  });
-  return { headers: flat } as unknown as ExpressRequest;
+/** The credential extractors only read these header names. */
+function headerSource(headers: Headers): HeaderSource {
+  return {
+    headers: {
+      authorization: headers.get("authorization") ?? undefined,
+      "x-lomi-api-key": headers.get("x-lomi-api-key") ?? undefined,
+      "x-api-key": headers.get("x-api-key") ?? undefined,
+      "x-lomi-provisioning-key":
+        headers.get("x-lomi-provisioning-key") ?? undefined,
+      "x-lomi-partner-key": headers.get("x-lomi-partner-key") ?? undefined,
+    },
+  };
 }
 
 type MerchantGrant = {
@@ -146,7 +151,7 @@ type MerchantGrant = {
 
 /** Mirrors resolveMerchantGrantFromRequest in src/http.ts. */
 async function resolveMerchantGrant(
-  req: ExpressRequest,
+  req: HeaderSource,
 ): Promise<MerchantGrant | null> {
   const headerMerchantKey = extractSessionMerchantApiKey(req);
   if (headerMerchantKey) {
@@ -184,7 +189,7 @@ async function resolveMerchantGrant(
 
 /** Mirrors resolveProvisioningKeyFromRequest in src/http.ts. */
 async function resolveProvisioningKey(
-  req: ExpressRequest,
+  req: HeaderSource,
 ): Promise<string | null> {
   const headerKey = extractSessionProvisioningKey(req);
   if (headerKey) return headerKey;
@@ -222,7 +227,7 @@ function constantTimeEquals(a: string, b: string): boolean {
  * Returns null when the request may proceed, or a 401 Response.
  */
 async function transportGate(request: Request): Promise<Response | null> {
-  const req = asExpressReq(request.headers);
+  const req = headerSource(request.headers);
   const tokens = getMcpHttpBearerTokens();
   const auth = request.headers.get("authorization");
   const presented = auth?.startsWith("Bearer ")
@@ -287,13 +292,18 @@ function withProps(
   ctx: ExecutionContext,
   props: SessionProps,
 ): ExecutionContext {
-  return new Proxy(ctx, {
-    get(target, prop, receiver) {
-      if (prop === "props") return props;
-      const value = Reflect.get(target, prop, receiver);
-      return typeof value === "function" ? value.bind(target) : value;
+  return {
+    props,
+    waitUntil(promise) {
+      ctx.waitUntil(promise);
     },
-  });
+    passThroughOnException() {
+      ctx.passThroughOnException();
+    },
+    tracing: ctx.tracing,
+    cache: ctx.cache,
+    access: ctx.access,
+  };
 }
 
 export class LomiMcpAgent extends McpAgent<Env, unknown, SessionProps> {
@@ -337,7 +347,7 @@ export class LomiMcpAgent extends McpAgent<Env, unknown, SessionProps> {
   override async fetch(request: Request): Promise<Response> {
     const bound = this.props?.fingerprint;
     if (bound) {
-      const req = asExpressReq(request.headers);
+      const req = headerSource(request.headers);
       const presented = fingerprintSessionCredential({
         guest: this.props!.guest,
         clientIp: clientIp(request),
@@ -400,7 +410,7 @@ async function handleMcpTransport(
   // DO by session id and the stored props are reused (never overwritten here,
   // so keys adopted mid-session via provisioning flows persist).
   if (request.method === "POST" && !sessionId) {
-    const req = asExpressReq(request.headers);
+    const req = headerSource(request.headers);
     const [merchantGrant, provisioningKey] = await Promise.all([
       resolveMerchantGrant(req),
       resolveProvisioningKey(req),
@@ -462,7 +472,7 @@ async function handleMcpTransport(
   );
 }
 
-function sendDiscoveryJson(body: unknown): Response {
+function sendDiscoveryJson(body: JsonValue): Response {
   return jsonResponse(body, 200, {
     "Cache-Control": "public, max-age=300, s-maxage=300",
   });
@@ -471,7 +481,7 @@ function sendDiscoveryJson(body: unknown): Response {
 function handleLanding(request: Request): Response {
   const accept = request.headers.get("accept") ?? undefined;
   const userAgent = request.headers.get("user-agent") ?? undefined;
-  const headers: Record<string, string> = {
+  const headers = {
     Vary: "Accept, User-Agent",
   };
   if (wantsMcpMarkdown(accept, userAgent)) {
@@ -496,7 +506,7 @@ function handleLanding(request: Request): Response {
 function handleNotFound(request: Request): Response {
   const accept = request.headers.get("accept") ?? undefined;
   const userAgent = request.headers.get("user-agent") ?? undefined;
-  const headers: Record<string, string> = { Vary: "Accept, User-Agent" };
+  const headers = { Vary: "Accept, User-Agent" };
   if (request.method === "GET" || request.method === "HEAD") {
     if (wantsMcpMarkdown(accept, userAgent)) {
       return textResponse(

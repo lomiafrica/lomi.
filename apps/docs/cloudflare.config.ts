@@ -5,6 +5,8 @@ export default defineConfig({
     name: 'docs',
     entrypoint: 'vinext/server/fetch-handler',
     compatibilityDate: '2026-11-28',
+    placement: { mode: 'smart' },
+    observability: { enabled: true },
     assets: {
       htmlHandling: 'none',
       notFoundHandling: 'none',
