@@ -208,7 +208,7 @@ function installDeps(appRel, dir, { frozen }) {
   // the toolchain packages CI always needs (esbuild via tsx, etc.). `--allow-build`
   // does not exist on pnpm 10 (docs), so gate it on the running major version.
   const args = ["install"];
-  const major = pnpmMajorVersion();
+  const major = pnpmMajorVersion(dir);
   if (major >= 12) {
     args.push(
       "--allow-build=esbuild",
@@ -230,7 +230,19 @@ function installDeps(appRel, dir, { frozen }) {
   run("pnpm", args, dir);
 }
 
-function pnpmMajorVersion() {
+function pnpmMajorVersion(dir) {
+  // The version that will actually run inside this directory: the app's own
+  // packageManager field wins (pnpm self-switches / corepack shims), so a job
+  // on pnpm 12 must not hand pnpm-12-only flags to a pnpm 10 app.
+  try {
+    const pkg = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+    if (typeof pkg.packageManager === "string") {
+      const declared = /^pnpm@(\d+)/.exec(pkg.packageManager);
+      if (declared) return Number(declared[1]);
+    }
+  } catch {
+    // No readable package.json: fall back to the ambient pnpm below.
+  }
   const result = spawnSync("pnpm", ["--version"], {
     encoding: "utf8",
     env: process.env,
@@ -314,7 +326,7 @@ function installSourceOnlyPackage(appRel, dir) {
   // or pnpm exits ERR_PNPM_LOCKFILE_CONFIG_MISMATCH (@lomi./ui is false, pay is true).
   const peers = lockfileAutoInstallPeers(dir);
   const args = ["install", "--ignore-workspace", "--ignore-scripts", "--prod"];
-  if (pnpmMajorVersion() >= 12) {
+  if (pnpmMajorVersion(dir) >= 12) {
     args.push("--allow-build=esbuild", "--allow-build=sharp");
   }
   args.push(`--config.auto-install-peers=${peers}`);
