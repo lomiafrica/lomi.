@@ -45,16 +45,17 @@ jobs:
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          # apps/api declares pnpm@12.23.0; pnpm 9 cannot parse its lockfile
+          # (ERR_PNPM_BROKEN_LOCKFILE). pnpm 12 also installs apps/docs and
+          # apps/mcp, so one version covers all three parity installs.
+          version: 12.23.0
 
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: pnpm
-          cache-dependency-path: |
-            apps/api/pnpm-lock.yaml
-            apps/docs/pnpm-lock.yaml
-            apps/mcp/pnpm-lock.yaml
+          # No pnpm cache: this job runs two pnpm majors (12 for the api, 10
+          # for docs/mcp), and setup-node's post-job cache save resolves the
+          # store of whichever pnpm ran last and fails the job when it is absent.
 
       - name: Install API dependencies
         run: node tooling/scripts/install-app-with-packages.mjs apps/api
@@ -80,6 +81,13 @@ jobs:
             echo "Website public OpenAPI is out of sync with apps/docs. Run sync-openapi and commit apps/website/public/*.json"
             exit 1
           )
+
+      - uses: pnpm/action-setup@v4
+        with:
+          # docs and mcp install on pnpm 10: apps/docs declares pnpm@10.28.2,
+          # and pnpm 10 reads apps/mcp's pnpm-workspace.yaml (onlyBuiltDependencies
+          # esbuild/workerd, core-js-pure ignored). pnpm 12 hard-fails there.
+          version: 10
 
       - name: Install docs dependencies
         run: node tooling/scripts/install-app-with-packages.mjs apps/docs
