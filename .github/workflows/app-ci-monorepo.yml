@@ -92,7 +92,9 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/api apps/dashboard
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          # apps/api declares pnpm@12.23.0; pnpm 9 cannot parse its lockfile
+          # (ERR_PNPM_BROKEN_LOCKFILE: expected a single document).
+          version: 12.23.0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -151,7 +153,9 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/api apps/dashboard
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          # apps/api declares pnpm@12.23.0; pnpm 9 cannot parse its lockfile
+          # (ERR_PNPM_BROKEN_LOCKFILE: expected a single document).
+          version: 12.23.0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
