@@ -45,7 +45,10 @@ jobs:
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          # apps/api declares pnpm@12.23.0; pnpm 9 cannot parse its lockfile
+          # (ERR_PNPM_BROKEN_LOCKFILE). pnpm 12 also installs apps/docs and
+          # apps/mcp, so one version covers all three parity installs.
+          version: 12.23.0
 
       - uses: actions/setup-node@v4
         with:

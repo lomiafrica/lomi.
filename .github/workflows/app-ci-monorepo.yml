@@ -187,7 +187,9 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          # apps/docs declares pnpm@10.28.2 and its lockfile carries pnpm 10
+          # overrides; pnpm 9 rejects the frozen install (ERR_PNPM_LOCKFILE_CONFIG_MISMATCH).
+          version: 10
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
