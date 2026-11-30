@@ -29,13 +29,19 @@
     "lint": "eslint \"src/**/*.ts\"",
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "knip": "knip --no-config-hints",
-    "smoke:http": "tsx scripts/smoke/smoke-http.ts"
+    "smoke:http": "tsx scripts/smoke/smoke-http.ts",
+    "dev:worker": "wrangler dev",
+    "deploy:worker": "wrangler deploy",
+    "typecheck:worker": "tsc --noEmit -p tsconfig.worker.json"
   },
   "engines": {
     "node": ">=18"
   },
   "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "workerd"],
+    "ignoredBuiltDependencies": ["core-js-pure"],
     "overrides": {
+      "@modelcontextprotocol/sdk": "^1.32.0",
       "esbuild": "^0.28.1",
       "hono": "^4.13.16",
       "vite": "7.3.7",
@@ -73,8 +79,11 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251125.0",
     "@eslint/js": "^9.39.5",
     "@types/express": "^5.0.6",
+    "agents": "^0.6.0",
+    "wrangler": "^4.51.0",
     "@types/node": "^22.20.4",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",

@@ -17,5 +17,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "scripts", "src/generator"]
+  "exclude": ["node_modules", "dist", "scripts", "src/generator", "src/worker"]
 }

@@ -1,0 +1,24 @@
+name = "lomi-mcp-edge"
+main = "src/worker/index.ts"
+compatibility_date = "2026-11-29"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+routes = ["mcp.lomi.africa/*"]
+
+[vars]
+LOMI_MCP_TRANSPORT = "http"
+LOMI_API_URL = "https://api.lomi.africa"
+LOMI_OAUTH_ISSUER = "https://api.lomi.africa"
+LOMI_MCP_PUBLIC_HOST = "mcp.lomi.africa"
+LOMI_MCP_RESOURCE_URL = "https://mcp.lomi.africa/mcp"
+NODE_ENV = "production"
+
+# Durable Object: one instance per MCP session (session credential props are
+# persisted in DO storage by the agents SDK).
+[[durable_objects.bindings]]
+name = "MCP_OBJECT"
+class_name = "LomiMcpAgent"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LomiMcpAgent"]
