@@ -10001,6 +10001,13 @@
           },
           "stripe_radar_passthrough": {
             "type": "boolean"
+          },
+          "rule_overrides": {
+            "type": "object",
+            "description": "Per-rule enabled overrides keyed by rule_name (merchant rules only)",
+            "additionalProperties": {
+              "type": "boolean"
+            }
           }
         }
       },
@@ -13074,6 +13081,20 @@
           "success"
         ]
       },
+      "DisputeEvidenceAttachmentDto": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string"
+          }
+        }
+      },
       "SubmitDisputeEvidenceDto": {
         "type": "object",
         "properties": {
@@ -13082,6 +13103,13 @@
           },
           "uncategorized_text": {
             "type": "string"
+          },
+          "submit": {
+            "type": "boolean",
+            "description": "When false, stages/appends evidence on the card network without locking final submission. Defaults to true."
+          },
+          "attachment": {
+            "$ref": "#/components/schemas/DisputeEvidenceAttachmentDto"
           },
           "files": {
             "type": "object"

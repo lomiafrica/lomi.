@@ -1,14 +1,14 @@
 ---
 title: lomi. Radar
-description: Screen incoming card and mobile-money charges with risk assessments, webhooks, and a small fee on the factors that fire.
+description: Screen incoming card and mobile-money charges with risk assessments, per-rule toggles, and webhooks.
 ---
 
 import { Callout } from '@/components/docs/docs-callout';
 
-**lomi. Radar** evaluates **incoming** charges (card, MTN, Wave) before they complete. Every charge is recorded as a risk assessment. When Radar is on for the organization, the transaction shows a **Normal**, **Risky**, or **Blocked** label. It is separate from [Disputes](/build/money/disputes) (card chargebacks after the fact) and from platform payout controls described in [Payouts](/build/money/payouts).
+**lomi. Radar** evaluates **incoming** charges (card, MTN, Wave) before they complete. Radar is **on in Monitor mode by default** at no cost: risky charges show a **Risky** label without blocking legitimate sales, while normal charges show **Normal**. It is separate from [Disputes](/build/money/disputes) (card chargebacks after the fact) and from platform payout controls described in [Payouts](/build/money/payouts).
 
 <Callout type="info">
-  Every charge is assessed in the background. Enforcement, the transaction risk label, webhooks, and factor fees start when the organization turns Radar on. Platform rules (including unverified accounts taking USD or EUR cards) cannot be turned off while Radar is on.
+  Monitor mode is free and on by default for every organization. You can toggle individual merchant rules on or off anytime without blocking sales. Platform rules (including unverified accounts taking USD or EUR cards) always stay active.
 </Callout>
 
 ## Mode
@@ -17,21 +17,23 @@ import { Callout } from '@/components/docs/docs-callout';
 curl -X PATCH "https://api.lomi.africa/organizations/radar-settings" \
   -H "X-API-KEY: $LOMI_SECRET_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "enabled": true, "mode": "block" }'
+  -d '{ "enabled": true, "mode": "monitor", "rule_overrides": { "high_value_charge": false } }'
 ```
 
 | Field | Values | Meaning |
 | --- | --- | --- |
-| `enabled` | `true` / `false` (default `false`) | Turn on enforcement, labels, and factor fees |
-| `mode` | `monitor` | Mark risky charges but allow them |
+| `enabled` | `true` (default) / `false` | Show risk labels, send webhooks, and apply the selected mode |
+| `mode` | `monitor` (default) | Mark risky charges and allow payment |
+| `mode` | `review` | Hold flagged card payments for 24 hours (mobile money stays Monitor) |
 | `mode` | `block` | Reject charges that trigger block rules |
 | `stripe_radar_passthrough` | `true` (default) | Merge card-network risk signals after card capture |
+| `rule_overrides` | `{ "<rule_name>": boolean }` | Enable or disable individual merchant rules |
 
-Dashboard Settings → Radar shows the same on/off and mode controls, plus the rules in effect. Risky and blocked charges also create an in-app notification when Radar is on.
+Dashboard Settings → Radar shows the same on/off, mode, email alert, and per-rule controls.
 
 ## Block a customer
 
-Writes their phone, email, and saved cards onto the organization blocklist. Matching charges are refused while Radar is on. Unblock removes those identifiers.
+Writes their phone, email, and saved cards onto the organization blocklist. Matching charges are always refused, even when heuristic Radar alerts are turned off. Unblock removes those identifiers.
 
 Dashboard: customer sheet, or **This was fraud** on a flagged transaction (that also blocks them).
 

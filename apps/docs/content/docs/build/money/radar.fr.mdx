@@ -1,14 +1,14 @@
 ---
 title: lomi. Radar
-description: Analysez les encaissements carte et mobile money avec évaluations de risque, webhooks et de petits frais sur les facteurs déclenchés.
+description: Analysez les encaissements carte et mobile money avec évaluations de risque, activation par règle et webhooks.
 ---
 
 import { Callout } from '@/components/docs/docs-callout';
 
-**lomi. Radar** évalue les **encaissements entrants** (carte, MTN, Wave) avant leur finalisation. Chaque paiement est enregistré comme évaluation de risque. Quand Radar est actif pour l'organisation, la transaction affiche **Normal**, **Risqué** ou **Bloqué**. C'est distinct des [Litiges](/build/money/disputes) (chargebacks carte a posteriori) et des contrôles de retrait plateforme décrits dans [Payouts](/build/money/payouts).
+**lomi. Radar** évalue les **encaissements entrants** (carte, MTN, Wave) avant leur finalisation. Radar est **actif par défaut en mode Surveillance** sans frais : les paiements à risque affichent **Risqué** sans bloquer les ventes légitimes. C'est distinct des [Litiges](/build/money/disputes) (chargebacks carte a posteriori) et des contrôles de retrait plateforme décrits dans [Payouts](/build/money/payouts).
 
 <Callout type="info">
-  Chaque paiement est évalué en arrière-plan. L'application des règles, l'étiquette de risque, les webhooks et les frais de facteur commencent quand l'organisation active Radar. Les règles plateforme (dont les comptes non vérifiés qui encaissent des cartes USD ou EUR) ne peuvent pas être désactivées tant que Radar est actif.
+  Le mode Surveillance est gratuit et actif par défaut pour chaque organisation. Vous pouvez activer ou désactiver chaque règle marchand sans bloquer vos ventes. Les règles plateforme restent toujours actives.
 </Callout>
 
 ## Mode
@@ -17,21 +17,23 @@ import { Callout } from '@/components/docs/docs-callout';
 curl -X PATCH "https://api.lomi.africa/organizations/radar-settings" \
   -H "X-API-KEY: $LOMI_SECRET_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "enabled": true, "mode": "block" }'
+  -d '{ "enabled": true, "mode": "monitor", "rule_overrides": { "high_value_charge": false } }'
 ```
 
 | Champ | Valeurs | Effet |
 | --- | --- | --- |
-| `enabled` | `true` / `false` (défaut `false`) | Active l'application, les étiquettes et les frais de facteur |
-| `mode` | `monitor` | Signale sans bloquer |
+| `enabled` | `true` (défaut) / `false` | Affiche les étiquettes de risque, envoie les webhooks et applique le mode |
+| `mode` | `monitor` (défaut) | Signale sans bloquer |
+| `mode` | `review` | Retient les cartes signalées 24 h (mobile money reste en Surveillance) |
 | `mode` | `block` | Refuse les encaissements selon les règles block |
 | `stripe_radar_passthrough` | `true` (défaut) | Enrichit avec les signaux réseau carte après capture |
+| `rule_overrides` | `{ "<rule_name>": boolean }` | Active ou désactive chaque règle marchand |
 
-Paramètres → Radar affiche le même interrupteur et le même mode, plus les règles en vigueur. Les paiements risqués ou bloqués créent aussi une notification dans le tableau de bord quand Radar est actif.
+Paramètres → Radar affiche les mêmes contrôles ainsi que le réglage des alertes e-mail et de chaque règle.
 
 ## Bloquer un client
 
-Ajoute son téléphone, son e-mail et ses cartes enregistrées à la liste de blocage de l’organisation. Les encaissements correspondants sont refusés tant que Radar est actif. Débloquer retire ces identifiants.
+Ajoute son téléphone, son e-mail et ses cartes enregistrées à la liste de blocage de l’organisation. Les encaissements correspondants sont toujours refusés, même si les alertes Radar sont désactivées. Débloquer retire ces identifiants.
 
 Tableau de bord : fiche client, ou **C’était de la fraude** sur une transaction signalée (cela bloque aussi le client).
 
