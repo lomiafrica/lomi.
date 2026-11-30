@@ -89,11 +89,27 @@ const OAUTH_CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
 };
 
+const MCP_HSTS = "max-age=31536000; includeSubDomains; preload";
+
 function oauthUnauthorizedChallenge(error?: string): string {
   const metadataUrl = getProtectedResourceMetadataUrl();
-  return error
-    ? `Bearer resource_metadata="${metadataUrl}", error="${error}"`
-    : `Bearer resource_metadata="${metadataUrl}"`;
+  const scope = buildProtectedResourceMetadata().scopes_supported.join(" ");
+  const challenge = `Bearer resource_metadata="${metadataUrl}", scope="${scope}"`;
+  return error ? `${challenge}, error="${error}"` : challenge;
+}
+
+function withSecurityHeaders(response: Response, requestUrl: string): Response {
+  const headers = new Headers(response.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.delete("X-Powered-By");
+  if (requestUrl.startsWith("https://")) {
+    headers.set("Strict-Transport-Security", MCP_HSTS);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 function jsonResponse(
@@ -531,12 +547,11 @@ function handleNotFound(request: Request): Response {
   );
 }
 
-export default {
-  async fetch(
-    request: Request,
-    env: Env,
-    ctx: ExecutionContext,
-  ): Promise<Response> {
+async function handleWorkerFetch(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
     const url = new URL(request.url);
     // Trailing-slash normalization, mirroring the Express middleware.
     let path = url.pathname;
@@ -645,6 +660,18 @@ export default {
       });
     }
 
-    return handleNotFound(request);
+  return handleNotFound(request);
+}
+
+export default {
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx: ExecutionContext,
+  ): Promise<Response> {
+    return withSecurityHeaders(
+      await handleWorkerFetch(request, env, ctx),
+      request.url,
+    );
   },
 } satisfies ExportedHandler<Env>;

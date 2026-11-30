@@ -179,9 +179,9 @@ const TRANSPORT_UNAUTHORIZED_MESSAGE =
 
 function oauthUnauthorizedChallenge(error?: string): string {
   const metadataUrl = getProtectedResourceMetadataUrl();
-  return error
-    ? `Bearer resource_metadata="${metadataUrl}", error="${error}"`
-    : `Bearer resource_metadata="${metadataUrl}"`;
+  const scope = buildProtectedResourceMetadata().scopes_supported.join(" ");
+  const challenge = `Bearer resource_metadata="${metadataUrl}", scope="${scope}"`;
+  return error ? `${challenge}, error="${error}"` : challenge;
 }
 
 function applyOauthCors(res: Response): void {
@@ -299,12 +299,35 @@ function bearerTokenMatches(presented: string, tokens: string[]): boolean {
   return false;
 }
 
+const MCP_SECURITY_HEADERS = {
+  hsts: "max-age=31536000; includeSubDomains; preload",
+} as const;
+
+function applyMcpSecurityHeaders(req: Request, res: Response): void {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.removeHeader("X-Powered-By");
+  const forwarded = req.headers["x-forwarded-proto"];
+  const https =
+    req.secure ||
+    forwarded === "https" ||
+    (Array.isArray(forwarded) && forwarded.includes("https")) ||
+    process.env.NODE_ENV === "production";
+  if (https) {
+    res.setHeader("Strict-Transport-Security", MCP_SECURITY_HEADERS.hsts);
+  }
+}
+
 function createLomiMcpExpressApp(
   hostOpts: ReturnType<typeof listenHostOptions>,
 ): Express {
   const app = express();
+  app.disable("x-powered-by");
   const limit = mcpMaxBodyBytes();
   app.use(express.json({ limit: limit }));
+  app.use((req, res, next) => {
+    applyMcpSecurityHeaders(req, res);
+    next();
+  });
   app.use((req, _res, next) => {
     const queryAt = req.url.indexOf("?");
     const path = queryAt === -1 ? req.url : req.url.slice(0, queryAt);

@@ -390,6 +390,9 @@ describe("createHttpApplication", () => {
     expect(wwwAuth).toMatch(/Bearer/);
     expect(wwwAuth).toMatch(/resource_metadata/);
     expect(wwwAuth).toMatch(/oauth-protected-resource\/mcp/);
+    expect(wwwAuth).toMatch(/scope="provisioning\.onboard merchant\.read/);
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("x-powered-by")).toBeNull();
   });
 
   it("POST /mcp with a stale OAuth token returns invalid_token challenge", async () => {
@@ -1000,6 +1003,7 @@ describe("createHttpApplication", () => {
     expect(body.authorization_endpoint).toBe(
       "https://api.lomi.africa/oauth/authorize",
     );
+    expect(body.client_id_metadata_document_supported).toBe(true);
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
   });
 
