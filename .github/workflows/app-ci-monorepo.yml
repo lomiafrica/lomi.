@@ -92,7 +92,7 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/api apps/dashboard
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -151,7 +151,7 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/api apps/dashboard
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -187,7 +187,7 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
@@ -233,7 +233,7 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/admin
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -258,7 +258,7 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/checkout
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -285,7 +285,7 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/storefront
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -312,7 +312,7 @@ jobs:
         run: bash .github/scripts/init-submodules.sh packages apps/dashboard
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
