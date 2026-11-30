@@ -53,11 +53,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: pnpm
-          cache-dependency-path: |
-            apps/api/pnpm-lock.yaml
-            apps/docs/pnpm-lock.yaml
-            apps/mcp/pnpm-lock.yaml
+          # No pnpm cache: this job runs two pnpm majors (12 for the api, 10
+          # for docs/mcp), and setup-node's post-job cache save resolves the
+          # store of whichever pnpm ran last and fails the job when it is absent.
 
       - name: Install API dependencies
         run: node tooling/scripts/install-app-with-packages.mjs apps/api
