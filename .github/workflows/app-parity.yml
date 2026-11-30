@@ -84,6 +84,13 @@ jobs:
             exit 1
           )
 
+      - uses: pnpm/action-setup@v4
+        with:
+          # docs and mcp install on pnpm 10: apps/docs declares pnpm@10.28.2,
+          # and pnpm 10 reads apps/mcp's pnpm-workspace.yaml (onlyBuiltDependencies
+          # esbuild/workerd, core-js-pure ignored). pnpm 12 hard-fails there.
+          version: 10
+
       - name: Install docs dependencies
         run: node tooling/scripts/install-app-with-packages.mjs apps/docs
 
