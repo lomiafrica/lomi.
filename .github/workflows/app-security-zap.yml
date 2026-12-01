@@ -20,7 +20,7 @@ jobs:
           - https://dashboard.lomi.africa
     steps:
       - name: ZAP baseline
-        uses: zaproxy/action-baseline@v0.14.0
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           target: ${{ matrix.target }}
           fail_action: false
@@ -42,7 +42,7 @@ jobs:
           TEST_API_URL: ${{ secrets.TEST_API_URL }}
         run: node --experimental-strip-types scripts/refuse-prod-target.ts --http TEST_API_URL
       - name: ZAP baseline
-        uses: zaproxy/action-baseline@v0.14.0
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           target: ${{ secrets.TEST_API_URL }}
           fail_action: false
