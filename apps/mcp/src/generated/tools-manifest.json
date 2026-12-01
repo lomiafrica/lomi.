@@ -1062,7 +1062,7 @@
     {
       "name": "lomi_disputes",
       "title": "Disputes",
-      "description": "Disputes. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List disputes (GET /disputes). No extra required fields.\n- `get` — Get dispute (GET /disputes/{id}). Required: id.\n- `submit_evidence` — Submit dispute evidence (POST /disputes/{id}/evidence). Required: body, id. Body: customer_name, files, uncategorized_text.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Disputes. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List disputes (GET /disputes). No extra required fields.\n- `get` — Get dispute (GET /disputes/{id}). Required: id.\n- `submit_evidence` — Submit dispute evidence (POST /disputes/{id}/evidence). Required: body, id. Body: attachment, customer_name, files, submit, uncategorized_text.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Litiges"
       ],
@@ -3453,7 +3453,7 @@
     {
       "name": "lomi_radar",
       "title": "Radar settings",
-      "description": "Radar settings. Pass required `action` to choose the REST call.\n\nActions:\n- `get` — Get fraud (Radar) settings (GET /organizations/radar-settings). No extra required fields.\n- `update` — Update fraud (Radar) settings (PATCH /organizations/radar-settings). Required: body. Body: enabled, mode, stripe_radar_passthrough.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Radar settings. Pass required `action` to choose the REST call.\n\nActions:\n- `get` — Get fraud (Radar) settings (GET /organizations/radar-settings). No extra required fields.\n- `update` — Update fraud (Radar) settings (PATCH /organizations/radar-settings). Required: body. Body: enabled, mode, rule_overrides, stripe_radar_passthrough.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Organisations"
       ],
