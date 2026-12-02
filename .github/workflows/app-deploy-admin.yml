@@ -31,6 +31,10 @@ permissions:
 
 jobs:
   deploy:
+    if: |
+      github.event.client_payload.target == 'production' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/app-deploy-cloudflare.yml
     with:
       app: admin
