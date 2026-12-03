@@ -236,7 +236,7 @@ function pnpmMajorVersion(dir) {
   // on pnpm 12 must not hand pnpm-12-only flags to a pnpm 10 app.
   try {
     const pkg = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
-    if (typeof pkg.packageManager === "string") {
+    if (Object.prototype.toString.call(pkg.packageManager) === "[object String]") {
       const declared = /^pnpm@(\d+)/.exec(pkg.packageManager);
       if (declared) return Number(declared[1]);
     }
