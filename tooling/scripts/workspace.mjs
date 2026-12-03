@@ -73,20 +73,20 @@ function listNodePackageDirs(dir, acc = []) {
 }
 
 function runRootPrettier(fix, relDir) {
-  const glob = `${relDir}/${PRETTIER_SOURCE_GLOB}`;
+  const abs = path.join(ROOT, relDir);
+  const args = [
+    "exec",
+    "prettier",
+    fix ? "--write" : "--check",
+    "--ignore-unknown",
+    "--no-error-on-unmatched-pattern",
+  ];
+  if (existsSync(path.join(abs, ".prettierignore"))) {
+    args.push("--ignore-path", ".prettierignore");
+  }
+  args.push(PRETTIER_SOURCE_GLOB);
   console.log(`\n==> ${relDir} (prettier ${fix ? "write" : "check"})`);
-  return run(
-    "pnpm",
-    [
-      "exec",
-      "prettier",
-      fix ? "--write" : "--check",
-      "--ignore-unknown",
-      "--no-error-on-unmatched-pattern",
-      glob,
-    ],
-    ROOT,
-  );
+  return run("pnpm", args, abs);
 }
 
 function run(command, args, cwd) {
