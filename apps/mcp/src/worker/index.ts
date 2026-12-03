@@ -552,113 +552,110 @@ async function handleWorkerFetch(
   env: Env,
   ctx: ExecutionContext,
 ): Promise<Response> {
-    const url = new URL(request.url);
-    // Trailing-slash normalization, mirroring the Express middleware.
-    let path = url.pathname;
-    if (path.length > 1 && path.endsWith("/")) {
-      path = path.replace(/\/+$/, "");
-    }
-    const basePath = mcpHttpBasePath();
+  const url = new URL(request.url);
+  // Trailing-slash normalization, mirroring the Express middleware.
+  let path = url.pathname;
+  if (path.length > 1 && path.endsWith("/")) {
+    path = path.replace(/\/+$/, "");
+  }
+  const basePath = mcpHttpBasePath();
 
-    if (path === basePath || path === `${basePath}/guest`) {
-      return handleMcpTransport(
-        request,
-        env,
-        ctx,
-        path.endsWith("/guest"),
-        basePath,
-      );
-    }
+  if (path === basePath || path === `${basePath}/guest`) {
+    return handleMcpTransport(
+      request,
+      env,
+      ctx,
+      path.endsWith("/guest"),
+      basePath,
+    );
+  }
 
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      if (request.method === "OPTIONS") {
-        return new Response(null, { status: 204, headers: OAUTH_CORS_HEADERS });
-      }
-      return handleNotFound(request);
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: OAUTH_CORS_HEADERS });
     }
+    return handleNotFound(request);
+  }
 
-    if (path === "/") return handleLanding(request);
-    if (path === "/health") {
-      return jsonResponse({
-        ok: true,
-        service: "lomi-mcp",
-        manifestVersion: manifest.manifestVersion,
-        apiVersion: manifest.apiVersion,
-        toolCount: manifest.toolCount,
-      });
+  if (path === "/") return handleLanding(request);
+  if (path === "/health") {
+    return jsonResponse({
+      ok: true,
+      service: "lomi-mcp",
+      manifestVersion: manifest.manifestVersion,
+      apiVersion: manifest.apiVersion,
+      toolCount: manifest.toolCount,
+    });
+  }
+  if (path === "/ready") {
+    const envResult = getMcpReadinessChecks();
+    const manifestOk =
+      Boolean(manifest.manifestVersion) &&
+      Array.isArray(manifest.tools) &&
+      manifest.tools.length > 0;
+    const checks = [
+      ...envResult.checks,
+      {
+        name: "tools_manifest",
+        ok: manifestOk,
+        detail: manifestOk ? undefined : "manifest missing tools or version",
+      },
+    ];
+    const ok = envResult.ok && manifestOk;
+    return jsonResponse(
+      { ready: ok, service: "lomi-mcp", checks },
+      ok ? 200 : 503,
+    );
+  }
+  if (/^\/\.well-known\/oauth-protected-resource(\/.*)?$/.test(path)) {
+    return sendDiscoveryJson(
+      isGuestProtectedResourcePath(path)
+        ? buildGuestProtectedResourceMetadata()
+        : buildProtectedResourceMetadata(),
+    );
+  }
+  if (path === "/.well-known/oauth-authorization-server") {
+    return sendDiscoveryJson(buildAuthorizationServerPointer());
+  }
+  if (path === "/.well-known/mcp" || path === "/.well-known/mcp.json") {
+    return sendDiscoveryJson(buildMcpWellKnown(manifest));
+  }
+  if (path === "/.well-known/mcp/catalog.json") {
+    return sendDiscoveryJson(buildMcpCatalog(manifest));
+  }
+  if (path === "/server-card" || path === "/.well-known/mcp/server-card.json") {
+    return sendDiscoveryJson(buildMcpServerCard(manifest));
+  }
+  if (path === "/icon.png" || path === "/favicon.ico") {
+    return new Response(new Uint8Array(connectorIconPng()), {
+      headers: {
+        "Content-Type": "image/png",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  }
+  if (path === "/icon.svg" || path === "/favicon.svg") {
+    return textResponse(
+      CONNECTOR_ICON_SVG,
+      "image/svg+xml; charset=utf-8",
+      200,
+      {
+        "Cache-Control": "public, max-age=86400",
+      },
+    );
+  }
+  if (path === "/robots.txt") {
+    return textResponse(MCP_ROBOTS_TXT, "text/plain; charset=utf-8");
+  }
+  if (path === "/.well-known/openai-apps-challenge") {
+    const token = getOpenAiAppsChallenge();
+    if (!token) {
+      return textResponse("Not found", "text/plain; charset=utf-8", 404);
     }
-    if (path === "/ready") {
-      const envResult = getMcpReadinessChecks();
-      const manifestOk =
-        Boolean(manifest.manifestVersion) &&
-        Array.isArray(manifest.tools) &&
-        manifest.tools.length > 0;
-      const checks = [
-        ...envResult.checks,
-        {
-          name: "tools_manifest",
-          ok: manifestOk,
-          detail: manifestOk ? undefined : "manifest missing tools or version",
-        },
-      ];
-      const ok = envResult.ok && manifestOk;
-      return jsonResponse(
-        { ready: ok, service: "lomi-mcp", checks },
-        ok ? 200 : 503,
-      );
-    }
-    if (/^\/\.well-known\/oauth-protected-resource(\/.*)?$/.test(path)) {
-      return sendDiscoveryJson(
-        isGuestProtectedResourcePath(path)
-          ? buildGuestProtectedResourceMetadata()
-          : buildProtectedResourceMetadata(),
-      );
-    }
-    if (path === "/.well-known/oauth-authorization-server") {
-      return sendDiscoveryJson(buildAuthorizationServerPointer());
-    }
-    if (path === "/.well-known/mcp" || path === "/.well-known/mcp.json") {
-      return sendDiscoveryJson(buildMcpWellKnown(manifest));
-    }
-    if (path === "/.well-known/mcp/catalog.json") {
-      return sendDiscoveryJson(buildMcpCatalog(manifest));
-    }
-    if (
-      path === "/server-card" ||
-      path === "/.well-known/mcp/server-card.json"
-    ) {
-      return sendDiscoveryJson(buildMcpServerCard(manifest));
-    }
-    if (path === "/icon.png" || path === "/favicon.ico") {
-      return new Response(new Uint8Array(connectorIconPng()), {
-        headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": "public, max-age=86400",
-        },
-      });
-    }
-    if (path === "/icon.svg" || path === "/favicon.svg") {
-      return textResponse(
-        CONNECTOR_ICON_SVG,
-        "image/svg+xml; charset=utf-8",
-        200,
-        {
-          "Cache-Control": "public, max-age=86400",
-        },
-      );
-    }
-    if (path === "/robots.txt") {
-      return textResponse(MCP_ROBOTS_TXT, "text/plain; charset=utf-8");
-    }
-    if (path === "/.well-known/openai-apps-challenge") {
-      const token = getOpenAiAppsChallenge();
-      if (!token) {
-        return textResponse("Not found", "text/plain; charset=utf-8", 404);
-      }
-      return textResponse(token, "text/plain; charset=utf-8", 200, {
-        "Cache-Control": "no-store",
-      });
-    }
+    return textResponse(token, "text/plain; charset=utf-8", 200, {
+      "Cache-Control": "no-store",
+    });
+  }
 
   return handleNotFound(request);
 }
