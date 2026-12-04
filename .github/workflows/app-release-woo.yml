@@ -51,6 +51,7 @@ jobs:
         with:
           name: woo-lomi
           path: apps/plugins/woo/dist/woo-lomi.zip
+          retention-days: 14
 
   release:
     needs: build

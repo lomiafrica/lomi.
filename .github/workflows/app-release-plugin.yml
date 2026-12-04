@@ -47,6 +47,7 @@ jobs:
         with:
           name: ${{ inputs.plugin }}-lomi
           path: dist/${{ inputs.artifact }}
+          retention-days: 14
 
   release:
     needs: package
