@@ -85,3 +85,4 @@ jobs:
         with:
           name: nomad-bench
           path: apps/api/test/synthetics/nomad-bench/last-run.jsonl
+          retention-days: 7

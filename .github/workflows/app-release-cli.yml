@@ -113,6 +113,7 @@ jobs:
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
+          retention-days: 14
 
   release:
     needs: [version, build]

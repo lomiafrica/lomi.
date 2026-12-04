@@ -35,3 +35,4 @@ jobs:
           path: |
             /tmp/eas-build-view.json
             /tmp/archive-url.txt
+          retention-days: 14
