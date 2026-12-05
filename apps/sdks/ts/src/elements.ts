@@ -304,6 +304,28 @@ export function createLomiPaymentElement(
   options?: CreateLomiPaymentElementOptions,
 ): LomiPaymentElement {
   const paymentOptions: LomiPaymentElementCreateOptions = {
+    layout: {
+      type: "accordion",
+      defaultCollapsed: false,
+      radios: true,
+      spacedAccordionItems: false,
+    },
+    paymentMethodOrder: [
+      "card",
+      "revolut_pay",
+      "amazon_pay",
+      "bancontact",
+      "ideal",
+      "wechat_pay",
+      "pix",
+      "upi",
+      "sepa_debit",
+    ],
+    wallets: {
+      applePay: "auto",
+      googlePay: "auto",
+      link: "never",
+    } as LomiPaymentElementCreateOptions["wallets"],
     fields: {
       billingDetails: {
         address: options?.billingAddress ?? "auto",
@@ -399,14 +421,22 @@ export function mountLomiExpressCheckout(
       applePay: "always",
       googlePay: "always",
       link: "never",
+      paypal: "never",
+      revolutPay: "auto",
+      amazonPay: "auto",
+    } as unknown as {
+      applePay: "always";
+      googlePay: "always";
+      link: "never";
+      paypal: "auto";
     },
     buttonTheme: {
       applePay: "black",
       googlePay: "black",
     },
     layout: {
-      maxColumns: 1,
-      overflow: "never",
+      maxColumns: 3,
+      overflow: "auto",
     },
   });
   wallets.mount(target);
