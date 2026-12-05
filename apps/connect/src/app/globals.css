@@ -1,0 +1,157 @@
+@import "tailwindcss";
+@import "@lomi./ui/font.css";
+@source "../**/*.{ts,tsx}";
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
+@plugin 'tailwindcss-animate';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222 12% 12%;
+  --card: 220 14% 96%;
+  --card-foreground: 24 10% 10%;
+  --popover: 60 5% 96%;
+  --popover-foreground: 24 10% 10%;
+  --primary: 24 10% 10%;
+  --primary-foreground: 60 9% 98%;
+  --secondary: 60 5% 91.5%;
+  --secondary-foreground: 24 10% 10%;
+  --muted: 60 5% 91.5%;
+  --muted-foreground: 25 6% 36%;
+  --accent: 60 5% 89.5%;
+  --accent-foreground: 24 10% 10%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 20 6% 82%;
+  --input: 20 6% 82%;
+  --ring: 24 6% 45%;
+  --radius: 0.5rem;
+  --toast-border-radius: 0px;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 24 10% 10%;
+  --sidebar-primary: 24 10% 10%;
+  --sidebar-primary-foreground: 60 9% 98%;
+  --sidebar-accent: 60 5% 89.5%;
+  --sidebar-accent-foreground: 24 10% 10%;
+  --sidebar-border: 20 6% 82%;
+  --sidebar-ring: 24 6% 45%;
+  --selection-background: 177 65% 85%;
+  --selection-foreground: 177 65% 25%;
+  --font-sans: var(--font-geist-sans), var(--lomi-font-sans);
+  --font-serif: Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --skeleton-bg: #f8f9fa;
+  --skeleton-grid: rgba(230, 230, 230, 0.4);
+  --skeleton-overlay: rgba(255, 255, 255, 0.7);
+}
+
+.dark {
+  /* Lifted canvas #121416. Elevated card #1e2024. */
+  --background: 210 10% 7.843137%;
+  --foreground: 210 20% 96%;
+  --card: 220 9.090909% 12.941176%;
+  --card-foreground: 0 0% 85.098%;
+  --popover: 220 9.090909% 12.941176%;
+  --popover-foreground: 0 0% 85.098%;
+  --primary: 0 0% 62.7451%;
+  --primary-foreground: 0 0% 10.1961%;
+  --secondary: 0 0% 18.8235%;
+  --secondary-foreground: 0 0% 85.098%;
+  --muted: 0 0% 16.4706%;
+  --muted-foreground: 0 0% 50.1961%;
+  --accent: 0 0% 25.098%;
+  --accent-foreground: 0 0% 85.098%;
+  --destructive: 0 66.3043% 63.9216%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 20.7843%;
+  --input: 0 0% 18.8235%;
+  --ring: 0 0% 62.7451%;
+  --sidebar: 210 10% 7.843137%;
+  --sidebar-background: 210 10% 7.843137%;
+  --sidebar-foreground: 0 0% 85.098%;
+  --sidebar-primary: 0 0% 62.7451%;
+  --sidebar-primary-foreground: 0 0% 10.1961%;
+  --sidebar-accent: 0 0% 25.098%;
+  --sidebar-accent-foreground: 0 0% 85.098%;
+  --sidebar-border: 0 0% 20.7843%;
+  --sidebar-ring: 0 0% 62.7451%;
+  --selection-background: 177 65% 25%;
+  --selection-foreground: 177 65% 85%;
+  --skeleton-bg: hsl(210 4% 15%);
+  --skeleton-grid: rgba(80, 80, 80, 0.2);
+  --skeleton-overlay: rgba(60, 60, 60, 0.5);
+}
+
+.skeleton[data-force-light] {
+  --skeleton-bg: #f8f9fa;
+  --skeleton-grid: rgba(230, 230, 230, 0.4);
+  --skeleton-overlay: rgba(255, 255, 255, 0.7);
+}
+
+@layer base {
+  ::selection {
+    background-color: hsl(var(--selection-background));
+    color: hsl(var(--selection-foreground));
+  }
+
+  ::-moz-selection {
+    background-color: hsl(var(--selection-background));
+    color: hsl(var(--selection-foreground));
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    height: 100%;
+    width: 100%;
+    scroll-behavior: smooth;
+    overscroll-behavior: none;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    height: 100%;
+    width: 100%;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
