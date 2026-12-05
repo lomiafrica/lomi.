@@ -10,6 +10,8 @@ on:
       - "apps/dashboard/**"
       - "apps/api"
       - "apps/api/**"
+      - "apps/nomad"
+      - "apps/nomad/**"
       - "packages/**"
       - "pnpm-workspace.yaml"
       - "package.json"
