@@ -65,6 +65,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/top-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List balance top-ups
+         * @description List balance top-up requests (bank and card channels) for the request organization.
+         */
+        get: operations["TopUpsController_list"];
+        put?: never;
+        /**
+         * Create a bank top-up
+         * @description Create a bank-transfer top-up and return the wire instructions and reference code. The balance is credited when the wire is confirmed.
+         */
+        post: operations["TopUpsController_createBank"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/top-ups/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a card top-up
+         * @description Create a card top-up and return a client secret and publishable key for embedded card collection (lomi. Elements — never a hosted page). The credited amount is the requested amount; the real card cost is charged on top, never less. The card payment webhook credits the balance on payment success.
+         */
+        post: operations["TopUpsController_createCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/top-ups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a pending top-up */
+        delete: operations["TopUpsController_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations": {
         parameters: {
             query?: never;
@@ -144,7 +205,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Set the support email */
+        /**
+         * Définir l'email de support
+         * @description Enregistre immédiatement l'email de support affiché sur les factures et les reçus. Ne change pas l'email de connexion et n'envoie pas de lien de confirmation.
+         */
         patch: operations["OrganizationsController_update"];
         trace?: never;
     };
@@ -873,7 +937,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get meter usage for a subscription */
+        /**
+         * Get meter usage for a subscription
+         * @description Returns units credited, units consumed, and units still available on a usage subscription.
+         */
         get: operations["SubscriptionsController_getUsage"];
         put?: never;
         post?: never;
@@ -1079,6 +1146,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List events
+         * @description Each row is an event desk: sold, remaining, scanned, and recent buyers.
+         */
+        get: operations["EventsApiController_list"];
+        put?: never;
+        /**
+         * Create an event
+         * @description Publishes a booking and returns the desk. A start time and one seat is an appointment. More seats is a ticket. Requires Booking. Send Idempotency-Key.
+         */
+        post: operations["EventsApiController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/door-pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set the door PIN
+         * @description Sets the PIN that admits tickets on the verify page. It is not the payout PIN and it does not move money. Requires Booking. The door phone saves this PIN in the browser.
+         */
+        post: operations["EventsApiController_doorPin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an event desk
+         * @description Sold, remaining, scanned, and the last buyers for one event.
+         */
+        get: operations["EventsApiController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a ticket type
+         * @description Adds a named ticket or pack. seats is how many QR codes one sale issues. capacity is how many of that type can be sold. Requires Booking.
+         */
+        post: operations["EventsApiController_addType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite a guest
+         * @description Emails tickets with no charge. The guest is saved as a customer. Requires Booking. count is 1 to 20.
+         */
+        post: operations["EventsApiController_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish or unpublish an event
+         * @description Requires Booking. Omit published or send true to publish. Send published false to take the page down.
+         */
+        post: operations["EventsApiController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan a ticket
+         * @description Requires Booking. The first scan admits the code. A second scan is already used.
+         */
+        post: operations["EventsApiController_scan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payment-links": {
         parameters: {
             query?: never;
@@ -1131,6 +1342,70 @@ export interface paths {
         patch: operations["PaymentLinksController_update"];
         trace?: never;
     };
+    "/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get WhatsApp connection
+         * @description Whether this organization has a connected WhatsApp number, and when inbound texts receive a payment link.
+         */
+        get: operations["WhatsAppMerchantController_getStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update WhatsApp replies
+         * @description Choose when a customer message on the connected number gets a lomi. payment link back in the same chat.
+         */
+        patch: operations["WhatsAppMerchantController_updateSettings"];
+        trace?: never;
+    };
+    "/whatsapp/setup-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create WhatsApp setup link
+         * @description Returns a link the merchant opens on their phone to connect WhatsApp. Default is coexistence, so the WhatsApp Business app stays on the phone. Open the url, then call GET /whatsapp until connected is true.
+         */
+        post: operations["WhatsAppMerchantController_createSetupLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/whatsapp/payment-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a WhatsApp payment link
+         * @description Sends a payment link to a customer on the connected WhatsApp number. Uses an approved template, so the customer does not need to have written first. Pass the amount the customer pays (10000 is 10000 in XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR), or checkout_session_id for a checkout you already created. The pay button in an open chat is sent by lomi. when the customer messages the number.
+         */
+        post: operations["WhatsAppMerchantController_sendPaymentMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payouts": {
         parameters: {
             query?: never;
@@ -1143,7 +1418,7 @@ export interface paths {
         put?: never;
         /**
          * Créer un virement
-         * @description Virement vers votre compte enregistré (self) ou vers un tiers sur mobile money / SPI (beneficiary). First call without confirmation_token returns a preview. Second call with that token executes.
+         * @description Virement vers votre compte enregistré (self) ou vers un tiers sur mobile money / SPI (beneficiary). Avec l'en-tête Lomi-Account et la capacité payout.request, un virement self sort du solde du compte membre vers son compte bancaire ou mobile money enregistré. Le premier appel sans confirmation_token renvoie un aperçu ; pour un virement bancaire, le montant demandé est celui qui quitte le solde et la banque reçoit ce montant moins les frais. L'aperçu inclut transfer_amount (ce que la banque reçoit), transfer_cost_amount (change et frais réseau), lomi_fee_amount (part lomi., à 0), leur somme fee_amount et total_deduction. total_deduction est ce débit, jamais le montant plus les frais. Le second appel avec ce jeton exécute le virement.
          */
         post: operations["PayoutsUnifiedController_create"];
         delete?: never;
@@ -1522,7 +1797,7 @@ export interface paths {
         put?: never;
         /**
          * Create direct Wave charge
-         * @description Starts a payer-facing Wave mobile-money charge. Redirect the customer to `wave_launch_url` or `checkout_url` in the response.
+         * @description Starts a payer-facing Wave mobile-money charge. Redirect the customer to `wave_launch_url` or `checkout_url` in the response. Use a checkout session unless your app must lock this rail.
          */
         post: operations["ChargesController_createWaveCharge"];
         delete?: never;
@@ -1542,7 +1817,7 @@ export interface paths {
         put?: never;
         /**
          * Create MTN charge
-         * @description Initiates an MTN RequestToPay. With a test API key the transaction completes in the ledger without calling the MTN sandbox.
+         * @description Initiates an MTN RequestToPay. With a test API key the transaction completes in the ledger without calling the MTN sandbox. Use a checkout session unless your app must lock this rail.
          */
         post: operations["ChargesController_createMtnCharge"];
         delete?: never;
@@ -1562,7 +1837,7 @@ export interface paths {
         put?: never;
         /**
          * Create Switch charge (server-side card authorization)
-         * @description Authorizes a card from server-supplied credentials and routes it across acquiring rails. May return a redirect URL for 3DS authentication or signal `retry_other_rail` to fall back to another rail. Requires a PCI-DSS-compliant integration.
+         * @description Authorizes a card from server-supplied credentials and routes it across acquiring rails. May return a redirect URL for 3DS authentication or signal `retry_other_rail` to fall back to another rail. Requires a PCI-DSS-compliant integration. Use a checkout session unless your app must lock this rail.
          */
         post: operations["ChargesController_createSwitchCharge"];
         delete?: never;
@@ -1582,7 +1857,7 @@ export interface paths {
         put?: never;
         /**
          * Create card charge (client_secret)
-         * @description Creates an uncaptured card PaymentIntent and returns client_secret for lomi. Elements. Card numbers never hit this API.
+         * @description Creates an uncaptured card PaymentIntent and returns client_secret for lomi. Elements. Card numbers never hit this API. Use a checkout session unless your app must lock this rail.
          */
         post: operations["ChargesController_createCardCharge"];
         delete?: never;
@@ -2036,7 +2311,7 @@ export interface paths {
         };
         /**
          * Get meter balance for a customer
-         * @description Returns aggregated consumed units for the meter and customer.
+         * @description Returns units credited, units consumed, and units still available for a customer on a meter. balance is credited_units minus consumed_units.
          */
         get: operations["MetersController_getBalance"];
         put?: never;
@@ -2096,7 +2371,7 @@ export interface paths {
         put?: never;
         /**
          * Create a usage subscription
-         * @description Enrolls a customer on a usage_based product without an upfront charge. Required before billing metered usage.
+         * @description Enrolls a customer on a usage pack. The balance starts at zero until they pay, and events are refused until then.
          */
         post: operations["UsageEventsController_createUsageSubscription"];
         delete?: never;
@@ -2112,7 +2387,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List usage billing periods */
+        /**
+         * List usage billing periods
+         * @description Returns historical billing-period rows for a usage subscription. Pack charges come from checkout and top-ups.
+         */
         get: operations["UsageBillingController_listPeriods"];
         put?: never;
         post?: never;
@@ -2337,6 +2615,154 @@ export interface paths {
         patch: operations["SettingsController_updateStorefront"];
         trace?: never;
     };
+    "/company-formations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List company files
+         * @description Company files for the organization on this API key. Cursor pagination: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. Invalid cursors return code invalid_cursor.
+         */
+        get: operations["listCompanyFormations"];
+        put?: never;
+        /**
+         * Create a company file
+         * @description Starts a company file. Idempotency-Key is required. Replaying the same key and body returns the original file and sets Idempotency-Cache-Hit: true. A different body with the same key returns 409 code idempotency_key_reused. Missing the header returns 400 code idempotency_key_required. Example body: {"country":"BJ","legal_form":"SARL","prefill":{"given_names":"Awa","family_name":"Dossou","email":"awa@example.com","phone":"+22961000000","nationality":"BJ"}}.
+         */
+        post: operations["createCompanyFormation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-formations/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Company formation requirements
+         * @description Documents and the one price for a country and legal form. Benin SARL and SUARL are 22000 F CFA official plus 48000 F CFA service fee, 70000 F CFA together, checkout open. Côte d'Ivoire returns checkout blocked and block_reason variable_official_fee. Togo and Nigeria stay blocked with route_not_open. Query parameters: country (BJ, TG, CI, NG) and legal_form (SARL, SUARL, SARLU, BUSINESS_NAME, LTD).
+         */
+        get: operations["getCompanyFormationRequirements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-formations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a company file
+         * @description One company file. Identity document bytes are not included. Unknown id returns 404 code not_found.
+         */
+        get: operations["getCompanyFormation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update a company file draft
+         * @description Updates draft fields while the file is draft or documents_ready. A later status returns 400 code locked. Unknown fields are rejected.
+         */
+        patch: operations["updateCompanyFormation"];
+        trace?: never;
+    };
+    "/company-formations/{id}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay the company file
+         * @description Creates one hosted checkout for quote.total. Idempotency-Key is required. A second call returns the same checkout_url and does not create another charge. Benin pays 70000 XOF. A blocked country returns 400 code variable_official_fee or checkout_blocked. payout_account_name, when sent, must be the founder, a shareholder, or the person who files, or the response is 400 code payout_name_mismatch. Example body: {"payout_account_name":"Awa Dossou"}. The response checkout.checkout_url is the page to open.
+         */
+        post: operations["createCompanyFormationCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-formations/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a company document
+         * @description Stores a document on the file. Passport, national ID, photo, residence, and criminal record text is encrypted before insert and is not returned. The response document list has encrypted true and no file bytes. Example body: {"kind":"passport","filename":"passport.txt","mime":"text/plain","text":"PASSPORT-BJ-998877"}.
+         */
+        post: operations["uploadCompanyFormationDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-formations/{id}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Company file quote
+         * @description One price in the local currency. Benin example: official_amount 22000, service_amount 48000, total 70000, currency XOF, checkout open. A blocked route returns total null and a block_reason.
+         */
+        get: operations["getCompanyFormationQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-formations/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a company file
+         * @description Prepares the articles and the power of attorney. Idempotency-Key is required, same replay rules as create. signer_name records the signer and a hash, then moves the file to awaiting_payment. It is not a qualified signature. An incomplete file returns 400 code incomplete. Example body: {"signer_name":"Awa Dossou"}.
+         */
+        post: operations["submitCompanyFormation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2542,14 +2968,6 @@ export interface components {
              */
             deleted_at?: string;
         };
-        UpdateOrganizationDto: {
-            email: string;
-        };
-        SupportEmailResponseDto: {
-            id: string;
-            name: string;
-            email: string;
-        };
         CreateOrganizationDto: {
             name: string;
         };
@@ -2595,6 +3013,17 @@ export interface components {
             /** @enum {string} */
             mode?: "monitor" | "review" | "block";
             stripe_radar_passthrough?: boolean;
+            /** @description Per-rule enabled overrides keyed by rule_name (merchant rules only) */
+            rule_overrides?: {
+                [key: string]: boolean;
+            };
+        };
+        UpdateOrganizationDto: {
+            /**
+             * @description Customer-facing support email on invoices and receipts. Writes immediately. Does not change the login email.
+             * @example support@example.com
+             */
+            email: string;
         };
         CreateOrganizationKeyDto: {
             name?: string;
@@ -3213,9 +3642,15 @@ export interface components {
             refund_id: string;
             /** @example transaction-uuid */
             transaction_id: string;
-            /** @example 5000 */
+            /**
+             * @description Amount refunded to the customer, in the transaction currency.
+             * @example 2000
+             */
             amount: number;
-            /** @example 5000 */
+            /**
+             * @description Same figure as amount. The stored transaction total is not this field.
+             * @example 2000
+             */
             refunded_amount: number;
             /** @example 100 */
             fee_amount: number;
@@ -3234,7 +3669,7 @@ export interface components {
              */
             amount: number;
             /**
-             * @description Currency of the transfer (XOF, USD, EUR). Balances settle in XOF.
+             * @description Currency of the transfer (XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, ZAR).
              * @example XOF
              */
             currency_code: string;
@@ -3319,6 +3754,11 @@ export interface components {
              * @enum {string|null}
              */
             billing_interval: "day" | "week" | "month" | "year" | null;
+            /**
+             * @description Units credited when this price is paid. Set on usage products.
+             * @example 1000
+             */
+            included_units: number | null;
             /**
              * @description Pricing model
              * @example standard
@@ -3482,7 +3922,7 @@ export interface components {
             /** @description Product UUID or public id; updates the default active price */
             product_id?: string;
             /**
-             * @description What the customer pays. 10000 is 10000 XOF, 10000 USD, or 10000 EUR. Do not convert to cents.
+             * @description What the customer pays. 10000 is 10000 in XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. USD, EUR, GBP, CAD, GHS, KES, MAD, and ZAR may use two decimal places. Do not convert to cents.
              * @example 7500
              */
             amount: number;
@@ -3513,7 +3953,7 @@ export interface components {
         };
         CreatePriceDto: {
             /**
-             * @description What the customer pays. For a usage product this is the pack price. For pay_what_you_want: suggested price pre-filled at checkout (defaults to minimum_amount if omitted).
+             * @description What the customer pays. 10000 is 10000 in XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. USD, EUR, GBP, CAD, GHS, KES, MAD, and ZAR may use two decimal places, such as 9.99. Do not convert to cents. For a usage product this is the pack price. For pay_what_you_want: suggested price pre-filled at checkout (defaults to minimum_amount if omitted).
              * @example 10000
              */
             amount: number;
@@ -3648,7 +4088,7 @@ export interface components {
              */
             trial_period_days?: number;
             /**
-             * @description Usage aggregation method (usage_based products only)
+             * @description Stored on the meter. Events spend the sum of quantity. Leave this as sum.
              * @example sum
              * @enum {string}
              */
@@ -3666,7 +4106,7 @@ export interface components {
         };
         AddPriceDto: {
             /**
-             * @description What the customer pays. For a usage product this is the pack price. For pay_what_you_want: suggested price pre-filled at checkout (defaults to minimum_amount if omitted).
+             * @description What the customer pays. 10000 is 10000 in XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. USD, EUR, GBP, CAD, GHS, KES, MAD, and ZAR may use two decimal places, such as 9.99. Do not convert to cents. For a usage product this is the pack price. For pay_what_you_want: suggested price pre-filled at checkout (defaults to minimum_amount if omitted).
              * @example 10000
              */
             amount: number;
@@ -4014,6 +4454,75 @@ export interface components {
             /** @description How the client should proceed when the session is still open */
             next_action?: Record<string, never>;
         };
+        CreateEventDto: {
+            /** @example Launch night */
+            title: string;
+            /**
+             * Format: date-time
+             * @description Start time. A start time with capacity 1 is an appointment. More seats is a ticketed event.
+             */
+            starts_at?: string;
+            /** @example Abidjan */
+            venue?: string;
+            /** @example General */
+            ticket_name?: string;
+            /**
+             * @description Price per sale in the smallest currency unit. 0 is free.
+             * @example 5000
+             */
+            price_amount: number;
+            /** @example XOF */
+            currency?: string;
+            /**
+             * @description How many tickets can be sold.
+             * @example 100
+             */
+            capacity: number;
+        };
+        DoorPinDto: {
+            /** @description 4 to 6 digits for the verify page. Not the payout PIN. */
+            pin: string;
+        };
+        AddTicketTypeDto: {
+            /** @example VIP */
+            name: string;
+            /**
+             * @description Price per sale in the smallest currency unit. 0 is free.
+             * @example 15000
+             */
+            price_amount: number;
+            /** @example XOF */
+            currency?: string;
+            /**
+             * @description How many of this type can be sold.
+             * @example 20
+             */
+            capacity: number;
+            /**
+             * @description QR codes issued per sale. Use more than 1 for a pack.
+             * @default 1
+             */
+            seats: number;
+        };
+        InviteGuestDto: {
+            /** @example Jane Doe */
+            name: string;
+            /** @example jane@example.com */
+            email: string;
+            /**
+             * @description Free tickets to email.
+             * @default 1
+             */
+            count: number;
+        };
+        PublishEventDto: {
+            /** @description Omit or send true to publish. Send false to unpublish. */
+            published?: boolean;
+        };
+        ScanEventDto: {
+            /** @description Admission code from the ticket QR. */
+            code: string;
+        };
         PaymentLinkResponseDto: {
             /** @example true */
             allow_coupon_code: boolean;
@@ -4037,6 +4546,8 @@ export interface components {
             expires_at: string;
             /** @example true */
             is_active: boolean;
+            /** @example false */
+            single_use: boolean;
             /** @example string */
             link_id: string;
             /** @example string */
@@ -4071,11 +4582,14 @@ export interface components {
         UpdatePaymentLinkDto: {
             title?: string;
             description?: string;
+            /** @description What the customer pays. 10000 is 10000 in XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. USD, EUR, GBP, and CAD may use two decimal places. Do not convert to cents. */
             amount?: number;
             is_active?: boolean;
             expires_at?: string;
             success_url?: string;
             cancel_url?: string;
+            /** @description When true, the link turns off after the first completed payment. */
+            single_use?: boolean;
             allow_coupon_code?: boolean;
             allow_quantity?: boolean;
             require_billing_address?: boolean;
@@ -4083,6 +4597,41 @@ export interface components {
             require_phone?: boolean;
             require_name?: boolean;
             metadata?: Record<string, never>;
+        };
+        UpdateWhatsAppSettingsDto: {
+            /**
+             * @description When a customer messages the connected number. keyword replies to pay words or a message that is only an amount. any replies to every text. off never replies.
+             * @enum {string}
+             */
+            inbound_payment_link: "off" | "keyword" | "any";
+        };
+        CreateWhatsAppSetupLinkDto: {
+            /**
+             * @description coexistence keeps the WhatsApp Business app on the merchant phone. dedicated is API-only.
+             * @default coexistence
+             * @enum {string}
+             */
+            connection_type: "coexistence" | "dedicated";
+            /** @example fr */
+            language?: string;
+        };
+        SendWhatsAppPaymentMessageDto: {
+            /**
+             * @description Customer WhatsApp number in E.164.
+             * @example +2250700000000
+             */
+            to: string;
+            /** @description What the customer pays when creating a new checkout. 5000 XOF is 5000. 10.00 USD is 10. Do not convert to cents. Omit when checkout_session_id is set. */
+            amount?: number;
+            /** @enum {string} */
+            currency_code?: "XOF" | "USD" | "EUR" | "XAF" | "GHS" | "KES" | "MAD" | "ZAR" | "GBP" | "CAD" | "NGN" | "BWP" | "GMD" | "LSL" | "MGA" | "MWK" | "NAD" | "RWF" | "ZMW";
+            /** @example Invoice */
+            title?: string;
+            /**
+             * Format: uuid
+             * @description Existing checkout session UUID from POST /checkout-sessions. Sends that hosted URL instead of creating one.
+             */
+            checkout_session_id?: string;
         };
         PayoutRecipientDto: {
             /** @example Ada Lovelace */
@@ -4094,15 +4643,19 @@ export interface components {
             /** @enum {string} */
             destination: "self" | "beneficiary";
             /** @enum {string} */
-            rail: "wave" | "spi" | "bank" | "mtn";
+            rail: "wave" | "spi" | "bank" | "mtn" | "stellar";
             /** @example 5000 */
             amount: number;
-            /** @example XOF */
-            currency_code: string;
+            /**
+             * @example XOF
+             * @enum {string}
+             */
+            currency_code: "XOF" | "USD" | "EUR" | "XAF" | "GHS" | "KES" | "MAD" | "ZAR" | "GBP" | "CAD" | "NGN" | "BWP" | "GMD" | "LSL" | "MGA" | "MWK" | "NAD" | "RWF" | "ZMW";
             /** @description Required for self payouts and beneficiary SPI */
             payout_method_id?: string;
             recipient?: components["schemas"]["PayoutRecipientDto"];
-            reason?: string;
+            /** @description Purpose of this payout. Required, trimmed, and at most 140 characters. The confirmation preview shows it, and the execute call must send the same text. */
+            reason: string;
             metadata?: Record<string, never>;
             /** @description Token from the preview response. Omit on the first call to receive a confirmation preview; send it on the second call to execute. */
             confirmation_token?: string;
@@ -4121,9 +4674,17 @@ export interface components {
             status?: string;
             message?: string;
         };
+        DisputeEvidenceAttachmentDto: {
+            filename?: string;
+            content_type?: string;
+            base64?: string;
+        };
         SubmitDisputeEvidenceDto: {
             customer_name?: string;
             uncategorized_text?: string;
+            /** @description When false, stages/appends evidence on the card network without locking final submission. Defaults to true. */
+            submit?: boolean;
+            attachment?: components["schemas"]["DisputeEvidenceAttachmentDto"];
             files?: Record<string, never>;
         };
         CreateSupportRequestDto: {
@@ -4590,7 +5151,7 @@ export interface components {
              */
             hold?: boolean;
             /**
-             * @description Amount to charge in the original currency
+             * @description What the customer pays. 10000 is 10000 in XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. Do not convert to cents.
              * @example 10000
              */
             amount: number;
@@ -4732,14 +5293,14 @@ export interface components {
         };
         CaptureCardChargeDto: {
             /**
-             * @description Amount to take, in the same currency as the hold. Omit to capture the full hold. The rest is released.
+             * @description Amount to take, in the same currency as the hold. 10 USD is 10. Omit to capture the full hold. The rest is released.
              * @example 25000
              */
             amount?: number;
         };
         IncrementCardHoldDto: {
             /**
-             * @description New total to block, in the same currency as the hold. Must be higher than the current block.
+             * @description New total to block, in the same currency as the hold. 10 USD is 10. Must be higher than the current block.
              * @example 150000
              */
             amount: number;
@@ -4905,7 +5466,7 @@ export interface components {
                 [key: string]: unknown;
             };
             /**
-             * @description Aggregation config: sum, count, max, last_during_period, last_ever
+             * @description Stored on the meter. Events spend the sum of quantity.
              * @example {
              *       "type": "sum",
              *       "property": "quantity"
@@ -4934,6 +5495,7 @@ export interface components {
             filter?: {
                 [key: string]: unknown;
             };
+            /** @description Stored on the meter. Events spend the sum of quantity. */
             aggregation?: {
                 [key: string]: unknown;
             };
@@ -5037,6 +5599,323 @@ export interface components {
             /** Format: uuid */
             request_id: string;
         };
+        CheckoutCompanyFormationDto: {
+            /** @description Account name that would receive a fee. It must be the founder, a shareholder, or the person who files. No fee is sent by this request. */
+            payout_account_name?: string;
+        };
+        CompanyFormationCheckoutDto: {
+            /** @example cs_123 */
+            id: string;
+            /** @example 70000 */
+            amount: number;
+            /** @example XOF */
+            currency: string;
+            /**
+             * @example open
+             * @enum {string}
+             */
+            status: "open" | "paid";
+            /**
+             * @description Hosted checkout URL. Open this for the customer.
+             * @example https://checkout.lomi.africa/checkout/cs_123
+             */
+            checkout_url: string | null;
+        };
+        CompanyFormationDocumentDto: {
+            /** @example doc_PASSPORT01 */
+            id: string;
+            /** @example passport */
+            kind: string;
+            /** @example passport.txt */
+            filename: string;
+            /** @example text/plain */
+            mime: string;
+            /** @enum {string} */
+            source: "uploaded" | "generated" | "registry";
+            /**
+             * @description True for passport, national ID, photo, residence, and criminal record. The file bytes are not returned.
+             * @example true
+             */
+            encrypted: boolean;
+            /** @example a1b2c3 */
+            sha256: string;
+            /** @example null */
+            signed_at: string | null;
+        };
+        CompanyFormationEventDto: {
+            /** @example evt_1 */
+            id: string;
+            /** @example signed */
+            from_status: string | null;
+            /** @example awaiting_payment */
+            to_status: string;
+            /**
+             * @example system
+             * @enum {string}
+             */
+            actor: "system" | "staff" | "agent";
+            /** @example null */
+            note: string | null;
+            /** @example 2026-12-05T10:00:00.000Z */
+            at: string;
+        };
+        CompanyFormationListResponseDto: {
+            /**
+             * @description Always list.
+             * @example list
+             */
+            object: string;
+            data: components["schemas"]["CompanyFormationResponseDto"][];
+            /** @example false */
+            has_more: boolean;
+            /**
+             * @description Pass this value as cursor on the next request. Null when has_more is false.
+             * @example null
+             */
+            next_cursor: string | null;
+            /**
+             * @description Page size, maximum 100.
+             * @example 20
+             */
+            limit: number;
+        };
+        CompanyFormationMilestoneDto: {
+            /** @example rccm */
+            key: string;
+            /**
+             * @example pending
+             * @enum {string}
+             */
+            state: "pending" | "issued";
+            /** @example null */
+            note: string | null;
+            /** @example null */
+            documentId: string | null;
+            /** @example null */
+            at: string | null;
+        };
+        CompanyFormationPersonDto: {
+            id: string;
+            /**
+             * @example founder
+             * @enum {string}
+             */
+            role: "founder" | "shareholder" | "manager";
+            /** @example Awa */
+            given_names: string;
+            /** @example Dossou */
+            family_name: string;
+            /** @example BJ */
+            nationality: string;
+            /** @example awa@example.com */
+            email: string;
+            /** @example +22961000000 */
+            phone: string;
+            /** @example 1991-04-04 */
+            date_of_birth: string;
+            /** @example Carre 12 */
+            address_line: string;
+            /** @example Cotonou */
+            city: string;
+            /** @example BJ */
+            residence_country: string;
+            /**
+             * @example passport
+             * @enum {string|null}
+             */
+            id_doc_type: "passport" | "national_id" | null;
+            /** @example 8877 */
+            id_doc_last4: string | null;
+            /** @example 60 */
+            shares: number | null;
+            /** @example 600000 */
+            contribution_amount: number | null;
+        };
+        CompanyFormationQuoteDto: {
+            /**
+             * @description Registry fee for this route, in currency.
+             * @example 22000
+             */
+            official_amount: number | null;
+            /**
+             * @description Service fee for this route, in the same currency.
+             * @example 48000
+             */
+            service_amount: number | null;
+            /**
+             * @description What the customer pays in one checkout. Null when checkout is blocked.
+             * @example 70000
+             */
+            total: number | null;
+            /** @example XOF */
+            currency: string;
+            /**
+             * @example open
+             * @enum {string}
+             */
+            checkout: "open" | "blocked";
+            /**
+             * @description variable_official_fee when the official fee still depends on rent. route_not_open when payment is not offered for that country.
+             * @example null
+             */
+            block_reason: string | null;
+        };
+        CompanyFormationRequirementsDto: {
+            /**
+             * @description Always company_formation_requirements.
+             * @example company_formation_requirements
+             */
+            object: string;
+            /** @example BJ */
+            country: string;
+            /** @example SARL */
+            legal_form: string;
+            /** @example APIEx */
+            registry_name: string;
+            /**
+             * @example [
+             *       "passport",
+             *       "photo",
+             *       "statuts",
+             *       "poa",
+             *       "lease",
+             *       "honour_declaration"
+             *     ]
+             */
+            required_documents: string[];
+            /** @example 2 */
+            min_shareholders: number;
+            /** @example null */
+            max_shareholders: number | null;
+            /** @example 3 */
+            names_required: number;
+            quote: components["schemas"]["CompanyFormationQuoteDto"];
+        };
+        CompanyFormationResponseDto: {
+            /**
+             * @description Always company_formation.
+             * @example company_formation
+             */
+            object: string;
+            /**
+             * @description Public reference. Use this id on later calls.
+             * @example frm_BENINFILE
+             */
+            id: string;
+            /** @example BJ */
+            country: string;
+            /** @example SARL */
+            legal_form: string;
+            /**
+             * @example draft
+             * @enum {string}
+             */
+            status: "draft" | "documents_ready" | "awaiting_signature" | "signed" | "awaiting_payment" | "paid" | "ready_for_filing" | "in_progress" | "needs_founder" | "completed" | "rejected";
+            /** @example country */
+            draft_step: string;
+            /**
+             * @example [
+             *       "Atelier Dossou",
+             *       "Atelier Dossou Services",
+             *       "Dossou et Fils"
+             *     ]
+             */
+            names: string[];
+            /** @example Conseil aux petites entreprises */
+            activity: string;
+            /** @example Carre 12 */
+            seat_line: string;
+            /** @example Cotonou */
+            seat_city: string;
+            /** @example lease */
+            seat_proof: string | null;
+            /** @example 1000000 */
+            capital_amount: number | null;
+            /** @example 10000 */
+            nominal_value: number | null;
+            /** @example 99 */
+            duration_years: number;
+            people: components["schemas"]["CompanyFormationPersonDto"][];
+            /** @description Metadata only. Identity file bytes are never returned. */
+            documents: components["schemas"]["CompanyFormationDocumentDto"][];
+            milestones: components["schemas"]["CompanyFormationMilestoneDto"][];
+            events: components["schemas"]["CompanyFormationEventDto"][];
+            quote: components["schemas"]["CompanyFormationQuoteDto"] | null;
+            /** @example false */
+            fees_paid: boolean;
+            checkout: components["schemas"]["CompanyFormationCheckoutDto"] | null;
+            /** @example Nadia Agossa */
+            attorney_name: string | null;
+            /** @example false */
+            honour_declared: boolean;
+            /** @example 2026-12-05T10:00:00.000Z */
+            created_at: string;
+            /** @example 2026-12-05T10:00:00.000Z */
+            updated_at: string;
+        };
+        CreateCompanyFormationDto: {
+            /** @example BJ */
+            country: string;
+            /** @example SARL */
+            legal_form: string;
+            prefill?: components["schemas"]["PublicPrefillDto"] | null;
+        };
+        PublicPersonDto: {
+            id?: string;
+            /** @enum {string} */
+            role: "founder" | "shareholder" | "manager";
+            given_names: string;
+            family_name: string;
+            nationality: string;
+            email?: string;
+            phone?: string;
+            date_of_birth?: string;
+            address_line?: string;
+            city?: string;
+            residence_country?: string;
+            /** @enum {string|null} */
+            id_doc_type?: "passport" | "national_id" | null;
+            id_doc_last4?: string | null;
+            shares?: number | null;
+            contribution_amount?: number | null;
+        };
+        PublicPrefillDto: {
+            given_names?: string;
+            family_name?: string;
+            email?: string;
+            phone?: string;
+            /** @example BJ */
+            nationality?: string;
+        };
+        SubmitCompanyFormationDto: {
+            signer_name?: string;
+        };
+        UpdateCompanyFormationDto: {
+            /** @enum {string} */
+            draft_step?: "country" | "company" | "people" | "uploads";
+            names?: string[];
+            activity?: string;
+            seat_line?: string;
+            seat_city?: string;
+            /** @enum {string|null} */
+            seat_proof?: "lease" | "domiciliation" | null;
+            capital_amount?: number | null;
+            nominal_value?: number | null;
+            people?: components["schemas"]["PublicPersonDto"][];
+            attorney_name?: string | null;
+            honour_declared?: boolean;
+            country?: string;
+            legal_form?: string;
+        };
+        UploadCompanyDocumentDto: {
+            /** @example passport */
+            kind: string;
+            /** @example passport.txt */
+            filename: string;
+            /** @example text/plain */
+            mime: string;
+            text: string;
+        };
     };
     responses: never;
     parameters: {
@@ -5052,7 +5931,7 @@ export interface operations {
     AccountsController_getBalance: {
         parameters: {
             query?: {
-                /** @description Filtrer par code devise (XOF, USD, EUR) */
+                /** @description Filtrer par code devise (XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, ZAR) */
                 currency?: "XOF" | "USD" | "EUR" | "XAF" | "GHS" | "KES" | "MAD" | "ZAR" | "GBP" | "CAD" | "NGN" | "BWP" | "GMD" | "LSL" | "MGA" | "MWK" | "NAD" | "RWF" | "ZMW";
             };
             header?: {
@@ -5080,7 +5959,7 @@ export interface operations {
     AccountsController_getBalanceBreakdown: {
         parameters: {
             query?: {
-                /** @description Devise cible pour la conversion (XOF, USD, EUR) */
+                /** @description Devise cible pour la conversion (XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, ZAR) */
                 target_currency?: "XOF" | "USD" | "EUR" | "XAF" | "GHS" | "KES" | "MAD" | "ZAR" | "GBP" | "CAD" | "NGN" | "BWP" | "GMD" | "LSL" | "MGA" | "MWK" | "NAD" | "RWF" | "ZMW";
             };
             header?: {
@@ -5128,6 +6007,93 @@ export interface operations {
                         available_balance?: number;
                     };
                 };
+            };
+        };
+    };
+    TopUpsController_list: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Top-up rows, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TopUpsController_createBank: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Top-up created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TopUpsController_createCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Card top-up created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TopUpsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Top-up cancelled. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5283,9 +6249,7 @@ export interface operations {
                 /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
                 "Lomi-Version"?: string;
             };
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -5294,30 +6258,28 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Support email saved */
+            /** @description Email de support enregistré */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["SupportEmailResponseDto"];
-                };
+                content?: never;
             };
-            /** @description Invalid email */
+            /** @description Email invalide */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Organization is not available to this merchant */
+            /** @description Accès refusé pour cette organisation */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Organization not found */
+            /** @description Organisation introuvable */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7577,6 +8539,192 @@ export interface operations {
             };
         };
     };
+    EventsApiController_list: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsApiController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required unique key for this write. Replays return the original response. */
+                "Idempotency-Key": string;
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEventDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsApiController_doorPin: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoorPinDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsApiController_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsApiController_addType: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddTicketTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsApiController_invite: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteGuestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsApiController_publish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishEventDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsApiController_scan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanEventDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PaymentLinksController_findAll: {
         parameters: {
             query?: {
@@ -7799,6 +8947,100 @@ export interface operations {
             };
         };
     };
+    WhatsAppMerchantController_getStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WhatsAppMerchantController_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWhatsAppSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WhatsAppMerchantController_createSetupLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWhatsAppSetupLinkDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WhatsAppMerchantController_sendPaymentMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional unique key. Replays return the original response. */
+                "Idempotency-Key"?: string;
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendWhatsAppPaymentMessageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PayoutsUnifiedController_findAll: {
         parameters: {
             query?: {
@@ -7809,6 +9051,8 @@ export interface operations {
                 status?: string;
             };
             header?: {
+                /** @description Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. */
+                "Lomi-Account"?: string;
                 /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
                 "Lomi-Version"?: string;
             };
@@ -7832,6 +9076,8 @@ export interface operations {
             header: {
                 /** @description Required unique key for this write. Replays return the original response. */
                 "Idempotency-Key": string;
+                /** @description Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. */
+                "Lomi-Account"?: string;
                 /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
                 "Lomi-Version"?: string;
             };
@@ -7866,6 +9112,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. */
+                "Lomi-Account"?: string;
                 /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
                 "Lomi-Version"?: string;
             };
@@ -9881,6 +11129,456 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listCompanyFormations: {
+        parameters: {
+            query?: {
+                /** @description Page size from 1 to 100. Defaults to 20. */
+                limit?: unknown;
+                /** @description Opaque cursor from the previous list response next_cursor. */
+                cursor?: unknown;
+            };
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationListResponseDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createCompanyFormation: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required unique key for this write. Replays return the original response. */
+                "Idempotency-Key": string;
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCompanyFormationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationResponseDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCompanyFormationRequirements: {
+        parameters: {
+            query: {
+                /** @description Legal form for that country, such as SARL or SUARL. */
+                legal_form: unknown;
+                /** @description ISO country code. BJ, TG, CI, or NG. */
+                country: unknown;
+            };
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationRequirementsDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCompanyFormation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path: {
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationResponseDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Company file not found. code is not_found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCompanyFormation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path: {
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCompanyFormationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationResponseDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createCompanyFormationCheckout: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required unique key for this write. Replays return the original response. */
+                "Idempotency-Key": string;
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path: {
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutCompanyFormationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationResponseDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    uploadCompanyFormationDocument: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path: {
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadCompanyDocumentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationResponseDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCompanyFormationQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path: {
+                /** @description Company file reference (frm_…) or id. */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationQuoteDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Company file not found. code is not_found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitCompanyFormation: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required unique key for this write. Replays return the original response. */
+                "Idempotency-Key": string;
+                /** @description Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. */
+                "Lomi-Version"?: string;
+            };
+            path: {
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitCompanyFormationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyFormationResponseDto"];
+                };
+            };
+            /** @description Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid API key. Body is { error: { code, message }, request_id }. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

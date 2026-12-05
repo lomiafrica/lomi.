@@ -11,6 +11,7 @@ export { AccountsService } from './services/AccountsService.js';
 export { ApiKeysService } from './services/ApiKeysService.js';
 export { ChargesService } from './services/ChargesService.js';
 export { CheckoutSessionsService } from './services/CheckoutSessionsService.js';
+export { CompanyFormationsService } from './services/CompanyFormationsService.js';
 export { CouponsService } from './services/CouponsService.js';
 export { CustomersService } from './services/CustomersService.js';
 export { DisputesService } from './services/DisputesService.js';
