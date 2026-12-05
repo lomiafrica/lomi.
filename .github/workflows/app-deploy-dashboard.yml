@@ -45,7 +45,7 @@ jobs:
       working-directory-mode: umbrella
       deploy-kind: static
       pnpm-version: "10"
-      extra-submodules: apps/api
+      extra-submodules: apps/api apps/nomad
       workflow-ref: ${{ inputs.ref }}
     secrets:
       REPO_CHECKOUT_PAT: ${{ secrets.REPO_CHECKOUT_PAT }}
