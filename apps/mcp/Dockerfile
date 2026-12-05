@@ -32,7 +32,7 @@ ENV LOMI_PACKAGES_SSH_KEY= \
     REPO_CHECKOUT_PAT=
 
 RUN corepack enable \
-    && corepack prepare pnpm@9.15.9 --activate
+    && corepack prepare pnpm@10.28.2 --activate
 
 WORKDIR /app/packages/shared
 RUN pnpm install \
