@@ -14,38 +14,39 @@ type Client struct {
 	BaseURL    string
 	HTTPClient *http.Client
 	// LomiAccount (lomi. Network): default Lomi-Account header, see WithAccount / ForAccount.
-	LomiAccount string
-	Account *AccountService
-	Accounts *AccountsService
-	ApiKeys *ApiKeysService
-	Charges *ChargesService
-	CheckoutSessions *CheckoutSessionsService
-	Coupons *CouponsService
-	Customers *CustomersService
-	Disputes *DisputesService
-	Exports *ExportsService
-	Finance *FinanceService
-	Invoices *InvoicesService
-	Logs *LogsService
-	Merchants *MerchantsService
-	Meters *MetersService
-	Organizations *OrganizationsService
-	PaymentLinks *PaymentLinksService
-	PaymentRequests *PaymentRequestsService
-	PayoutMethods *PayoutMethodsService
-	Payouts *PayoutsService
-	Products *ProductsService
-	Providers *ProvidersService
-	Refunds *RefundsService
-	RiskAssessments *RiskAssessmentsService
-	Settings *SettingsService
-	Settlements *SettlementsService
-	Subscriptions *SubscriptionsService
-	SupportRequests *SupportRequestsService
-	Team *TeamService
-	Transactions *TransactionsService
-	Usage *UsageService
-	Webhooks *WebhooksService
+	LomiAccount       string
+	Account           *AccountService
+	Accounts          *AccountsService
+	ApiKeys           *ApiKeysService
+	Charges           *ChargesService
+	CheckoutSessions  *CheckoutSessionsService
+	CompanyFormations *CompanyFormationsService
+	Coupons           *CouponsService
+	Customers         *CustomersService
+	Disputes          *DisputesService
+	Exports           *ExportsService
+	Finance           *FinanceService
+	Invoices          *InvoicesService
+	Logs              *LogsService
+	Merchants         *MerchantsService
+	Meters            *MetersService
+	Organizations     *OrganizationsService
+	PaymentLinks      *PaymentLinksService
+	PaymentRequests   *PaymentRequestsService
+	PayoutMethods     *PayoutMethodsService
+	Payouts           *PayoutsService
+	Products          *ProductsService
+	Providers         *ProvidersService
+	Refunds           *RefundsService
+	RiskAssessments   *RiskAssessmentsService
+	Settings          *SettingsService
+	Settlements       *SettlementsService
+	Subscriptions     *SubscriptionsService
+	SupportRequests   *SupportRequestsService
+	Team              *TeamService
+	Transactions      *TransactionsService
+	Usage             *UsageService
+	Webhooks          *WebhooksService
 	// lomi. Network (hand-written, see network.go)
 	Transfers *TransfersService
 	Balance   *BalanceService
@@ -66,6 +67,7 @@ func NewClient(apiKey string, opts ...ClientOption) *Client {
 	c.ApiKeys = &ApiKeysService{client: c}
 	c.Charges = &ChargesService{client: c}
 	c.CheckoutSessions = &CheckoutSessionsService{client: c}
+	c.CompanyFormations = &CompanyFormationsService{client: c}
 	c.Coupons = &CouponsService{client: c}
 	c.Customers = &CustomersService{client: c}
 	c.Disputes = &DisputesService{client: c}

@@ -11,6 +11,7 @@ import {
   ApiKeysService,
   ChargesService,
   CheckoutSessionsService,
+  CompanyFormationsService,
   CouponsService,
   CustomersService,
   DisputesService,
@@ -49,6 +50,7 @@ export class LomiSDK {
   public readonly apiKeys: ApiKeysService;
   public readonly charges: ChargesService;
   public readonly checkoutSessions: CheckoutSessionsService;
+  public readonly companyFormations: CompanyFormationsService;
   public readonly coupons: CouponsService;
   public readonly customers: CustomersService;
   public readonly disputes: DisputesService;
@@ -88,6 +90,7 @@ export class LomiSDK {
     this.apiKeys = new ApiKeysService(this.client);
     this.charges = new ChargesService(this.client);
     this.checkoutSessions = new CheckoutSessionsService(this.client);
+    this.companyFormations = new CompanyFormationsService(this.client);
     this.coupons = new CouponsService(this.client);
     this.customers = new CustomersService(this.client);
     this.disputes = new DisputesService(this.client);

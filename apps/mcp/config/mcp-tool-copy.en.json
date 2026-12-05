@@ -618,5 +618,42 @@
   "POST /events/{id}/invites": {
     "title": "Invite a guest",
     "description": "Emails tickets with no charge. The guest is saved as a customer. Requires Ticketing. count is 1 to 20."
+  },
+  "GET /company-formations/requirements": {
+    "title": "Get company formation requirements",
+    "description": "Return the documents, shareholder rules, and quote for a country and legal form. Query country and legal_form are required. Benin SARL and SUARL quote 70000 XOF. The response is the API JSON. This tool never decrypts identity documents."
+  },
+  "POST /company-formations": {
+    "title": "Create a company file",
+    "description": "Open a company file for the merchant API key. Body: country, legal_form, and optional prefill. Send idempotency_key. Returns the company file. Identity document text is not included."
+  },
+  "PATCH /company-formations/{id}": {
+    "title": "Update a company file",
+    "description": "Update a draft company file: names, people, capital, seat, and the honour declaration. id is the frm_ reference. Returns the company file. Does not return or decrypt identity documents."
+  },
+  "POST /company-formations/{id}/documents": {
+    "title": "Upload a company document",
+    "description": "Send a document for the company file. Body: kind, filename, mime, and text. The API encrypts identity document text. The response is file metadata only. This tool never decrypts identity documents."
+  },
+  "GET /company-formations/{id}/quote": {
+    "title": "Get the company file quote",
+    "description": "Return official_amount, service_amount, total, currency, and whether checkout is open. Benin SARL and SUARL total 70000 XOF (22000 official and 48000 service fee). Does not decrypt documents."
+  },
+  "POST /company-formations/{id}/submit": {
+    "title": "Submit a company file",
+    "description": "Submit a signed company file. Send idempotency_key. Optional body signer_name. Returns the company file. Does not decrypt identity documents."
+  },
+  "POST /company-formations/{id}/checkout": {
+    "title": "Create company formation checkout",
+    "description": "Open a lomi. checkout for the company file fee. Send idempotency_key. Returns the company file, including checkout.checkout_url when payment is open. Does not decrypt identity documents."
+  },
+  "GET /company-formations/{id}": {
+    "title": "Get a company file",
+    "description": "Return one company file by its frm_ id, including status, people, document metadata, milestones, and the quote. Document bodies are not included and are not decrypted."
+  },
+  "GET /company-formations": {
+    "title": "List company files",
+    "description": "List company files for this API key. Cursor page: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. An invalid cursor returns invalid_cursor. Document bodies are not included."
   }
+
 }

@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "apiVersion": "1.2.0",
   "apiTitle": "API lomi.",
-  "toolCount": 35,
+  "toolCount": 36,
   "tools": [
     {
       "name": "lomi_api_keys",
@@ -555,6 +555,268 @@
           "requiredInput": [
             "body"
           ]
+        }
+      }
+    },
+    {
+      "name": "lomi_company_formations",
+      "title": "Create a company",
+      "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, names, nominal_value, people, seat_city, seat_line, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "tags": [
+        "Company formation"
+      ],
+      "write": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "get_requirements",
+              "create_company_formation",
+              "update_company_formation",
+              "upload_document",
+              "get_quote",
+              "submit",
+              "create_checkout",
+              "get_company_formation",
+              "list_company_formations"
+            ],
+            "description": "Which REST operation to run. One of: get_requirements, create_company_formation, update_company_formation, upload_document, get_quote, submit, create_checkout, get_company_formation, list_company_formations."
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "JSON request body. Required for write actions that send a body; shape depends on action."
+          },
+          "country": {
+            "example": "BJ",
+            "description": "ISO country code. BJ, TG, CI, or NG."
+          },
+          "cursor": {
+            "description": "Opaque cursor from the previous list response next_cursor."
+          },
+          "header_Idempotency-Key": {
+            "type": "string",
+            "description": "Required unique key for this write. Replays return the original response."
+          },
+          "header_Lomi-Version": {
+            "type": "string",
+            "example": "1.2.0",
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned."
+          },
+          "id": {
+            "example": "frm_BENINFILE",
+            "description": "Id"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional Idempotency-Key header (recommended on writes for safe retries)."
+          },
+          "legal_form": {
+            "example": "SARL",
+            "description": "Legal form for that country, such as SARL or SUARL."
+          },
+          "limit": {
+            "example": 20,
+            "description": "Page size from 1 to 100. Defaults to 20."
+          }
+        }
+      },
+      "readOnly": false,
+      "destructive": false,
+      "alwaysLoad": false,
+      "searchHint": "checkout company create_checkout create_company_formation documents formation formations get get_company_formation get_quote get_requirements list_company_formations patch post quote requirements submit update_company_formation upload_document",
+      "actions": {
+        "get_requirements": {
+          "operationKey": "GET /company-formations/requirements",
+          "method": "get",
+          "pathTemplate": "/company-formations/requirements",
+          "pathParamNames": [],
+          "queryParamNames": [
+            "legal_form",
+            "country"
+          ],
+          "operationId": "getCompanyFormationRequirements",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get company formation requirements",
+          "description": "Return the documents, shareholder rules, and quote for a country and legal form. Query country and legal_form are required. Benin SARL and SUARL quote 70000 XOF. The response is the API JSON. This tool never decrypts identity documents.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "country",
+            "legal_form"
+          ]
+        },
+        "create_company_formation": {
+          "operationKey": "POST /company-formations",
+          "method": "post",
+          "pathTemplate": "/company-formations",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "createCompanyFormation",
+          "write": true,
+          "wantsBody": true,
+          "title": "Create a company file",
+          "description": "Open a company file for the merchant API key. Body: country, legal_form, and optional prefill. Send idempotency_key. Returns the company file. Identity document text is not included.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "body",
+            "header_Idempotency-Key"
+          ]
+        },
+        "update_company_formation": {
+          "operationKey": "PATCH /company-formations/{id}",
+          "method": "patch",
+          "pathTemplate": "/company-formations/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "updateCompanyFormation",
+          "write": true,
+          "wantsBody": true,
+          "title": "Update a company file",
+          "description": "Update a draft company file: names, people, capital, seat, and the honour declaration. id is the frm_ reference. Returns the company file. Does not return or decrypt identity documents.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "body",
+            "id"
+          ]
+        },
+        "upload_document": {
+          "operationKey": "POST /company-formations/{id}/documents",
+          "method": "post",
+          "pathTemplate": "/company-formations/{id}/documents",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "uploadCompanyFormationDocument",
+          "write": true,
+          "wantsBody": true,
+          "title": "Upload a company document",
+          "description": "Send a document for the company file. Body: kind, filename, mime, and text. The API encrypts identity document text. The response is file metadata only. This tool never decrypts identity documents.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "body",
+            "id"
+          ]
+        },
+        "get_quote": {
+          "operationKey": "GET /company-formations/{id}/quote",
+          "method": "get",
+          "pathTemplate": "/company-formations/{id}/quote",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "getCompanyFormationQuote",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get the company file quote",
+          "description": "Return official_amount, service_amount, total, currency, and whether checkout is open. Benin SARL and SUARL total 70000 XOF (22000 official and 48000 service fee). Does not decrypt documents.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "submit": {
+          "operationKey": "POST /company-formations/{id}/submit",
+          "method": "post",
+          "pathTemplate": "/company-formations/{id}/submit",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "submitCompanyFormation",
+          "write": true,
+          "wantsBody": true,
+          "title": "Submit a company file",
+          "description": "Submit a signed company file. Send idempotency_key. Optional body signer_name. Returns the company file. Does not decrypt identity documents.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "body",
+            "header_Idempotency-Key",
+            "id"
+          ]
+        },
+        "create_checkout": {
+          "operationKey": "POST /company-formations/{id}/checkout",
+          "method": "post",
+          "pathTemplate": "/company-formations/{id}/checkout",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "createCompanyFormationCheckout",
+          "write": true,
+          "wantsBody": true,
+          "title": "Create company formation checkout",
+          "description": "Open a lomi. checkout for the company file fee. Send idempotency_key. Returns the company file, including checkout.checkout_url when payment is open. Does not decrypt identity documents.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "body",
+            "header_Idempotency-Key",
+            "id"
+          ]
+        },
+        "get_company_formation": {
+          "operationKey": "GET /company-formations/{id}",
+          "method": "get",
+          "pathTemplate": "/company-formations/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "getCompanyFormation",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get a company file",
+          "description": "Return one company file by its frm_ id, including status, people, document metadata, milestones, and the quote. Document bodies are not included and are not decrypted.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "list_company_formations": {
+          "operationKey": "GET /company-formations",
+          "method": "get",
+          "pathTemplate": "/company-formations",
+          "pathParamNames": [],
+          "queryParamNames": [
+            "limit",
+            "cursor"
+          ],
+          "operationId": "listCompanyFormations",
+          "write": false,
+          "wantsBody": false,
+          "title": "List company files",
+          "description": "List company files for this API key. Cursor page: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. An invalid cursor returns invalid_cursor. Document bodies are not included.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": []
         }
       }
     },

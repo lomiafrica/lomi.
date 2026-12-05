@@ -27,7 +27,7 @@ export const REST_API_SIDEBAR_GROUPS = [
   },
   {
     separator: '---Manage commerce---',
-    folders: ['customers', 'products', 'subscriptions', 'coupons'],
+    folders: ['customers', 'products', 'subscriptions', 'coupons', 'company-formations'],
   },
   {
     separator: '---Move money---',
@@ -105,6 +105,7 @@ const PUBLIC_REST_API_OPERATIONS = [
   'checkout-sessions',
   'customers',
   'coupons',
+  'company-formations',
   'events',
   'payment-links',
   'whatsapp',

@@ -393,6 +393,21 @@
         "create_card": "POST /top-ups/card",
         "cancel": "DELETE /top-ups/{id}"
       }
+    },
+    {
+      "name": "lomi_company_formations",
+      "title": "Create a company",
+      "actions": {
+        "get_requirements": "GET /company-formations/requirements",
+        "create_company_formation": "POST /company-formations",
+        "update_company_formation": "PATCH /company-formations/{id}",
+        "upload_document": "POST /company-formations/{id}/documents",
+        "get_quote": "GET /company-formations/{id}/quote",
+        "submit": "POST /company-formations/{id}/submit",
+        "create_checkout": "POST /company-formations/{id}/checkout",
+        "get_company_formation": "GET /company-formations/{id}",
+        "list_company_formations": "GET /company-formations"
+      }
     }
   ],
   "provisioningGroups": [
