@@ -1,5 +1,6 @@
 "use client";
 
+import { isBoolean } from "@lomi./shared";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,7 +25,7 @@ function isActive(href: string, pathname: string) {
 }
 
 function itemActive(item: ConnectNavItem, pathname: string) {
-  if (typeof item.active === "boolean") return item.active;
+  if (isBoolean(item.active)) return item.active;
   return isActive(item.href, pathname);
 }
 

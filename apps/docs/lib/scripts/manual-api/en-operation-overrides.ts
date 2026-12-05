@@ -1254,4 +1254,79 @@ export const EN_OPERATION_COPY = {
     caveats: 'Returns 403 when Ticketing is off.',
     related: '[Add a ticket type](/api/events/EventsApiController_addType)',
   },
+  listCompanyFormations: {
+    summary: 'List company files',
+    body: 'Lists company-formation files for the organization on this API key. The list is cursor-paginated.',
+    whenToUse:
+      'Use to show the merchant’s company files or to resume one that is already open.',
+    caveats:
+      'limit is 1 to 100 and defaults to 20. Pass next_cursor as cursor. An invalid cursor returns invalid_cursor.',
+    related:
+      '[Create a company file](/api/company-formations/createCompanyFormation) · [Get requirements](/api/company-formations/getCompanyFormationRequirements)',
+  },
+  createCompanyFormation: {
+    summary: 'Create a company file',
+    body: 'Opens a company-formation file. Send Idempotency-Key to make a retry of the same create safe.',
+    whenToUse:
+      'Use when a merchant starts forming a company and you need a file id for the later steps.',
+    related:
+      '[Update a company file](/api/company-formations/updateCompanyFormation) · [List company files](/api/company-formations/listCompanyFormations)',
+  },
+  getCompanyFormationRequirements: {
+    summary: 'Company formation requirements',
+    body: 'Returns what the current company file still needs before it can be submitted.',
+    whenToUse:
+      'Use to render the next missing fields or documents instead of guessing the checklist.',
+    related:
+      '[Get a company file](/api/company-formations/getCompanyFormation) · [Upload a document](/api/company-formations/uploadCompanyFormationDocument)',
+  },
+  getCompanyFormation: {
+    summary: 'Get a company file',
+    body: 'Returns one company-formation file, including its status and the documents already on it.',
+    whenToUse: 'Use to refresh a file after a write, or to open it again later.',
+    related:
+      '[List company files](/api/company-formations/listCompanyFormations) · [Get a quote](/api/company-formations/getCompanyFormationQuote)',
+  },
+  updateCompanyFormation: {
+    summary: 'Update a company file',
+    body: 'Updates the draft. While the file status is needs_founder, this call is also the founder’s reply and returns the file to the team.',
+    whenToUse:
+      'Use to save draft fields, or to send the founder’s written reply when the team has asked for one.',
+    caveats:
+      'A founder reply is accepted only while status is needs_founder. There is no separate reply route.',
+    related:
+      '[Upload a document](/api/company-formations/uploadCompanyFormationDocument) · [Submit a company file](/api/company-formations/submitCompanyFormation)',
+  },
+  uploadCompanyFormationDocument: {
+    summary: 'Upload a company document',
+    body: 'Adds a document to the file. The stored response is document metadata. The file bytes are not returned. While status is needs_founder, an upload is also a founder reply and does not replace a written note.',
+    whenToUse:
+      'Use for identity and company documents, and for an extra file the founder sends after the team asks for one.',
+    caveats:
+      'Identity document text is stored encrypted. This route does not return the decrypted file.',
+    related:
+      '[Update a company file](/api/company-formations/updateCompanyFormation)',
+  },
+  getCompanyFormationQuote: {
+    summary: 'Quote a company file',
+    body: 'Returns the price for submitting this company file.',
+    whenToUse: 'Use before checkout so the merchant sees the fee before paying.',
+    related:
+      '[Create company checkout](/api/company-formations/createCompanyFormationCheckout) · [Submit a company file](/api/company-formations/submitCompanyFormation)',
+  },
+  submitCompanyFormation: {
+    summary: 'Submit a company file',
+    body: 'Submits a company file that is ready. Send Idempotency-Key so a retry does not submit it twice.',
+    whenToUse:
+      'Use after the required fields and documents are in place and the merchant has confirmed.',
+    related:
+      '[Get requirements](/api/company-formations/getCompanyFormationRequirements) · [Get a quote](/api/company-formations/getCompanyFormationQuote)',
+  },
+  createCompanyFormationCheckout: {
+    summary: 'Create company checkout',
+    body: 'Opens checkout for the company-file fee. Send Idempotency-Key so a retry returns the same checkout.',
+    whenToUse: 'Use when the merchant is ready to pay the formation fee.',
+    related:
+      '[Get a quote](/api/company-formations/getCompanyFormationQuote) · [Get a company file](/api/company-formations/getCompanyFormation)',
+  },
 };

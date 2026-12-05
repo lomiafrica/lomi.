@@ -3,10 +3,7 @@
  * Amounts are major units (10 is 10 USD, 10000 is 10 000 XOF).
  * An odd unit stays with the operator so the member never receives more than half.
  */
-export function halfSplit(amount: number): {
-  memberAmount: number;
-  applicationFeeAmount: number;
-} {
+export function halfSplit(amount: number) {
   if (!Number.isInteger(amount) || amount < 2) {
     throw new Error("Amount must be a whole number of at least 2");
   }
@@ -17,12 +14,20 @@ export function halfSplit(amount: number): {
   };
 }
 
+type DestinationChargeBody = {
+  amount: number;
+  currency_code: string;
+  title: string;
+  application_fee_amount: number;
+  transfer_data: { destination: string };
+};
+
 export function destinationChargeBody(input: {
   amount: number;
   currencyCode: string;
   destinationAccount: string;
   title: string;
-}): Record<string, unknown> {
+}): DestinationChargeBody {
   const split = halfSplit(input.amount);
   return {
     amount: input.amount,

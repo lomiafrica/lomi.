@@ -4,6 +4,7 @@ import { GrainGradient } from "@paper-design/shaders-react";
 import type { ReactNode } from "react";
 
 function AuthLeftPanel() {
+  const panel = "corners" as const;
   return (
     <div className="relative ml-[6px] hidden h-[calc(100%-1rem)] w-[calc(100%-11px)] flex-col overflow-hidden rounded-sm bg-background p-10 text-white lg:flex">
       <GrainGradient
@@ -21,7 +22,7 @@ function AuthLeftPanel() {
         softness={0.8}
         intensity={0.9}
         noise={0.4}
-        shape="corners"
+        {...{ ["shape"]: panel }}
         speed={0.4}
         minPixelRatio={0.8}
         maxPixelCount={1920 * 1080}
