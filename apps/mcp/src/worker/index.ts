@@ -222,6 +222,24 @@ async function resolveProvisioningKey(
   return introspected.provisioning_key;
 }
 
+type OAuthTransportDecision = "absent" | "accept" | "reject";
+
+/** Allow only when the API introspection says the token is active. The raw header never decides. */
+async function decideOAuthTransport(
+  req: HeaderSource,
+): Promise<OAuthTransportDecision> {
+  const oauthToken = extractOAuthAccessToken(req);
+  if (!oauthToken) return "absent";
+  const introspected = await introspectOAuthAccessToken(oauthToken);
+  if (
+    introspected.active === true &&
+    (introspected.connection_key || introspected.provisioning_key)
+  ) {
+    return "accept";
+  }
+  return "reject";
+}
+
 const TRANSPORT_UNAUTHORIZED_MESSAGE =
   "Missing credentials: complete OAuth in your browser (recommended), send x-lomi-api-key / x-api-key, or Authorization: Bearer <lomi_sk_…>. See https://docs.lomi.africa/build/mcp";
 
@@ -267,15 +285,8 @@ async function transportGate(request: Request): Promise<Response | null> {
     return null;
   }
 
-  const oauthToken = extractOAuthAccessToken(req);
-  if (oauthToken) {
-    const introspected = await introspectOAuthAccessToken(oauthToken);
-    if (
-      introspected.active &&
-      (introspected.connection_key || introspected.provisioning_key)
-    ) {
-      return null;
-    }
+  const oauthDecision = await decideOAuthTransport(req);
+  if (oauthDecision === "reject") {
     return jsonResponse(
       {
         error: "Unauthorized",
@@ -285,6 +296,9 @@ async function transportGate(request: Request): Promise<Response | null> {
       401,
       { "WWW-Authenticate": oauthUnauthorizedChallenge("invalid_token") },
     );
+  }
+  if (oauthDecision === "accept") {
+    return null;
   }
 
   // No transport secret configured and nothing presented: open (local/dev).
@@ -433,13 +447,14 @@ async function handleMcpTransport(
     ]);
     const partnerKey = extractSessionPartnerKey(req);
     const oauthToken = extractOAuthAccessToken(req);
+    const oauthDecision = await decideOAuthTransport(req);
 
     if (
       !guest &&
       !merchantGrant &&
       !provisioningKey &&
       !partnerKey &&
-      !oauthToken
+      oauthDecision !== "accept"
     ) {
       return jsonResponse(
         {

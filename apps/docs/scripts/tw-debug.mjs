@@ -2,15 +2,13 @@
 // Usage: node scripts/tw-debug.mjs [extra-css-path]
 import postcss from 'postcss';
 import tailwindcssPostcss from '@tailwindcss/postcss';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const input = process.argv[2] || 'app/globals.css';
 const css = readFileSync(input, 'utf8');
 const result = await postcss([tailwindcssPostcss()]).process(css, {
   from: input,
-  to: '/tmp/tw-debug-out.css',
 });
-writeFileSync('/tmp/tw-debug-out.css', result.css);
 const out = result.css;
 const count = (re) => (out.match(re) || []).length;
 console.log('bytes:', out.length);

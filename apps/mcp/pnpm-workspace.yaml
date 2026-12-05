@@ -4,6 +4,15 @@ onlyBuiltDependencies:
 ignoredBuiltDependencies:
   - core-js-pure
 overrides:
+  'cross-spawn': "7.1.1"
+  'dompurify': "3.5.1"
+  'terser': "5.51.4"
+  'websocket-driver': "0.8.3"
+  'minimatch@<11.0.10': "11.0.10"
+  'glob@>=14 <14.0.6': "14.0.6"
+  'ws@>=8 <8.23.1': "8.23.1"
+  'ws@>=7 <7.5.14': "7.5.14"
+  'ws@>=6 <6.2.7': "6.2.7"
   "@modelcontextprotocol/sdk": "^1.32.0"
   esbuild: "^0.28.1"
   hono: "^4.13.16"
@@ -12,7 +21,7 @@ overrides:
   "@hono/node-server": "^2.1.6"
   "brace-expansion@^5": "^5.0.12"
   "@isaacs/brace-expansion": "^5.0.1"
-  tar: "^7.5.21"
+  tar: "8.1.3"
   postcss: "^8.5.23"
   js-yaml: "^4.3.2"
   ip-address: "^10.7.4"
@@ -24,5 +33,5 @@ overrides:
   body-parser: "^2.4.0"
   "@vitest/mocker": "4.1.12"
   qs: "^6.16.1"
-  "glob@>=9.0.0 <14.0.2": "14.0.3"
-  minimatch: "11.0.4"
+  "glob@>=9.0.0 <14.0.6": "14.0.6"
+  minimatch: "11.0.10"
