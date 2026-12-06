@@ -13,6 +13,10 @@ on:
     - cron: "17 4 * * 1"
   workflow_dispatch:
 
+concurrency:
+  group: app-watch-merchant-risk-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 

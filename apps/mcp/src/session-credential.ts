@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 /**
  * Fingerprint high-entropy API keys and OAuth tokens for session binding.
@@ -8,6 +8,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 export function hashSessionMaterial(value: string): string {
   // codeql[js/insufficient-password-hash]
   return createHash("sha256").update(value).digest("hex");
+}
+
+/** Generate a 256-bit cryptographically random MCP session ID / capability token. */
+export function generateMcpSessionId(): string {
+  return randomBytes(32).toString("base64url");
 }
 
 export function fingerprintsEqual(a: string, b: string): boolean {
@@ -27,13 +32,15 @@ export function sessionFingerprintMatches(
 
 /**
  * Bind an MCP HTTP session to the transport credential that created it.
- * Guest `/mcp/guest` sessions bind to client IP so later calls can omit the
- * provisioning key (clients keep using mcp-session-id only). Authenticated
- * `/mcp` sessions bind to the OAuth token or API key, which the transport
- * gate requires on every request.
+ *
+ * Guest `/mcp/guest` sessions bind to the 256-bit `Mcp-Session-Id` bearer
+ * token (NOT the client IP, which rotates behind Railway/CDN proxies and NAT).
+ * Authenticated `/mcp` sessions bind to the OAuth token or API key, which the
+ * transport gate requires on every request.
  */
 export function fingerprintSessionCredential(input: {
   guest: boolean;
+  sessionId?: string | null;
   clientIp: string;
   merchantKey: string | null;
   provisioningKey: string | null;
@@ -41,7 +48,10 @@ export function fingerprintSessionCredential(input: {
   oauthToken: string | null;
 }): string {
   if (input.guest) {
-    return hashSessionMaterial(`guest:${input.clientIp}`);
+    if (input.sessionId) {
+      return hashSessionMaterial(`guest-session:${input.sessionId}`);
+    }
+    return hashSessionMaterial("guest-session:bootstrap");
   }
   const material =
     input.oauthToken ||

@@ -18,6 +18,10 @@ on:
         default: "15"
         type: string
 
+concurrency:
+  group: app-ci-nomad-bench-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

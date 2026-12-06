@@ -17,6 +17,10 @@ on:
       - ".github/workflows/app-ci-bubble.yml"
   workflow_dispatch:
 
+concurrency:
+  group: app-ci-bubble-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest

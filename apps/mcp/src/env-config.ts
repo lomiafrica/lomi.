@@ -279,9 +279,13 @@ export function mcpRateLimitRpm(): number {
   );
 }
 
+const MIN_PROD_BEARER_TOKEN_LENGTH = 32;
+
 /**
- * Hosted MCP transport bearer(s). Comma-separated for zero-downtime rotation.
- * Empty / unset = no transport gate.
+ * Optional/legacy hosted MCP transport bearer(s). Comma-separated for
+ * zero-downtime rotation. Empty / unset disables the shared transport secret
+ * (recommended: per-merchant API keys and OAuth tokens gate `/mcp` directly).
+ * In production, any configured shared bearer must be at least 32 characters.
  */
 export function getMcpHttpBearerTokens(): string[] {
   const raw = process.env.LOMI_MCP_BEARER_TOKEN?.trim();
@@ -300,6 +304,15 @@ export function getMcpHttpBearerTokens(): string[] {
     throw new Error(
       `[env] LOMI_MCP_BEARER_TOKEN contains duplicate token(s). Remove duplicates.`,
     );
+  }
+  if (process.env.NODE_ENV === "production") {
+    for (const token of tokens) {
+      if (token.length < MIN_PROD_BEARER_TOKEN_LENGTH) {
+        throw new Error(
+          `[env] LOMI_MCP_BEARER_TOKEN entries must be at least ${MIN_PROD_BEARER_TOKEN_LENGTH} characters in production (or unset LOMI_MCP_BEARER_TOKEN to rely on OAuth / API keys).`,
+        );
+      }
+    }
   }
   return tokens;
 }
@@ -366,14 +379,9 @@ export function getMcpReadinessChecks(): McpReadinessResult {
     void getOptionalMerchantApiKey();
   });
   run("production_transport_bearer", () => {
-    if (
-      process.env.NODE_ENV === "production" &&
-      getMcpHttpBearerTokens().length === 0
-    ) {
-      throw new Error(
-        "NODE_ENV=production requires LOMI_MCP_BEARER_TOKEN for hosted MCP transport auth.",
-      );
-    }
+    // Shared bearer is optional/legacy in production (OAuth + API keys gate /mcp).
+    // When set, validate minimum entropy via getMcpHttpBearerTokens().
+    void getMcpHttpBearerTokens();
   });
 
   const introspectionKey = process.env.INTERNAL_API_KEY?.trim() || "";
@@ -416,9 +424,27 @@ export function mcpMaxResultCharsFromEnv(): number {
   );
 }
 
-/** When true, trust CF-Connecting-IP / X-Forwarded-For for MCP rate limiting (set behind Railway/CDN). */
+/**
+ * When true, trust CF-Connecting-IP / rightmost trusted X-Forwarded-For hop for
+ * MCP rate limiting. Automatically defaults to true on Railway unless
+ * explicitly disabled with LOMI_MCP_TRUST_PROXY=false.
+ */
 export function mcpTrustProxy(): boolean {
   const v = process.env.LOMI_MCP_TRUST_PROXY?.trim().toLowerCase();
+  if (v === "0" || v === "false" || v === "no") return false;
+  if (v === "1" || v === "true" || v === "yes") return true;
+  return Boolean(
+    process.env.RAILWAY_PROJECT_ID || process.env.RAILWAY_ENVIRONMENT_ID,
+  );
+}
+
+/**
+ * Only trust `CF-Connecting-IP` when explicitly opted in (i.e. traffic strictly
+ * routed through Cloudflare orange-cloud). On direct Railway deployments
+ * (`mcp.lomi.africa` -> `*.up.railway.app`), callers can spoof it.
+ */
+export function mcpTrustCfConnectingIp(): boolean {
+  const v = process.env.LOMI_MCP_TRUST_CF_CONNECTING_IP?.trim().toLowerCase();
   return v === "1" || v === "true" || v === "yes";
 }
 

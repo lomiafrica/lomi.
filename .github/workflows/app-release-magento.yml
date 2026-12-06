@@ -6,6 +6,10 @@ on:
       - "magento-v*"
   workflow_dispatch:
 
+concurrency:
+  group: app-release-magento-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

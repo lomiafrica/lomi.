@@ -36,6 +36,7 @@ import {
   mcpMaxSessionsPerKey,
   mcpRateLimitRpm,
   mcpSessionTtlMs,
+  mcpTrustCfConnectingIp,
   mcpTrustProxy,
   mcpTrustedProxyHops,
 } from "./env-config.js";
@@ -51,6 +52,7 @@ import {
 } from "./session-registry.js";
 import {
   fingerprintSessionCredential,
+  generateMcpSessionId,
   sessionFingerprintMatches,
 } from "./session-credential.js";
 import { mcpLog, mcpRequestAls } from "./mcp-request-context.js";
@@ -257,13 +259,15 @@ function normalizeClientIp(raw: string): string | null {
   return trimmed;
 }
 
-/** Prefer CF-Connecting-IP; else rightmost trusted XFF hop; else socket peer. */
+/** Prefer CF-Connecting-IP only when explicitly behind Cloudflare; else rightmost trusted XFF hop; else socket peer. */
 function clientIp(req: Request): string {
   if (mcpTrustProxy()) {
-    const cf = req.headers["cf-connecting-ip"];
-    if (isString(cf)) {
-      const normalized = normalizeClientIp(cf);
-      if (normalized) return normalized;
+    if (mcpTrustCfConnectingIp()) {
+      const cf = req.headers["cf-connecting-ip"];
+      if (isString(cf)) {
+        const normalized = normalizeClientIp(cf);
+        if (normalized) return normalized;
+      }
     }
     const forwarded = req.headers["x-forwarded-for"];
     if (isString(forwarded) && forwarded.length > 0) {
@@ -339,7 +343,7 @@ function createLomiMcpExpressApp(
   });
 
   if (mcpTrustProxy()) {
-    app.set("trust proxy", 1);
+    app.set("trust proxy", mcpTrustedProxyHops());
   }
 
   const { host, allowedHosts } = hostOpts;
@@ -359,12 +363,14 @@ function createLomiMcpExpressApp(
 }
 
 function ensureProductionBearer(): void {
-  if (
-    process.env.NODE_ENV === "production" &&
-    getMcpHttpBearerTokens().length === 0
-  ) {
+  // Validate LOMI_MCP_BEARER_TOKEN if configured (fails fast on weak/malformed
+  // tokens in production). Unset is allowed: /mcp still requires OAuth or a
+  // lomi. API/provisioning/partner key in production.
+  try {
+    void getMcpHttpBearerTokens();
+  } catch (error) {
     console.error(
-      "[lomi-mcp] FATAL: LOMI_MCP_BEARER_TOKEN is required when NODE_ENV=production",
+      `[lomi-mcp] FATAL: ${error instanceof Error ? error.message : String(error)}`,
     );
     process.exit(1);
   }
@@ -455,8 +461,10 @@ async function bearerAuthMiddleware(
     return;
   }
 
-  // No transport secret configured and no credential presented: open (local/dev).
-  if (tokens.length === 0) {
+  // No transport secret configured and no credential presented: open ONLY in
+  // non-production local/dev. In production, /mcp always fails closed without a
+  // valid OAuth token or lomi. API/provisioning/partner key.
+  if (tokens.length === 0 && process.env.NODE_ENV !== "production") {
     next();
     return;
   }
@@ -524,9 +532,11 @@ function sessionFingerprintFor(
   merchantKey: string | null,
   provisioningKey: string | null,
   partnerKey: string | null,
+  sessionId?: string | null,
 ): string {
   return fingerprintSessionCredential({
     guest,
+    sessionId,
     clientIp: clientIp(req),
     merchantKey,
     provisioningKey,
@@ -796,6 +806,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
             resolvedMerchantKey,
             resolvedProvisioningKey,
             resolvedPartnerKey,
+            sessionId,
           );
 
           if (sessionId && !registry.has(sessionId)) {
@@ -892,7 +903,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
           }
 
           const accept = registry.canAcceptSessionFor(
-            presentedFingerprint,
+            guest ? null : presentedFingerprint,
             clientIp(req),
           );
           if (!accept.ok) {
@@ -931,9 +942,17 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
           };
 
           const transport = new StreamableHTTPServerTransport({
-            sessionIdGenerator: () => randomUUID(),
+            sessionIdGenerator: () => generateMcpSessionId(),
             onsessioninitialized: (sid) => {
               sessionState.sessionId = sid;
+              const boundFingerprint = sessionFingerprintFor(
+                req,
+                guest,
+                sessionState.merchantApiKey,
+                sessionState.provisioningApiKey,
+                sessionState.partnerApiKey,
+                sid,
+              );
               registry.attachSession(
                 sid,
                 transport,
@@ -941,7 +960,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
                 sessionState.provisioningApiKey,
                 sessionState.merchantAccessLevel,
                 sessionState.partnerApiKey,
-                presentedFingerprint,
+                boundFingerprint,
                 clientIp(req),
                 sessionState.merchantAllowedTools,
               );
@@ -1062,6 +1081,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
           merchantGrant?.connectionKey ?? headerMerchantKey,
           headerProvisioningKey,
           headerPartnerKey,
+          sessionId,
         );
         const bound = registry.get(sessionId)!;
         if (
@@ -1134,6 +1154,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
           merchantGrant?.connectionKey ?? headerMerchantKey,
           headerProvisioningKey,
           headerPartnerKey,
+          sessionId,
         );
         const bound = registry.get(sessionId)!;
         if (

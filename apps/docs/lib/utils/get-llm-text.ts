@@ -19,15 +19,17 @@ const processor = remark()
   .use(remarkAutoTypeTable)
   .use(remarkNpm);
 
-type NodeErrno = {
-  code?: string;
-};
-
-function isEnoent(error: Error | NodeErrno): boolean {
+function isMissingFile(error: unknown): boolean {
   if (error instanceof Error) {
-    return 'code' in error && isString(error.code) && error.code === 'ENOENT';
+    if ('code' in error && isString(error.code) && error.code === 'ENOENT') {
+      return true;
+    }
+    return error.message.includes('no such file or directory');
   }
-  return error.code === 'ENOENT';
+  if (isJsonObject(error)) {
+    return readString(error, 'code') === 'ENOENT';
+  }
+  return false;
 }
 
 function resolvePageFile(page: Page): string {
@@ -44,13 +46,7 @@ async function readPageMdx(filePath: string): Promise<string> {
   try {
     return await fs.readFile(filePath, 'utf8');
   } catch (error) {
-    if (error instanceof Error) {
-      if (!isEnoent(error)) throw error;
-    } else if (isJsonObject(error)) {
-      if (readString(error, 'code') !== 'ENOENT') throw error;
-    } else {
-      throw error;
-    }
+    if (!isMissingFile(error)) throw error;
     const englishFallback = filePath.replace(/\.fr\.mdx$/i, '.mdx');
     if (englishFallback !== filePath) {
       return await fs.readFile(englishFallback, 'utf8');
@@ -60,20 +56,25 @@ async function readPageMdx(filePath: string): Promise<string> {
 }
 
 export async function getLLMText(page: Page) {
-  const filePath = resolvePageFile(page);
-  const processed = await processor.process({
-    path: filePath,
-    value: await readPageMdx(filePath),
-  });
+  try {
+    const filePath = resolvePageFile(page);
+    const processed = await processor.process({
+      path: filePath,
+      value: await readPageMdx(filePath),
+    });
 
-  const origin = getDocsSiteOrigin();
+    const origin = getDocsSiteOrigin();
 
-  return `# ${page.data.title}
+    return `# ${page.data.title}
 Source: ${origin}${page.url}
 
 ${page.data.description ?? ''}
 
 ${processed.value}`;
+  } catch (error) {
+    if (!isMissingFile(error)) throw error;
+    return getLLMTextFallback(page);
+  }
 }
 
 /** Title and description only, when the MDX file is missing from the runtime bundle. */

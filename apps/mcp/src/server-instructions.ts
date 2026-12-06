@@ -30,7 +30,7 @@ export function buildServerInstructions(
       ? "- OAuth access tokens (lomi_oat_*) are accepted as Authorization: Bearer after browser consent."
       : "",
     mode === "http"
-      ? "- Your API key alone unlocks the hosted endpoint; a shared transport secret (Authorization Bearer LOMI_MCP_BEARER_TOKEN) is optional/legacy."
+      ? "- Your API key or OAuth token unlocks the hosted endpoint directly."
       : "",
     mode === "http"
       ? "- No credentials: connect https://mcp.lomi.africa/mcp/guest and call lomi_register_agent for a sandbox provisioning key."

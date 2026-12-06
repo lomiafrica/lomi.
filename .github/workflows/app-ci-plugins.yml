@@ -13,6 +13,10 @@ on:
       - ".github/workflows/app-ci-plugins.yml"
   workflow_dispatch:
 
+concurrency:
+  group: app-ci-plugins-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest

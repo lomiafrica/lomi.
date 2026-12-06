@@ -5,10 +5,10 @@ on:
     types: [lomi-deploy-website]
   push:
     branches: [main]
+    # Submodule commits already deploy via repository_dispatch from lomiafrica/website.
+    # Push triggers here only when shared packages or deploy plumbing change on umbrella.
     paths:
-      - "apps/website"
-      - "apps/website/**"
-      - "packages/**"
+      - "packages"
       - "pnpm-workspace.yaml"
       - "package.json"
       - "tooling/scripts/install-app-with-packages.mjs"

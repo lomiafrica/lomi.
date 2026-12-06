@@ -21,6 +21,10 @@ on:
       - ".github/workflows/app-check-duplication.yml"
   workflow_dispatch:
 
+concurrency:
+  group: app-check-duplication-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

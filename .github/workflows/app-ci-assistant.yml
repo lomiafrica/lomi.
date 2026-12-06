@@ -28,6 +28,10 @@ on:
       - "apps/mcp/src/generated/tools-manifest.json"
       - ".github/workflows/app-ci-assistant.yml"
 
+concurrency:
+  group: app-ci-assistant-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   assistant-agent:
     runs-on: ubuntu-latest

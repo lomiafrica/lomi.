@@ -12,6 +12,10 @@ on:
       - "cli-v*"
   workflow_dispatch:
 
+concurrency:
+  group: app-release-cli-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   id-token: write

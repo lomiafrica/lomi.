@@ -256,7 +256,7 @@ L’onboarding OAuth self-service utilise le même flux **Connect with lomi.** L
 
 ### API Partenaire (intégrateurs plateforme)
 
-Les plateformes autorisées reçoivent une clé de gestion **`lomi_partner_*`** (admin lomi). Elles émettent des clés **`lomi_prov_*`** par utilisateur via MCP **`lomi_partners`** (`action=mint_key`, `list_keys`, `revoke_key`, `usage`) ou `/partners/provisioning-keys` avec l’en-tête `x-lomi-partner-key`. Suivi dans **admin.lomi.africa → Provisioning**.
+Les plateformes autorisées reçoivent une clé de gestion **`lomi_partner_*`** (sur demande). Elles émettent des clés **`lomi_prov_*`** par utilisateur via MCP **`lomi_partners`** (`action=mint_key`, `list_keys`, `revoke_key`, `usage`) ou `/partners/provisioning-keys` avec l’en-tête `x-lomi-partner-key`.
 
 | Endpoint | Rôle |
 | --- | --- |

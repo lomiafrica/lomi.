@@ -17,6 +17,10 @@ on:
       - ".github/workflows/app-ci-agent-plugin.yml"
   workflow_dispatch:
 
+concurrency:
+  group: app-ci-agent-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

@@ -6,6 +6,10 @@ on:
       - 'woo-v*'
   workflow_dispatch:
 
+concurrency:
+  group: app-release-woo-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

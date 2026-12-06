@@ -17,6 +17,10 @@ on:
       - ".github/workflows/app-check-script-layout.yml"
   workflow_dispatch:
 
+concurrency:
+  group: app-check-script-layout-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

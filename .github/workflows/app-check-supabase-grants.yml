@@ -11,6 +11,7 @@ on:
       - "apps/dashboard"
       - "apps/dashboard/**"
       - ".github/scripts/check-authenticated-grants.mjs"
+      - ".github/scripts/check-rls-enabled.mjs"
       - ".github/scripts/apt-with-retry.sh"
       - ".github/actions/setup-ipv6-warp/**"
       - ".github/workflows/app-check-supabase-grants.yml"
@@ -19,9 +20,14 @@ on:
       - "apps/dashboard"
       - "apps/dashboard/**"
       - ".github/scripts/check-authenticated-grants.mjs"
+      - ".github/scripts/check-rls-enabled.mjs"
       - ".github/scripts/apt-with-retry.sh"
       - ".github/actions/setup-ipv6-warp/**"
       - ".github/workflows/app-check-supabase-grants.yml"
+
+concurrency:
+  group: app-check-supabase-grants-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   grants-check:
@@ -122,6 +128,9 @@ jobs:
           set -e
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
+
+      - name: Check Row Level Security enabled on all public tables
+        run: node .github/scripts/check-rls-enabled.mjs
 
       - name: Notify Slack on grant drift
         if: failure() && steps.grants.outputs.exit_code == '1'

@@ -6,6 +6,10 @@ on:
       - "prestashop-v*"
   workflow_dispatch:
 
+concurrency:
+  group: app-release-prestashop-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

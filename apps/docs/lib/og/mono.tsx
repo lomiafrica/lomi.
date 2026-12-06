@@ -2,21 +2,52 @@
 
 import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
-import fs from 'node:fs/promises';
 import type { ImageResponseOptions } from 'next/server';
+import { getDocsSiteOrigin } from '@/lib/utils/metadata';
+import { loadPublicAsset } from '@/lib/og/load-public-asset';
 
 export interface GenerateProps {
   title: ReactNode;
   description?: ReactNode;
 }
 
-const font = await fs.readFile('./lib/og/Inter-Regular.ttf');
-const fontBold = await fs.readFile('./lib/og/Inter-SemiBold.ttf');
+type OgFonts = {
+  regular: ArrayBuffer;
+  bold: ArrayBuffer;
+};
+
+let fontsPromise: Promise<OgFonts> | null = null;
+
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
+function loadOgFonts(): Promise<OgFonts> {
+  if (!fontsPromise) {
+    const origin = getDocsSiteOrigin();
+    fontsPromise = Promise.all([
+      loadPublicAsset('/fonts/Inter-Regular.ttf', origin),
+      loadPublicAsset('/fonts/Inter-SemiBold.ttf', origin),
+    ])
+      .then(([regular, bold]) => ({
+        regular: toArrayBuffer(regular),
+        bold: toArrayBuffer(bold),
+      }))
+      .catch((error: unknown) => {
+        fontsPromise = null;
+        throw error;
+      });
+  }
+  return fontsPromise;
+}
 
 export async function generateOGImage(
   options: GenerateProps & Partial<ImageResponseOptions>,
 ): Promise<ImageResponse> {
   const { title, description, ...rest } = options;
+  const { regular, bold } = await loadOgFonts();
 
   return new ImageResponse(
     generate({
@@ -29,12 +60,12 @@ export async function generateOGImage(
       fonts: [
         {
           name: 'Inter',
-          data: font,
+          data: regular,
           weight: 400,
         },
         {
           name: 'Inter',
-          data: fontBold,
+          data: bold,
           weight: 600,
         },
       ],

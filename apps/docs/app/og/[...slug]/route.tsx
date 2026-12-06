@@ -1,7 +1,6 @@
 /* @proprietary license */
 
 import { source } from '@/lib/utils/source';
-import { notFound } from 'next/navigation';
 import { generateOGImage } from '@/lib/og/mono';
 import type { Language } from '@/lib/i18n/config';
 
@@ -15,7 +14,12 @@ export async function GET(
   const [localeSegment, ...localizedSlug] = slug;
   const locale: Language = localeSegment === 'fr' ? 'fr' : 'en';
   const page = source.getPage(localizedSlug.slice(0, -1), locale);
-  if (!page) notFound();
+  if (!page) {
+    return new Response('Not found', {
+      status: 404,
+      headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' },
+    });
+  }
 
   return generateOGImage({
     title: page.data.title,

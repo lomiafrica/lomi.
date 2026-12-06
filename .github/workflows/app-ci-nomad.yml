@@ -3,6 +3,10 @@ name: lomi · ci · nomad
 on:
   workflow_dispatch:
 
+concurrency:
+  group: app-ci-nomad-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

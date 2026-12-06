@@ -5,10 +5,10 @@ on:
     types: [lomi-deploy-customers]
   push:
     branches: [main]
+    # Submodule commits already deploy via repository_dispatch from lomiafrica/customers.
+    # Push triggers here only when shared packages or deploy plumbing change on umbrella.
     paths:
-      - "apps/customers"
-      - "apps/customers/**"
-      - "packages/**"
+      - "packages"
       - "pnpm-workspace.yaml"
       - "package.json"
       - "tooling/scripts/install-app-with-packages.mjs"

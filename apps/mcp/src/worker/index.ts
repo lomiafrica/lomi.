@@ -301,8 +301,8 @@ async function transportGate(request: Request): Promise<Response | null> {
     return null;
   }
 
-  // No transport secret configured and nothing presented: open (local/dev).
-  if (tokens.length === 0) {
+  // No transport secret configured and nothing presented: open ONLY in non-prod.
+  if (tokens.length === 0 && process.env.NODE_ENV !== "production") {
     return null;
   }
 
@@ -376,10 +376,11 @@ export class LomiMcpAgent extends McpAgent<Env, unknown, SessionProps> {
   /** Bind every request to the credential fingerprint that opened the session. */
   override async fetch(request: Request): Promise<Response> {
     const bound = this.props?.fingerprint;
-    if (bound) {
+    if (bound && !this.props?.guest) {
       const req = headerSource(request.headers);
       const presented = fingerprintSessionCredential({
-        guest: this.props!.guest,
+        guest: false,
+        sessionId: request.headers.get("mcp-session-id"),
         clientIp: clientIp(request),
         merchantKey:
           extractSessionMerchantApiKey(req) ?? this.props!.merchantKey,

@@ -73,6 +73,28 @@ describe("env-config validation", () => {
     expect(() => cfg.getMcpHttpBearerTokens()).toThrow(/empty entry/);
   });
 
+  it("rejects short LOMI_MCP_BEARER_TOKEN in production and allows omitting it", async () => {
+    process.env.NODE_ENV = "production";
+    process.env.LOMI_MCP_BEARER_TOKEN = "short-weak-token";
+    let cfg = await loadEnvConfig();
+    expect(() => cfg.getMcpHttpBearerTokens()).toThrow(/at least 32/);
+
+    delete process.env.LOMI_MCP_BEARER_TOKEN;
+    cfg = await loadEnvConfig();
+    expect(cfg.getMcpHttpBearerTokens()).toEqual([]);
+  });
+
+  it("enables trust proxy automatically on Railway unless explicitly disabled", async () => {
+    delete process.env.LOMI_MCP_TRUST_PROXY;
+    process.env.RAILWAY_PROJECT_ID = "proj-123";
+    let cfg = await loadEnvConfig();
+    expect(cfg.mcpTrustProxy()).toBe(true);
+
+    process.env.LOMI_MCP_TRUST_PROXY = "false";
+    cfg = await loadEnvConfig();
+    expect(cfg.mcpTrustProxy()).toBe(false);
+  });
+
   it("throws helpful error for invalid custom MCP path", async () => {
     process.env.LOMI_MCP_HTTP_PATH = "/mcp?foo=bar";
     const cfg = await loadEnvConfig();

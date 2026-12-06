@@ -3,6 +3,10 @@ name: copy nomad expo token
 on:
   workflow_dispatch:
 
+concurrency:
+  group: copy-nomad-expo-token-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   copy:
     runs-on: ubuntu-latest

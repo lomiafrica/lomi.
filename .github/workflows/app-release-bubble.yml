@@ -6,6 +6,10 @@ on:
       - "bubble-v*"
   workflow_dispatch:
 
+concurrency:
+  group: app-release-bubble-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

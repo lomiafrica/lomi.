@@ -22,6 +22,10 @@ on:
           - sdk
           - embed
 
+concurrency:
+  group: app-publish-npm-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   id-token: write
   contents: read

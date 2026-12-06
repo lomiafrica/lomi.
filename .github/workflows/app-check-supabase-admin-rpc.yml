@@ -21,6 +21,10 @@ on:
       - ".github/actions/setup-ipv6-warp/**"
       - ".github/workflows/app-check-supabase-admin-rpc.yml"
 
+concurrency:
+  group: app-check-supabase-admin-rpc-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   admin-rpc-check:
     name: admin-rpc-check (${{ matrix.target }})

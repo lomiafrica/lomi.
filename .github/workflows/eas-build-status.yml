@@ -8,6 +8,10 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: eas-build-status-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   status:
     runs-on: ubuntu-latest

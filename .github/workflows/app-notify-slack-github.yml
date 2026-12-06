@@ -7,6 +7,10 @@ on:
     types: [opened]
   workflow_dispatch:
 
+concurrency:
+  group: app-notify-slack-github-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   notify-devops:
     runs-on: ubuntu-latest

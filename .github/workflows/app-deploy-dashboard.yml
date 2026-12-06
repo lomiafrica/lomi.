@@ -5,14 +5,10 @@ on:
     types: [lomi-deploy-dashboard]
   push:
     branches: [main]
+    # Submodule commits already deploy via repository_dispatch from lomiafrica/dashboard.
+    # Push triggers here only when shared packages or deploy plumbing change on umbrella.
     paths:
-      - "apps/dashboard"
-      - "apps/dashboard/**"
-      - "apps/api"
-      - "apps/api/**"
-      - "apps/nomad"
-      - "apps/nomad/**"
-      - "packages/**"
+      - "packages"
       - "pnpm-workspace.yaml"
       - "package.json"
       - "tooling/scripts/install-app-with-packages.mjs"

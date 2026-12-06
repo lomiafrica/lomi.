@@ -17,6 +17,10 @@ on:
           - minor
           - major
 
+concurrency:
+  group: app-release-sdks-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish-python:
     name: Publish Python SDK

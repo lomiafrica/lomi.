@@ -1,12 +1,24 @@
 name: lomi · security · codeql
 
-# Heavy SAST: weekly + pushes to main only (not every PR — too costly on monorepo).
+# Heavy SAST: weekly + main pushes touching in-tree code (not submodule pin bumps).
 on:
   push:
     branches: [main]
+    paths:
+      - "apps/docs/**"
+      - "apps/mcp/**"
+      - "apps/sdks/**"
+      - "apps/cli/**"
+      - "tooling/**"
+      - ".github/codeql/**"
+      - ".github/workflows/app-security-codeql.yml"
   schedule:
     - cron: "0 9 * * 1"
   workflow_dispatch:
+
+concurrency:
+  group: lomi-security-codeql-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   actions: read

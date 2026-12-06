@@ -1,15 +1,8 @@
 name: lomi · security · dependency audit
 
-# Full installs are expensive: run on lockfile changes, weekly, or manually.
+# Full installs are expensive: run on PRs touching app pins, weekly, or manually.
 # dashboard/checkout live in private submodule repos — check them out explicitly.
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - "apps/api"
-      - "apps/dashboard"
-      - "apps/checkout"
-      - ".github/workflows/app-security-audit.yml"
   pull_request:
     branches: [main]
     paths:
@@ -20,6 +13,10 @@ on:
   schedule:
     - cron: "30 8 * * 1"
   workflow_dispatch:
+
+concurrency:
+  group: lomi-security-audit-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
