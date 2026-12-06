@@ -35,6 +35,7 @@ import {
   mcpMaxSessionsPerIp,
   mcpMaxSessionsPerKey,
   mcpRateLimitRpm,
+  mcpRedisUrl,
   mcpSessionTtlMs,
   mcpTrustCfConnectingIp,
   mcpTrustProxy,
@@ -46,10 +47,13 @@ import {
   extractSessionProvisioningKey,
   extractOAuthAccessToken,
 } from "./session-merchant-key.js";
+import { Redis } from "ioredis";
 import {
-  McpSessionRegistry,
+  InMemoryMcpSessionRegistry,
+  type McpSessionRegistry,
   type MerchantAccessLevel,
 } from "./session-registry.js";
+import { RedisMcpSessionRegistry } from "./redis-session-registry.js";
 import {
   fingerprintSessionCredential,
   generateMcpSessionId,
@@ -548,12 +552,24 @@ function sessionFingerprintFor(
 export function createHttpApplication(manifest: ToolsManifest): Express {
   const hostOpts = listenHostOptions();
   const app = createLomiMcpExpressApp(hostOpts);
-  const registry = new McpSessionRegistry(
-    mcpMaxSessions(),
-    mcpSessionTtlMs(),
-    mcpMaxSessionsPerKey(),
-    mcpMaxSessionsPerIp(),
-  );
+  const redisUrl = mcpRedisUrl();
+  const registry: McpSessionRegistry = redisUrl
+    ? new RedisMcpSessionRegistry(
+        new Redis(redisUrl, {
+          maxRetriesPerRequest: 2,
+          retryStrategy: (times) => Math.min(times * 200, 2000),
+        }),
+        mcpMaxSessions(),
+        mcpSessionTtlMs(),
+        mcpMaxSessionsPerKey(),
+        mcpMaxSessionsPerIp(),
+      )
+    : new InMemoryMcpSessionRegistry(
+        mcpMaxSessions(),
+        mcpSessionTtlMs(),
+        mcpMaxSessionsPerKey(),
+        mcpMaxSessionsPerIp(),
+      );
   registry.startPeriodicPrune();
   const rateLimitMiddleware = rateLimit({
     windowMs: 60_000,
@@ -902,7 +918,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
             return;
           }
 
-          const accept = registry.canAcceptSessionFor(
+          const accept = await registry.canAcceptSessionFor(
             guest ? null : presentedFingerprint,
             clientIp(req),
           );

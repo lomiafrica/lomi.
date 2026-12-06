@@ -17,9 +17,64 @@ export type SessionRegistryEntry = {
 };
 
 /**
+ * Storage for streamable MCP HTTP sessions. All lookups are async so the
+ * same interface is served by the in-memory registry (single instance) and
+ * the Redis-backed registry (shared per-credential/per-IP session caps and
+ * bindings across replicas; see redis-session-registry.ts). Transports are
+ * always process-local; only session metadata and counts are shared.
+ */
+export interface McpSessionRegistry {
+  readonly size: number;
+  startPeriodicPrune(intervalMs?: number): void;
+  stopPeriodicPrune(): void;
+  touch(sessionId: string, now?: number): void;
+  updateMerchantApiKey(sessionId: string, apiKey: string | null): void;
+  updateMerchantAccessLevel(
+    sessionId: string,
+    accessLevel: MerchantAccessLevel,
+  ): void;
+  getMerchantAccessLevel(sessionId: string): MerchantAccessLevel;
+  updateMerchantAllowedTools(
+    sessionId: string,
+    allowedTools: string[] | null,
+  ): void;
+  getMerchantAllowedTools(sessionId: string): string[] | null;
+  updateProvisioningApiKey(sessionId: string, apiKey: string | null): void;
+  getProvisioningApiKey(sessionId: string): string | null;
+  updatePartnerApiKey(sessionId: string, apiKey: string | null): void;
+  getPartnerApiKey(sessionId: string): string | null;
+  getMerchantApiKey(sessionId: string): string | null;
+  /**
+   * Async because the Redis-backed implementation counts live sessions across
+   * replicas. Every other method reads the process-local mirror and is sync.
+   */
+  canAcceptSessionFor(
+    fingerprint: string | null,
+    clientIp: string | null,
+    now?: number,
+  ): Promise<
+    { ok: true } | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
+  >;
+  drop(sessionId: string): void;
+  has(sessionId: string): boolean;
+  get(sessionId: string): SessionRegistryEntry | undefined;
+  attachSession(
+    sessionId: string,
+    transport: StreamableHTTPServerTransport,
+    merchantApiKey: string | null,
+    provisioningApiKey?: string | null,
+    merchantAccessLevel?: MerchantAccessLevel,
+    partnerApiKey?: string | null,
+    credentialFingerprint?: string | null,
+    clientIp?: string | null,
+    merchantAllowedTools?: string[] | null,
+  ): void;
+}
+
+/**
  * Bounded in-memory registry for streamable MCP HTTP sessions.
  */
-export class McpSessionRegistry {
+export class InMemoryMcpSessionRegistry implements McpSessionRegistry {
   private readonly sessions = new Map<string, SessionRegistryEntry>();
   private pruneTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -139,13 +194,13 @@ export class McpSessionRegistry {
     return n;
   }
 
-  canAcceptSessionFor(
+  async canAcceptSessionFor(
     fingerprint: string | null,
     clientIp: string | null,
     now: number = Date.now(),
-  ):
-    | { ok: true }
-    | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" } {
+  ): Promise<
+    { ok: true } | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
+  > {
     if (!this.canAcceptNewSession(now)) {
       return { ok: false, reason: "max_sessions" };
     }
