@@ -23,6 +23,10 @@ on:
     - cron: "15 7 * * 1"
   workflow_dispatch:
 
+concurrency:
+  group: app-security-artexpot-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -53,3 +57,23 @@ jobs:
       - name: Self-test every honeypot
         working-directory: apps/tools/artexpot
         run: sh demo.sh all
+
+  patched-wrapper-self-test:
+    # The same self-test against our wrapper repo (lomiafrica/artexpot): pinned upstream
+    # + the Railway port patch (loader fetched over HTTP instead of a shared volume) + the
+    # lomi. rebrand of the billing SDK. Guards that the patches still apply and the rebranded
+    # chain still hooks end-to-end.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Clone the wrapper with the pinned submodule
+        run: |
+          git clone https://github.com/lomiafrica/artexpot wrapper
+          git -C wrapper submodule update --init ArtexPot
+          git -C wrapper/ArtexPot describe --tags --always || true
+
+      - name: Apply the patches and self-test
+        working-directory: wrapper
+        run: make patches && cd ArtexPot && sh demo.sh all
