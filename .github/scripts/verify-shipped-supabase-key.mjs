@@ -125,7 +125,6 @@ async function checkHostWithRetry(origin) {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
     failure = await checkHost(origin);
     if (!failure) return null;
-    if (failure.includes("ships no")) return failure;
     if (attempt < ATTEMPTS) await sleep(ATTEMPT_DELAY_MS);
   }
   return failure;
