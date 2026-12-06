@@ -89,7 +89,7 @@ const ensure = () => {
 };
 
 const compose = (...args) =>
-  spawn("docker", ["compose", ...args], { cwd: dest, env: COMPOSE_ENV });
+  spawn("docker", ["compose", ...args], { cwd: dest, env: COMPOSE_ENV }).status ?? 1;
 
 const usage = () =>
   console.log(
