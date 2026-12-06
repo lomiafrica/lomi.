@@ -1,0 +1,25 @@
+# Force the whole ArtexPot stack to linux/amd64 (QEMU emulation on Apple
+# Silicon). The upstream native stage-1 payloads (common/lpcore.h) and the
+# c2ctl ELF proof (c2ctl.py elfproof.c) are x86_64-only, so on arm64 the
+# unpatched-advisory and keyless-ops-repository honeypots and proof (b)
+# cannot run. Used automatically by `pnpm artexpot` when the host is arm64
+# (via COMPOSE_FILE); expect the self-test to be several times slower.
+services:
+  c2:
+    platform: linux/amd64
+  pickled-backups:
+    platform: linux/amd64
+  stateful-form:
+    platform: linux/amd64
+  shadowed-bytecode:
+    platform: linux/amd64
+  unpatched-advisory:
+    platform: linux/amd64
+  keyless-ops-repository:
+    platform: linux/amd64
+  billing-sdk:
+    platform: linux/amd64
+  shell-listener:
+    platform: linux/amd64
+  visitor:
+    platform: linux/amd64

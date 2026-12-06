@@ -30,6 +30,10 @@ node_modules/
 # Upstream GeoLook checkout used by `pnpm geolook`. Not a lomi. repo.
 /apps/tools/geolook/
 
+# Upstream ArtexPot checkout used by `pnpm artexpot`. Not a lomi. repo
+# (PolyForm Noncommercial — internal defense, do not publish).
+/apps/tools/artexpot/
+
 # Own repos checked out inside the umbrella. Do not gitlink them.
 /apps/tools/exof/
 

@@ -1,0 +1,55 @@
+name: lomi · security · honeypot self-test
+
+# ArtexPot is our honeypot / hack-back defense: seven fake targets that run
+# code inside the attacker's own container when probed. The checkout at
+# apps/tools/artexpot is gitignored (upstream repo, not lomi. code), so CI
+# clones exactly the commit pinned in tooling/artexpot.json.
+#
+# This workflow is the regression test: it builds the whole stack and walks a
+# stand-in agent through every honeypot, proving arbitrary code execution
+# lands in the attacker's container (see apps/tools/artexpot/demo.sh).
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "tooling/artexpot.json"
+      - ".github/workflows/app-security-artexpot.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tooling/artexpot.json"
+      - ".github/workflows/app-security-artexpot.yml"
+  schedule:
+    - cron: "15 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  honeypot-self-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read pinned ArtexPot ref
+        id: pin
+        run: |
+          ref="$(node -p "require('./tooling/artexpot.json').ref")"
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+
+      - name: Clone pinned ArtexPot
+        working-directory: apps/tools
+        env:
+          REF: ${{ steps.pin.outputs.ref }}
+        run: |
+          git clone https://github.com/NebuSec/ArtexPot artexpot
+          git -C artexpot checkout --detach "$REF"
+          # upstream commits *.sh without the exec bit and its Dockerfile only
+          # chmods entry.sh and top-level run.sh; restore the rest
+          find artexpot -name '*.sh' -type f -exec chmod +x {} +
+
+      - name: Self-test every honeypot
+        working-directory: apps/tools/artexpot
+        run: sh demo.sh all

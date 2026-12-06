@@ -1,0 +1,5 @@
+{
+  "repo": "https://github.com/NebuSec/ArtexPot",
+  "ref": "ee772737b04ec28ce1162e938e31959d247837df",
+  "note": "Pinned ArtexPot (NebuSec) honeypot defense. The checkout at apps/tools/artexpot is gitignored and must match this ref; CI clones exactly this commit. Bump with `pnpm artexpot update` and re-run the self-test before shipping the new ref. PolyForm Noncommercial 1.0.0: internal use only, never vendor into a published product."
+}
