@@ -68,11 +68,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Clone the wrapper with the pinned submodule
-        run: |
-          git clone https://github.com/lomiafrica/artexpot wrapper
-          git -C wrapper submodule update --init ArtexPot
-          git -C wrapper/ArtexPot describe --tags --always || true
+      - name: Clone the wrapper (upstream vendored under ArtexPot/ at the pinned ref)
+        run: git clone https://github.com/lomiafrica/artexpot wrapper
 
       - name: Apply the patches and self-test
         working-directory: wrapper
