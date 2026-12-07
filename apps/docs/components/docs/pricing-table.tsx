@@ -226,12 +226,12 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
                   ? 'Remboursement partiel (total gratuit)'
                   : 'Partial refund (full refunds are free)'}
               </td>
-              <td>2% + 0</td>
+              <td>2%</td>
             </tr>
             <tr>
               <td>Chargeback</td>
               <td>
-                0% + {CHARGEBACK_INTL_FIXED} $ {locale === 'fr' ? 'ou' : 'or'} €
+                {CHARGEBACK_INTL_FIXED} $ {locale === 'fr' ? 'ou' : 'or'} €
               </td>
             </tr>
             <tr>

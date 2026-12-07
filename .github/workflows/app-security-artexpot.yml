@@ -61,16 +61,18 @@ jobs:
   patched-wrapper-self-test:
     # The same self-test against our wrapper repo (lomiafrica/artexpot): pinned upstream
     # + the Railway port patch (loader fetched over HTTP instead of a shared volume) + the
-    # lomi. rebrand of the billing SDK. Guards that the patches still apply and the rebranded
-    # chain still hooks end-to-end.
+    # lomi. rebrand of the billing SDK. The committed ArtexPot/ tree already carries the
+    # patches (Railway's Dockerfile builder never runs a build command); `make check`
+    # guards that it equals pinned upstream + both patches, then the rebranded chain is
+    # tested end-to-end.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
-      - name: Clone the wrapper (upstream vendored under ArtexPot/ at the pinned ref)
+      - name: Clone the wrapper (upstream vendored + patched under ArtexPot/)
         run: git clone https://github.com/lomiafrica/artexpot wrapper
 
-      - name: Apply the patches and self-test
+      - name: Check the tree and self-test
         working-directory: wrapper
-        run: make patches && cd ArtexPot && sh demo.sh all
+        run: make check && cd ArtexPot && sh demo.sh all

@@ -4,15 +4,21 @@
 
 import { Fragment, useCallback, type ReactNode } from 'react';
 import {
+  ChatGptBrandIcon,
   ClaudeBrandIcon,
   CursorBrandIcon,
   GrokBrandIcon,
+  MuseBrandIcon,
   VscodeBrandIcon,
 } from '@/components/docs/ai-brand-icons';
 import {
+  CHATGPT_PLUGINS_URL,
   GROK_BOT_URL,
+  MCP_OAUTH_ENDPOINT,
   buildClaudeOauthInstallUrl,
   buildCursorOauthDeeplink,
+  buildMuseConnectPrompt,
+  buildMuseConnectUrl,
   buildVscodeOauthInstallUrl,
   type McpOauthClientId,
 } from '@/lib/mcp/oauth-connect';
@@ -79,6 +85,36 @@ export function McpOauthConnect({ className }: { className?: string }) {
                 <GrokBrandIcon className="size-4 shrink-0" />
                 {t('mcpConnect.addGrok')}
               </a>
+            ) : null}
+            {client === 'claude' ? (
+              <>
+                <a
+                  className={buttonClass}
+                  href={CHATGPT_PLUGINS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(MCP_OAUTH_ENDPOINT);
+                  }}
+                >
+                  <ChatGptBrandIcon className="size-4 shrink-0" />
+                  {t('mcpConnect.addChatgpt')}
+                </a>
+                <a
+                  className={buttonClass}
+                  href={buildMuseConnectUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(
+                      buildMuseConnectPrompt(),
+                    );
+                  }}
+                >
+                  <MuseBrandIcon className="size-4 shrink-0" />
+                  {t('mcpConnect.addMuse')}
+                </a>
+              </>
             ) : null}
           </Fragment>
         );

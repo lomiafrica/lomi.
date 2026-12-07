@@ -94,3 +94,21 @@ export function buildVscodeOauthInstallUrl(
 
 /** Official Grok Bot install page (Add to Grok Bot). */
 export const GROK_BOT_URL = 'https://x.ai/bot/AI8k2PosuIifICyNJcS1s';
+
+/** ChatGPT Plugins. The MCP URL is copied on the same click. */
+export const CHATGPT_PLUGINS_URL = 'https://chatgpt.com/plugins';
+
+/** Meta Muse. The connector prompt rides on the link. */
+export const MUSE_APP_URL = 'https://muse.meta.com/';
+
+export function buildMuseConnectPrompt(
+  mcpUrl: string = MCP_OAUTH_ENDPOINT,
+): string {
+  return `Create a Custom Connector named lomi. Transport: Streamable HTTP. URL: ${mcpUrl}. Auth: OAuth. Then list its tools.`;
+}
+
+export function buildMuseConnectUrl(
+  mcpUrl: string = MCP_OAUTH_ENDPOINT,
+): string {
+  return `${MUSE_APP_URL}?${new URLSearchParams({ q: buildMuseConnectPrompt(mcpUrl) }).toString()}`;
+}

@@ -8,7 +8,7 @@ import {
 } from '@/lib/docs-session';
 import {
   DOCS_HANDOFF_FALLBACK,
-  safeDocsHandoffNext,
+  resolveDocsHandoffDestination,
 } from '@/lib/tryit/handoff-next';
 import {
   isJsonObject,
@@ -19,7 +19,7 @@ import {
 
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get('code');
-  const next = safeDocsHandoffNext(req.nextUrl.searchParams.get('next'));
+  const next = req.nextUrl.searchParams.get('next');
   const fallback = req.nextUrl.clone();
   fallback.pathname = DOCS_HANDOFF_FALLBACK;
   fallback.search = '';
@@ -53,9 +53,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(fallback);
   }
 
-  const dest = req.nextUrl.clone();
-  dest.pathname = next;
-  dest.search = '';
+  const dest = resolveDocsHandoffDestination(req.nextUrl.origin, next);
   const res = NextResponse.redirect(dest);
   res.cookies.set(
     docsSessionCookieName(),

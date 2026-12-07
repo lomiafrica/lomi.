@@ -183,7 +183,8 @@ export const DOCS_SEARCH_ALIASES = {
   '/start/merchant-of-record/pricing': [
     'fees',
     'pricing',
-    '2.9%',
+    '1.95%',
+    '3.9%',
     'f cfa',
     'volume',
     'tier',

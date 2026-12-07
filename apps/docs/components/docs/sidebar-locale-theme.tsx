@@ -19,18 +19,24 @@ import {
 } from 'lucide-react';
 import { DitherAvatar } from '@lomi./ui/dither-avatar';
 import {
+  ChatGptBrandIcon,
   ClaudeBrandIcon,
   CursorBrandIcon,
   GrokBrandIcon,
   McpBrandIcon,
+  MuseBrandIcon,
   VscodeBrandIcon,
 } from '@/components/docs/ai-brand-icons';
 import { useDocsWorkspace } from '@/lib/docs/workspace-context';
 import { languages, type Language } from '@/lib/i18n/config';
 import {
+  CHATGPT_PLUGINS_URL,
   GROK_BOT_URL,
+  MCP_OAUTH_ENDPOINT,
   buildClaudeOauthInstallUrl,
   buildCursorOauthDeeplink,
+  buildMuseConnectPrompt,
+  buildMuseConnectUrl,
   buildVscodeOauthInstallUrl,
 } from '@/lib/mcp/oauth-connect';
 import { t as translate } from '@/lib/i18n/translations';
@@ -219,7 +225,13 @@ export function DocsSidebarLocaleAndTheme({
         : 'light'
     : 'light';
 
-  const mcpItems = [
+  const mcpItems: Array<{
+    href: string;
+    label: string;
+    icon: ReactNode;
+    external: boolean;
+    copyText?: string;
+  }> = [
     {
       href: buildCursorOauthDeeplink(),
       label: t('mcpConnect.addCursor'),
@@ -237,6 +249,20 @@ export function DocsSidebarLocaleAndTheme({
       label: t('mcpConnect.addClaude'),
       icon: <ClaudeBrandIcon className="size-4 shrink-0" />,
       external: true,
+    },
+    {
+      href: CHATGPT_PLUGINS_URL,
+      label: t('mcpConnect.addChatgpt'),
+      icon: <ChatGptBrandIcon className="size-4 shrink-0" />,
+      external: true,
+      copyText: MCP_OAUTH_ENDPOINT,
+    },
+    {
+      href: buildMuseConnectUrl(),
+      label: t('mcpConnect.addMuse'),
+      icon: <MuseBrandIcon className="size-4 shrink-0" />,
+      external: true,
+      copyText: buildMuseConnectPrompt(),
     },
     {
       href: buildVscodeOauthInstallUrl(),
@@ -518,7 +544,12 @@ export function DocsSidebarLocaleAndTheme({
                   key={item.href}
                   href={item.href}
                   role="menuitem"
-                  onClick={closeAll}
+                  onClick={() => {
+                    if (item.copyText) {
+                      void navigator.clipboard.writeText(item.copyText);
+                    }
+                    closeAll();
+                  }}
                   className={itemClass(mobile)}
                   {...(item.external
                     ? { target: '_blank', rel: 'noopener noreferrer' }

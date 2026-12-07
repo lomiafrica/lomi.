@@ -57,29 +57,6 @@ type DocsWorkspaceValue = {
 
 const DocsWorkspaceContext = createContext<DocsWorkspaceValue | null>(null);
 
-const SESSION_PROBE_KEY = 'lomi.docs.session-probe';
-
-/** Once per tab, ask the dashboard to mint a docs session if the merchant is signed in. */
-function offerDashboardSession(): void {
-  if (typeof window === 'undefined') return;
-  if (window.location.pathname.startsWith('/tryit/handoff')) return;
-  try {
-    if (sessionStorage.getItem(SESSION_PROBE_KEY) === '1') return;
-    sessionStorage.setItem(SESSION_PROBE_KEY, '1');
-  } catch {
-    return;
-  }
-  const dashboard = (
-    process.env.NEXT_PUBLIC_DASHBOARD_URL ?? 'https://dashboard.lomi.africa'
-  ).replace(/\/$/, '');
-  const next = `${window.location.pathname}${window.location.search}`;
-  // Cross-app redirect to the dashboard; the Next router only covers docs pages.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign(
-    `${dashboard}/docs-handoff?probe=1&next=${encodeURIComponent(next)}`,
-  );
-}
-
 function isPricingPlan(
   value: string | undefined,
 ): value is Exclude<DocsPricingPlan, null> {
@@ -150,9 +127,8 @@ export function DocsWorkspaceProvider({ children }: { children: ReactNode }) {
     const load = async () => {
       try {
         const body = await fetchTryitContext();
-        if (cancelled) return;
-        if (body) setCtx(body);
-        if (!body?.signedIn) offerDashboardSession();
+        if (cancelled || !body) return;
+        setCtx(body);
       } catch {
         /* signed-out / offline */
       } finally {
