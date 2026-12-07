@@ -70,6 +70,7 @@ Schema: `object`
 | `amount` | Yes | `number` | - |
 | `currency_code` | Yes | `string` | - |
 | `payout_id` | No | `string` | Required for rail mode after a payout is created |
+| `confirmation_token` | No | `string` | Token returned by the first call (preview). Omit on the first call to receive `requires_confirmation: true` and a `confirmation_token`; resend the same body with `confirmation_token` to execute. |
 
 Example body:
 

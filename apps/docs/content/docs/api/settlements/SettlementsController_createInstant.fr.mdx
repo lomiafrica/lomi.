@@ -69,7 +69,8 @@ Schéma: `object`
 | `mode` | Oui | `enum ("advance", "rail")` | - |
 | `amount` | Oui | `number` | - |
 | `currency_code` | Oui | `string` | - |
-| `payout_id` | Non | `string` | Required for rail mode after a payout is created |
+| `payout_id` | Non | `string` | Obligatoire en mode rail après la création d’un retrait |
+| `confirmation_token` | Non | `string` | Jeton renvoyé par le premier appel (aperçu). Omettez-le au premier appel pour recevoir `requires_confirmation: true` et un `confirmation_token` ; renvoyez le même corps avec `confirmation_token` pour exécuter. |
 
 Exemple de corps :
 
