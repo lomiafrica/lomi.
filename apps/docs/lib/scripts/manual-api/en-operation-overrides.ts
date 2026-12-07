@@ -1329,4 +1329,40 @@ export const EN_OPERATION_COPY = {
     related:
       '[Get a quote](/api/company-formations/getCompanyFormationQuote) · [Get a company file](/api/company-formations/getCompanyFormation)',
   },
+  listCompanyFormationPricing: {
+    summary: 'Coverage and price per country',
+    body: 'Returns one row per country and legal form: open / quote_only / not_open, price when set, official fee, required documents, and whether checkout is open.',
+    whenToUse:
+      'Use to draw the country map or to show whether formation is available before opening a file.',
+    related:
+      '[Create a company file](/api/company-formations/createCompanyFormation) · [Get a quote](/api/company-formations/getCompanyFormationQuote)',
+  },
+  getCompanyFormationProgress: {
+    summary: 'Live status for the founder',
+    body: 'Partner-facing state, headline, registry reference once filed, milestones, timeline, open info requests, and messages. Never returns document contents.',
+    whenToUse:
+      'Use on the founder progress surface after submit, instead of polling the full company file.',
+    caveats:
+      'Pass locale=fr for French copy. An NIN given as an answer reads back as [NIN sealed].',
+    related:
+      '[Get a company file](/api/company-formations/getCompanyFormation) · [Answer an info request](/api/company-formations/answerCompanyFormationInfoRequest)',
+  },
+  answerCompanyFormationInfoRequest: {
+    summary: 'Answer a request from the filing partner',
+    body: 'Sends text, a previously uploaded document, or both. When no request stays open the file returns to the partner.',
+    whenToUse:
+      'Use when progress shows an open info request and the founder has the answer ready.',
+    caveats:
+      'Upload documents first with the document route. An 11-digit NIN in an NIN request is stored sealed, not as plain text.',
+    related:
+      '[Live status](/api/company-formations/getCompanyFormationProgress) · [Upload a document](/api/company-formations/uploadCompanyFormationDocument)',
+  },
+  postCompanyFormationMessage: {
+    summary: 'Message the filing partner',
+    body: 'Posts a message on the company file for the filing partner to read.',
+    whenToUse:
+      'Use for free-form founder ↔ partner chat that is not tied to a specific info request.',
+    related:
+      '[Live status](/api/company-formations/getCompanyFormationProgress) · [Answer an info request](/api/company-formations/answerCompanyFormationInfoRequest)',
+  },
 };
