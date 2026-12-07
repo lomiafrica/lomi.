@@ -4995,7 +4995,7 @@
     {
       "name": "lomi_transfers",
       "title": "Network transfers",
-      "description": "Network transfers. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List Network transfers (GET /transfers). No extra required fields.\n- `get` — Get Network transfer (GET /transfers/{id}). Required: id.\n- `create` — Create Network transfer (POST /transfers). Required: body, header_Idempotency-Key. Body: amount, currency_code, destination, confirmation_token, description, metadata, source_transaction_id, transfer_group.\n- `reverse` — Reverse Network transfer (POST /transfers/{id}/reversals). Required: body, header_Idempotency-Key, id. Body: amount, confirmation_token, description, metadata.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Network transfers. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List Network transfers (GET /transfers). No extra required fields.\n- `get` — Get Network transfer (GET /transfers/{id}). Required: id.\n- `create` — Create Network transfer (POST /transfers). Required: body, header_Idempotency-Key. Body: amount, currency_code, destination, confirmation_token, description, metadata, payout, source_transaction_id, transfer_group.\n- `reverse` — Reverse Network transfer (POST /transfers/{id}/reversals). Required: body, header_Idempotency-Key, id. Body: amount, confirmation_token, description, metadata.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Network transfers"
       ],
