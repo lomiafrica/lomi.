@@ -1137,32 +1137,6 @@
         ]
       }
     },
-    "/oauth/introspect/mcp": {
-      "post": {
-        "operationId": "OAuthController_introspectMcp",
-        "parameters": [
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "summary": "MCP-internal token introspection (includes provisioning_key)",
-        "tags": [
-          "OAuth"
-        ]
-      }
-    },
     "/oauth/revoke": {
       "post": {
         "operationId": "OAuthController_revoke",

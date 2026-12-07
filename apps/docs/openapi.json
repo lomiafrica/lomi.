@@ -2781,7 +2781,7 @@
     },
     "/transfers": {
       "post": {
-        "description": "lomi. Network: move funds from your Operator balance to a Member Account (separate charges and transfers, or an ad-hoc payout). Uses your Operator API key without a Lomi-Account header. The destination must be an active membership with the transfer.receive capability for this environment. Live transfers require an approved live Network.",
+        "description": "lomi. Network: move funds from your Operator balance to a Member Account (separate charges and transfers, or an ad-hoc payout). Uses your Operator API key without a Lomi-Account header. The destination must be an active membership with the transfer.receive capability for this environment. Live transfers require an approved live Network. Set payout to true to continue, in the same confirmed call, from the member balance to their default bank, mobile money, or SPI payout method.",
         "operationId": "TransfersController_create",
         "parameters": [
           {
@@ -3008,6 +3008,204 @@
         "summary": "Reverse a transfer",
         "tags": [
           "Network transfers"
+        ]
+      }
+    },
+    "/payouts": {
+      "post": {
+        "description": "Virement vers votre compte enregistré (self) ou vers un tiers sur mobile money / SPI (beneficiary). Avec l'en-tête Lomi-Account et la capacité payout.request, un virement self sort du solde du compte membre vers son compte bancaire ou mobile money enregistré. Le premier appel sans confirmation_token renvoie un aperçu ; pour un virement bancaire, le montant demandé est celui qui quitte le solde et la banque reçoit ce montant moins les frais. L'aperçu inclut transfer_amount (ce que la banque reçoit), transfer_cost_amount (change et frais réseau), lomi_fee_amount (part lomi., à 0), leur somme fee_amount et total_deduction. total_deduction est ce débit, jamais le montant plus les frais. Le second appel avec ce jeton exécute le virement.",
+        "operationId": "PayoutsUnifiedController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Required unique key for this write. Replays return the original response.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Account",
+            "in": "header",
+            "description": "Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "acct_1234567890"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Virement initié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePayoutResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrée invalide ou rail non pris en charge"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Créer un virement",
+        "tags": [
+          "Payouts"
+        ]
+      },
+      "get": {
+        "operationId": "PayoutsUnifiedController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Account",
+            "in": "header",
+            "description": "Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "acct_1234567890"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des virements"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Lister les virements",
+        "tags": [
+          "Payouts"
+        ]
+      }
+    },
+    "/payouts/{id}": {
+      "get": {
+        "operationId": "PayoutsUnifiedController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Payout ID",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Account",
+            "in": "header",
+            "description": "Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "acct_1234567890"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Détail du virement"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Obtenir un virement",
+        "tags": [
+          "Payouts"
         ]
       }
     },
@@ -4665,6 +4863,600 @@
         ]
       }
     },
+    "/company-formations/requirements": {
+      "get": {
+        "description": "Documents and the one price for a country and legal form. Benin SARL and SUARL are 22000 F CFA official plus 48000 F CFA service fee, 70000 F CFA together, checkout open. Côte d'Ivoire returns checkout blocked and block_reason variable_official_fee. Togo and Nigeria stay blocked with route_not_open. Query parameters: country (BJ, TG, CI, NG) and legal_form (SARL, SUARL, SARLU, BUSINESS_NAME, LTD).",
+        "operationId": "getCompanyFormationRequirements",
+        "parameters": [
+          {
+            "name": "legal_form",
+            "required": true,
+            "in": "query",
+            "description": "Legal form for that country, such as SARL or SUARL.",
+            "schema": {
+              "example": "SARL"
+            }
+          },
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "description": "ISO country code. BJ, TG, CI, or NG.",
+            "schema": {
+              "example": "BJ"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationRequirementsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Company formation requirements",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations": {
+      "get": {
+        "description": "Company files for the organization on this API key. Cursor pagination: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. Invalid cursors return code invalid_cursor.",
+        "operationId": "listCompanyFormations",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Page size from 1 to 100. Defaults to 20.",
+            "schema": {
+              "example": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous list response next_cursor.",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List company files",
+        "tags": [
+          "Company formation"
+        ]
+      },
+      "post": {
+        "description": "Starts a company file. Idempotency-Key is required. Replaying the same key and body returns the original file and sets Idempotency-Cache-Hit: true. A different body with the same key returns 409 code idempotency_key_reused. Missing the header returns 400 code idempotency_key_required. Example body: {\"country\":\"BJ\",\"legal_form\":\"SARL\",\"prefill\":{\"given_names\":\"Awa\",\"family_name\":\"Dossou\",\"email\":\"awa@example.com\",\"phone\":\"+22961000000\",\"nationality\":\"BJ\"}}.",
+        "operationId": "createCompanyFormation",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Required unique key for this write. Replays return the original response.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompanyFormationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a company file",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/quote": {
+      "get": {
+        "description": "One price in the local currency. Benin example: official_amount 22000, service_amount 48000, total 70000, currency XOF, checkout open. A blocked route returns total null and a block_reason.",
+        "operationId": "getCompanyFormationQuote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Company file reference (frm_…) or id.",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationQuoteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          },
+          "404": {
+            "description": "Company file not found. code is not_found."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Company file quote",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/documents": {
+      "post": {
+        "description": "Stores a document on a draft, or on a file staff sent back as needs_founder. That reply returns the file to in_progress. Passport, national ID, photo, residence, and criminal record text is encrypted before insert and is not returned. The response document list has encrypted true and no file bytes. Example body: {\"kind\":\"passport\",\"filename\":\"passport.txt\",\"mime\":\"text/plain\",\"text\":\"PASSPORT-BJ-998877\"}.",
+        "operationId": "uploadCompanyFormationDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadCompanyDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Upload a company document",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/submit": {
+      "post": {
+        "description": "Prepares the articles and the power of attorney. Idempotency-Key is required, same replay rules as create. signer_name records the signer and a hash, then moves the file to awaiting_payment. It is not a qualified signature. An incomplete file returns 400 code incomplete. Example body: {\"signer_name\":\"Awa Dossou\"}.",
+        "operationId": "submitCompanyFormation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Required unique key for this write. Replays return the original response.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitCompanyFormationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Submit a company file",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/checkout": {
+      "post": {
+        "description": "Creates one hosted checkout for quote.total. Idempotency-Key is required. A second call returns the same checkout_url and does not create another charge. Benin pays 70000 XOF. A blocked country returns 400 code variable_official_fee or checkout_blocked. payout_account_name, when sent, must be the founder, a shareholder, or the person who files, or the response is 400 code payout_name_mismatch. Example body: {\"payout_account_name\":\"Awa Dossou\"}. The response checkout.checkout_url is the page to open.",
+        "operationId": "createCompanyFormationCheckout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Required unique key for this write. Replays return the original response.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutCompanyFormationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Pay the company file",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}": {
+      "patch": {
+        "description": "Updates draft fields while the file is draft or documents_ready. A file in needs_founder can be updated too, and that reply returns it to in_progress for staff. Any other status returns 400 code locked. Unknown fields are rejected.",
+        "operationId": "updateCompanyFormation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCompanyFormationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Update a company file draft",
+        "tags": [
+          "Company formation"
+        ]
+      },
+      "get": {
+        "description": "One company file. Identity document bytes are not included. Unknown id returns 404 code not_found.",
+        "operationId": "getCompanyFormation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          },
+          "404": {
+            "description": "Company file not found. code is not_found."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Retrieve a company file",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
     "/events": {
       "post": {
         "description": "Publishes a booking and returns the desk. A start time and one seat is an appointment. More seats is a ticket. Requires Booking. Send Idempotency-Key.",
@@ -5575,204 +6367,6 @@
         "summary": "Send a WhatsApp payment link",
         "tags": [
           "WhatsApp"
-        ]
-      }
-    },
-    "/payouts": {
-      "post": {
-        "description": "Virement vers votre compte enregistré (self) ou vers un tiers sur mobile money / SPI (beneficiary). Avec l'en-tête Lomi-Account et la capacité payout.request, un virement self sort du solde du compte membre vers son compte bancaire ou mobile money enregistré. Le premier appel sans confirmation_token renvoie un aperçu ; pour un virement bancaire, le montant demandé est celui qui quitte le solde et la banque reçoit ce montant moins les frais. L'aperçu inclut transfer_amount (ce que la banque reçoit), transfer_cost_amount (change et frais réseau), lomi_fee_amount (part lomi., à 0), leur somme fee_amount et total_deduction. total_deduction est ce débit, jamais le montant plus les frais. Le second appel avec ce jeton exécute le virement.",
-        "operationId": "PayoutsUnifiedController_create",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Required unique key for this write. Replays return the original response.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Lomi-Account",
-            "in": "header",
-            "description": "Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "example": "acct_1234567890"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePayoutDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Virement initié",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatePayoutResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Entrée invalide ou rail non pris en charge"
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Créer un virement",
-        "tags": [
-          "Payouts"
-        ]
-      },
-      "get": {
-        "operationId": "PayoutsUnifiedController_findAll",
-        "parameters": [
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "endDate",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "startDate",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Lomi-Account",
-            "in": "header",
-            "description": "Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "example": "acct_1234567890"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Liste des virements"
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Lister les virements",
-        "tags": [
-          "Payouts"
-        ]
-      }
-    },
-    "/payouts/{id}": {
-      "get": {
-        "operationId": "PayoutsUnifiedController_findOne",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Payout ID",
-            "schema": {}
-          },
-          {
-            "name": "Lomi-Account",
-            "in": "header",
-            "description": "Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "example": "acct_1234567890"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Détail du virement"
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Obtenir un virement",
-        "tags": [
-          "Payouts"
         ]
       }
     },
@@ -9042,7 +9636,7 @@
     },
     "/api-keys": {
       "get": {
-        "description": "Returns key name, type, prefix/last4, and status. Secret values are never returned.",
+        "description": "Returns key name, type, prefix/last4, and status for the authenticated environment. Secret values are never returned.",
         "operationId": "ApiKeysController_list",
         "parameters": [
           {
@@ -9527,600 +10121,6 @@
         "summary": "Mettre à jour la vitrine",
         "tags": [
           "Paramètres"
-        ]
-      }
-    },
-    "/company-formations": {
-      "get": {
-        "description": "Company files for the organization on this API key. Cursor pagination: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. Invalid cursors return code invalid_cursor.",
-        "operationId": "listCompanyFormations",
-        "parameters": [
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Page size from 1 to 100. Defaults to 20.",
-            "schema": {
-              "example": 20
-            }
-          },
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "Opaque cursor from the previous list response next_cursor.",
-            "schema": {}
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationListResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "List company files",
-        "tags": [
-          "Company formation"
-        ]
-      },
-      "post": {
-        "description": "Starts a company file. Idempotency-Key is required. Replaying the same key and body returns the original file and sets Idempotency-Cache-Hit: true. A different body with the same key returns 409 code idempotency_key_reused. Missing the header returns 400 code idempotency_key_required. Example body: {\"country\":\"BJ\",\"legal_form\":\"SARL\",\"prefill\":{\"given_names\":\"Awa\",\"family_name\":\"Dossou\",\"email\":\"awa@example.com\",\"phone\":\"+22961000000\",\"nationality\":\"BJ\"}}.",
-        "operationId": "createCompanyFormation",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Required unique key for this write. Replays return the original response.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCompanyFormationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Create a company file",
-        "tags": [
-          "Company formation"
-        ]
-      }
-    },
-    "/company-formations/requirements": {
-      "get": {
-        "description": "Documents and the one price for a country and legal form. Benin SARL and SUARL are 22000 F CFA official plus 48000 F CFA service fee, 70000 F CFA together, checkout open. C\u00f4te d'Ivoire returns checkout blocked and block_reason variable_official_fee. Togo and Nigeria stay blocked with route_not_open. Query parameters: country (BJ, TG, CI, NG) and legal_form (SARL, SUARL, SARLU, BUSINESS_NAME, LTD).",
-        "operationId": "getCompanyFormationRequirements",
-        "parameters": [
-          {
-            "name": "legal_form",
-            "required": true,
-            "in": "query",
-            "description": "Legal form for that country, such as SARL or SUARL.",
-            "schema": {
-              "example": "SARL"
-            }
-          },
-          {
-            "name": "country",
-            "required": true,
-            "in": "query",
-            "description": "ISO country code. BJ, TG, CI, or NG.",
-            "schema": {
-              "example": "BJ"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationRequirementsDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Company formation requirements",
-        "tags": [
-          "Company formation"
-        ]
-      }
-    },
-    "/company-formations/{id}": {
-      "patch": {
-        "description": "Updates draft fields while the file is draft or documents_ready. A later status returns 400 code locked. Unknown fields are rejected.",
-        "operationId": "updateCompanyFormation",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "example": "frm_BENINFILE"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateCompanyFormationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Update a company file draft",
-        "tags": [
-          "Company formation"
-        ]
-      },
-      "get": {
-        "description": "One company file. Identity document bytes are not included. Unknown id returns 404 code not_found.",
-        "operationId": "getCompanyFormation",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "example": "frm_BENINFILE"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          },
-          "404": {
-            "description": "Company file not found. code is not_found."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Retrieve a company file",
-        "tags": [
-          "Company formation"
-        ]
-      }
-    },
-    "/company-formations/{id}/checkout": {
-      "post": {
-        "description": "Creates one hosted checkout for quote.total. Idempotency-Key is required. A second call returns the same checkout_url and does not create another charge. Benin pays 70000 XOF. A blocked country returns 400 code variable_official_fee or checkout_blocked. payout_account_name, when sent, must be the founder, a shareholder, or the person who files, or the response is 400 code payout_name_mismatch. Example body: {\"payout_account_name\":\"Awa Dossou\"}. The response checkout.checkout_url is the page to open.",
-        "operationId": "createCompanyFormationCheckout",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "example": "frm_BENINFILE"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Required unique key for this write. Replays return the original response.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckoutCompanyFormationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Pay the company file",
-        "tags": [
-          "Company formation"
-        ]
-      }
-    },
-    "/company-formations/{id}/documents": {
-      "post": {
-        "description": "Stores a document on the file. Passport, national ID, photo, residence, and criminal record text is encrypted before insert and is not returned. The response document list has encrypted true and no file bytes. Example body: {\"kind\":\"passport\",\"filename\":\"passport.txt\",\"mime\":\"text/plain\",\"text\":\"PASSPORT-BJ-998877\"}.",
-        "operationId": "uploadCompanyFormationDocument",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "example": "frm_BENINFILE"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UploadCompanyDocumentDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Upload a company document",
-        "tags": [
-          "Company formation"
-        ]
-      }
-    },
-    "/company-formations/{id}/quote": {
-      "get": {
-        "description": "One price in the local currency. Benin example: official_amount 22000, service_amount 48000, total 70000, currency XOF, checkout open. A blocked route returns total null and a block_reason.",
-        "operationId": "getCompanyFormationQuote",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Company file reference (frm_\u2026) or id.",
-            "schema": {
-              "example": "frm_BENINFILE"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationQuoteDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          },
-          "404": {
-            "description": "Company file not found. code is not_found."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Company file quote",
-        "tags": [
-          "Company formation"
-        ]
-      }
-    },
-    "/company-formations/{id}/submit": {
-      "post": {
-        "description": "Prepares the articles and the power of attorney. Idempotency-Key is required, same replay rules as create. signer_name records the signer and a hash, then moves the file to awaiting_payment. It is not a qualified signature. An incomplete file returns 400 code incomplete. Example body: {\"signer_name\":\"Awa Dossou\"}.",
-        "operationId": "submitCompanyFormation",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "example": "frm_BENINFILE"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Required unique key for this write. Replays return the original response.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubmitCompanyFormationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyFormationResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
-          },
-          "401": {
-            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
-          },
-          "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Submit a company file",
-        "tags": [
-          "Company formation"
         ]
       }
     }
@@ -11796,6 +11796,10 @@
               "order_id": "95"
             }
           },
+          "payout": {
+            "type": "boolean",
+            "description": "After the transfer posts, pay the same amount out from the Member Account to its default payout method. The preview covers both movements. A test key posts the transfer and records a simulated completed payout without calling a live rail. A live key uses the same payout path as POST /payouts, including its hold rules. Idempotency-Key and confirmation_token still apply to the whole call."
+          },
           "confirmation_token": {
             "type": "string",
             "description": "Token from the preview response. Omit on the first call to receive a confirmation preview; send it on the second call to execute."
@@ -11827,6 +11831,131 @@
             "description": "Token from the preview response. Omit on the first call to receive a confirmation preview; send it on the second call to execute."
           }
         }
+      },
+      "PayoutRecipientDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Ada Lovelace"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+221771234567"
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "CreatePayoutDto": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "enum": [
+              "self",
+              "beneficiary"
+            ]
+          },
+          "rail": {
+            "type": "string",
+            "enum": [
+              "wave",
+              "spi",
+              "bank",
+              "mtn",
+              "stellar"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "example": 5000
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "XOF",
+            "enum": [
+              "XOF",
+              "USD",
+              "EUR",
+              "XAF",
+              "GHS",
+              "KES",
+              "MAD",
+              "ZAR",
+              "GBP",
+              "CAD",
+              "NGN",
+              "BWP",
+              "GMD",
+              "LSL",
+              "MGA",
+              "MWK",
+              "NAD",
+              "RWF",
+              "ZMW"
+            ]
+          },
+          "payout_method_id": {
+            "type": "string",
+            "description": "Required for self payouts and beneficiary SPI"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/PayoutRecipientDto"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Purpose of this payout. Required, trimmed, and at most 140 characters. The confirmation preview shows it, and the execute call must send the same text.",
+            "maxLength": 140
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "confirmation_token": {
+            "type": "string",
+            "description": "Token from the preview response. Omit on the first call to receive a confirmation preview; send it on the second call to execute."
+          }
+        },
+        "required": [
+          "destination",
+          "rail",
+          "amount",
+          "currency_code",
+          "reason"
+        ]
+      },
+      "CreatePayoutResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "payout_id": {
+            "type": "string",
+            "example": "payout-uuid"
+          },
+          "kind": {
+            "type": "string",
+            "example": "withdrawal",
+            "enum": [
+              "withdrawal",
+              "beneficiary"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "example": "processing"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success"
+        ]
       },
       "AccountSessionComponentDto": {
         "type": "object",
@@ -13129,6 +13258,824 @@
           "updated_at"
         ]
       },
+      "CompanyFormationQuoteDto": {
+        "type": "object",
+        "properties": {
+          "official_amount": {
+            "type": "number",
+            "example": 22000,
+            "nullable": true,
+            "description": "Registry fee for this route, in currency."
+          },
+          "service_amount": {
+            "type": "number",
+            "example": 48000,
+            "nullable": true,
+            "description": "Service fee for this route, in the same currency."
+          },
+          "total": {
+            "type": "number",
+            "example": 70000,
+            "nullable": true,
+            "description": "What the customer pays in one checkout. Null when checkout is blocked."
+          },
+          "currency": {
+            "type": "string",
+            "example": "XOF"
+          },
+          "checkout": {
+            "type": "string",
+            "enum": [
+              "open",
+              "blocked"
+            ],
+            "example": "open"
+          },
+          "block_reason": {
+            "type": "string",
+            "example": null,
+            "nullable": true,
+            "description": "variable_official_fee when the official fee still depends on rent. route_not_open when payment is not offered for that country."
+          }
+        },
+        "required": [
+          "official_amount",
+          "service_amount",
+          "total",
+          "currency",
+          "checkout",
+          "block_reason"
+        ]
+      },
+      "CompanyFormationRequirementsDto": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "example": "company_formation_requirements",
+            "description": "Always company_formation_requirements."
+          },
+          "country": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "legal_form": {
+            "type": "string",
+            "example": "SARL"
+          },
+          "registry_name": {
+            "type": "string",
+            "example": "APIEx"
+          },
+          "required_documents": {
+            "example": [
+              "passport",
+              "photo",
+              "statuts",
+              "poa",
+              "lease",
+              "honour_declaration"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "min_shareholders": {
+            "type": "number",
+            "example": 2
+          },
+          "max_shareholders": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "names_required": {
+            "type": "number",
+            "example": 3
+          },
+          "quote": {
+            "$ref": "#/components/schemas/CompanyFormationQuoteDto"
+          }
+        },
+        "required": [
+          "object",
+          "country",
+          "legal_form",
+          "registry_name",
+          "required_documents",
+          "min_shareholders",
+          "max_shareholders",
+          "names_required",
+          "quote"
+        ]
+      },
+      "CompanyFormationPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "founder",
+              "shareholder",
+              "manager"
+            ],
+            "example": "founder"
+          },
+          "given_names": {
+            "type": "string",
+            "example": "Awa"
+          },
+          "family_name": {
+            "type": "string",
+            "example": "Dossou"
+          },
+          "nationality": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "email": {
+            "type": "string",
+            "example": "awa@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+22961000000"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "example": "1991-04-04"
+          },
+          "address_line": {
+            "type": "string",
+            "example": "Carre 12"
+          },
+          "city": {
+            "type": "string",
+            "example": "Cotonou"
+          },
+          "residence_country": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "id_doc_type": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "passport",
+              "national_id"
+            ],
+            "example": "passport"
+          },
+          "id_doc_last4": {
+            "type": "string",
+            "nullable": true,
+            "example": "8877"
+          },
+          "shares": {
+            "type": "number",
+            "nullable": true,
+            "example": 60
+          },
+          "contribution_amount": {
+            "type": "number",
+            "nullable": true,
+            "example": 600000
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "given_names",
+          "family_name",
+          "nationality",
+          "email",
+          "phone",
+          "date_of_birth",
+          "address_line",
+          "city",
+          "residence_country",
+          "id_doc_type",
+          "id_doc_last4",
+          "shares",
+          "contribution_amount"
+        ]
+      },
+      "CompanyFormationDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "doc_PASSPORT01"
+          },
+          "kind": {
+            "type": "string",
+            "example": "passport"
+          },
+          "filename": {
+            "type": "string",
+            "example": "passport.txt"
+          },
+          "mime": {
+            "type": "string",
+            "example": "text/plain"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "uploaded",
+              "generated",
+              "registry"
+            ]
+          },
+          "encrypted": {
+            "type": "boolean",
+            "example": true,
+            "description": "True for passport, national ID, photo, residence, and criminal record. The file bytes are not returned."
+          },
+          "sha256": {
+            "type": "string",
+            "example": "a1b2c3"
+          },
+          "signed_at": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "filename",
+          "mime",
+          "source",
+          "encrypted",
+          "sha256",
+          "signed_at"
+        ]
+      },
+      "CompanyFormationMilestoneDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "rccm"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "issued"
+            ],
+            "example": "pending"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "documentId": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "at": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "key",
+          "state",
+          "note",
+          "documentId",
+          "at"
+        ]
+      },
+      "CompanyFormationEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "evt_1"
+          },
+          "from_status": {
+            "type": "string",
+            "nullable": true,
+            "example": "signed"
+          },
+          "to_status": {
+            "type": "string",
+            "example": "awaiting_payment"
+          },
+          "actor": {
+            "type": "string",
+            "enum": [
+              "system",
+              "staff",
+              "agent"
+            ],
+            "example": "system"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "at": {
+            "type": "string",
+            "example": "2026-12-05T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "from_status",
+          "to_status",
+          "actor",
+          "note",
+          "at"
+        ]
+      },
+      "CompanyFormationCheckoutDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cs_123"
+          },
+          "amount": {
+            "type": "number",
+            "example": 70000
+          },
+          "currency": {
+            "type": "string",
+            "example": "XOF"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "paid"
+            ],
+            "example": "open"
+          },
+          "checkout_url": {
+            "type": "string",
+            "example": "https://checkout.lomi.africa/checkout/cs_123",
+            "nullable": true,
+            "description": "Hosted checkout URL. Open this for the customer."
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "currency",
+          "status",
+          "checkout_url"
+        ]
+      },
+      "CompanyFormationResponseDto": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "example": "company_formation",
+            "description": "Always company_formation."
+          },
+          "id": {
+            "type": "string",
+            "example": "frm_BENINFILE",
+            "description": "Public reference. Use this id on later calls."
+          },
+          "country": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "legal_form": {
+            "type": "string",
+            "example": "SARL"
+          },
+          "status": {
+            "type": "string",
+            "example": "draft",
+            "enum": [
+              "draft",
+              "documents_ready",
+              "awaiting_signature",
+              "signed",
+              "awaiting_payment",
+              "paid",
+              "ready_for_filing",
+              "in_progress",
+              "needs_founder",
+              "completed",
+              "rejected"
+            ]
+          },
+          "draft_step": {
+            "type": "string",
+            "example": "country"
+          },
+          "names": {
+            "example": [
+              "Atelier Dossou",
+              "Atelier Dossou Services",
+              "Dossou et Fils"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "activity": {
+            "type": "string",
+            "example": "Conseil aux petites entreprises"
+          },
+          "seat_line": {
+            "type": "string",
+            "example": "Carre 12"
+          },
+          "seat_city": {
+            "type": "string",
+            "example": "Cotonou"
+          },
+          "seat_proof": {
+            "type": "string",
+            "nullable": true,
+            "example": "lease"
+          },
+          "capital_amount": {
+            "type": "number",
+            "nullable": true,
+            "example": 1000000
+          },
+          "nominal_value": {
+            "type": "number",
+            "nullable": true,
+            "example": 10000
+          },
+          "duration_years": {
+            "type": "number",
+            "example": 99
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyFormationPersonDto"
+            }
+          },
+          "documents": {
+            "description": "Metadata only. Identity file bytes are never returned.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyFormationDocumentDto"
+            }
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyFormationMilestoneDto"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyFormationEventDto"
+            }
+          },
+          "quote": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompanyFormationQuoteDto"
+              }
+            ]
+          },
+          "fees_paid": {
+            "type": "boolean",
+            "example": false
+          },
+          "checkout": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompanyFormationCheckoutDto"
+              }
+            ]
+          },
+          "attorney_name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Nadia Agossa"
+          },
+          "honour_declared": {
+            "type": "boolean",
+            "example": false
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-12-05T10:00:00.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-12-05T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "object",
+          "id",
+          "country",
+          "legal_form",
+          "status",
+          "draft_step",
+          "names",
+          "activity",
+          "seat_line",
+          "seat_city",
+          "seat_proof",
+          "capital_amount",
+          "nominal_value",
+          "duration_years",
+          "people",
+          "documents",
+          "milestones",
+          "events",
+          "quote",
+          "fees_paid",
+          "checkout",
+          "attorney_name",
+          "honour_declared",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "CompanyFormationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "example": "list",
+            "description": "Always list."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyFormationResponseDto"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "example": false
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Pass this value as cursor on the next request. Null when has_more is false."
+          },
+          "limit": {
+            "type": "number",
+            "example": 20,
+            "description": "Page size, maximum 100."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor",
+          "limit"
+        ]
+      },
+      "PublicPrefillDto": {
+        "type": "object",
+        "properties": {
+          "given_names": {
+            "type": "string"
+          },
+          "family_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "nationality": {
+            "type": "string",
+            "example": "BJ"
+          }
+        }
+      },
+      "CreateCompanyFormationDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "legal_form": {
+            "type": "string",
+            "example": "SARL"
+          },
+          "prefill": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicPrefillDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "country",
+          "legal_form"
+        ]
+      },
+      "UploadCompanyDocumentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "example": "passport"
+          },
+          "filename": {
+            "type": "string",
+            "example": "passport.txt"
+          },
+          "mime": {
+            "type": "string",
+            "example": "text/plain"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "filename",
+          "mime",
+          "text"
+        ]
+      },
+      "SubmitCompanyFormationDto": {
+        "type": "object",
+        "properties": {
+          "signer_name": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckoutCompanyFormationDto": {
+        "type": "object",
+        "properties": {
+          "payout_account_name": {
+            "type": "string",
+            "description": "Account name that would receive a fee. It must be the founder, a shareholder, or the person who files. No fee is sent by this request."
+          }
+        }
+      },
+      "PublicPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "founder",
+              "shareholder",
+              "manager"
+            ]
+          },
+          "given_names": {
+            "type": "string"
+          },
+          "family_name": {
+            "type": "string"
+          },
+          "nationality": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "date_of_birth": {
+            "type": "string"
+          },
+          "address_line": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "residence_country": {
+            "type": "string"
+          },
+          "id_doc_type": {
+            "type": "string",
+            "enum": [
+              "passport",
+              "national_id"
+            ],
+            "nullable": true
+          },
+          "id_doc_last4": {
+            "type": "string",
+            "nullable": true
+          },
+          "shares": {
+            "type": "number",
+            "nullable": true
+          },
+          "contribution_amount": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "role",
+          "given_names",
+          "family_name",
+          "nationality"
+        ]
+      },
+      "UpdateCompanyFormationDto": {
+        "type": "object",
+        "properties": {
+          "draft_step": {
+            "type": "string",
+            "enum": [
+              "country",
+              "company",
+              "people",
+              "uploads"
+            ]
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "activity": {
+            "type": "string"
+          },
+          "seat_line": {
+            "type": "string"
+          },
+          "seat_city": {
+            "type": "string"
+          },
+          "seat_proof": {
+            "type": "string",
+            "enum": [
+              "lease",
+              "domiciliation"
+            ],
+            "nullable": true
+          },
+          "capital_amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "nominal_value": {
+            "type": "number",
+            "nullable": true
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicPersonDto"
+            }
+          },
+          "attorney_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "honour_declared": {
+            "type": "boolean"
+          },
+          "country": {
+            "type": "string"
+          },
+          "legal_form": {
+            "type": "string"
+          }
+        }
+      },
       "CreateEventDto": {
         "type": "object",
         "properties": {
@@ -13551,131 +14498,6 @@
         },
         "required": [
           "to"
-        ]
-      },
-      "PayoutRecipientDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Ada Lovelace"
-          },
-          "phone": {
-            "type": "string",
-            "example": "+221771234567"
-          }
-        },
-        "required": [
-          "name",
-          "phone"
-        ]
-      },
-      "CreatePayoutDto": {
-        "type": "object",
-        "properties": {
-          "destination": {
-            "type": "string",
-            "enum": [
-              "self",
-              "beneficiary"
-            ]
-          },
-          "rail": {
-            "type": "string",
-            "enum": [
-              "wave",
-              "spi",
-              "bank",
-              "mtn",
-              "stellar"
-            ]
-          },
-          "amount": {
-            "type": "number",
-            "example": 5000
-          },
-          "currency_code": {
-            "type": "string",
-            "example": "XOF",
-            "enum": [
-              "XOF",
-              "USD",
-              "EUR",
-              "XAF",
-              "GHS",
-              "KES",
-              "MAD",
-              "ZAR",
-              "GBP",
-              "CAD",
-              "NGN",
-              "BWP",
-              "GMD",
-              "LSL",
-              "MGA",
-              "MWK",
-              "NAD",
-              "RWF",
-              "ZMW"
-            ]
-          },
-          "payout_method_id": {
-            "type": "string",
-            "description": "Required for self payouts and beneficiary SPI"
-          },
-          "recipient": {
-            "$ref": "#/components/schemas/PayoutRecipientDto"
-          },
-          "reason": {
-            "type": "string",
-            "description": "Purpose of this payout. Required, trimmed, and at most 140 characters. The confirmation preview shows it, and the execute call must send the same text.",
-            "maxLength": 140
-          },
-          "metadata": {
-            "type": "object"
-          },
-          "confirmation_token": {
-            "type": "string",
-            "description": "Token from the preview response. Omit on the first call to receive a confirmation preview; send it on the second call to execute."
-          }
-        },
-        "required": [
-          "destination",
-          "rail",
-          "amount",
-          "currency_code",
-          "reason"
-        ]
-      },
-      "CreatePayoutResponseDto": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "example": true
-          },
-          "payout_id": {
-            "type": "string",
-            "example": "payout-uuid"
-          },
-          "kind": {
-            "type": "string",
-            "example": "withdrawal",
-            "enum": [
-              "withdrawal",
-              "beneficiary"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "example": "processing"
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "success"
         ]
       },
       "DisputeEvidenceAttachmentDto": {
@@ -15715,824 +16537,6 @@
             "format": "uuid"
           }
         }
-      },
-      "CheckoutCompanyFormationDto": {
-        "type": "object",
-        "properties": {
-          "payout_account_name": {
-            "type": "string",
-            "description": "Account name that would receive a fee. It must be the founder, a shareholder, or the person who files. No fee is sent by this request."
-          }
-        }
-      },
-      "CompanyFormationCheckoutDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "cs_123"
-          },
-          "amount": {
-            "type": "number",
-            "example": 70000
-          },
-          "currency": {
-            "type": "string",
-            "example": "XOF"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "open",
-              "paid"
-            ],
-            "example": "open"
-          },
-          "checkout_url": {
-            "type": "string",
-            "example": "https://checkout.lomi.africa/checkout/cs_123",
-            "nullable": true,
-            "description": "Hosted checkout URL. Open this for the customer."
-          }
-        },
-        "required": [
-          "id",
-          "amount",
-          "currency",
-          "status",
-          "checkout_url"
-        ]
-      },
-      "CompanyFormationDocumentDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "doc_PASSPORT01"
-          },
-          "kind": {
-            "type": "string",
-            "example": "passport"
-          },
-          "filename": {
-            "type": "string",
-            "example": "passport.txt"
-          },
-          "mime": {
-            "type": "string",
-            "example": "text/plain"
-          },
-          "source": {
-            "type": "string",
-            "enum": [
-              "uploaded",
-              "generated",
-              "registry"
-            ]
-          },
-          "encrypted": {
-            "type": "boolean",
-            "example": true,
-            "description": "True for passport, national ID, photo, residence, and criminal record. The file bytes are not returned."
-          },
-          "sha256": {
-            "type": "string",
-            "example": "a1b2c3"
-          },
-          "signed_at": {
-            "type": "string",
-            "nullable": true,
-            "example": null
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "filename",
-          "mime",
-          "source",
-          "encrypted",
-          "sha256",
-          "signed_at"
-        ]
-      },
-      "CompanyFormationEventDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "evt_1"
-          },
-          "from_status": {
-            "type": "string",
-            "nullable": true,
-            "example": "signed"
-          },
-          "to_status": {
-            "type": "string",
-            "example": "awaiting_payment"
-          },
-          "actor": {
-            "type": "string",
-            "enum": [
-              "system",
-              "staff",
-              "agent"
-            ],
-            "example": "system"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "example": null
-          },
-          "at": {
-            "type": "string",
-            "example": "2026-12-05T10:00:00.000Z"
-          }
-        },
-        "required": [
-          "id",
-          "from_status",
-          "to_status",
-          "actor",
-          "note",
-          "at"
-        ]
-      },
-      "CompanyFormationListResponseDto": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "example": "list",
-            "description": "Always list."
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompanyFormationResponseDto"
-            }
-          },
-          "has_more": {
-            "type": "boolean",
-            "example": false
-          },
-          "next_cursor": {
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "Pass this value as cursor on the next request. Null when has_more is false."
-          },
-          "limit": {
-            "type": "number",
-            "example": 20,
-            "description": "Page size, maximum 100."
-          }
-        },
-        "required": [
-          "object",
-          "data",
-          "has_more",
-          "next_cursor",
-          "limit"
-        ]
-      },
-      "CompanyFormationMilestoneDto": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "example": "rccm"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "issued"
-            ],
-            "example": "pending"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "example": null
-          },
-          "documentId": {
-            "type": "string",
-            "nullable": true,
-            "example": null
-          },
-          "at": {
-            "type": "string",
-            "nullable": true,
-            "example": null
-          }
-        },
-        "required": [
-          "key",
-          "state",
-          "note",
-          "documentId",
-          "at"
-        ]
-      },
-      "CompanyFormationPersonDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "founder",
-              "shareholder",
-              "manager"
-            ],
-            "example": "founder"
-          },
-          "given_names": {
-            "type": "string",
-            "example": "Awa"
-          },
-          "family_name": {
-            "type": "string",
-            "example": "Dossou"
-          },
-          "nationality": {
-            "type": "string",
-            "example": "BJ"
-          },
-          "email": {
-            "type": "string",
-            "example": "awa@example.com"
-          },
-          "phone": {
-            "type": "string",
-            "example": "+22961000000"
-          },
-          "date_of_birth": {
-            "type": "string",
-            "example": "1991-04-04"
-          },
-          "address_line": {
-            "type": "string",
-            "example": "Carre 12"
-          },
-          "city": {
-            "type": "string",
-            "example": "Cotonou"
-          },
-          "residence_country": {
-            "type": "string",
-            "example": "BJ"
-          },
-          "id_doc_type": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "passport",
-              "national_id"
-            ],
-            "example": "passport"
-          },
-          "id_doc_last4": {
-            "type": "string",
-            "nullable": true,
-            "example": "8877"
-          },
-          "shares": {
-            "type": "number",
-            "nullable": true,
-            "example": 60
-          },
-          "contribution_amount": {
-            "type": "number",
-            "nullable": true,
-            "example": 600000
-          }
-        },
-        "required": [
-          "id",
-          "role",
-          "given_names",
-          "family_name",
-          "nationality",
-          "email",
-          "phone",
-          "date_of_birth",
-          "address_line",
-          "city",
-          "residence_country",
-          "id_doc_type",
-          "id_doc_last4",
-          "shares",
-          "contribution_amount"
-        ]
-      },
-      "CompanyFormationQuoteDto": {
-        "type": "object",
-        "properties": {
-          "official_amount": {
-            "type": "number",
-            "example": 22000,
-            "nullable": true,
-            "description": "Registry fee for this route, in currency."
-          },
-          "service_amount": {
-            "type": "number",
-            "example": 48000,
-            "nullable": true,
-            "description": "Service fee for this route, in the same currency."
-          },
-          "total": {
-            "type": "number",
-            "example": 70000,
-            "nullable": true,
-            "description": "What the customer pays in one checkout. Null when checkout is blocked."
-          },
-          "currency": {
-            "type": "string",
-            "example": "XOF"
-          },
-          "checkout": {
-            "type": "string",
-            "enum": [
-              "open",
-              "blocked"
-            ],
-            "example": "open"
-          },
-          "block_reason": {
-            "type": "string",
-            "example": null,
-            "nullable": true,
-            "description": "variable_official_fee when the official fee still depends on rent. route_not_open when payment is not offered for that country."
-          }
-        },
-        "required": [
-          "official_amount",
-          "service_amount",
-          "total",
-          "currency",
-          "checkout",
-          "block_reason"
-        ]
-      },
-      "CompanyFormationRequirementsDto": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "example": "company_formation_requirements",
-            "description": "Always company_formation_requirements."
-          },
-          "country": {
-            "type": "string",
-            "example": "BJ"
-          },
-          "legal_form": {
-            "type": "string",
-            "example": "SARL"
-          },
-          "registry_name": {
-            "type": "string",
-            "example": "APIEx"
-          },
-          "required_documents": {
-            "example": [
-              "passport",
-              "photo",
-              "statuts",
-              "poa",
-              "lease",
-              "honour_declaration"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "min_shareholders": {
-            "type": "number",
-            "example": 2
-          },
-          "max_shareholders": {
-            "type": "number",
-            "nullable": true,
-            "example": null
-          },
-          "names_required": {
-            "type": "number",
-            "example": 3
-          },
-          "quote": {
-            "$ref": "#/components/schemas/CompanyFormationQuoteDto"
-          }
-        },
-        "required": [
-          "object",
-          "country",
-          "legal_form",
-          "registry_name",
-          "required_documents",
-          "min_shareholders",
-          "max_shareholders",
-          "names_required",
-          "quote"
-        ]
-      },
-      "CompanyFormationResponseDto": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "example": "company_formation",
-            "description": "Always company_formation."
-          },
-          "id": {
-            "type": "string",
-            "example": "frm_BENINFILE",
-            "description": "Public reference. Use this id on later calls."
-          },
-          "country": {
-            "type": "string",
-            "example": "BJ"
-          },
-          "legal_form": {
-            "type": "string",
-            "example": "SARL"
-          },
-          "status": {
-            "type": "string",
-            "example": "draft",
-            "enum": [
-              "draft",
-              "documents_ready",
-              "awaiting_signature",
-              "signed",
-              "awaiting_payment",
-              "paid",
-              "ready_for_filing",
-              "in_progress",
-              "needs_founder",
-              "completed",
-              "rejected"
-            ]
-          },
-          "draft_step": {
-            "type": "string",
-            "example": "country"
-          },
-          "names": {
-            "example": [
-              "Atelier Dossou",
-              "Atelier Dossou Services",
-              "Dossou et Fils"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "activity": {
-            "type": "string",
-            "example": "Conseil aux petites entreprises"
-          },
-          "seat_line": {
-            "type": "string",
-            "example": "Carre 12"
-          },
-          "seat_city": {
-            "type": "string",
-            "example": "Cotonou"
-          },
-          "seat_proof": {
-            "type": "string",
-            "nullable": true,
-            "example": "lease"
-          },
-          "capital_amount": {
-            "type": "number",
-            "nullable": true,
-            "example": 1000000
-          },
-          "nominal_value": {
-            "type": "number",
-            "nullable": true,
-            "example": 10000
-          },
-          "duration_years": {
-            "type": "number",
-            "example": 99
-          },
-          "people": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompanyFormationPersonDto"
-            }
-          },
-          "documents": {
-            "description": "Metadata only. Identity file bytes are never returned.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompanyFormationDocumentDto"
-            }
-          },
-          "milestones": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompanyFormationMilestoneDto"
-            }
-          },
-          "events": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompanyFormationEventDto"
-            }
-          },
-          "quote": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CompanyFormationQuoteDto"
-              }
-            ]
-          },
-          "fees_paid": {
-            "type": "boolean",
-            "example": false
-          },
-          "checkout": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CompanyFormationCheckoutDto"
-              }
-            ]
-          },
-          "attorney_name": {
-            "type": "string",
-            "nullable": true,
-            "example": "Nadia Agossa"
-          },
-          "honour_declared": {
-            "type": "boolean",
-            "example": false
-          },
-          "created_at": {
-            "type": "string",
-            "example": "2026-12-05T10:00:00.000Z"
-          },
-          "updated_at": {
-            "type": "string",
-            "example": "2026-12-05T10:00:00.000Z"
-          }
-        },
-        "required": [
-          "object",
-          "id",
-          "country",
-          "legal_form",
-          "status",
-          "draft_step",
-          "names",
-          "activity",
-          "seat_line",
-          "seat_city",
-          "seat_proof",
-          "capital_amount",
-          "nominal_value",
-          "duration_years",
-          "people",
-          "documents",
-          "milestones",
-          "events",
-          "quote",
-          "fees_paid",
-          "checkout",
-          "attorney_name",
-          "honour_declared",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "CreateCompanyFormationDto": {
-        "type": "object",
-        "properties": {
-          "country": {
-            "type": "string",
-            "example": "BJ"
-          },
-          "legal_form": {
-            "type": "string",
-            "example": "SARL"
-          },
-          "prefill": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PublicPrefillDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "country",
-          "legal_form"
-        ]
-      },
-      "PublicPersonDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "founder",
-              "shareholder",
-              "manager"
-            ]
-          },
-          "given_names": {
-            "type": "string"
-          },
-          "family_name": {
-            "type": "string"
-          },
-          "nationality": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "date_of_birth": {
-            "type": "string"
-          },
-          "address_line": {
-            "type": "string"
-          },
-          "city": {
-            "type": "string"
-          },
-          "residence_country": {
-            "type": "string"
-          },
-          "id_doc_type": {
-            "type": "string",
-            "enum": [
-              "passport",
-              "national_id"
-            ],
-            "nullable": true
-          },
-          "id_doc_last4": {
-            "type": "string",
-            "nullable": true
-          },
-          "shares": {
-            "type": "number",
-            "nullable": true
-          },
-          "contribution_amount": {
-            "type": "number",
-            "nullable": true
-          }
-        },
-        "required": [
-          "role",
-          "given_names",
-          "family_name",
-          "nationality"
-        ]
-      },
-      "PublicPrefillDto": {
-        "type": "object",
-        "properties": {
-          "given_names": {
-            "type": "string"
-          },
-          "family_name": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "nationality": {
-            "type": "string",
-            "example": "BJ"
-          }
-        }
-      },
-      "SubmitCompanyFormationDto": {
-        "type": "object",
-        "properties": {
-          "signer_name": {
-            "type": "string"
-          }
-        }
-      },
-      "UpdateCompanyFormationDto": {
-        "type": "object",
-        "properties": {
-          "draft_step": {
-            "type": "string",
-            "enum": [
-              "country",
-              "company",
-              "people",
-              "uploads"
-            ]
-          },
-          "names": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "activity": {
-            "type": "string"
-          },
-          "seat_line": {
-            "type": "string"
-          },
-          "seat_city": {
-            "type": "string"
-          },
-          "seat_proof": {
-            "type": "string",
-            "enum": [
-              "lease",
-              "domiciliation"
-            ],
-            "nullable": true
-          },
-          "capital_amount": {
-            "type": "number",
-            "nullable": true
-          },
-          "nominal_value": {
-            "type": "number",
-            "nullable": true
-          },
-          "people": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PublicPersonDto"
-            }
-          },
-          "attorney_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "honour_declared": {
-            "type": "boolean"
-          },
-          "country": {
-            "type": "string"
-          },
-          "legal_form": {
-            "type": "string"
-          }
-        }
-      },
-      "UploadCompanyDocumentDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "example": "passport"
-          },
-          "filename": {
-            "type": "string",
-            "example": "passport.txt"
-          },
-          "mime": {
-            "type": "string",
-            "example": "text/plain"
-          },
-          "text": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "filename",
-          "mime",
-          "text"
-        ]
       }
     },
     "parameters": {
