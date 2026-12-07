@@ -25,6 +25,7 @@ import {
   getMcpReadinessChecks,
   getOpenAiAppsChallenge,
   getOptionalMerchantApiKey,
+  getOptionalIncorporateKey,
   getOptionalPartnerKey,
   getOptionalProvisioningKey,
   httpListenPort,
@@ -43,6 +44,7 @@ import {
 } from "./env-config.js";
 import {
   extractSessionMerchantApiKey,
+  extractSessionIncorporateKey,
   extractSessionPartnerKey,
   extractSessionProvisioningKey,
   extractOAuthAccessToken,
@@ -114,6 +116,7 @@ type SessionBootstrapState = {
   merchantApiKey: string | null;
   provisioningApiKey: string | null;
   partnerApiKey: string | null;
+  incorporateApiKey: string | null;
   merchantAccessLevel: MerchantAccessLevel;
   merchantAllowedTools: string[] | null;
 };
@@ -956,6 +959,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
             merchantApiKey: resolvedMerchantKey,
             provisioningApiKey: resolvedProvisioningKey,
             partnerApiKey: resolvedPartnerKey,
+            incorporateApiKey: extractSessionIncorporateKey(req),
             merchantAccessLevel: merchantGrant?.accessLevel ?? "full",
             merchantAllowedTools: merchantGrant?.allowedTools ?? null,
           };
@@ -1022,6 +1026,8 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
                 sessionState.sessionId ?? undefined,
                 sessionState.partnerApiKey,
               ),
+            getIncorporateKey: () =>
+              sessionState.incorporateApiKey ?? getOptionalIncorporateKey(),
             onMerchantKeyDiscovered: (secretKey) => {
               sessionState.merchantApiKey = secretKey;
               if (sessionState.sessionId) {

@@ -32,7 +32,7 @@ export type ManifestTool = {
   alwaysLoad: boolean;
   searchHint: string;
   actions: { [action: string]: ManifestAction };
-  authMode?: "merchant" | "provisioning" | "partner";
+  authMode?: "merchant" | "provisioning" | "partner" | "incorporate";
 };
 
 export type ToolsManifest = {

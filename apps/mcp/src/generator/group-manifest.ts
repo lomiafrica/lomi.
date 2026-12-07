@@ -13,7 +13,7 @@ import {
 export type ToolGroupDef = {
   name: string;
   title?: string;
-  authMode?: "merchant" | "provisioning" | "partner";
+  authMode?: "merchant" | "provisioning" | "partner" | "incorporate";
   actions: { [action: string]: string };
 };
 
@@ -66,6 +66,7 @@ function parseGroups(
     const authMode =
       authModeRaw === "provisioning" ||
       authModeRaw === "partner" ||
+      authModeRaw === "incorporate" ||
       authModeRaw === "merchant"
         ? authModeRaw
         : undefined;

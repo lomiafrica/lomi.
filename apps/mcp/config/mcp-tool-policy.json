@@ -406,7 +406,11 @@
         "submit": "POST /company-formations/{id}/submit",
         "create_checkout": "POST /company-formations/{id}/checkout",
         "get_company_formation": "GET /company-formations/{id}",
-        "list_company_formations": "GET /company-formations"
+        "list_company_formations": "GET /company-formations",
+        "get_pricing": "GET /company-formations/pricing",
+        "get_progress": "GET /company-formations/{id}/progress",
+        "answer_info_request": "POST /company-formations/{id}/info-requests/{requestId}/answer",
+        "message_partner": "POST /company-formations/{id}/messages"
       }
     }
   ],
@@ -435,6 +439,42 @@
         "list_keys": "GET /partners/provisioning-keys",
         "revoke_key": "DELETE /partners/provisioning-keys/{provisioningKeyId}",
         "usage": "GET /partners/usage"
+      }
+    },
+    {
+      "name": "lomi_company_formation_support",
+      "title": "incorporate.africa support",
+      "authMode": "incorporate",
+      "actions": {
+        "find_files": "GET /company-formation-support/files",
+        "get_file": "GET /company-formation-support/files/{id}",
+        "reveal_person": "POST /company-formation-support/files/{id}/reveal",
+        "add_note": "POST /company-formation-support/files/{id}/notes",
+        "escalate": "POST /company-formation-support/files/{id}/escalate",
+        "resend_request": "POST /company-formation-support/files/{id}/resend-request",
+        "link_thread": "POST /company-formation-support/files/{id}/threads",
+        "get_pricing": "GET /company-formation-support/pricing",
+        "list_stuck": "GET /company-formation-support/stuck",
+        "list_events": "GET /company-formation-support/events"
+      }
+    },
+    {
+      "name": "lomi_company_formation_partner",
+      "title": "incorporate.africa partner firm",
+      "authMode": "incorporate",
+      "actions": {
+        "list_files": "GET /company-formation-partner/files",
+        "get_file": "GET /company-formation-partner/files/{id}",
+        "read_document": "GET /company-formation-partner/files/{id}/documents/{documentId}",
+        "accept": "POST /company-formation-partner/files/{id}/accept",
+        "decline": "POST /company-formation-partner/files/{id}/decline",
+        "request_info": "POST /company-formation-partner/files/{id}/info-requests",
+        "accept_answer": "POST /company-formation-partner/files/{id}/info-requests/{requestId}/accept",
+        "mark_filed": "POST /company-formation-partner/files/{id}/filed",
+        "upload_document": "POST /company-formation-partner/files/{id}/documents",
+        "mark_milestone": "POST /company-formation-partner/files/{id}/milestones",
+        "message": "POST /company-formation-partner/files/{id}/messages",
+        "list_payouts": "GET /company-formation-partner/payouts"
       }
     }
   ]

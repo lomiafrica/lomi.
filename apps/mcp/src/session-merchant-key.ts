@@ -8,6 +8,7 @@ export type HeaderSource = {
     "x-api-key"?: string | string[];
     "x-lomi-provisioning-key"?: string | string[];
     "x-lomi-partner-key"?: string | string[];
+    "x-incorporate-key"?: string | string[];
   };
 };
 
@@ -75,6 +76,16 @@ export function extractSessionPartnerKey(
   if (!bearer || isTransportBearer(bearer)) return null;
   if (looksLikePartnerCredential(bearer)) return bearer;
   return null;
+}
+
+/**
+ * incorporate.africa partner or support key sent when the session is created.
+ * It only adds the incorporate.africa tools to an already authenticated session;
+ * it does not open the transport on its own.
+ */
+export function extractSessionIncorporateKey(req: HeaderSource): string | null {
+  const key = firstHeaderValue(req.headers["x-incorporate-key"]);
+  return key?.startsWith("lomi_inc_") ? key : null;
 }
 
 /** Bearer token that may be an OAuth access token (resolved via introspection in HTTP layer). */
