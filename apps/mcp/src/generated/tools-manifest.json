@@ -561,7 +561,7 @@
     {
       "name": "lomi_company_formations",
       "title": "Create a company",
-      "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, names, nominal_value, people, seat_city, seat_line, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n- `get_pricing` — Get Company formation (GET /company-formations/pricing). No extra required fields.\n- `get_progress` — Get Company formation (GET /company-formations/{id}/progress). Required: id.\n- `answer_info_request` — Create Company formation (POST /company-formations/{id}/info-requests/{requestId}/answer). Required: body, id, requestId. Body: document_public_id, text.\n- `message_partner` — Create Company formation (POST /company-formations/{id}/messages). Required: body, id. Body: body.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, local_details, names, nominal_value, people, seat_city, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n- `get_pricing` — List company formation prices (GET /company-formations/pricing). No extra required fields.\n- `get_progress` — Get the founder's file status (GET /company-formations/{id}/progress). Required: id.\n- `answer_info_request` — Answer a request from the filing firm (POST /company-formations/{id}/info-requests/{requestId}/answer). Required: body, id, requestId. Body: document_public_id, text.\n- `message_partner` — Message the filing firm (POST /company-formations/{id}/messages). Required: body, id. Body: body.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Company formation"
       ],
@@ -628,6 +628,14 @@
           "limit": {
             "example": 20,
             "description": "Page size from 1 to 100. Defaults to 20."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "fr"
+            ],
+            "type": "string",
+            "description": "Language of the headline. Defaults to en."
           },
           "requestId": {
             "type": "string",
@@ -835,8 +843,8 @@
           "operationId": "listCompanyFormationPricing",
           "write": false,
           "wantsBody": false,
-          "title": "Get Company formation",
-          "description": "Get Company formation via the lomi. merchant REST API.\n\nREST: GET /company-formations/pricing",
+          "title": "List company formation prices",
+          "description": "Return each country and legal form with its status (open, quote_only, not_open), price, official fee, required documents, and whether checkout is open. Amounts stay null until they are set.",
           "tags": [
             "Company formation"
           ],
@@ -849,12 +857,14 @@
           "pathParamNames": [
             "id"
           ],
-          "queryParamNames": [],
+          "queryParamNames": [
+            "locale"
+          ],
           "operationId": "getCompanyFormationProgress",
           "write": false,
           "wantsBody": false,
-          "title": "Get Company formation",
-          "description": "Get Company formation via the lomi. merchant REST API.\n\nREST: GET /company-formations/{id}/progress",
+          "title": "Get the founder's file status",
+          "description": "Return the file's state in plain terms (submitted, assigned, info_requested, filed, registered, delivered), a headline (locale en or fr), the registry reference once filed, milestones, the timeline, open and answered requests from the firm or staff, and messages for the founder. Never returns document contents; an NIN given as an answer reads back as [NIN sealed].",
           "tags": [
             "Company formation"
           ],
@@ -874,8 +884,8 @@
           "operationId": "answerCompanyFormationInfoRequest",
           "write": true,
           "wantsBody": true,
-          "title": "Create Company formation",
-          "description": "Create Company formation via the lomi. merchant REST API.\n\nREST: POST /company-formations/{id}/info-requests/{requestId}/answer",
+          "title": "Answer a request from the filing firm",
+          "description": "Answer one open request on the founder's file. Body: text, document_public_id, or both. Upload the document first with the upload tool and pass its id. For an NIN request, send the 11 digits as text: the API stores it as a sealed document, never as text. When no request is left open the file goes back to the firm; for an API partner the answers are sent back and the filing resubmitted (TEST files only), or handed to staff when they cannot be mapped.",
           "tags": [
             "Company formation"
           ],
@@ -896,8 +906,8 @@
           "operationId": "postCompanyFormationMessage",
           "write": true,
           "wantsBody": true,
-          "title": "Create Company formation",
-          "description": "Create Company formation via the lomi. merchant REST API.\n\nREST: POST /company-formations/{id}/messages",
+          "title": "Message the filing firm",
+          "description": "Send a message to the firm working on the founder's file. Body: body. The founder and the firm both see it.",
           "tags": [
             "Company formation"
           ],

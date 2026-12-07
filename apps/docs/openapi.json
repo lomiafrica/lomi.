@@ -5377,9 +5377,22 @@
     },
     "/company-formations/{id}/progress": {
       "get": {
-        "description": "Partner-facing state (submitted, assigned, info_requested, filed, registered, delivered), a one-line headline, the registry reference once filed, milestones, timeline, open info requests and messages. Query locale=fr for French copy.",
+        "description": "Partner-facing state (submitted, assigned, info_requested, filed, registered, delivered), a one-line headline, the registry reference once filed, milestones, timeline, open info requests and messages. Query locale=fr for French copy. Never returns document contents; an NIN given as an answer reads back as [NIN sealed].",
         "operationId": "getCompanyFormationProgress",
         "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of the headline. Defaults to en.",
+            "schema": {
+              "enum": [
+                "en",
+                "fr"
+              ],
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "required": true,
@@ -5426,7 +5439,7 @@
     },
     "/company-formations/{id}/info-requests/{requestId}/answer": {
       "post": {
-        "description": "Text, a document uploaded first with POST /company-formations/{id}/documents, or both. When no request is left open the file goes back to the partner.",
+        "description": "Text, a document uploaded first with POST /company-formations/{id}/documents, or both. When no request is left open the file goes back to the partner; for an API partner the answers are sent back and the filing resubmitted (TEST files only), or handed to staff when they cannot be mapped. An 11-digit NIN in the text of an NIN request is stored as a sealed document, not as text.",
         "operationId": "answerCompanyFormationInfoRequest",
         "parameters": [
           {
@@ -5877,7 +5890,7 @@
     },
     "/company-formation-partner/files/{id}/info-requests": {
       "post": {
-        "description": "Typed request (field, document or free text). The file moves to needs_founder and the founder sees the task in the dashboard and the app.",
+        "description": "Typed request (field, document or free text). The file moves to needs_founder and the founder sees the task in the dashboard and the app. founder_email reports whether the founder was emailed (off by default; TEST files to allowlisted addresses only when COMPANY_FORMATION_FOUNDER_EMAIL=test).",
         "operationId": "requestFounderInformation",
         "parameters": [
           {
@@ -6372,7 +6385,7 @@
     },
     "/company-formation-support/files/{id}/resend-request": {
       "post": {
-        "description": "Queues company_formation.info_requested again with resent=true. Scope: support.write.",
+        "description": "Queues company_formation.info_requested again with resent=true. Scope: support.write. founder_email reports whether the founder was emailed (off by default; TEST files to allowlisted addresses only when COMPANY_FORMATION_FOUNDER_EMAIL=test).",
         "operationId": "supportResendInfoRequest",
         "parameters": [
           {
@@ -14374,6 +14387,28 @@
           "updated_at"
         ]
       },
+      "LocalFieldDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "nin"
+          },
+          "required": {
+            "type": "boolean",
+            "example": false
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "key",
+          "required",
+          "note"
+        ]
+      },
       "CompanyFormationQuoteDto": {
         "type": "object",
         "properties": {
@@ -14470,6 +14505,13 @@
             "type": "number",
             "example": 3
           },
+          "local_fields": {
+            "description": "Country-specific fields the form asks for. Empty for most routes.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalFieldDto"
+            }
+          },
           "quote": {
             "$ref": "#/components/schemas/CompanyFormationQuoteDto"
           }
@@ -14483,6 +14525,7 @@
           "min_shareholders",
           "max_shareholders",
           "names_required",
+          "local_fields",
           "quote"
         ]
       },
@@ -14754,6 +14797,82 @@
           "checkout_url"
         ]
       },
+      "NigerianAddressDto": {
+        "type": "object",
+        "properties": {
+          "street_number": {
+            "type": "string",
+            "example": "12"
+          },
+          "street": {
+            "type": "string",
+            "example": "Admiralty Way"
+          },
+          "city": {
+            "type": "string",
+            "example": "Lekki"
+          },
+          "lga": {
+            "type": "string",
+            "example": "Eti-Osa",
+            "description": "Local government area."
+          },
+          "state": {
+            "type": "string",
+            "example": "Lagos"
+          },
+          "postcode": {
+            "type": "string",
+            "example": "105102",
+            "description": "Six digits."
+          }
+        },
+        "required": [
+          "street_number",
+          "street",
+          "city",
+          "lga",
+          "state",
+          "postcode"
+        ]
+      },
+      "LocalDetailsDto": {
+        "type": "object",
+        "properties": {
+          "business_category": {
+            "type": "string",
+            "nullable": true,
+            "example": "Educational Services And Consultancy",
+            "description": "CAC line of business, as the filing partner lists it."
+          },
+          "business_address": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NigerianAddressDto"
+              }
+            ]
+          },
+          "founder_gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "nullable": true
+          },
+          "founder_address": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NigerianAddressDto"
+              }
+            ]
+          }
+        }
+      },
       "CompanyFormationResponseDto": {
         "type": "object",
         "properties": {
@@ -14894,6 +15013,16 @@
             "type": "boolean",
             "example": false
           },
+          "local_details": {
+            "nullable": true,
+            "description": "Country-specific fields. Set for Nigeria Business Name, null otherwise.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalDetailsDto"
+              }
+            ]
+          },
           "created_at": {
             "type": "string",
             "example": "2026-12-05T10:00:00.000Z"
@@ -14927,6 +15056,7 @@
           "checkout",
           "attorney_name",
           "honour_declared",
+          "local_details",
           "created_at",
           "updated_at"
         ]
@@ -15215,6 +15345,15 @@
           },
           "legal_form": {
             "type": "string"
+          },
+          "local_details": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalDetailsDto"
+              }
+            ]
           }
         }
       },

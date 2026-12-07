@@ -654,6 +654,21 @@
   "GET /company-formations": {
     "title": "List company files",
     "description": "List company files for this API key. Cursor page: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. An invalid cursor returns invalid_cursor. Document bodies are not included."
+  },
+  "GET /company-formations/pricing": {
+    "title": "List company formation prices",
+    "description": "Return each country and legal form with its status (open, quote_only, not_open), price, official fee, required documents, and whether checkout is open. Amounts stay null until they are set."
+  },
+  "GET /company-formations/{id}/progress": {
+    "title": "Get the founder's file status",
+    "description": "Return the file's state in plain terms (submitted, assigned, info_requested, filed, registered, delivered), a headline (locale en or fr), the registry reference once filed, milestones, the timeline, open and answered requests from the firm or staff, and messages for the founder. Never returns document contents; an NIN given as an answer reads back as [NIN sealed]."
+  },
+  "POST /company-formations/{id}/info-requests/{requestId}/answer": {
+    "title": "Answer a request from the filing firm",
+    "description": "Answer one open request on the founder's file. Body: text, document_public_id, or both. Upload the document first with the upload tool and pass its id. For an NIN request, send the 11 digits as text: the API stores it as a sealed document, never as text. When no request is left open the file goes back to the firm; for an API partner the answers are sent back and the filing resubmitted (TEST files only), or handed to staff when they cannot be mapped."
+  },
+  "POST /company-formations/{id}/messages": {
+    "title": "Message the filing firm",
+    "description": "Send a message to the firm working on the founder's file. Body: body. The founder and the firm both see it."
   }
-
 }
