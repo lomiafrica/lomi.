@@ -215,10 +215,10 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
             <tr>
               <td>
                 {locale === 'fr'
-                  ? 'Payout banque internationale'
-                  : 'International bank payout'}
+                  ? 'Payout banque (UEMOA et international)'
+                  : 'Bank payout (UEMOA and international)'}
               </td>
-              <td>1% + 5 $ {locale === 'fr' ? 'ou' : 'or'} €</td>
+              <td>{bankPayoutFeeLabel(locale)}</td>
             </tr>
             <tr>
               <td>
@@ -249,6 +249,14 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
                   : 'Subscription payments (add-on)'}
               </td>
               <td>+{ADD_ON_SUBSCRIPTION_PERCENT}%</td>
+            </tr>
+            <tr>
+              <td>
+                {locale === 'fr'
+                  ? 'Conversion de devise'
+                  : 'Currency conversion'}
+              </td>
+              <td>{xof(FIXED_FEES_XOF.currencyConversion)}</td>
             </tr>
           </tbody>
         </table>
@@ -376,6 +384,14 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
                   : 'Beneficiary Mobile Money'}
               </td>
               <td>{xof(FIXED_FEES_XOF.beneficiaryMmPayout)}</td>
+            </tr>
+            <tr>
+              <td>
+                {locale === 'fr'
+                  ? 'Virement bancaire bénéficiaire (UEMOA)'
+                  : 'Beneficiary bank transfer (UEMOA)'}
+              </td>
+              <td>{xof(FIXED_FEES_XOF.beneficiaryBankPayout)}</td>
             </tr>
           </tbody>
         </table>
