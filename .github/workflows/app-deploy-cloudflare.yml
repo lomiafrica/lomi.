@@ -129,6 +129,7 @@ jobs:
         run: node .github/scripts/write-app-build-env.mjs
 
       - name: Deploy vinext app to Cloudflare Workers
+        id: deploy-vinext
         if: inputs.deploy-kind == 'vinext'
         working-directory: ${{ steps.wd.outputs.dir }}
         env:
@@ -141,6 +142,7 @@ jobs:
         run: pnpm build
 
       - name: Deploy static SPA to Cloudflare Workers
+        id: deploy-static
         if: inputs.deploy-kind == 'static'
         working-directory: ${{ steps.wd.outputs.dir }}
         env:
@@ -153,7 +155,33 @@ jobs:
         run: node .github/scripts/publish-production-url.mjs
 
       - name: Verify shipped Supabase key
+        id: verify-key
         env:
           APP: ${{ inputs.app }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: node .github/scripts/verify-shipped-supabase-key.mjs
+
+      - name: Verify live boot in headless Chromium
+        id: verify-boot
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          npm --prefix /tmp/lomi-smoke install --no-save playwright-core
+          /tmp/lomi-smoke/node_modules/.bin/playwright-core install --with-deps chromium
+          NODE_PATH=/tmp/lomi-smoke/node_modules node .github/scripts/verify-live-boot.mjs
+
+      - name: Auto-rollback Cloudflare Worker on verification failure
+        if: failure() && (steps.deploy-vinext.outcome == 'success' || steps.deploy-static.outcome == 'success')
+        working-directory: ${{ steps.wd.outputs.dir }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          APP: ${{ inputs.app }}
+        run: |
+          echo "::error::Post-deploy verification failed for ${APP}; rolling back Cloudflare Worker to the previous working version."
+          npx -y wrangler@4 rollback --yes --message "Auto-rollback: post-deploy verification failed (run ${GITHUB_RUN_ID})"
+          if [ -n "${SLACK_WEBHOOK_URL}" ]; then
+            curl -sS -X POST "${SLACK_WEBHOOK_URL}" \
+              -H 'Content-Type: application/json' \
+              -d "{\"text\":\"Auto-rolled back Cloudflare Worker \`${APP}\` after post-deploy verification failed. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}" || true
+          fi
