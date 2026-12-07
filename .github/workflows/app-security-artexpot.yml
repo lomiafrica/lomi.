@@ -44,18 +44,17 @@ jobs:
           echo "ref=${ref}" >> "$GITHUB_OUTPUT"
 
       - name: Clone pinned ArtexPot
-        working-directory: apps/tools
         env:
           REF: ${{ steps.pin.outputs.ref }}
         run: |
-          git clone https://github.com/NebuSec/ArtexPot artexpot
-          git -C artexpot checkout --detach "$REF"
+          git clone https://github.com/NebuSec/ArtexPot /tmp/artexpot-upstream
+          git -C /tmp/artexpot-upstream checkout --detach "$REF"
           # upstream commits *.sh without the exec bit and its Dockerfile only
           # chmods entry.sh and top-level run.sh; restore the rest
-          find artexpot -name '*.sh' -type f -exec chmod +x {} +
+          find /tmp/artexpot-upstream -name '*.sh' -type f -exec chmod +x {} +
 
       - name: Self-test every honeypot
-        working-directory: apps/tools/artexpot
+        working-directory: /tmp/artexpot-upstream
         run: sh demo.sh all
 
   patched-wrapper-self-test:

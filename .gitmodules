@@ -116,3 +116,23 @@
 	path = apps/buzz/app
 	url = https://github.com/lomiafrica/buzz-app.git
 	branch = main
+[submodule "apps/tools/code"]
+	path = apps/tools/code
+	url = https://github.com/lomiafrica/code.git
+	branch = main
+[submodule "apps/tools/analytics"]
+	path = apps/tools/analytics
+	url = https://github.com/lomiafrica/analytics.git
+	branch = main
+[submodule "apps/tools/vault"]
+	path = apps/tools/vault
+	url = https://github.com/lomiafrica/vault.git
+	branch = main
+[submodule "apps/tools/artexpot"]
+	path = apps/tools/artexpot
+	url = https://github.com/lomiafrica/artexpot.git
+	branch = main
+[submodule "apps/tools/interledger"]
+	path = apps/tools/interledger
+	url = https://github.com/lomiafrica/interledger.git
+	branch = main
