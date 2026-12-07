@@ -16,14 +16,20 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
 const TARGETS = {
-  website: ["https://lomi.africa/"],
-  dashboard: ["https://dashboard.lomi.africa/"],
-  admin: ["https://admin.lomi.africa/"],
-  // Checkout root 308-redirects to lomi.africa; /og-preview boots the app shell.
-  checkout: ["https://pay.lomi.africa/og-preview"],
-  storefront: ["https://store.lomi.africa/"],
-  customers: ["https://customers.lomi.africa/"],
-  docs: ["https://docs.lomi.africa/"],
+  website: [{ url: "https://lomi.africa/" }],
+  dashboard: [{ url: "https://dashboard.lomi.africa/" }],
+  admin: [{ url: "https://admin.lomi.africa/" }],
+  // Checkout root 308-redirects to lomi.africa; a missing slug boots the full
+  // Next/React StatusPage bundle (404) while still catching 5xx or client crashes.
+  checkout: [
+    {
+      url: "https://pay.lomi.africa/smoke-check-nonexistent",
+      allowStatuses: [200, 404],
+    },
+  ],
+  storefront: [{ url: "https://store.lomi.africa/" }],
+  customers: [{ url: "https://customers.lomi.africa/" }],
+  docs: [{ url: "https://docs.lomi.africa/" }],
 };
 
 const FATAL_BODY_MARKERS = [
@@ -50,7 +56,8 @@ async function loadPlaywright() {
   return mod;
 }
 
-async function probeUrl(browser, url) {
+async function probeUrl(browser, target) {
+  const { url, allowStatuses } = target;
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     userAgent:
@@ -68,7 +75,10 @@ async function probeUrl(browser, url) {
       timeout: 30_000,
     });
     const status = response ? response.status() : 0;
-    if (status === 0 || status >= 500 || status === 404) {
+    const statusOk = allowStatuses
+      ? allowStatuses.includes(status)
+      : status > 0 && status < 400;
+    if (!statusOk) {
       return `${url} returned HTTP ${status}`;
     }
 
@@ -112,12 +122,12 @@ async function main() {
 
   try {
     const failures = [];
-    for (const url of urls) {
+    for (const target of urls) {
       let lastError = null;
       for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
-        lastError = await probeUrl(browser, url);
+        lastError = await probeUrl(browser, target);
         if (!lastError) {
-          console.log(`OK: ${url} booted cleanly (attempt ${attempt})`);
+          console.log(`OK: ${target.url} booted cleanly (attempt ${attempt})`);
           break;
         }
         console.warn(`Attempt ${attempt}/${ATTEMPTS} failed: ${lastError}`);

@@ -179,7 +179,7 @@ jobs:
           APP: ${{ inputs.app }}
         run: |
           echo "::error::Post-deploy verification failed for ${APP}; rolling back Cloudflare Worker to the previous working version."
-          npx -y wrangler@4 rollback --yes --message "Auto-rollback: post-deploy verification failed (run ${GITHUB_RUN_ID})"
+          npx -y wrangler@4 rollback --name "${APP}" --yes --message "Auto-rollback: post-deploy verification failed (run ${GITHUB_RUN_ID})"
           if [ -n "${SLACK_WEBHOOK_URL}" ]; then
             curl -sS -X POST "${SLACK_WEBHOOK_URL}" \
               -H 'Content-Type: application/json' \
