@@ -1,0 +1,117 @@
+---
+title: "Soumettre un dossier d’entreprise"
+description: "Soumettre un dossier complet avec ses justificatifs. Exige Idempotency-Key."
+full: true
+method: post
+path: /company-formations/{id}/submit
+operationId: submitCompanyFormation
+---
+
+## Aperçu
+
+Submits a company file that has the required details and documents. `Idempotency-Key` is required. Reuse the same key when retrying the same submit.
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** sur `https://sandbox.api.lomi.africa` et une clé **live** sur `https://api.lomi.africa`.
+
+La création d’entreprise est désactivée tant que lomi. ne l’active pas pour l’organisation. Ces routes renvoient alors 403 `forbidden`.
+
+## Endpoint
+
+`POST /company-formations/{id}/submit`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+L’en-tête `Idempotency-Key` est obligatoire.
+
+```json
+{
+  "signer_name": "Awa Dossou"
+}
+```
+
+`signer_name` is optional.
+
+## Réponses
+
+200 returns the company file. 400 `incomplete` or `documents_missing` when the file is not ready.
+
+## Erreurs
+
+Les erreurs utilisent `{ "error": { "code", "message" }, "request_id" }`.
+
+| Statut | Code | Cas |
+| --- | --- | --- |
+| 400 | `bad_request` | The body or query is invalid. |
+| 400 | `idempotency_key_required` | `Idempotency-Key` is missing on create, submit, or checkout. |
+| 400 | `invalid_cursor` | `cursor` is not a cursor from a previous list response. |
+| 400 | `unknown_route` | That country and legal form are not available. |
+| 400 | `route_not_open` | Filing is not open for that country yet. The file can still be read. |
+| 400 | `incomplete` | Submit is missing required details. |
+| 400 | `documents_missing` | The articles and the power of attorney are missing. |
+| 400 | `payout_name_mismatch` | The account name is not the founder, a shareholder, or the person who files. |
+| 400 | `locked` | The file can no longer be edited. |
+| 401 | `unauthorized` | The API key is missing or invalid. |
+| 403 | `forbidden` | Create a company is not enabled for this organization. |
+| 404 | `not_found` | No company file with that id. |
+| 409 | `idempotency_conflict` | The same `Idempotency-Key` was reused with a different body. |
+
+Le texte des pièces d’identité est chiffré par l’API. Ces routes renvoient uniquement les métadonnées (`id`, `kind`, `filename`, `mime`, `encrypted`) et jamais le contenu brut du document.
+
+## Exemple
+
+```bash
+curl -X POST https://sandbox.api.lomi.africa/company-formations/frm_BENINFILE/submit \
+  -H "X-API-KEY: sk_test_..." \
+  -H "Idempotency-Key: submit-atelier-nord-1" \
+  -H "Content-Type: application/json" \
+  -d '{"signer_name":"Awa Dossou"}'
+```
+
+```json
+{
+  "object": "company_formation",
+  "id": "frm_BENINFILE",
+  "country": "BJ",
+  "legal_form": "SARL",
+  "status": "draft",
+  "draft_step": "names",
+  "names": ["Atelier Nord"],
+  "activity": "Retail",
+  "seat_line": "12 rue des Cocotiers",
+  "seat_city": "Cotonou",
+  "seat_proof": null,
+  "capital_amount": 100000,
+  "nominal_value": 10000,
+  "duration_years": 99,
+  "people": [],
+  "documents": [],
+  "milestones": [],
+  "events": [],
+  "quote": {
+    "official_amount": 22000,
+    "service_amount": 48000,
+    "total": 70000,
+    "currency": "XOF",
+    "checkout": "open",
+    "block_reason": null
+  },
+  "fees_paid": false,
+  "checkout": null,
+  "attorney_name": null,
+  "honour_declared": false,
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "updated_at": "2026-12-05T12:00:00.000Z"
+}
+```
+
+
+## OpenAPI
+
+`submitCompanyFormation` on `POST /company-formations/{id}/submit`.
