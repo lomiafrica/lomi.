@@ -129,6 +129,15 @@ export function getOptionalPartnerKey(): string | null {
   return cachedPositivePartnerKey;
 }
 
+/**
+ * incorporate.africa partner or support key (`lomi_inc_…`) from env.
+ * Empty or absent returns null.
+ */
+export function getOptionalIncorporateKey(): string | null {
+  const key = process.env.LOMI_INCORPORATE_KEY?.trim() ?? "";
+  return key.startsWith("lomi_inc_") ? key : null;
+}
+
 export type McpTransportMode = "stdio" | "http";
 
 export function getTransportMode(): McpTransportMode {

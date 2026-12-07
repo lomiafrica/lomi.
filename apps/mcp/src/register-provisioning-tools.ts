@@ -5,6 +5,7 @@ import type { ManifestTool, ToolsManifest } from "./manifest.js";
 import { callLomiRest, formatHttpResult } from "./lomi-http.js";
 import {
   getLomiApiBaseUrl,
+  getOptionalIncorporateKey,
   getOptionalPartnerKey,
   getOptionalProvisioningKey,
 } from "./env-config.js";
@@ -20,12 +21,14 @@ import {
 
 export type ProvisioningToolsManifest = ToolsManifest;
 
-export type ProvisioningAuthMode = "provisioning" | "partner";
+export type ProvisioningAuthMode = "provisioning" | "partner" | "incorporate";
 
 export type ProvisioningToolRegistrationContext = {
   baseUrl: string;
   getProvisioningKey: () => string | null;
   getPartnerKey: () => string | null;
+  /** incorporate.africa partner or support key, sent as X-Incorporate-Key. */
+  getIncorporateKey: () => string | null;
   /**
    * Called when a provisioning response yields a usable merchant secret key,
    * so the session can adopt it and unlock the full merchant REST surface.
@@ -36,7 +39,34 @@ export type ProvisioningToolRegistrationContext = {
 };
 
 function authModeFor(tool: ManifestTool): ProvisioningAuthMode {
-  return tool.authMode === "partner" ? "partner" : "provisioning";
+  if (tool.authMode === "partner" || tool.authMode === "incorporate") {
+    return tool.authMode;
+  }
+  return "provisioning";
+}
+
+const AUTH_HEADER: Record<ProvisioningAuthMode, string> = {
+  provisioning: "X-Lomi-Provisioning-Key",
+  partner: "X-Lomi-Partner-Key",
+  incorporate: "X-Incorporate-Key",
+};
+
+const MISSING_KEY_MESSAGE: Record<ProvisioningAuthMode, string> = {
+  provisioning:
+    "Missing provisioning key: set LOMI_PROVISIONING_KEY or send x-lomi-provisioning-key when creating the MCP session. See https://docs.lomi.africa/build/mcp",
+  partner:
+    "Missing partner key: set LOMI_PARTNER_KEY or send x-lomi-partner-key when creating the MCP session. See https://docs.lomi.africa/build/mcp",
+  incorporate:
+    "Missing incorporate.africa key: set LOMI_INCORPORATE_KEY or send x-incorporate-key when creating the MCP session. Keys are issued from the lomi. admin.",
+};
+
+function credentialFor(
+  authMode: ProvisioningAuthMode,
+  ctx: ProvisioningToolRegistrationContext,
+): string | null {
+  if (authMode === "partner") return ctx.getPartnerKey();
+  if (authMode === "incorporate") return ctx.getIncorporateKey();
+  return ctx.getProvisioningKey();
 }
 
 function registerOneProvisioningTool(
@@ -80,15 +110,10 @@ function registerOneProvisioningTool(
         };
       }
 
-      const credential =
-        authMode === "partner" ? ctx.getPartnerKey() : ctx.getProvisioningKey();
+      const credential = credentialFor(authMode, ctx);
       if (!credential) {
-        const message =
-          authMode === "partner"
-            ? "Missing partner key: set LOMI_PARTNER_KEY or send x-lomi-partner-key when creating the MCP session. See https://docs.lomi.africa/build/mcp"
-            : "Missing provisioning key: set LOMI_PROVISIONING_KEY or send x-lomi-provisioning-key when creating the MCP session. See https://docs.lomi.africa/build/mcp";
         return {
-          content: [{ type: "text", text: message }],
+          content: [{ type: "text", text: MISSING_KEY_MESSAGE[authMode] }],
           isError: true,
         };
       }
@@ -115,10 +140,7 @@ function registerOneProvisioningTool(
           {
             baseUrl: ctx.baseUrl,
             apiKey: credential,
-            authHeaderName:
-              authMode === "partner"
-                ? "X-Lomi-Partner-Key"
-                : "X-Lomi-Provisioning-Key",
+            authHeaderName: AUTH_HEADER[authMode],
           },
         );
         const latencyMs = Date.now() - t0;
@@ -172,15 +194,18 @@ export function registerProvisioningTools(
   const getProvisioningKey =
     ctx?.getProvisioningKey ?? getOptionalProvisioningKey;
   const getPartnerKey = ctx?.getPartnerKey ?? getOptionalPartnerKey;
+  const getIncorporateKey =
+    ctx?.getIncorporateKey ?? getOptionalIncorporateKey;
   const fullCtx: ProvisioningToolRegistrationContext = {
     baseUrl,
     getProvisioningKey,
     getPartnerKey,
+    getIncorporateKey,
     onMerchantKeyDiscovered: ctx?.onMerchantKeyDiscovered,
   };
 
   for (const tool of manifest.tools) {
-    if (ctx?.skipPartner && authModeFor(tool) === "partner") continue;
+    if (ctx?.skipPartner && authModeFor(tool) !== "provisioning") continue;
     registerOneProvisioningTool(server, tool, fullCtx);
   }
 }

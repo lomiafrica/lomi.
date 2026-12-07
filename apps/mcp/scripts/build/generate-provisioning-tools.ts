@@ -42,6 +42,12 @@ const partnerAllowlistPath = join(
   mcpRoot,
   "../docs/lib/scripts/manual-api/_expected-partner-operations.json",
 );
+/** incorporate.africa partner and support routes live in the public spec, behind X-Incorporate-Key. */
+const publicOpenapiPath = join(mcpRoot, "../docs/openapi.json");
+const incorporateAllowlistPath = join(
+  mcpRoot,
+  "../docs/lib/scripts/manual-api/_expected-incorporate-operations.json",
+);
 const policyPath = join(mcpRoot, "config/mcp-tool-policy.json");
 const copyOverridesPath = join(mcpRoot, "config/mcp-provisioning-copy.en.json");
 const outDir = join(mcpRoot, "src/generated");
@@ -97,6 +103,12 @@ function queryParamNamesFromOpenApi(
   return names;
 }
 
+function authModeLabel(mode: string | undefined): string {
+  if (mode === "partner") return "Partners";
+  if (mode === "incorporate") return "incorporate.africa";
+  return "Provisioning";
+}
+
 function main(): void {
   const specParsed = parseJson(readFileSync(openapiPath, "utf-8"));
   if (!isJsonObject(specParsed)) {
@@ -104,6 +116,20 @@ function main(): void {
   }
   // SAFETY: agent-openapi.json is the OpenAPI document shape OpenAPISpec expects.
   const apiSpec = specParsed as OpenAPISpec;
+  const publicParsed = parseJson(readFileSync(publicOpenapiPath, "utf-8"));
+  if (!isJsonObject(publicParsed)) {
+    throw new Error("openapi.json must be a JSON object");
+  }
+  // SAFETY: openapi.json is the OpenAPI document shape OpenAPISpec expects.
+  const publicSpec = publicParsed as OpenAPISpec;
+  const incorporateKeys = new Set(
+    loadAllowlist(incorporateAllowlistPath).map((entry) => {
+      const [method, ...pathParts] = String(entry).split(/\s+/);
+      return `${method.toUpperCase()} ${pathParts.join(" ")}`;
+    }),
+  );
+  const specFor = (operationKey: string): OpenAPISpec =>
+    incorporateKeys.has(operationKey) ? publicSpec : apiSpec;
   const policyParsed = parseJson(readFileSync(policyPath, "utf-8"));
   if (!isJsonObject(policyParsed)) {
     throw new Error("mcp-tool-policy.json must be a JSON object");
@@ -120,6 +146,7 @@ function main(): void {
   const allowlist = [
     ...loadAllowlist(provisioningAllowlistPath),
     ...loadAllowlist(partnerAllowlistPath),
+    ...loadAllowlist(incorporateAllowlistPath),
   ];
   const allowedKeys = new Set(
     allowlist.map((entry) => {
@@ -140,7 +167,7 @@ function main(): void {
     const pathTemplate = pathParts.join(" ");
     const httpMethodLower = method.toLowerCase();
     const operationKey = `${method.toUpperCase()} ${pathTemplate}`;
-    const pathItemRoot = apiSpec.paths?.[pathTemplate];
+    const pathItemRoot = specFor(operationKey).paths?.[pathTemplate];
     const pathItem = asJsonObject(
       pathItemRoot,
       `OpenAPI paths missing "${pathTemplate}"`,
@@ -182,7 +209,7 @@ function main(): void {
         Boolean(op.openApiOp["requestBody"]);
 
       const inputSchema = buildInputJsonSchema({
-        spec: apiSpec,
+        spec: specFor(op.operationKey),
         operation: op.openApiOp,
         pathItem: op.pathItem,
         pathTemplate: op.pathTemplate,
@@ -204,7 +231,7 @@ function main(): void {
         (isString(descriptionText) ? descriptionText : title);
       const tags = Array.isArray(op.openApiOp["tags"])
         ? op.openApiOp["tags"].filter(isString)
-        : [group.authMode === "partner" ? "Partners" : "Provisioning"];
+        : [authModeLabel(group.authMode)];
 
       builtActions.push({
         name: actionName,
@@ -262,8 +289,12 @@ function main(): void {
     );
 
     const hintTokens = new Set<string>([
-      group.authMode === "partner" ? "partner" : "provisioning",
-      "onboarding",
+      group.authMode === "incorporate"
+        ? "incorporate"
+        : group.authMode === "partner"
+          ? "partner"
+          : "provisioning",
+      group.authMode === "incorporate" ? "company" : "onboarding",
       "merchant",
       "account",
     ]);
@@ -281,7 +312,10 @@ function main(): void {
       }
     }
 
-    const authMode = group.authMode === "partner" ? "partner" : "provisioning";
+    const authMode =
+      group.authMode === "partner" || group.authMode === "incorporate"
+        ? group.authMode
+        : "provisioning";
 
     return {
       name: group.name,

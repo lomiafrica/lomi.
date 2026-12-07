@@ -4865,7 +4865,7 @@
     },
     "/company-formations/requirements": {
       "get": {
-        "description": "Documents and the one price for a country and legal form. Benin SARL and SUARL are 22000 F CFA official plus 48000 F CFA service fee, 70000 F CFA together, checkout open. Côte d'Ivoire returns checkout blocked and block_reason variable_official_fee. Togo and Nigeria stay blocked with route_not_open. Query parameters: country (BJ, TG, CI, NG) and legal_form (SARL, SUARL, SARLU, BUSINESS_NAME, LTD).",
+        "description": "incorporate.africa. Documents and the one price for a country and legal form. Benin SARL and SUARL are 22000 F CFA official plus 48000 F CFA service fee, 70000 F CFA together, checkout open. Côte d'Ivoire returns checkout blocked and block_reason variable_official_fee. Togo and Nigeria stay blocked with route_not_open. Query parameters: country (BJ, TG, CI, NG) and legal_form (SARL, SUARL, SARLU, BUSINESS_NAME, LTD).",
         "operationId": "getCompanyFormationRequirements",
         "parameters": [
           {
@@ -4915,7 +4915,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           }
         },
         "security": [
@@ -4924,6 +4924,47 @@
           }
         ],
         "summary": "Company formation requirements",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/pricing": {
+      "get": {
+        "description": "incorporate.africa coverage map as data. One row per country and legal form: status (open, quote_only, not_open), the one price when it is set, the official fee, required documents and whether checkout is open. Amounts stay null until they are set. Use it to draw the country map.",
+        "operationId": "listCompanyFormationPricing",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Coverage and price per country",
         "tags": [
           "Company formation"
         ]
@@ -4979,7 +5020,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           }
         },
         "security": [
@@ -5044,7 +5085,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           }
         },
         "security": [
@@ -5101,7 +5142,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           },
           "404": {
             "description": "Company file not found. code is not_found."
@@ -5170,7 +5211,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           }
         },
         "security": [
@@ -5245,7 +5286,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           }
         },
         "security": [
@@ -5320,7 +5361,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           }
         },
         "security": [
@@ -5329,6 +5370,156 @@
           }
         ],
         "summary": "Pay the company file",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/progress": {
+      "get": {
+        "description": "Partner-facing state (submitted, assigned, info_requested, filed, registered, delivered), a one-line headline, the registry reference once filed, milestones, timeline, open info requests and messages. Query locale=fr for French copy.",
+        "operationId": "getCompanyFormationProgress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_7K2M9P4Q6R8S2T"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Live status for the founder",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/info-requests/{requestId}/answer": {
+      "post": {
+        "description": "Text, a document uploaded first with POST /company-formations/{id}/documents, or both. When no request is left open the file goes back to the partner.",
+        "operationId": "answerCompanyFormationInfoRequest",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Answer a request from the filing partner",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/messages": {
+      "post": {
+        "operationId": "postCompanyFormationMessage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FounderMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Message the filing partner",
         "tags": [
           "Company formation"
         ]
@@ -5386,7 +5577,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           }
         },
         "security": [
@@ -5440,7 +5631,7 @@
             "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
           },
           "403": {
-            "description": "Create a company is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
           },
           "404": {
             "description": "Company file not found. code is not_found."
@@ -5454,6 +5645,918 @@
         "summary": "Retrieve a company file",
         "tags": [
           "Company formation"
+        ]
+      }
+    },
+    "/company-formation-partner/files": {
+      "get": {
+        "description": "incorporate.africa partner workspace inbox: country, legal form, partner state (submitted, assigned, info_requested, filed, registered, delivered), assignment time, SLA due time when one was agreed, and open info requests.",
+        "operationId": "listPartnerFormationFiles",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Files assigned to your firm",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}": {
+      "get": {
+        "description": "Company, people, documents (sealed identity documents are listed, not returned), signature evidence, per-country checklist, milestones, timeline, info requests, messages and the payout terms. Every view is written to the audit log.",
+        "operationId": "getPartnerFormationFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_7K2M9P4Q6R8S2T"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Full file for filing",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/documents/{documentId}": {
+      "get": {
+        "description": "Returns one document for in-browser viewing. Identity documents are decrypted on the server for this call only. Each read is written to the document access log with your purpose.",
+        "operationId": "readPartnerFormationDocument",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Open one document",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/accept": {
+      "post": {
+        "operationId": "acceptPartnerFormationFile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Accept the file",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/decline": {
+      "post": {
+        "description": "The file goes back to the router, which skips your firm for this file.",
+        "operationId": "declinePartnerFormationFile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Decline the file",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/info-requests": {
+      "post": {
+        "description": "Typed request (field, document or free text). The file moves to needs_founder and the founder sees the task in the dashboard and the app.",
+        "operationId": "requestFounderInformation",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Ask the founder for information",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/info-requests/{requestId}/accept": {
+      "post": {
+        "operationId": "acceptFounderAnswer",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Accept the founder answer",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/filed": {
+      "post": {
+        "description": "Records the registry reference once. The same reference again is a no-op; a different one is refused.",
+        "operationId": "markPartnerFormationFiled",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Mark filed with the registry",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/documents": {
+      "post": {
+        "operationId": "uploadPartnerIssuedDocument",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Upload an issued document (RCCM, IFU, CNSS, legal notice, bank)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/milestones": {
+      "post": {
+        "description": "Needs a note or an issued document. When every milestone is issued the file is delivered.",
+        "operationId": "markPartnerMilestoneIssued",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Mark a registry number issued",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/messages": {
+      "post": {
+        "operationId": "postPartnerFormationMessage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Message the founder or lomi. staff",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/payouts": {
+      "get": {
+        "description": "Partner fee per file from the agreed route. Paid out only to an account in your firm's own name.",
+        "operationId": "listPartnerPayouts",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key does not allow that action."
+          },
+          "404": {
+            "description": "not_assigned: the file is not assigned to your firm."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your payouts (read-only)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-support/files": {
+      "get": {
+        "description": "Look up by formation_id, organization_id or the founder email. PII is masked. Every lookup is audited. Scope: support.read.",
+        "operationId": "supportFindFormationFiles",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Find company files",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}": {
+      "get": {
+        "description": "Timeline with timestamps and actors, document checklist (received, requested, missing), assigned partner, next step and ETA (only an agreed SLA or the partner's own words), country, legal form, company name, registration number, payment state with checkout link, masked people, linked support threads. Scope: support.read.",
+        "operationId": "supportGetFormationFile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "File status for support",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/reveal": {
+      "post": {
+        "description": "Explicit, audited reveal with a reason. Scope: support.reveal.",
+        "operationId": "supportRevealPerson",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Reveal one person's contact and ID details",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/notes": {
+      "post": {
+        "description": "Scope: support.write.",
+        "operationId": "supportAddNote",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Internal note (staff only)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/escalate": {
+      "post": {
+        "description": "Message visible to the partner and lomi. staff, not to the founder. Scope: support.write.",
+        "operationId": "supportEscalateToPartner",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Escalate to the filing partner",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/resend-request": {
+      "post": {
+        "description": "Queues company_formation.info_requested again with resent=true. Scope: support.write.",
+        "operationId": "supportResendInfoRequest",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Send the open request to the founder again",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/threads": {
+      "post": {
+        "description": "Email thread, chat or call reference. The inbox address is COMPANY_FORMATION_SUPPORT_INBOX. Scope: support.write.",
+        "operationId": "supportLinkThread",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Link a support conversation to the file",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/pricing": {
+      "get": {
+        "description": "Per country and legal form: our price, official fee, service fee, partner fee, typical timeline in the partner's words, required documents. Values stay null until set. Scope: support.read.",
+        "operationId": "supportFormationPricing",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Pricing and coverage as data",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/stuck": {
+      "get": {
+        "description": "Paid, ready, in progress or waiting on the founder with no event, request or message for N days (default 5). Scope: support.read.",
+        "operationId": "supportStuckFormationFiles",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Files with no change for N days",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/events": {
+      "get": {
+        "description": "Status changes, rejections, info requests and answers, partner messages since a time. Scope: support.read.",
+        "operationId": "supportFormationEvents",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid support key."
+          },
+          "403": {
+            "description": "scope_forbidden: support.read, support.write or support.reveal is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Event feed",
+        "tags": [
+          "Company formation support"
         ]
       }
     },
@@ -10152,6 +11255,12 @@
       "name": "Company formation"
     },
     {
+      "name": "Company formation partners"
+    },
+    {
+      "name": "Company formation support"
+    },
+    {
       "name": "Coupons"
     },
     {
@@ -10229,6 +11338,11 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-Lomi-Partner-Key"
+      },
+      "incorporate-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Incorporate-Key"
       },
       "oauth2": {
         "type": "oauth2",
@@ -10887,10 +12001,15 @@
             "example": "XOF",
             "description": "Currency of gross_amount"
           },
-          "gross_amount_xof": {
+          "reporting_currency": {
+            "type": "string",
+            "example": "ZAR",
+            "description": "Organization's default reporting currency for `reporting_amount`."
+          },
+          "reporting_amount": {
             "type": "number",
-            "example": 655957,
-            "description": "gross_amount converted to XOF, including EUR and USD card checkouts. Sum this field for volume. Do not add gross_amount across currencies."
+            "example": 500,
+            "description": "gross_amount converted into reporting_currency (the organization default currency). Sum this field for multi-currency volume; do not add gross_amount across different currencies."
           },
           "provider_code": {
             "type": "string",
@@ -10925,11 +12044,6 @@
             "example": "IRREVOCABLE",
             "description": "SPI payment status (if applicable)",
             "nullable": true
-          },
-          "is_bnpl": {
-            "type": "boolean",
-            "example": false,
-            "description": "Whether this is a Buy Now Pay Later transaction"
           },
           "is_pos": {
             "type": "boolean",
@@ -10987,14 +12101,12 @@
           "net_amount",
           "refunded_amount",
           "currency_code",
-          "gross_amount_xof",
           "provider_code",
           "payment_method_code",
           "spi_tx_id",
           "spi_account_number",
           "spi_payment_category",
           "spi_payment_status",
-          "is_bnpl",
           "is_pos",
           "spi_date_envoi",
           "spi_date_irrevocabilite",
@@ -13061,10 +14173,15 @@
             "type": "number",
             "example": 123
           },
-          "amount_xof": {
+          "reporting_currency": {
+            "type": "string",
+            "example": "ZAR",
+            "description": "Organization's default reporting currency for `reporting_amount`."
+          },
+          "reporting_amount": {
             "type": "number",
-            "example": 655957,
-            "description": "amount converted to XOF. A 1000 EUR checkout is included here. Do not add amount across currencies."
+            "example": 500,
+            "description": "amount converted into reporting_currency (the organization default currency). Sum this field for multi-currency volume; do not add amount across different currencies."
           },
           "cancel_url": {
             "type": "string",
@@ -13219,7 +14336,6 @@
           "allow_coupon_code",
           "allow_quantity",
           "amount",
-          "amount_xof",
           "cancel_url",
           "checkout_session_id",
           "checkout_url",
@@ -13942,6 +15058,32 @@
             "description": "Account name that would receive a fee. It must be the founder, a shareholder, or the person who files. No fee is sent by this request."
           }
         }
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "example": "My father is Koffi Dossou."
+          },
+          "document_public_id": {
+            "type": "string",
+            "example": "doc_7K2M9P4Q6R8S2T",
+            "description": "A document uploaded first with POST /company-formations/{id}/documents."
+          }
+        }
+      },
+      "FounderMessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "example": "I will upload the lease tomorrow."
+          }
+        },
+        "required": [
+          "body"
+        ]
       },
       "PublicPersonDto": {
         "type": "object",

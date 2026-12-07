@@ -17,6 +17,7 @@ import {
   type InstructionMode,
 } from "./server-instructions.js";
 import {
+  getOptionalIncorporateKey,
   getOptionalPartnerKey,
   getOptionalProvisioningKey,
 } from "./env-config.js";
@@ -43,6 +44,8 @@ export type WireMcpServerOptions = {
   getApiKey: () => string | null;
   getProvisioningKey?: () => string | null;
   getPartnerKey?: () => string | null;
+  /** incorporate.africa partner or support key. Defaults to LOMI_INCORPORATE_KEY. */
+  getIncorporateKey?: () => string | null;
   /** When read, only register merchant tools marked readOnly. */
   merchantAccessLevel?: "read" | "write" | "full";
   /** Custom OAuth consent tool allowlist. Null/undefined keeps the full catalog. */
@@ -78,6 +81,7 @@ export function wireMcpServer(options: WireMcpServerOptions): McpServer {
     getApiKey,
     getProvisioningKey = getOptionalProvisioningKey,
     getPartnerKey = getOptionalPartnerKey,
+    getIncorporateKey = getOptionalIncorporateKey,
     merchantAccessLevel = "full",
     merchantAllowedTools = null,
     merchantEnvironment,
@@ -123,6 +127,7 @@ export function wireMcpServer(options: WireMcpServerOptions): McpServer {
   registerProvisioningTools(server, provisioningManifest, {
     getProvisioningKey,
     getPartnerKey,
+    getIncorporateKey,
     onMerchantKeyDiscovered: guest
       ? guestUpgradeOnMerchantKey(
           server,
