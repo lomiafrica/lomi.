@@ -251,6 +251,21 @@ export function mcpMaxSessionsPerIp(): number {
   );
 }
 
+/**
+ * Redis URL for the shared MCP session store. When set, session caps
+ * (global, per-credential, per-IP) are enforced across replicas instead of
+ * per process. Falls back to REDIS_URL (auto-wired by Railway when the MCP
+ * service is linked to the Redis service).
+ */
+export function mcpRedisUrl(): string | null {
+  const raw = (
+    process.env.LOMI_MCP_REDIS_URL?.trim() ||
+    process.env.REDIS_URL?.trim() ||
+    ""
+  );
+  return raw || null;
+}
+
 /** Max JSON body size for Express (bytes). Default 1 MiB. */
 export function mcpMaxBodyBytes(): number {
   return parseEnvIntInRange(
