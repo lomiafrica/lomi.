@@ -1,0 +1,82 @@
+---
+title: "Company formation requirements"
+description: "Company formation requirements"
+full: true
+method: get
+path: /company-formations/requirements
+operationId: getCompanyFormationRequirements
+---
+
+## Aperçu
+
+Company formation requirements
+
+incorporate.africa. Documents and the one price for a country and legal form. Benin SARL and SUARL are 22000 F CFA official plus 48000 F CFA service fee, 70000 F CFA together, checkout open. Côte d'Ivoire returns checkout blocked and block_reason variable_official_fee. Togo and Nigeria stay blocked with route_not_open. Query parameters: country (BJ, TG, CI, NG) and legal_form (SARL, SUARL, SARLU, BUSINESS_NAME, LTD).
+
+
+### Quand l’utiliser
+
+Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/requirements` (Company formation requirements).
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/requirements`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `legal_form` | query | Oui | - | Legal form for that country, such as SARL or SUARL. |
+| `country` | query | Oui | - | ISO country code. BJ, TG, CI, or NG. |
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/requirements?legal_form=value&country=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormationRequirements`
+- **Operation**: `GET /company-formations/requirements`
+
+Schémas complets et **Try it** : [référence API](/api).

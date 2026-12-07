@@ -1,0 +1,18 @@
+{
+  "title": "Company Formations",
+  "pages": [
+    "answerCompanyFormationInfoRequest",
+    "createCompanyFormation",
+    "createCompanyFormationCheckout",
+    "getCompanyFormation",
+    "getCompanyFormationProgress",
+    "getCompanyFormationQuote",
+    "getCompanyFormationRequirements",
+    "listCompanyFormationPricing",
+    "listCompanyFormations",
+    "postCompanyFormationMessage",
+    "submitCompanyFormation",
+    "updateCompanyFormation",
+    "uploadCompanyFormationDocument"
+  ]
+}

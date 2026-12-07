@@ -1,0 +1,117 @@
+---
+title: "Update a company file draft"
+description: "Update a company file draft"
+full: true
+method: patch
+path: /company-formations/{id}
+operationId: updateCompanyFormation
+---
+
+## Aperçu
+
+Update a company file draft
+
+Updates draft fields while the file is draft or documents_ready. A file in needs_founder can be updated too, and that reply returns it to in_progress for staff. Any other status returns 400 code locked. Unknown fields are rejected.
+
+
+### Quand l’utiliser
+
+Utilisez cet endpoint quand vous devez exécuter `PATCH /company-formations/&#123;id&#125;` (Update a company file draft).
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /company-formations/{id}`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - |  |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `UpdateCompanyFormationDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `draft_step` | Non | `enum ("country", "company", "people", ...)` | - |
+| `names` | Non | `array<string>` | - |
+| `activity` | Non | `string` | - |
+| `seat_line` | Non | `string` | - |
+| `seat_city` | Non | `string` | - |
+| `seat_proof` | Non | `enum ("lease", "domiciliation")` | - |
+| `capital_amount` | Non | `number` | - |
+| `nominal_value` | Non | `number` | - |
+| `people` | Non | `array<PublicPersonDto>` | - |
+| `attorney_name` | Non | `string` | - |
+| `honour_declared` | Non | `boolean` | - |
+| `country` | Non | `string` | - |
+| `legal_form` | Non | `string` | - |
+| `local_details` | Non | `object` | - |
+
+Exemple de corps :
+
+```json
+{
+  "draft_step": "country",
+  "names": [
+    "string"
+  ],
+  "activity": "string"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/company-formations/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"draft_step":"country","names":["string"],"activity":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `updateCompanyFormation`
+- **Operation**: `PATCH /company-formations/{id}`
+
+Schémas complets et **Try it** : [référence API](/api).

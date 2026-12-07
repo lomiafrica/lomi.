@@ -1,0 +1,101 @@
+---
+title: "Pay the company file"
+description: "Pay the company file"
+full: true
+method: post
+path: /company-formations/{id}/checkout
+operationId: createCompanyFormationCheckout
+---
+
+## Aperçu
+
+Pay the company file
+
+Creates one hosted checkout for quote.total. Idempotency-Key is required. A second call returns the same checkout_url and does not create another charge. Benin pays 70000 XOF. A blocked country returns 400 code variable_official_fee or checkout_blocked. payout_account_name, when sent, must be the founder, a shareholder, or the person who files, or the response is 400 code payout_name_mismatch. Example body: &#123;"payout_account_name":"Awa Dossou"&#125;. The response checkout.checkout_url is the page to open.
+
+
+### Quand l’utiliser
+
+Utilisez cet endpoint quand vous devez exécuter `POST /company-formations/&#123;id&#125;/checkout` (Pay the company file).
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /company-formations/{id}/checkout`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - |  |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Oui | - | Required unique key for this write. Replays return the original response. |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `CheckoutCompanyFormationDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `payout_account_name` | Non | `string` | Account name that would receive a fee. It must be the founder, a shareholder, or the person who files. No fee is sent by this request. |
+
+Exemple de corps :
+
+```json
+{
+  "payout_account_name": "string"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/checkout" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"payout_account_name":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `createCompanyFormationCheckout`
+- **Operation**: `POST /company-formations/{id}/checkout`
+
+Schémas complets et **Try it** : [référence API](/api).
