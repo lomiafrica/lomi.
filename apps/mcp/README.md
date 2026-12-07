@@ -65,9 +65,9 @@ MCP **resources** (`lomi://docs/getting-started`, `lomi://docs/authentication`, 
 
 `lomi_company_formation_support` and `lomi_company_formation_partner` call the company formation support and partner routes with an incorporate.africa service key (`lomi_inc_…`), sent upstream as `X-Incorporate-Key`.
 
-| Transport | Where the key comes from |
-| --------- | ------------------------ |
-| stdio     | `LOMI_INCORPORATE_KEY`   |
+| Transport | Where the key comes from                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| stdio     | `LOMI_INCORPORATE_KEY`                                                                                  |
 | HTTP      | `x-incorporate-key` header on the request that opens the session (falls back to `LOMI_INCORPORATE_KEY`) |
 
 The header only adds these tools to a session that is already authenticated; it does not open the endpoint by itself. Keys without the `lomi_inc_` prefix are ignored.
