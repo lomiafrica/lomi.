@@ -61,6 +61,19 @@ Network Operators pass `header_Lomi-Account` (`acct_...`) on tools whose REST ro
 
 MCP **resources** (`lomi://docs/getting-started`, `lomi://docs/authentication`, `lomi://docs/idempotency`, `lomi://docs/pagination`, `lomi://docs/webhooks`, `lomi://docs/money`, `lomi://docs/recipes`, `lomi://docs/finance`, `lomi://docs/errors`, `lomi://tools/index`) and **prompts** (`provision_merchant_from_zero`, `onboard_merchant`, `debug_failed_payment`, `setup_webhook`, `setup_network_operator`, `month_end_close`) ship with the server.
 
+## incorporate.africa support and partner tools
+
+`lomi_company_formation_support` and `lomi_company_formation_partner` call the company formation support and partner routes with an incorporate.africa service key (`lomi_inc_…`), sent upstream as `X-Incorporate-Key`.
+
+| Transport | Where the key comes from |
+| --------- | ------------------------ |
+| stdio     | `LOMI_INCORPORATE_KEY`   |
+| HTTP      | `x-incorporate-key` header on the request that opens the session (falls back to `LOMI_INCORPORATE_KEY`) |
+
+The header only adds these tools to a session that is already authenticated; it does not open the endpoint by itself. Keys without the `lomi_inc_` prefix are ignored.
+
+**Sessions across instances.** The key lives in the session's process memory, like the merchant and partner keys. It is not written to Redis, and it can't be: the Redis registry shares only session ids and expiry times for the session caps, and never stores plaintext API keys. A streamable HTTP session is also bound to the instance that created it, because its transport is in that process. So there is no case where a session moves to another instance and keeps its tools. A client that reconnects to another instance opens a new session and sends `x-incorporate-key` again. Sharing the key across instances would need an encrypted, short-lived session store, and it would only help once transports can be resumed elsewhere.
+
 ## Get a secret key
 
 1. **Dashboard (recommended):** **Developers → API keys → Connect MCP**: device flow or copy a secret key.
