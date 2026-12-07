@@ -194,8 +194,7 @@ export function registerProvisioningTools(
   const getProvisioningKey =
     ctx?.getProvisioningKey ?? getOptionalProvisioningKey;
   const getPartnerKey = ctx?.getPartnerKey ?? getOptionalPartnerKey;
-  const getIncorporateKey =
-    ctx?.getIncorporateKey ?? getOptionalIncorporateKey;
+  const getIncorporateKey = ctx?.getIncorporateKey ?? getOptionalIncorporateKey;
   const fullCtx: ProvisioningToolRegistrationContext = {
     baseUrl,
     getProvisioningKey,

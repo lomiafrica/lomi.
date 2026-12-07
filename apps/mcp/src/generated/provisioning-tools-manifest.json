@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "apiVersion": "1.2.0",
   "apiTitle": "lomi. Provisioning API",
-  "toolCount": 2,
+  "toolCount": 4,
   "tools": [
     {
       "name": "lomi_provision",
@@ -340,6 +340,544 @@
         }
       },
       "authMode": "partner"
+    },
+    {
+      "name": "lomi_company_formation_support",
+      "title": "incorporate.africa support",
+      "description": "incorporate.africa support. Pass required `action` to choose the REST call.\n\nActions:\n- `find_files` — Find company files (GET /company-formation-support/files). No extra required fields.\n- `get_file` — File status for support (GET /company-formation-support/files/{id}). Required: id.\n- `reveal_person` — Reveal one person's contact and ID details (POST /company-formation-support/files/{id}/reveal). Required: id.\n- `add_note` — Internal note (staff only) (POST /company-formation-support/files/{id}/notes). Required: id.\n- `escalate` — Escalate to the filing partner (POST /company-formation-support/files/{id}/escalate). Required: id.\n- `resend_request` — Send the open request to the founder again (POST /company-formation-support/files/{id}/resend-request). Required: id.\n- `link_thread` — Link a support conversation to the file (POST /company-formation-support/files/{id}/threads). Required: id.\n- `get_pricing` — Pricing and coverage as data (GET /company-formation-support/pricing). No extra required fields.\n- `list_stuck` — Files with no change for N days (GET /company-formation-support/stuck). No extra required fields.\n- `list_events` — Event feed (GET /company-formation-support/events). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "tags": [
+        "Company formation support"
+      ],
+      "write": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "find_files",
+              "get_file",
+              "reveal_person",
+              "add_note",
+              "escalate",
+              "resend_request",
+              "link_thread",
+              "get_pricing",
+              "list_stuck",
+              "list_events"
+            ],
+            "description": "Which REST operation to run. One of: find_files, get_file, reveal_person, add_note, escalate, resend_request, link_thread, get_pricing, list_stuck, list_events."
+          },
+          "header_Lomi-Version": {
+            "type": "string",
+            "example": "1.2.0",
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned."
+          },
+          "id": {
+            "type": "string",
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}`."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional Idempotency-Key header (recommended on writes for safe retries)."
+          }
+        }
+      },
+      "readOnly": false,
+      "destructive": false,
+      "alwaysLoad": false,
+      "searchHint": "account add_note company escalate events files find_files formation get get_file get_pricing incorporate link_thread list_events list_stuck merchant notes post pricing request resend resend_request reveal reveal_person stuck support threads",
+      "actions": {
+        "find_files": {
+          "operationKey": "GET /company-formation-support/files",
+          "method": "GET",
+          "pathTemplate": "/company-formation-support/files",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "supportFindFormationFiles",
+          "write": false,
+          "wantsBody": false,
+          "title": "Find company files",
+          "description": "Look up by formation_id, organization_id or the founder email. PII is masked. Every lookup is audited. Scope: support.read.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": []
+        },
+        "get_file": {
+          "operationKey": "GET /company-formation-support/files/{id}",
+          "method": "GET",
+          "pathTemplate": "/company-formation-support/files/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "supportGetFormationFile",
+          "write": false,
+          "wantsBody": false,
+          "title": "File status for support",
+          "description": "Timeline with timestamps and actors, document checklist (received, requested, missing), assigned partner, next step and ETA (only an agreed SLA or the partner's own words), country, legal form, company name, registration number, payment state with checkout link, masked people, linked support threads. Scope: support.read.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "reveal_person": {
+          "operationKey": "POST /company-formation-support/files/{id}/reveal",
+          "method": "POST",
+          "pathTemplate": "/company-formation-support/files/{id}/reveal",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "supportRevealPerson",
+          "write": true,
+          "wantsBody": false,
+          "title": "Reveal one person's contact and ID details",
+          "description": "Explicit, audited reveal with a reason. Scope: support.reveal.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "add_note": {
+          "operationKey": "POST /company-formation-support/files/{id}/notes",
+          "method": "POST",
+          "pathTemplate": "/company-formation-support/files/{id}/notes",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "supportAddNote",
+          "write": true,
+          "wantsBody": false,
+          "title": "Internal note (staff only)",
+          "description": "Scope: support.write.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "escalate": {
+          "operationKey": "POST /company-formation-support/files/{id}/escalate",
+          "method": "POST",
+          "pathTemplate": "/company-formation-support/files/{id}/escalate",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "supportEscalateToPartner",
+          "write": true,
+          "wantsBody": false,
+          "title": "Escalate to the filing partner",
+          "description": "Message visible to the partner and lomi. staff, not to the founder. Scope: support.write.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "resend_request": {
+          "operationKey": "POST /company-formation-support/files/{id}/resend-request",
+          "method": "POST",
+          "pathTemplate": "/company-formation-support/files/{id}/resend-request",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "supportResendInfoRequest",
+          "write": true,
+          "wantsBody": false,
+          "title": "Send the open request to the founder again",
+          "description": "Queues company_formation.info_requested again with resent=true. Scope: support.write.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "link_thread": {
+          "operationKey": "POST /company-formation-support/files/{id}/threads",
+          "method": "POST",
+          "pathTemplate": "/company-formation-support/files/{id}/threads",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "supportLinkThread",
+          "write": true,
+          "wantsBody": false,
+          "title": "Link a support conversation to the file",
+          "description": "Email thread, chat or call reference. The inbox address is COMPANY_FORMATION_SUPPORT_INBOX. Scope: support.write.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "get_pricing": {
+          "operationKey": "GET /company-formation-support/pricing",
+          "method": "GET",
+          "pathTemplate": "/company-formation-support/pricing",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "supportFormationPricing",
+          "write": false,
+          "wantsBody": false,
+          "title": "Pricing and coverage as data",
+          "description": "Per country and legal form: our price, official fee, service fee, partner fee, typical timeline in the partner's words, required documents. Values stay null until set. Scope: support.read.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": []
+        },
+        "list_stuck": {
+          "operationKey": "GET /company-formation-support/stuck",
+          "method": "GET",
+          "pathTemplate": "/company-formation-support/stuck",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "supportStuckFormationFiles",
+          "write": false,
+          "wantsBody": false,
+          "title": "Files with no change for N days",
+          "description": "Paid, ready, in progress or waiting on the founder with no event, request or message for N days (default 5). Scope: support.read.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": []
+        },
+        "list_events": {
+          "operationKey": "GET /company-formation-support/events",
+          "method": "GET",
+          "pathTemplate": "/company-formation-support/events",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "supportFormationEvents",
+          "write": false,
+          "wantsBody": false,
+          "title": "Event feed",
+          "description": "Status changes, rejections, info requests and answers, partner messages since a time. Scope: support.read.",
+          "tags": [
+            "Company formation support"
+          ],
+          "requiredInput": []
+        }
+      },
+      "authMode": "incorporate"
+    },
+    {
+      "name": "lomi_company_formation_partner",
+      "title": "incorporate.africa partner firm",
+      "description": "incorporate.africa partner firm. Pass required `action` to choose the REST call.\n\nActions:\n- `list_files` — Files assigned to your firm (GET /company-formation-partner/files). No extra required fields.\n- `get_file` — Full file for filing (GET /company-formation-partner/files/{id}). Required: id.\n- `read_document` — Open one document (GET /company-formation-partner/files/{id}/documents/{documentId}). Required: documentId, id.\n- `accept` — Accept the file (POST /company-formation-partner/files/{id}/accept). Required: id.\n- `decline` — Decline the file (POST /company-formation-partner/files/{id}/decline). Required: id.\n- `request_info` — Ask the founder for information (POST /company-formation-partner/files/{id}/info-requests). Required: id.\n- `accept_answer` — Accept the founder answer (POST /company-formation-partner/files/{id}/info-requests/{requestId}/accept). Required: id, requestId.\n- `mark_filed` — Mark filed with the registry (POST /company-formation-partner/files/{id}/filed). Required: id.\n- `upload_document` — Upload an issued document (RCCM, IFU, CNSS, legal notice, bank) (POST /company-formation-partner/files/{id}/documents). Required: id.\n- `mark_milestone` — Mark a registry number issued (POST /company-formation-partner/files/{id}/milestones). Required: id.\n- `message` — Message the founder or lomi. staff (POST /company-formation-partner/files/{id}/messages). Required: id.\n- `list_payouts` — Your payouts (read-only) (GET /company-formation-partner/payouts). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "tags": [
+        "Company formation partners"
+      ],
+      "write": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_files",
+              "get_file",
+              "read_document",
+              "accept",
+              "decline",
+              "request_info",
+              "accept_answer",
+              "mark_filed",
+              "upload_document",
+              "mark_milestone",
+              "message",
+              "list_payouts"
+            ],
+            "description": "Which REST operation to run. One of: list_files, get_file, read_document, accept, decline, request_info, accept_answer, mark_filed, upload_document, mark_milestone, message, list_payouts."
+          },
+          "documentId": {
+            "type": "string",
+            "description": "Path parameter \"documentId\" for `/company-formation-partner/files/{id}/documents/{documentId}`."
+          },
+          "header_Lomi-Version": {
+            "type": "string",
+            "example": "1.2.0",
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned."
+          },
+          "id": {
+            "example": "frm_7K2M9P4Q6R8S2T",
+            "description": "Id"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional Idempotency-Key header (recommended on writes for safe retries)."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Path parameter \"requestId\" for `/company-formation-partner/files/{id}/info-requests/{requestId}/accept`."
+          }
+        }
+      },
+      "readOnly": false,
+      "destructive": false,
+      "alwaysLoad": false,
+      "searchHint": "accept accept_answer account company decline documents filed files formation get get_file incorporate info list_files list_payouts mark_filed mark_milestone merchant message messages milestones partner partners payouts post read_document request_info requests upload_document",
+      "actions": {
+        "list_files": {
+          "operationKey": "GET /company-formation-partner/files",
+          "method": "GET",
+          "pathTemplate": "/company-formation-partner/files",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "listPartnerFormationFiles",
+          "write": false,
+          "wantsBody": false,
+          "title": "Files assigned to your firm",
+          "description": "incorporate.africa partner workspace inbox: country, legal form, partner state (submitted, assigned, info_requested, filed, registered, delivered), assignment time, SLA due time when one was agreed, and open info requests.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": []
+        },
+        "get_file": {
+          "operationKey": "GET /company-formation-partner/files/{id}",
+          "method": "GET",
+          "pathTemplate": "/company-formation-partner/files/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "getPartnerFormationFile",
+          "write": false,
+          "wantsBody": false,
+          "title": "Full file for filing",
+          "description": "Company, people, documents (sealed identity documents are listed, not returned), signature evidence, per-country checklist, milestones, timeline, info requests, messages and the payout terms. Every view is written to the audit log.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "read_document": {
+          "operationKey": "GET /company-formation-partner/files/{id}/documents/{documentId}",
+          "method": "GET",
+          "pathTemplate": "/company-formation-partner/files/{id}/documents/{documentId}",
+          "pathParamNames": [
+            "id",
+            "documentId"
+          ],
+          "queryParamNames": [],
+          "operationId": "readPartnerFormationDocument",
+          "write": false,
+          "wantsBody": false,
+          "title": "Open one document",
+          "description": "Returns one document for in-browser viewing. Identity documents are decrypted on the server for this call only. Each read is written to the document access log with your purpose.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "documentId",
+            "id"
+          ]
+        },
+        "accept": {
+          "operationKey": "POST /company-formation-partner/files/{id}/accept",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/accept",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "acceptPartnerFormationFile",
+          "write": true,
+          "wantsBody": false,
+          "title": "Accept the file",
+          "description": "Accept the file",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "decline": {
+          "operationKey": "POST /company-formation-partner/files/{id}/decline",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/decline",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "declinePartnerFormationFile",
+          "write": true,
+          "wantsBody": false,
+          "title": "Decline the file",
+          "description": "The file goes back to the router, which skips your firm for this file.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "request_info": {
+          "operationKey": "POST /company-formation-partner/files/{id}/info-requests",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/info-requests",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "requestFounderInformation",
+          "write": true,
+          "wantsBody": false,
+          "title": "Ask the founder for information",
+          "description": "Typed request (field, document or free text). The file moves to needs_founder and the founder sees the task in the dashboard and the app.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "accept_answer": {
+          "operationKey": "POST /company-formation-partner/files/{id}/info-requests/{requestId}/accept",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/info-requests/{requestId}/accept",
+          "pathParamNames": [
+            "id",
+            "requestId"
+          ],
+          "queryParamNames": [],
+          "operationId": "acceptFounderAnswer",
+          "write": true,
+          "wantsBody": false,
+          "title": "Accept the founder answer",
+          "description": "Accept the founder answer",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id",
+            "requestId"
+          ]
+        },
+        "mark_filed": {
+          "operationKey": "POST /company-formation-partner/files/{id}/filed",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/filed",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "markPartnerFormationFiled",
+          "write": true,
+          "wantsBody": false,
+          "title": "Mark filed with the registry",
+          "description": "Records the registry reference once. The same reference again is a no-op; a different one is refused.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "upload_document": {
+          "operationKey": "POST /company-formation-partner/files/{id}/documents",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/documents",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "uploadPartnerIssuedDocument",
+          "write": true,
+          "wantsBody": false,
+          "title": "Upload an issued document (RCCM, IFU, CNSS, legal notice, bank)",
+          "description": "Upload an issued document (RCCM, IFU, CNSS, legal notice, bank)",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "mark_milestone": {
+          "operationKey": "POST /company-formation-partner/files/{id}/milestones",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/milestones",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "markPartnerMilestoneIssued",
+          "write": true,
+          "wantsBody": false,
+          "title": "Mark a registry number issued",
+          "description": "Needs a note or an issued document. When every milestone is issued the file is delivered.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "message": {
+          "operationKey": "POST /company-formation-partner/files/{id}/messages",
+          "method": "POST",
+          "pathTemplate": "/company-formation-partner/files/{id}/messages",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "postPartnerFormationMessage",
+          "write": true,
+          "wantsBody": false,
+          "title": "Message the founder or lomi. staff",
+          "description": "Message the founder or lomi. staff",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "list_payouts": {
+          "operationKey": "GET /company-formation-partner/payouts",
+          "method": "GET",
+          "pathTemplate": "/company-formation-partner/payouts",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "listPartnerPayouts",
+          "write": false,
+          "wantsBody": false,
+          "title": "Your payouts (read-only)",
+          "description": "Partner fee per file from the agreed route. Paid out only to an account in your firm's own name.",
+          "tags": [
+            "Company formation partners"
+          ],
+          "requiredInput": []
+        }
+      },
+      "authMode": "incorporate"
     }
   ]
 }

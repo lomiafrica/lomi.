@@ -561,7 +561,7 @@
     {
       "name": "lomi_company_formations",
       "title": "Create a company",
-      "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, names, nominal_value, people, seat_city, seat_line, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, names, nominal_value, people, seat_city, seat_line, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n- `get_pricing` — Get Company formation (GET /company-formations/pricing). No extra required fields.\n- `get_progress` — Get Company formation (GET /company-formations/{id}/progress). Required: id.\n- `answer_info_request` — Create Company formation (POST /company-formations/{id}/info-requests/{requestId}/answer). Required: body, id, requestId. Body: document_public_id, text.\n- `message_partner` — Create Company formation (POST /company-formations/{id}/messages). Required: body, id. Body: body.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Company formation"
       ],
@@ -584,9 +584,13 @@
               "submit",
               "create_checkout",
               "get_company_formation",
-              "list_company_formations"
+              "list_company_formations",
+              "get_pricing",
+              "get_progress",
+              "answer_info_request",
+              "message_partner"
             ],
-            "description": "Which REST operation to run. One of: get_requirements, create_company_formation, update_company_formation, upload_document, get_quote, submit, create_checkout, get_company_formation, list_company_formations."
+            "description": "Which REST operation to run. One of: get_requirements, create_company_formation, update_company_formation, upload_document, get_quote, submit, create_checkout, get_company_formation, list_company_formations, get_pricing, get_progress, answer_info_request, message_partner."
           },
           "body": {
             "type": "object",
@@ -624,13 +628,17 @@
           "limit": {
             "example": 20,
             "description": "Page size from 1 to 100. Defaults to 20."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Path parameter \"requestId\" for `/company-formations/{id}/info-requests/{requestId}/answer`."
           }
         }
       },
       "readOnly": false,
       "destructive": false,
       "alwaysLoad": false,
-      "searchHint": "checkout company create_checkout create_company_formation documents formation formations get get_company_formation get_quote get_requirements list_company_formations patch post quote requirements submit update_company_formation upload_document",
+      "searchHint": "answer answer_info_request checkout company create_checkout create_company_formation documents formation formations get get_company_formation get_pricing get_progress get_quote get_requirements info list_company_formations message_partner messages patch post pricing progress quote requests requirements submit update_company_formation upload_document",
       "actions": {
         "get_requirements": {
           "operationKey": "GET /company-formations/requirements",
@@ -817,6 +825,86 @@
             "Company formation"
           ],
           "requiredInput": []
+        },
+        "get_pricing": {
+          "operationKey": "GET /company-formations/pricing",
+          "method": "get",
+          "pathTemplate": "/company-formations/pricing",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "listCompanyFormationPricing",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get Company formation",
+          "description": "Get Company formation via the lomi. merchant REST API.\n\nREST: GET /company-formations/pricing",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": []
+        },
+        "get_progress": {
+          "operationKey": "GET /company-formations/{id}/progress",
+          "method": "get",
+          "pathTemplate": "/company-formations/{id}/progress",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "getCompanyFormationProgress",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get Company formation",
+          "description": "Get Company formation via the lomi. merchant REST API.\n\nREST: GET /company-formations/{id}/progress",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "answer_info_request": {
+          "operationKey": "POST /company-formations/{id}/info-requests/{requestId}/answer",
+          "method": "post",
+          "pathTemplate": "/company-formations/{id}/info-requests/{requestId}/answer",
+          "pathParamNames": [
+            "id",
+            "requestId"
+          ],
+          "queryParamNames": [],
+          "operationId": "answerCompanyFormationInfoRequest",
+          "write": true,
+          "wantsBody": true,
+          "title": "Create Company formation",
+          "description": "Create Company formation via the lomi. merchant REST API.\n\nREST: POST /company-formations/{id}/info-requests/{requestId}/answer",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "body",
+            "id",
+            "requestId"
+          ]
+        },
+        "message_partner": {
+          "operationKey": "POST /company-formations/{id}/messages",
+          "method": "post",
+          "pathTemplate": "/company-formations/{id}/messages",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "postCompanyFormationMessage",
+          "write": true,
+          "wantsBody": true,
+          "title": "Create Company formation",
+          "description": "Create Company formation via the lomi. merchant REST API.\n\nREST: POST /company-formations/{id}/messages",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "body",
+            "id"
+          ]
         }
       }
     },
