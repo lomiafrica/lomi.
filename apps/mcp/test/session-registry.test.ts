@@ -118,45 +118,82 @@ describe("McpSessionRegistry", () => {
   });
 });
 
-/** Minimal in-memory fake of the ioredis commands the registry uses. */
-function fakeRedis() {
-  const strings = new Map<string, string>();
-  const sets = new Map<string, Set<string>>();
-  const sset = (k: string) => {
-    if (!sets.has(k)) sets.set(k, new Set());
-    return sets.get(k)!;
+/** Minimal in-memory fake of the ioredis Sorted Set commands the registry uses. */
+function fakeRedis(options?: { failExec?: boolean }) {
+  const zsets = new Map<string, Map<string, number>>();
+  const writtenStrings: string[] = [];
+  const zset = (k: string) => {
+    let m = zsets.get(k);
+    if (!m) {
+      m = new Map();
+      zsets.set(k, m);
+    }
+    return m;
   };
-  const chain: Record<string, unknown> = {};
-  const ops: Array<() => void> = [];
-  const pipeline = {
-    del: (k: string) => (ops.push(() => void strings.delete(k)), pipeline),
-    set: (k: string, v: string) => (ops.push(() => void strings.set(k, v)), pipeline),
-    sadd: (k: string, ...members: string[]) =>
-      (ops.push(() => members.forEach((m) => sset(k).add(m))), pipeline),
-    srem: (k: string, m: string) =>
-      (ops.push(() => sset(k).delete(m)), pipeline),
-    pexpire: (k: string) => (ops.push(() => void k), pipeline),
-    exec: async () => {
-      for (const op of ops.splice(0)) op();
-      return [[null, null]];
-    },
+  const removeByScore = (k: string, max: number) => {
+    const m = zset(k);
+    let removed = 0;
+    for (const [member, score] of m) {
+      if (score <= max) {
+        m.delete(member);
+        removed += 1;
+      }
+    }
+    return removed;
   };
   return {
-    set: (k: string, v: string) => (strings.set(k, v), "OK"),
-    get: async (k: string) => (strings.has(k) ? strings.get(k) : null),
-    del: (k: string) => (strings.delete(k) ? 1 : 0),
-    sadd: (k: string, ...members: string[]) => sset(k).size,
-    srem: (k: string, m: string) => (sset(k).delete(m) ? 1 : 0),
-    scard: async (k: string) => sset(k).size,
-    smembers: async (k: string) => [...sset(k)],
-    pexpire: () => 1,
-    multi: () => pipeline,
+    writtenStrings,
+    zsets,
+    zremrangebyscore: async (k: string, _min: string, max: number) =>
+      removeByScore(k, max),
+    multi: () => {
+      const ops: Array<() => unknown> = [];
+      const pipeline = {
+        set: (k: string, v: string) => {
+          ops.push(() => {
+            writtenStrings.push(`${k}:${v}`);
+            return "OK";
+          });
+          return pipeline;
+        },
+        zadd: (k: string, score: number, member: string) => {
+          ops.push(() => {
+            zset(k).set(member, score);
+            return 1;
+          });
+          return pipeline;
+        },
+        zrem: (k: string, member: string) => {
+          ops.push(() => (zset(k).delete(member) ? 1 : 0));
+          return pipeline;
+        },
+        zremrangebyscore: (k: string, _min: string, max: number) => {
+          ops.push(() => removeByScore(k, max));
+          return pipeline;
+        },
+        zcard: (k: string) => {
+          ops.push(() => zset(k).size);
+          return pipeline;
+        },
+        pexpire: (_k: string, _ms: number) => {
+          ops.push(() => 1);
+          return pipeline;
+        },
+        exec: async () => {
+          if (options?.failExec) {
+            throw new Error("ECONNREFUSED");
+          }
+          return ops.map((op) => [null, op()] as [Error | null, unknown]);
+        },
+      };
+      return pipeline;
+    },
   };
 }
 
 describe("RedisMcpSessionRegistry", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ now: 0 });
+    vi.useFakeTimers({ now: 1_000 });
   });
 
   afterEach(() => {
@@ -169,20 +206,80 @@ describe("RedisMcpSessionRegistry", () => {
     const b = new RedisMcpSessionRegistry(redis as never, 100, 60_000, 2, 20);
     a.attachSession("s1", mockTransport(), "key-a", null, "full", null, "fp", "1.1.1.1");
     b.attachSession("s2", mockTransport(), "key-a", null, "full", null, "fp", "2.2.2.2");
-    // The credential already holds 2 sessions (one per instance): the cap is global.
     const verdict = await b.canAcceptSessionFor("fp", "3.3.3.3");
     expect(verdict).toEqual({ ok: false, reason: "max_per_key" });
-    // A different credential is unaffected.
     expect((await b.canAcceptSessionFor("other", "3.3.3.3")).ok).toBe(true);
   });
 
-  it("shares the global session cap across registry instances", async () => {
+  it("shares the global and per-IP session caps across registry instances", async () => {
     const redis = fakeRedis();
-    const a = new RedisMcpSessionRegistry(redis as never, 2, 60_000, 20, 20);
-    const b = new RedisMcpSessionRegistry(redis as never, 2, 60_000, 20, 20);
+    const a = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 20, 2);
+    const b = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 20, 2);
+    a.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "9.9.9.9");
+    b.attachSession("s2", mockTransport(), "k2", null, "full", null, "fp2", "9.9.9.9");
+    expect(await b.canAcceptSessionFor("fp3", "9.9.9.9")).toEqual({
+      ok: false,
+      reason: "max_per_ip",
+    });
+
+    const redisGlobal = fakeRedis();
+    const g1 = new RedisMcpSessionRegistry(redisGlobal as never, 2, 60_000, 20, 20);
+    const g2 = new RedisMcpSessionRegistry(redisGlobal as never, 2, 60_000, 20, 20);
+    g1.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
+    g2.attachSession("s2", mockTransport(), "k2", null, "full", null, "fp2", "2.2.2.2");
+    expect(await g2.canAcceptSessionFor("fp3", "3.3.3.3")).toEqual({
+      ok: false,
+      reason: "max_sessions",
+    });
+  });
+
+  it("never writes plaintext API keys to Redis", async () => {
+    const redis = fakeRedis();
+    const reg = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 8, 20);
+    reg.attachSession(
+      "s1",
+      mockTransport(),
+      "lomi_sk_live_secret_merchant",
+      "lomi_prov_secret",
+      "full",
+      "lomi_partner_secret",
+      "fp-hash",
+      "1.2.3.4",
+    );
+    await Promise.resolve();
+    expect(redis.writtenStrings).toEqual([]);
+    const dumped = JSON.stringify(
+      [...redis.zsets.entries()].map(([k, v]) => [k, [...v.entries()]]),
+    );
+    expect(dumped).not.toContain("lomi_sk_live_secret_merchant");
+    expect(dumped).not.toContain("lomi_prov_secret");
+    expect(dumped).not.toContain("lomi_partner_secret");
+  });
+
+  it("automatically evicts expired slots across replicas without leaking caps", async () => {
+    const redis = fakeRedis();
+    const a = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
+    const b = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
     a.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
-    b.attachSession("s2", mockTransport(), "k2", null, "full", null, "fp2", "2.2.2.2");
-    expect(await b.canAcceptSessionFor("fp3", "3.3.3.3")).toEqual({
+    expect((await b.canAcceptSessionFor("fp1", "1.1.1.1")).ok).toBe(false);
+
+    // Simulate replica A crashing without drop(); after TTL, replica B reclaims all caps.
+    vi.advanceTimersByTime(61_000);
+    expect((await b.canAcceptSessionFor("fp1", "1.1.1.1")).ok).toBe(true);
+  });
+
+  it("touch refreshes expiry in Redis so active sessions remain counted", async () => {
+    const redis = fakeRedis();
+    const a = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
+    const b = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
+    a.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
+
+    vi.advanceTimersByTime(45_000);
+    a.touch("s1");
+    vi.advanceTimersByTime(45_000);
+
+    // Total elapsed = 90s > 60s TTL, but touched at 45s -> expires at 105s.
+    expect(await b.canAcceptSessionFor("fp1", "1.1.1.1")).toEqual({
       ok: false,
       reason: "max_sessions",
     });
@@ -196,5 +293,18 @@ describe("RedisMcpSessionRegistry", () => {
     expect((await b.canAcceptSessionFor("fp1", "2.2.2.2")).ok).toBe(false);
     a.drop("s1");
     expect((await b.canAcceptSessionFor("fp1", "2.2.2.2")).ok).toBe(true);
+  });
+
+  it("falls back to local caps when Redis errors", async () => {
+    const redis = fakeRedis({ failExec: true });
+    const reg = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 1, 20);
+    reg.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
+    expect(await reg.canAcceptSessionFor("fp1", "2.2.2.2")).toEqual({
+      ok: false,
+      reason: "max_per_key",
+    });
+    expect(await reg.canAcceptSessionFor("fp2", "2.2.2.2")).toEqual({
+      ok: true,
+    });
   });
 });

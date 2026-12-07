@@ -1,4 +1,4 @@
-import { Redis } from "ioredis";
+import type { Redis } from "ioredis";
 import type { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   type McpSessionRegistry,
@@ -7,23 +7,19 @@ import {
 } from "./session-registry.js";
 
 /**
- * Redis-backed session registry. Transports live in process memory (an HTTP
- * stream can only be served by the instance that created it), but the session
- * cap, the per-credential (fingerprint) cap, and the per-IP cap are enforced
- * against shared Redis sets, so they stay correct when the MCP service runs
- * more than one replica. Without Redis each replica only sees its own
- * sessions and the "8 sessions per credential / 20 per IP" limits become
- * per-instance, allowing a single credential to open maxSessionsPerKey *
- * replicas sessions.
+ * Redis-backed session registry. Transports and credentials stay strictly in
+ * process memory (an HTTP stream can only be served by the instance that
+ * created it, and plaintext API keys are never written to Redis). Only
+ * session IDs and their expiry timestamps are shared in Redis Sorted Sets so
+ * the global, per-credential (fingerprint), and per-IP caps hold across
+ * replicas.
  *
- * Key layout (all keys expire with the session TTL):
- *   lomi_mcp:sessions        SET of all live session ids (global cap)
- *   lomi_mcp:session:<id>    JSON metadata (binding recovery after restart)
- *   lomi_mcp:fp:<fingerprint> SET of session ids sharing a credential
- *   lomi_mcp:ip:<ip>         SET of session ids from one client IP
+ * Key layout (Sorted Sets scored by expiry epoch ms):
+ *   lomi_mcp:sessions         ZSET  member=sessionId  score=expiresAtMs
+ *   lomi_mcp:fp:<fingerprint> ZSET  member=sessionId  score=expiresAtMs
+ *   lomi_mcp:ip:<ip>          ZSET  member=sessionId  score=expiresAtMs
  */
 const SESSIONS_KEY = "lomi_mcp:sessions";
-const sessionKey = (id: string) => `lomi_mcp:session:${id}`;
 const fpKey = (fingerprint: string) => `lomi_mcp:fp:${fingerprint}`;
 const ipKey = (clientIp: string) => `lomi_mcp:ip:${clientIp}`;
 
@@ -53,7 +49,9 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
   startPeriodicPrune(intervalMs: number = 60_000): void {
     if (this.pruneTimer) return;
     this.pruneTimer = setInterval(() => {
-      void this.pruneShared();
+      const now = Date.now();
+      this.pruneLocal(now);
+      void this.pruneShared(now);
     }, intervalMs);
     if (typeof this.pruneTimer.unref === "function") {
       this.pruneTimer.unref();
@@ -69,7 +67,14 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
 
   touch(sessionId: string, now: number = Date.now()): void {
     const m = this.meta.get(sessionId);
-    if (m) m.lastActivity = now;
+    if (!m) return;
+    m.lastActivity = now;
+    void this.shareSessionSlot(
+      sessionId,
+      m.credentialFingerprint,
+      m.clientIp,
+      now,
+    );
   }
 
   updateMerchantApiKey(sessionId: string, apiKey: string | null): void {
@@ -133,28 +138,58 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
     clientIp: string | null,
     now: number = Date.now(),
   ): Promise<
-    { ok: true } | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
+    | { ok: true }
+    | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
   > {
     // Drop locally-dead sessions first so their shared slots free up.
     this.pruneLocal(now);
 
-    const [total, perKey, perIp] = await Promise.all([
-      this.redis.scard(SESSIONS_KEY),
-      fingerprint
-        ? this.redis.scard(fpKey(fingerprint))
-        : Promise.resolve(0),
-      clientIp ? this.redis.scard(ipKey(clientIp)) : Promise.resolve(0),
-    ]);
-    if (total >= this.maxSessions) {
-      return { ok: false, reason: "max_sessions" };
+    try {
+      const pipeline = this.redis
+        .multi()
+        .zremrangebyscore(SESSIONS_KEY, "-inf", now)
+        .zcard(SESSIONS_KEY);
+      if (fingerprint) {
+        pipeline
+          .zremrangebyscore(fpKey(fingerprint), "-inf", now)
+          .zcard(fpKey(fingerprint));
+      }
+      if (clientIp) {
+        pipeline
+          .zremrangebyscore(ipKey(clientIp), "-inf", now)
+          .zcard(ipKey(clientIp));
+      }
+
+      const results = await pipeline.exec();
+      if (!results) {
+        return this.canAcceptLocal(fingerprint, clientIp);
+      }
+
+      let cursor = 0;
+      const total = readZcardResult(results, cursor + 1);
+      cursor += 2;
+      const perKey = fingerprint
+        ? readZcardResult(results, (cursor += 2) - 1)
+        : 0;
+      const perIp = clientIp ? readZcardResult(results, (cursor += 2) - 1) : 0;
+
+      if (total === null || perKey === null || perIp === null) {
+        return this.canAcceptLocal(fingerprint, clientIp);
+      }
+      if (total >= this.maxSessions) {
+        return { ok: false, reason: "max_sessions" };
+      }
+      if (fingerprint && perKey >= this.maxSessionsPerKey) {
+        return { ok: false, reason: "max_per_key" };
+      }
+      if (clientIp && perIp >= this.maxSessionsPerIp) {
+        return { ok: false, reason: "max_per_ip" };
+      }
+      return { ok: true };
+    } catch {
+      // Degrade gracefully to local caps if Redis is temporarily unreachable.
+      return this.canAcceptLocal(fingerprint, clientIp);
     }
-    if (fingerprint && perKey >= this.maxSessionsPerKey) {
-      return { ok: false, reason: "max_per_key" };
-    }
-    if (clientIp && perIp >= this.maxSessionsPerIp) {
-      return { ok: false, reason: "max_per_ip" };
-    }
-    return { ok: true };
   }
 
   drop(sessionId: string): void {
@@ -165,16 +200,12 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
       this.transports.delete(sessionId);
     }
     this.meta.delete(sessionId);
-    const ttlSec = Math.ceil(this.ttlMs / 1000);
-    const pipeline = this.redis
-      .multi()
-      .del(sessionKey(sessionId))
-      .srem(SESSIONS_KEY, sessionId);
+    const pipeline = this.redis.multi().zrem(SESSIONS_KEY, sessionId);
     if (m?.credentialFingerprint) {
-      pipeline.srem(fpKey(m.credentialFingerprint), sessionId);
+      pipeline.zrem(fpKey(m.credentialFingerprint), sessionId);
     }
     if (m?.clientIp) {
-      pipeline.srem(ipKey(m.clientIp), sessionId);
+      pipeline.zrem(ipKey(m.clientIp), sessionId);
     }
     pipeline.exec().catch(() => undefined);
   }
@@ -201,6 +232,7 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
     clientIp: string | null = null,
     merchantAllowedTools: string[] | null = null,
   ): void {
+    const now = Date.now();
     const m: SessionMeta = {
       merchantApiKey,
       provisioningApiKey,
@@ -209,42 +241,74 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
       merchantAllowedTools,
       credentialFingerprint,
       clientIp,
-      lastActivity: Date.now(),
+      lastActivity: now,
     };
     this.transports.set(sessionId, transport);
     this.meta.set(sessionId, m);
     transport.onclose = () => {
       this.drop(sessionId);
     };
-    void this.shareSession(sessionId, m);
+    void this.shareSessionSlot(sessionId, credentialFingerprint, clientIp, now);
   }
 
-  private async shareSession(
+  private async shareSessionSlot(
     sessionId: string,
-    m: SessionMeta,
+    fingerprint: string | null,
+    clientIp: string | null,
+    now: number,
   ): Promise<void> {
-    const ttlSec = Math.ceil(this.ttlMs / 1000);
+    const expiresAt = now + this.ttlMs;
+    const keyTtlMs = keyExpiryMs(this.ttlMs);
     const pipeline = this.redis
       .multi()
-      .set(sessionKey(sessionId), JSON.stringify(m), "EX", ttlSec)
-      .sadd(SESSIONS_KEY, sessionId)
-      .pexpire(SESSIONS_KEY, ttlMsToMax(ttlSec));
-    if (m.credentialFingerprint) {
+      .zadd(SESSIONS_KEY, expiresAt, sessionId)
+      .pexpire(SESSIONS_KEY, keyTtlMs);
+    if (fingerprint) {
       pipeline
-        .sadd(fpKey(m.credentialFingerprint), sessionId)
-        .pexpire(fpKey(m.credentialFingerprint), ttlMsToMax(ttlSec));
+        .zadd(fpKey(fingerprint), expiresAt, sessionId)
+        .pexpire(fpKey(fingerprint), keyTtlMs);
     }
-    if (m.clientIp) {
+    if (clientIp) {
       pipeline
-        .sadd(ipKey(m.clientIp), sessionId)
-        .pexpire(ipKey(m.clientIp), ttlMsToMax(ttlSec));
+        .zadd(ipKey(clientIp), expiresAt, sessionId)
+        .pexpire(ipKey(clientIp), keyTtlMs);
     }
     await pipeline.exec().catch(() => undefined);
   }
 
+  private canAcceptLocal(
+    fingerprint: string | null,
+    clientIp: string | null,
+  ):
+    | { ok: true }
+    | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" } {
+    if (this.meta.size >= this.maxSessions) {
+      return { ok: false, reason: "max_sessions" };
+    }
+    if (fingerprint) {
+      let byKey = 0;
+      for (const m of this.meta.values()) {
+        if (m.credentialFingerprint === fingerprint) byKey += 1;
+      }
+      if (byKey >= this.maxSessionsPerKey) {
+        return { ok: false, reason: "max_per_key" };
+      }
+    }
+    if (clientIp) {
+      let byIp = 0;
+      for (const m of this.meta.values()) {
+        if (m.clientIp === clientIp) byIp += 1;
+      }
+      if (byIp >= this.maxSessionsPerIp) {
+        return { ok: false, reason: "max_per_ip" };
+      }
+    }
+    return { ok: true };
+  }
+
   /**
-   * Close idle local transports whose shared key already expired, so a
-   * replica that lost a session to TTL frees its memory promptly.
+   * Close idle local transports past TTL so their memory and shared slots free
+   * up promptly.
    */
   private pruneLocal(now: number = Date.now()): void {
     for (const [id, m] of this.meta) {
@@ -254,34 +318,27 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
     }
   }
 
-  private async pruneShared(): Promise<void> {
+  private async pruneShared(now: number = Date.now()): Promise<void> {
     try {
-      const ids = await this.redis.smembers(SESSIONS_KEY);
-      await Promise.all(
-        ids.map(async (id) => {
-          if (this.transports.has(id)) {
-            // Still live here: refresh the shared expiry so an active
-            // session is not reaped by another replica's prune.
-            await this.redis
-              .pexpire(SESSIONS_KEY, ttlMsToMax(Math.ceil(this.ttlMs / 1000)))
-              .catch(() => undefined);
-            return;
-          }
-          const raw = await this.redis.get(sessionKey(id)).catch(() => null);
-          if (!raw) return;
-          const m = JSON.parse(raw) as SessionMeta;
-          if (Date.now() - m.lastActivity > this.ttlMs) {
-            this.drop(id);
-          }
-        }),
-      );
+      await this.redis.zremrangebyscore(SESSIONS_KEY, "-inf", now);
     } catch {
-      // Best-effort housekeeping; the next tick retries.
+      // Best-effort housekeeping; canAcceptSessionFor also sweeps on read.
     }
   }
 }
 
-/** Session-set TTL is the session TTL plus a margin for clock skew. */
-function ttlMsToMax(ttlSec: number): number {
-  return ttlSec * 1000 * 3;
+function readZcardResult(
+  results: Array<[Error | null, unknown]>,
+  index: number,
+): number | null {
+  const entry = results[index];
+  if (!entry || entry[0] !== null || typeof entry[1] !== "number") {
+    return null;
+  }
+  return entry[1];
+}
+
+/** Key TTL exceeds session TTL so sorted sets expire automatically when idle. */
+function keyExpiryMs(ttlMs: number): number {
+  return Math.max(ttlMs * 2, ttlMs + 60_000);
 }

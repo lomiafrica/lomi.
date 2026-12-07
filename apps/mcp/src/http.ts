@@ -553,23 +553,31 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
   const hostOpts = listenHostOptions();
   const app = createLomiMcpExpressApp(hostOpts);
   const redisUrl = mcpRedisUrl();
-  const registry: McpSessionRegistry = redisUrl
-    ? new RedisMcpSessionRegistry(
-        new Redis(redisUrl, {
-          maxRetriesPerRequest: 2,
-          retryStrategy: (times) => Math.min(times * 200, 2000),
-        }),
-        mcpMaxSessions(),
-        mcpSessionTtlMs(),
-        mcpMaxSessionsPerKey(),
-        mcpMaxSessionsPerIp(),
-      )
-    : new InMemoryMcpSessionRegistry(
-        mcpMaxSessions(),
-        mcpSessionTtlMs(),
-        mcpMaxSessionsPerKey(),
-        mcpMaxSessionsPerIp(),
-      );
+  let registry: McpSessionRegistry;
+  if (redisUrl) {
+    const redisClient = new Redis(redisUrl, {
+      maxRetriesPerRequest: 2,
+      enableOfflineQueue: false,
+      retryStrategy: (times) => Math.min(times * 200, 2000),
+    });
+    redisClient.on("error", () => {
+      // Errors are handled per-command via local fallback in RedisMcpSessionRegistry.
+    });
+    registry = new RedisMcpSessionRegistry(
+      redisClient,
+      mcpMaxSessions(),
+      mcpSessionTtlMs(),
+      mcpMaxSessionsPerKey(),
+      mcpMaxSessionsPerIp(),
+    );
+  } else {
+    registry = new InMemoryMcpSessionRegistry(
+      mcpMaxSessions(),
+      mcpSessionTtlMs(),
+      mcpMaxSessionsPerKey(),
+      mcpMaxSessionsPerIp(),
+    );
+  }
   registry.startPeriodicPrune();
   const rateLimitMiddleware = rateLimit({
     windowMs: 60_000,
