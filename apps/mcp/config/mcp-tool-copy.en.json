@@ -41,11 +41,11 @@
   },
   "GET /checkout-sessions": {
     "title": "List checkout sessions",
-    "description": "List hosted checkout sessions with status (open, completed, expired). amount is in currency_code. amount_xof is that amount in F CFA, so a 1000 EUR card checkout is included. Never add amount across currencies. For customer spend, use lomi_customers action top."
+    "description": "List hosted checkout sessions with status (open, completed, expired). amount is in currency_code. reporting_amount is converted into reporting_currency (the organization default currency). Never add amount across currencies. For customer spend, use lomi_customers action top."
   },
   "GET /checkout-sessions/{id}": {
     "title": "Get checkout session",
-    "description": "Retrieve one checkout session by id, including status, amount, currency_code, and amount_xof. amount_xof is the F CFA equivalent, so a 1000 EUR card checkout is included. Do not treat amount as XOF when currency_code is EUR or USD."
+    "description": "Retrieve one checkout session by id, including status, amount, currency_code, reporting_currency, and reporting_amount. reporting_amount is converted into the organization default currency. Do not mix raw amount across different currency_code values."
   },
   "GET /customers": {
     "title": "List customers",
@@ -65,7 +65,7 @@
   },
   "GET /customers/{id}/transactions": {
     "title": "List a customer's transactions",
-    "description": "List every payment made by one customer, in every currency. gross_amount is in currency_code. gross_amount_xof is the F CFA equivalent, so a EUR or USD card checkout is included. Sum gross_amount_xof for that customer's volume. Do not skip rows because currency_code is not XOF."
+    "description": "List every payment made by one customer, in every currency. gross_amount is in currency_code. reporting_amount is converted into reporting_currency (the organization default currency). Sum reporting_amount for that customer's volume. Do not add raw gross_amount across different currencies."
   },
   "GET /coupons": {
     "title": "List discount coupons",
@@ -217,11 +217,11 @@
   },
   "GET /transactions": {
     "title": "List transactions",
-    "description": "List payments across all channels (Wave, MTN, Orange, card), including EUR and USD checkouts. gross_amount is in currency_code. gross_amount_xof is the F CFA equivalent. Sum gross_amount_xof for volume. Do not pass currency=XOF when the question is total spend, or foreign-currency checkouts disappear. For top customers use lomi_customers action top."
+    "description": "List payments across all channels and currencies. gross_amount is in currency_code. reporting_amount is converted into reporting_currency (the organization default currency). Sum reporting_amount for volume. Do not filter to one currency when the question is total spend. For top customers use lomi_customers action top."
   },
   "GET /transactions/{id}": {
     "title": "Get transaction",
-    "description": "Retrieve one payment by id, including status, gross_amount, currency_code, channel, customer, and fees. gross_amount_xof is the F CFA equivalent. A completed 1000 EUR card checkout is included there, not omitted and not reported as 1000 XOF."
+    "description": "Retrieve one payment by id, including status, gross_amount, currency_code, reporting_currency, reporting_amount, channel, customer, and fees. reporting_amount is converted into the organization default currency."
   },
   "GET /transfers": {
     "title": "List Network transfers",
