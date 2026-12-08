@@ -18,7 +18,7 @@ import {
 export type { McpCatalogCategory } from '@/lib/mcp-catalog';
 export { MCP_CATALOG_CATEGORIES } from '@/lib/mcp-catalog';
 
-export type McpAuthMode = 'merchant' | 'provisioning' | 'partner';
+export type McpAuthMode = 'merchant' | 'provisioning' | 'partner' | 'incorporate';
 
 const SIDEBAR_SEPARATOR_TO_CATEGORY = {
   '---Accept payments---': 'accept',
@@ -70,6 +70,7 @@ const MCP_GUIDE_PATH = '/build/mcp';
 function parseAuthMode(value: JsonValue | undefined): McpAuthMode {
   if (value === 'provisioning') return 'provisioning';
   if (value === 'partner') return 'partner';
+  if (value === 'incorporate') return 'incorporate';
   if (value === 'merchant' || value === undefined) return 'merchant';
   return 'merchant';
 }
@@ -104,7 +105,11 @@ export function mcpCategoryFromPath(route: string): McpCatalogCategory {
 export function mcpCategoryForGroup(
   group: McpToolGroupTwins,
 ): McpCatalogCategory {
-  if (group.authMode === 'provisioning' || group.authMode === 'partner') {
+  if (
+    group.authMode === 'provisioning' ||
+    group.authMode === 'partner' ||
+    group.authMode === 'incorporate'
+  ) {
     return 'agents';
   }
   const firstPath = group.twins[0]?.path;

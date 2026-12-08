@@ -1,5 +1,5 @@
 {
-  "title": "Top-ups",
+  "title": "Top Ups",
   "pages": [
     "TopUpsController_cancel",
     "TopUpsController_createBank",
