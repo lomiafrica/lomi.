@@ -1,5 +1,5 @@
 {
-  "title": "Payment channels",
+  "title": "Payment methods",
   "description": "Deep dives for Wave, MTN, SPI, and cards.",
   "icon": "Wallet",
   "pages": ["wave", "mtn-momo", "spi", "cards"]

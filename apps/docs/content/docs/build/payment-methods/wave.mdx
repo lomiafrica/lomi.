@@ -22,7 +22,7 @@ Wave is in **Côte d'Ivoire**. Most teams should use [hosted checkout](/build/ac
 | Min / max | Up to 5 000 000 F CFA, and 5 000 000 is accepted |
 | Currency | `XOF` |
 
-Same columns as [Payment channels](/build/payment-channels#channel-capabilities).
+Same columns as [Payment methods](/build/payment-channels#channel-capabilities).
 
 Wave collects at most 5 000 000 F CFA, and a charge of exactly 5 000 000 goes through. Hosted prices in EUR or USD are converted to F CFA before that check. Above the ceiling, hosted checkout leaves Wave unselectable and the customer pays by card. `POST /charge/wave` uses the same ceiling and returns 400 when the amount is higher.
 
@@ -79,7 +79,7 @@ Wave **beneficiary** payouts require a live key and valid recipient phone. Wave 
 
 <DocsNextSteps>
   <DocsNextStep href="/build/payment-channels" hint="Country coverage">
-    Payment channels
+    Payment methods
   </DocsNextStep>
   <DocsNextStep href="/build/mobile-money" hint="Wave, MTN, and SPI">
     Mobile money

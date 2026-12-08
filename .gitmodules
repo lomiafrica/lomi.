@@ -140,3 +140,7 @@
 	path = apps/network
 	url = https://github.com/lomiafrica/network.git
 	branch = main
+[submodule "apps/incorporate"]
+	path = apps/incorporate
+	url = https://github.com/lomiafrica/incorporate.git
+	branch = main
