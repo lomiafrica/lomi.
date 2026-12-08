@@ -1238,6 +1238,11 @@
         "in": "header",
         "name": "X-Lomi-Partner-Key"
       },
+      "incorporate-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Incorporate-Key"
+      },
       "oauth2": {
         "type": "oauth2",
         "flows": {
