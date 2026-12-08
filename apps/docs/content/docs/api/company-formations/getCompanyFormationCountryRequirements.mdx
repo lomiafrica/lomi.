@@ -1,0 +1,98 @@
+---
+title: "Checklist and quote for one country and legal form"
+description: "Checklist and quote for one country and legal form"
+full: true
+method: get
+path: /company-formations/countries/{country}/requirements
+operationId: getCompanyFormationCountryRequirements
+---
+
+## Overview
+
+Checklist and quote for one country and legal form
+
+Generated from the country config: the document checklist for the founder’s situation, the quote from sourced official fees and the price of the firm that would take the file, filing rules, and deliverables.
+
+
+### When to use this
+
+Use before creating a company file, to show the founder what to prepare.
+
+### Good to know
+
+legal_form is required. Optional true/false flags narrow the checklist; via_mandataire defaults to true. quote.blocks explains why no total is shown. Countries not yet researched return not_researched.
+
+### See also
+
+[Get one country](/api/company-formations/getCompanyFormationCountry) · [Create a company file](/api/company-formations/createCompanyFormation)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/countries/{country}/requirements`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `country` | Yes | - | ISO 3166-1 alpha-2 code. |
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `married` | query | No | - | A founder is married. Adds the documents tied to marital status. |
+| `corporate_shareholder` | query | No | - | A company is a shareholder. |
+| `regulated_activity` | query | No | - | The activity needs a licence or approval. |
+| `in_kind_contribution` | query | No | - | Capital includes contributions in kind. |
+| `via_mandataire` | query | No | - | A firm files under a power of attorney. Defaults to true. |
+| `founder_abroad` | query | No | - | At least one person signs from abroad. |
+| `foreign_national` | query | No | - | At least one person is not a national. |
+| `locale` | query | No | - |  |
+| `legal_form` | query | Yes | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/countries/value/requirements?married=true&corporate_shareholder=true" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormationCountryRequirements`
+- **Operation**: `GET /company-formations/countries/{country}/requirements`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

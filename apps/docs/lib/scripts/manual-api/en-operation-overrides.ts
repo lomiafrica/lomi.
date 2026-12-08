@@ -1367,4 +1367,42 @@ export const EN_OPERATION_COPY = {
     related:
       '[Live status](/api/company-formations/getCompanyFormationProgress) · [Answer an info request](/api/company-formations/answerCompanyFormationInfoRequest)',
   },
+  listCompanyFormationCountries: {
+    summary: 'All 54 countries and how far each is researched',
+    body: 'One row per African country: status (unknown, researching, draft, verified), legal system, legal forms on file, filing channel, research coverage, Apostille status, and how many official fees are structured.',
+    whenToUse:
+      'Use to draw a coverage map or to pick a country before asking for its requirements.',
+    caveats:
+      'draft means researched from sourced notes but not yet checked against the registry. Fields the research could not confirm stay null.',
+    related:
+      '[Get one country](/api/company-formations/getCompanyFormationCountry) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)',
+  },
+  getCompanyFormationCountry: {
+    summary: 'A country’s requirements config',
+    body: 'Legal forms with minimum capital and sources, documents per person and per company, who can file, rules for founders abroad, e-signature, official fees with source and date, filing route, deliverables, sources, and open questions.',
+    whenToUse:
+      'Use when you need the full structured config for one country, for example to explain the rules to a founder.',
+    caveats:
+      'Pass the ISO 3166-1 alpha-2 code. Each document and fee carries its source kind and confidence.',
+    related:
+      '[All countries](/api/company-formations/listCompanyFormationCountries) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)',
+  },
+  getCompanyFormationCountryRequirements: {
+    summary: 'Checklist and quote for one country and legal form',
+    body: 'Generated from the country config: the document checklist for the founder’s situation, the quote from sourced official fees and the price of the firm that would take the file, filing rules, and deliverables.',
+    whenToUse:
+      'Use before creating a company file, to show the founder what to prepare.',
+    caveats:
+      'legal_form is required. Optional true/false flags narrow the checklist; via_mandataire defaults to true. quote.blocks explains why no total is shown. Countries not yet researched return not_researched.',
+    related:
+      '[Get one country](/api/company-formations/getCompanyFormationCountry) · [Create a company file](/api/company-formations/createCompanyFormation)',
+  },
+  rateCompanyFormationPartner: {
+    summary: 'Rate the firm that delivered',
+    body: 'Records a score from 1 to 5 and an optional comment for the firm that handled the company file.',
+    whenToUse: 'Use once the company file is completed.',
+    caveats: 'One rating per company file. Ratings feed the firm’s metrics.',
+    related:
+      '[Live status](/api/company-formations/getCompanyFormationProgress) · [Get a company file](/api/company-formations/getCompanyFormation)',
+  },
 };

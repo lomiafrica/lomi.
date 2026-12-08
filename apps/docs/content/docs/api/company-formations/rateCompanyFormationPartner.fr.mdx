@@ -1,0 +1,101 @@
+---
+title: "Rate the firm that delivered"
+description: "Rate the firm that delivered"
+full: true
+method: post
+path: /company-formations/{id}/rating
+operationId: rateCompanyFormationPartner
+---
+
+## Aperçu
+
+Rate the firm that delivered
+
+Once per company file, after it is completed. score is 1 to 5. Ratings feed the firm’s metrics.
+
+
+### Quand l’utiliser
+
+Utilisez cet endpoint quand vous devez exécuter `POST /company-formations/&#123;id&#125;/rating` (Rate the firm that delivered).
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /company-formations/{id}/rating`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - |  |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `RatingDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `score` | Oui | `number` | - |
+| `comment` | Non | `string` | - |
+
+Exemple de corps :
+
+```json
+{
+  "score": 5
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | - |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/rating" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"score":5}'
+```
+
+## OpenAPI
+
+- **operationId**: `rateCompanyFormationPartner`
+- **Operation**: `POST /company-formations/{id}/rating`
+
+Schémas complets et **Try it** : [référence API](/api).

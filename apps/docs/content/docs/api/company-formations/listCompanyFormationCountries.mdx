@@ -1,0 +1,88 @@
+---
+title: "All 54 countries and how far each is researched"
+description: "All 54 countries and how far each is researched"
+full: true
+method: get
+path: /company-formations/countries
+operationId: listCompanyFormationCountries
+---
+
+## Overview
+
+All 54 countries and how far each is researched
+
+One row per African country: status (unknown, researching, draft, verified), legal system, legal forms on file, filing channel, research coverage, Apostille status, and how many official fees are structured.
+
+
+### When to use this
+
+Use to draw a coverage map or to pick a country before asking for its requirements.
+
+### Good to know
+
+draft means researched from sourced notes but not yet checked against the registry. Fields the research could not confirm stay null.
+
+### See also
+
+[Get one country](/api/company-formations/getCompanyFormationCountry) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/countries`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+_No path parameters beyond the URL pattern._
+
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/countries" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listCompanyFormationCountries`
+- **Operation**: `GET /company-formations/countries`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.
