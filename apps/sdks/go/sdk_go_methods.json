@@ -2,21 +2,9 @@
   "generatedAt": "2026-09-30T14:06:36.815Z",
   "language": "go",
   "sdk": {
-    "account": [
-      "deleteAccount",
-      "export"
-    ],
-    "accounts": [
-      "checkBalance",
-      "getBalance",
-      "getBalanceBreakdown"
-    ],
-    "apiKeys": [
-      "create",
-      "list",
-      "listAll",
-      "revoke"
-    ],
+    "account": ["deleteAccount", "export"],
+    "accounts": ["checkBalance", "getBalance", "getBalanceBreakdown"],
+    "apiKeys": ["create", "list", "listAll", "revoke"],
     "charges": [
       "cancelCardCharge",
       "captureCardCharge",
@@ -27,12 +15,7 @@
       "getCardCharge",
       "incrementCardHold"
     ],
-    "checkoutSessions": [
-      "create",
-      "get",
-      "list",
-      "listAll"
-    ],
+    "checkoutSessions": ["create", "get", "list", "listAll"],
     "companyFormations": [
       "create",
       "createCheckout",
@@ -45,14 +28,7 @@
       "update",
       "uploadDocument"
     ],
-    "coupons": [
-      "create",
-      "delete",
-      "get",
-      "getPerformance",
-      "list",
-      "listAll"
-    ],
+    "coupons": ["create", "delete", "get", "getPerformance", "list", "listAll"],
     "customers": [
       "block",
       "create",
@@ -68,24 +44,9 @@
       "unblock",
       "update"
     ],
-    "disputes": [
-      "get",
-      "list",
-      "listAll",
-      "submitEvidence"
-    ],
-    "exports": [
-      "create",
-      "get",
-      "list",
-      "listAll"
-    ],
-    "finance": [
-      "getAging",
-      "getCashflow",
-      "getReconcile",
-      "getSummary"
-    ],
+    "disputes": ["get", "list", "listAll", "submitEvidence"],
+    "exports": ["create", "get", "list", "listAll"],
+    "finance": ["getAging", "getCashflow", "getReconcile", "getSummary"],
     "invoices": [
       "create",
       "createCheckoutSession",
@@ -99,17 +60,8 @@
       "update",
       "voidInvoice"
     ],
-    "logs": [
-      "get",
-      "list",
-      "listAll"
-    ],
-    "merchants": [
-      "get",
-      "getArr",
-      "getBalance",
-      "getMrr"
-    ],
+    "logs": ["get", "list", "listAll"],
+    "merchants": ["get", "getArr", "getBalance", "getMrr"],
     "meters": [
       "create",
       "get",
@@ -129,31 +81,10 @@
       "update",
       "updateRadarSettings"
     ],
-    "paymentLinks": [
-      "archive",
-      "create",
-      "get",
-      "list",
-      "listAll",
-      "update"
-    ],
-    "paymentRequests": [
-      "create",
-      "get",
-      "list",
-      "listAll"
-    ],
-    "payoutMethods": [
-      "create",
-      "list",
-      "listAll"
-    ],
-    "payouts": [
-      "create",
-      "get",
-      "list",
-      "listAll"
-    ],
+    "paymentLinks": ["archive", "create", "get", "list", "listAll", "update"],
+    "paymentRequests": ["create", "get", "list", "listAll"],
+    "payoutMethods": ["create", "list", "listAll"],
+    "payouts": ["create", "get", "list", "listAll"],
     "products": [
       "addPrice",
       "archive",
@@ -165,20 +96,9 @@
       "update",
       "updatePricesBatch"
     ],
-    "providers": [
-      "list",
-      "listAll"
-    ],
-    "refunds": [
-      "create",
-      "get",
-      "list",
-      "listAll"
-    ],
-    "riskAssessments": [
-      "findOne",
-      "listAssessments"
-    ],
+    "providers": ["list", "listAll"],
+    "refunds": ["create", "get", "list", "listAll"],
+    "riskAssessments": ["findOne", "listAssessments"],
     "settings": [
       "getCheckout",
       "getStorefront",
@@ -202,13 +122,7 @@
       "resume",
       "update"
     ],
-    "supportRequests": [
-      "close",
-      "create",
-      "get",
-      "list",
-      "listAll"
-    ],
+    "supportRequests": ["close", "create", "get", "list", "listAll"],
     "team": [
       "invite",
       "list",
@@ -218,12 +132,7 @@
       "revokeInvite",
       "updateRole"
     ],
-    "transactions": [
-      "get",
-      "list",
-      "listAll",
-      "receiptPdf"
-    ],
+    "transactions": ["get", "list", "listAll", "receiptPdf"],
     "usage": [
       "checkEntitlement",
       "create",

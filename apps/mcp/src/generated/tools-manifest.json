@@ -8,24 +8,16 @@
       "name": "lomi_api_keys",
       "title": "API keys",
       "description": "API keys. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List API keys (GET /api-keys). No extra required fields.\n- `create` — Create API key (POST /api-keys). Required: body. Body: name, environment, key_type.\n- `revoke` — Revoke API key (DELETE /api-keys/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "API keys"
-      ],
+      "tags": ["API keys"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "create",
-              "revoke"
-            ],
+            "enum": ["list", "create", "revoke"],
             "description": "Which REST operation to run. One of: list, create, revoke."
           },
           "body": {
@@ -64,9 +56,7 @@
           "wantsBody": false,
           "title": "List API keys",
           "description": "List API keys for the organization. Values are prefix and last4 only; full secrets are never returned.",
-          "tags": [
-            "API keys"
-          ],
+          "tags": ["API keys"],
           "requiredInput": []
         },
         "create": {
@@ -80,32 +70,22 @@
           "wantsBody": true,
           "title": "Create API key",
           "description": "Create a secret or publishable key. Returns the full secret once. Does not switch the MCP session.",
-          "tags": [
-            "API keys"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["API keys"],
+          "requiredInput": ["body"]
         },
         "revoke": {
           "operationKey": "DELETE /api-keys/{id}",
           "method": "delete",
           "pathTemplate": "/api-keys/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ApiKeysController_remove",
           "write": true,
           "wantsBody": false,
           "title": "Revoke API key",
           "description": "Soft-revoke an API key. Pass the key value or masked prefix.",
-          "tags": [
-            "API keys"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["API keys"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -113,24 +93,16 @@
       "name": "lomi_balance",
       "title": "Account balance",
       "description": "Account balance. Pass required `action` to choose the REST call.\n\nActions:\n- `get` — Get account balance (GET /accounts/balance). No extra required fields.\n- `breakdown` — Get balance breakdown (GET /accounts/balance/breakdown). No extra required fields.\n- `check` — Check balance for a currency (GET /accounts/balance/{currency}). Required: currency.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.\n\nEach balance row is one currency. Do not add XOF and EUR balances into one total.",
-      "tags": [
-        "Balances"
-      ],
+      "tags": ["Balances"],
       "write": false,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "get",
-              "breakdown",
-              "check"
-            ],
+            "enum": ["get", "breakdown", "check"],
             "description": "Which REST operation to run. One of: get, breakdown, check."
           },
           "currency": {
@@ -205,17 +177,13 @@
           "method": "get",
           "pathTemplate": "/accounts/balance",
           "pathParamNames": [],
-          "queryParamNames": [
-            "currency"
-          ],
+          "queryParamNames": ["currency"],
           "operationId": "AccountsController_getBalance",
           "write": false,
           "wantsBody": false,
           "title": "Get account balance",
           "description": "Return available and pending balances per currency. Each row is one currency. Do not add XOF and EUR balances into one total.",
-          "tags": [
-            "Balances"
-          ],
+          "tags": ["Balances"],
           "requiredInput": []
         },
         "breakdown": {
@@ -223,38 +191,28 @@
           "method": "get",
           "pathTemplate": "/accounts/balance/breakdown",
           "pathParamNames": [],
-          "queryParamNames": [
-            "target_currency"
-          ],
+          "queryParamNames": ["target_currency"],
           "operationId": "AccountsController_getBalanceBreakdown",
           "write": false,
           "wantsBody": false,
           "title": "Get balance breakdown",
           "description": "Break the balance into available, pending, and reserved components per currency. Do not add components across different currencies.",
-          "tags": [
-            "Balances"
-          ],
+          "tags": ["Balances"],
           "requiredInput": []
         },
         "check": {
           "operationKey": "GET /accounts/balance/{currency}",
           "method": "get",
           "pathTemplate": "/accounts/balance/{currency}",
-          "pathParamNames": [
-            "currency"
-          ],
+          "pathParamNames": ["currency"],
           "queryParamNames": [],
           "operationId": "AccountsController_checkAvailableBalance",
           "write": false,
           "wantsBody": false,
           "title": "Check balance for a currency",
           "description": "Return the available balance for a single currency (e.g. XOF). Call before creating a payout to confirm sufficient funds.",
-          "tags": [
-            "Balances"
-          ],
-          "requiredInput": [
-            "currency"
-          ]
+          "tags": ["Balances"],
+          "requiredInput": ["currency"]
         }
       }
     },
@@ -262,26 +220,16 @@
       "name": "lomi_card_holds",
       "title": "Card holds",
       "description": "Card holds. Pass required `action` to choose the REST call.\n\nActions:\n- `create` — Create card charge or hold (POST /charge/card). Required: body, header_Idempotency-Key. Body: amount, appearance_billing_address, appearance_border_radius, appearance_theme, application_fee_amount, currency, currency_code, customer_email, customer_id, customer_name, customer_phone, description, ….\n- `get` — Get card hold (GET /charge/card/{id}). Required: id.\n- `increment` — Raise card hold (POST /charge/card/{id}/increment). Required: body, header_Idempotency-Key, id. Body: amount.\n- `capture` — Capture card hold (POST /charge/card/{id}/capture). Required: body, header_Idempotency-Key, id. Body: amount.\n- `cancel` — Release card hold (POST /charge/card/{id}/cancel). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Advanced Direct Charges"
-      ],
+      "tags": ["Advanced Direct Charges"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "create",
-              "get",
-              "increment",
-              "capture",
-              "cancel"
-            ],
+            "enum": ["create", "get", "increment", "capture", "cancel"],
             "description": "Which REST operation to run. One of: create, get, increment, capture, cancel."
           },
           "body": {
@@ -328,97 +276,64 @@
           "wantsBody": true,
           "title": "Create card charge or hold",
           "description": "Create a card charge and return client_secret for lomi. Elements. Set hold true to block a deposit without taking it. Card numbers never hit this tool. Send idempotency_key.",
-          "tags": [
-            "Advanced Direct Charges"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Advanced Direct Charges"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         },
         "get": {
           "operationKey": "GET /charge/card/{id}",
           "method": "get",
           "pathTemplate": "/charge/card/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ChargesController_getCardCharge",
           "write": false,
           "wantsBody": false,
           "title": "Get card hold",
           "description": "Read a card charge. For a hold, status requires_capture means the block is ready. amount_capturable is still blocked in the original currency. can_increment is true when this card can take a higher total. capture_before is the deadline.",
-          "tags": [
-            "Advanced Direct Charges"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Advanced Direct Charges"],
+          "requiredInput": ["id"]
         },
         "increment": {
           "operationKey": "POST /charge/card/{id}/increment",
           "method": "post",
           "pathTemplate": "/charge/card/{id}/increment",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ChargesController_incrementCardHold",
           "write": true,
           "wantsBody": true,
           "title": "Raise card hold",
           "description": "Block a higher total on a confirmed hold. amount is the new total, not the increase, and must be higher than the current block. Send idempotency_key. A decline leaves the current block. Skip this when can_increment is false.",
-          "tags": [
-            "Advanced Direct Charges"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key",
-            "id"
-          ]
+          "tags": ["Advanced Direct Charges"],
+          "requiredInput": ["body", "header_Idempotency-Key", "id"]
         },
         "capture": {
           "operationKey": "POST /charge/card/{id}/capture",
           "method": "post",
           "pathTemplate": "/charge/card/{id}/capture",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ChargesController_captureCardCharge",
           "write": true,
           "wantsBody": true,
           "title": "Capture card hold",
           "description": "Take some or all of a confirmed card hold. Omit amount for the full block. A lower amount releases the rest. One capture only. Send idempotency_key. The amount must cover the hold fee and the card rate.",
-          "tags": [
-            "Advanced Direct Charges"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key",
-            "id"
-          ]
+          "tags": ["Advanced Direct Charges"],
+          "requiredInput": ["body", "header_Idempotency-Key", "id"]
         },
         "cancel": {
           "operationKey": "POST /charge/card/{id}/cancel",
           "method": "post",
           "pathTemplate": "/charge/card/{id}/cancel",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ChargesController_cancelCardCharge",
           "write": true,
           "wantsBody": false,
           "title": "Release card hold",
           "description": "Release a card hold without taking the money. The hold fee still applies. A release does not credit the merchant balance.",
-          "tags": [
-            "Advanced Direct Charges"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Advanced Direct Charges"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -426,24 +341,16 @@
       "name": "lomi_checkout",
       "title": "Checkout sessions",
       "description": "Checkout sessions. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List checkout sessions (GET /checkout-sessions). No extra required fields.\n- `get` — Get checkout session (GET /checkout-sessions/{id}). Required: id.\n- `create` — Create checkout session (POST /checkout-sessions). Required: body. Body: amount, allow_coupon_code, allow_quantity, application_fee_amount, cancel_url, currency_code, customer_address, customer_city, customer_country, customer_email, customer_id, customer_name, ….\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Checkout Sessions"
-      ],
+      "tags": ["Checkout Sessions"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create"
-            ],
+            "enum": ["list", "get", "create"],
             "description": "Which REST operation to run. One of: list, get, create."
           },
           "body": {
@@ -483,11 +390,7 @@
             "description": "Page size (max 100)"
           },
           "status": {
-            "enum": [
-              "open",
-              "completed",
-              "expired"
-            ],
+            "enum": ["open", "completed", "expired"],
             "type": "string",
             "description": "Filtrer par statut de session (valeur checkout_session_status)"
           }
@@ -503,40 +406,28 @@
           "method": "get",
           "pathTemplate": "/checkout-sessions",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit",
-            "cursor",
-            "status"
-          ],
+          "queryParamNames": ["limit", "cursor", "status"],
           "operationId": "CheckoutSessionsController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List checkout sessions",
           "description": "List hosted checkout sessions with status (open, completed, expired). amount is in currency_code. reporting_amount is converted into reporting_currency (the organization default currency). Never add amount across currencies. For customer spend, use lomi_customers action top.",
-          "tags": [
-            "Checkout Sessions"
-          ],
+          "tags": ["Checkout Sessions"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /checkout-sessions/{id}",
           "method": "get",
           "pathTemplate": "/checkout-sessions/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CheckoutSessionsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get checkout session",
           "description": "Retrieve one checkout session by id, including status, amount, currency_code, reporting_currency, and reporting_amount. reporting_amount is converted into the organization default currency. Do not mix raw amount across different currency_code values.",
-          "tags": [
-            "Checkout Sessions"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Checkout Sessions"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /checkout-sessions",
@@ -549,12 +440,8 @@
           "wantsBody": true,
           "title": "Create checkout session",
           "description": "Create a hosted checkout session and get a URL to send the customer for payment. Preferred way for an agent to collect money: set amount and currency_code (XOF, EUR, or USD) or a product, then share the returned link. Amount is what the customer pays: 10000 EUR is 10000, and 11.99 USD is 11.99. Do not convert to cents. Completed EUR or USD checkouts still count in customer spend once paid; report that with lomi_customers action top, which converts them.",
-          "tags": [
-            "Checkout Sessions"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Checkout Sessions"],
+          "requiredInput": ["body"]
         }
       }
     },
@@ -562,16 +449,12 @@
       "name": "lomi_company_formations",
       "title": "Create a company",
       "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, local_details, names, nominal_value, people, seat_city, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n- `get_pricing` — List company formation prices (GET /company-formations/pricing). No extra required fields.\n- `get_progress` — Get the founder's file status (GET /company-formations/{id}/progress). Required: id.\n- `answer_info_request` — Answer a request from the filing firm (POST /company-formations/{id}/info-requests/{requestId}/answer). Required: body, id, requestId. Body: document_public_id, text.\n- `message_partner` — Message the filing firm (POST /company-formations/{id}/messages). Required: body, id. Body: body.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Company formation"
-      ],
+      "tags": ["Company formation"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -630,10 +513,7 @@
             "description": "Page size from 1 to 100. Defaults to 20."
           },
           "locale": {
-            "enum": [
-              "en",
-              "fr"
-            ],
+            "enum": ["en", "fr"],
             "type": "string",
             "description": "Language of the headline. Defaults to en."
           },
@@ -653,22 +533,14 @@
           "method": "get",
           "pathTemplate": "/company-formations/requirements",
           "pathParamNames": [],
-          "queryParamNames": [
-            "legal_form",
-            "country"
-          ],
+          "queryParamNames": ["legal_form", "country"],
           "operationId": "getCompanyFormationRequirements",
           "write": false,
           "wantsBody": false,
           "title": "Get company formation requirements",
           "description": "Return the documents, shareholder rules, and quote for a country and legal form. Query country and legal_form are required. Benin SARL and SUARL quote 70000 XOF. The response is the API JSON. This tool never decrypts identity documents.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "country",
-            "legal_form"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["country", "legal_form"]
         },
         "create_company_formation": {
           "operationKey": "POST /company-formations",
@@ -681,157 +553,105 @@
           "wantsBody": true,
           "title": "Create a company file",
           "description": "Open a company file for the merchant API key. Body: country, legal_form, and optional prefill. Send idempotency_key. Returns the company file. Identity document text is not included.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         },
         "update_company_formation": {
           "operationKey": "PATCH /company-formations/{id}",
           "method": "patch",
           "pathTemplate": "/company-formations/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "updateCompanyFormation",
           "write": true,
           "wantsBody": true,
           "title": "Update a company file",
           "description": "Update a draft company file: names, people, capital, seat, and the honour declaration. id is the frm_ reference. Returns the company file. Does not return or decrypt identity documents.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["body", "id"]
         },
         "upload_document": {
           "operationKey": "POST /company-formations/{id}/documents",
           "method": "post",
           "pathTemplate": "/company-formations/{id}/documents",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "uploadCompanyFormationDocument",
           "write": true,
           "wantsBody": true,
           "title": "Upload a company document",
           "description": "Send a document for the company file. Body: kind, filename, mime, and text. The API encrypts identity document text. The response is file metadata only. This tool never decrypts identity documents.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["body", "id"]
         },
         "get_quote": {
           "operationKey": "GET /company-formations/{id}/quote",
           "method": "get",
           "pathTemplate": "/company-formations/{id}/quote",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "getCompanyFormationQuote",
           "write": false,
           "wantsBody": false,
           "title": "Get the company file quote",
           "description": "Return official_amount, service_amount, total, currency, and whether checkout is open. Benin SARL and SUARL total 70000 XOF (22000 official and 48000 service fee). Does not decrypt documents.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["id"]
         },
         "submit": {
           "operationKey": "POST /company-formations/{id}/submit",
           "method": "post",
           "pathTemplate": "/company-formations/{id}/submit",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "submitCompanyFormation",
           "write": true,
           "wantsBody": true,
           "title": "Submit a company file",
           "description": "Submit a signed company file. Send idempotency_key. Optional body signer_name. Returns the company file. Does not decrypt identity documents.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key",
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["body", "header_Idempotency-Key", "id"]
         },
         "create_checkout": {
           "operationKey": "POST /company-formations/{id}/checkout",
           "method": "post",
           "pathTemplate": "/company-formations/{id}/checkout",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "createCompanyFormationCheckout",
           "write": true,
           "wantsBody": true,
           "title": "Create company formation checkout",
           "description": "Open a lomi. checkout for the company file fee. Send idempotency_key. Returns the company file, including checkout.checkout_url when payment is open. Does not decrypt identity documents.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key",
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["body", "header_Idempotency-Key", "id"]
         },
         "get_company_formation": {
           "operationKey": "GET /company-formations/{id}",
           "method": "get",
           "pathTemplate": "/company-formations/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "getCompanyFormation",
           "write": false,
           "wantsBody": false,
           "title": "Get a company file",
           "description": "Return one company file by its frm_ id, including status, people, document metadata, milestones, and the quote. Document bodies are not included and are not decrypted.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["id"]
         },
         "list_company_formations": {
           "operationKey": "GET /company-formations",
           "method": "get",
           "pathTemplate": "/company-formations",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit",
-            "cursor"
-          ],
+          "queryParamNames": ["limit", "cursor"],
           "operationId": "listCompanyFormations",
           "write": false,
           "wantsBody": false,
           "title": "List company files",
           "description": "List company files for this API key. Cursor page: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. An invalid cursor returns invalid_cursor. Document bodies are not included.",
-          "tags": [
-            "Company formation"
-          ],
+          "tags": ["Company formation"],
           "requiredInput": []
         },
         "get_pricing": {
@@ -845,76 +665,50 @@
           "wantsBody": false,
           "title": "List company formation prices",
           "description": "Return each country and legal form with its status (open, quote_only, not_open), price, official fee, required documents, and whether checkout is open. Amounts stay null until they are set.",
-          "tags": [
-            "Company formation"
-          ],
+          "tags": ["Company formation"],
           "requiredInput": []
         },
         "get_progress": {
           "operationKey": "GET /company-formations/{id}/progress",
           "method": "get",
           "pathTemplate": "/company-formations/{id}/progress",
-          "pathParamNames": [
-            "id"
-          ],
-          "queryParamNames": [
-            "locale"
-          ],
+          "pathParamNames": ["id"],
+          "queryParamNames": ["locale"],
           "operationId": "getCompanyFormationProgress",
           "write": false,
           "wantsBody": false,
           "title": "Get the founder's file status",
           "description": "Return the file's state in plain terms (submitted, assigned, info_requested, filed, registered, delivered), a headline (locale en or fr), the registry reference once filed, milestones, the timeline, open and answered requests from the firm or staff, and messages for the founder. Never returns document contents; an NIN given as an answer reads back as [NIN sealed].",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["id"]
         },
         "answer_info_request": {
           "operationKey": "POST /company-formations/{id}/info-requests/{requestId}/answer",
           "method": "post",
           "pathTemplate": "/company-formations/{id}/info-requests/{requestId}/answer",
-          "pathParamNames": [
-            "id",
-            "requestId"
-          ],
+          "pathParamNames": ["id", "requestId"],
           "queryParamNames": [],
           "operationId": "answerCompanyFormationInfoRequest",
           "write": true,
           "wantsBody": true,
           "title": "Answer a request from the filing firm",
           "description": "Answer one open request on the founder's file. Body: text, document_public_id, or both. Upload the document first with the upload tool and pass its id. For an NIN request, send the 11 digits as text: the API stores it as a sealed document, never as text. When no request is left open the file goes back to the firm; for an API partner the answers are sent back and the filing resubmitted (TEST files only), or handed to staff when they cannot be mapped.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "body",
-            "id",
-            "requestId"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["body", "id", "requestId"]
         },
         "message_partner": {
           "operationKey": "POST /company-formations/{id}/messages",
           "method": "post",
           "pathTemplate": "/company-formations/{id}/messages",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "postCompanyFormationMessage",
           "write": true,
           "wantsBody": true,
           "title": "Message the filing firm",
           "description": "Send a message to the firm working on the founder's file. Body: body. The founder and the firm both see it.",
-          "tags": [
-            "Company formation"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Company formation"],
+          "requiredInput": ["body", "id"]
         }
       }
     },
@@ -922,26 +716,16 @@
       "name": "lomi_coupons",
       "title": "Coupons",
       "description": "Coupons. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List discount coupons (GET /coupons). No extra required fields.\n- `get` — Get discount coupon (GET /coupons/{id}). Required: id.\n- `create` — Create discount coupon (POST /coupons). Required: body. Body: code, discount_type, customer_type, description, discount_fixed_amount, discount_percentage, expires_at, is_active, max_quantity_per_use, max_uses, product_ids, scope_type, ….\n- `performance` — Get coupon performance (GET /coupons/{id}/performance). Required: id.\n- `delete` — Delete coupon (DELETE /coupons/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Coupons"
-      ],
+      "tags": ["Coupons"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create",
-              "performance",
-              "delete"
-            ],
+            "enum": ["list", "get", "create", "performance", "delete"],
             "description": "Which REST operation to run. One of: list, get, create, performance, delete."
           },
           "body": {
@@ -980,30 +764,22 @@
           "wantsBody": false,
           "title": "List discount coupons",
           "description": "List discount coupons with their value, limits, and status. Use to find a coupon or audit active promotions.",
-          "tags": [
-            "Coupons"
-          ],
+          "tags": ["Coupons"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /coupons/{id}",
           "method": "get",
           "pathTemplate": "/coupons/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "DiscountCouponsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get discount coupon",
           "description": "Retrieve one coupon by id, including discount value, currency, and redemption limits.",
-          "tags": [
-            "Coupons"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Coupons"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /coupons",
@@ -1016,52 +792,36 @@
           "wantsBody": true,
           "title": "Create discount coupon",
           "description": "Create a fixed or percentage discount coupon with optional limits. Use to run a promotion; the code is applied at checkout.",
-          "tags": [
-            "Coupons"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Coupons"],
+          "requiredInput": ["body"]
         },
         "performance": {
           "operationKey": "GET /coupons/{id}/performance",
           "method": "get",
           "pathTemplate": "/coupons/{id}/performance",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "DiscountCouponsController_getPerformance",
           "write": false,
           "wantsBody": false,
           "title": "Get coupon performance",
           "description": "Return redemption count and revenue impact for a coupon. Use to measure how a promotion is performing.",
-          "tags": [
-            "Coupons"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Coupons"],
+          "requiredInput": ["id"]
         },
         "delete": {
           "operationKey": "DELETE /coupons/{id}",
           "method": "delete",
           "pathTemplate": "/coupons/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "DiscountCouponsController_remove",
           "write": true,
           "wantsBody": false,
           "title": "Delete coupon",
           "description": "Delete a discount coupon from the organization.",
-          "tags": [
-            "Coupons"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Coupons"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -1069,16 +829,12 @@
       "name": "lomi_customers",
       "title": "Customers",
       "description": "Customers. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List customers (GET /customers). No extra required fields.\n- `top` — Top customers by spend (GET /customers/top). No extra required fields.\n- `get` — Get customer (GET /customers/{id}). Required: id.\n- `create` — Create customer (POST /customers). Required: body. Body: name, address, city, country, email, is_business, metadata, phone_number, postal_code, whatsapp_number.\n- `update` — Update customer (PATCH /customers/{id}). Required: body, id. Body: address, city, country, email, is_business, metadata, name, phone_number, postal_code, whatsapp_number.\n- `delete` — Delete customer (DELETE /customers/{id}). Required: id.\n- `block` — Block a customer (POST /customers/{id}/block). Required: id.\n- `unblock` — Unblock a customer (POST /customers/{id}/unblock). Required: id.\n- `transactions` — List a customer's transactions (GET /customers/{id}/transactions). Required: id.\n- `portal` — Launch customer portal session (POST /customers/{id}/portal). Required: body, id. Body: flow_after_completion_url, flow_subscription_id, flow_type, return_url.\n- `portal_audit` — Get customer portal audit log (GET /customers/{id}/portal-audit). Required: id.\n- `subscriptions` — List a customer's subscriptions (GET /customers/{id}/subscriptions). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Customers"
-      ],
+      "tags": ["Customers"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -1149,20 +905,12 @@
             "description": "Recherche par nom ou e-mail"
           },
           "status": {
-            "enum": [
-              "active",
-              "inactive",
-              "all"
-            ],
+            "enum": ["active", "inactive", "all"],
             "type": "string",
             "description": "Status (see lomi. API docs)"
           },
           "type": {
-            "enum": [
-              "business",
-              "individual",
-              "all"
-            ],
+            "enum": ["business", "individual", "all"],
             "type": "string",
             "description": "Filtrer par type de client"
           }
@@ -1178,21 +926,13 @@
           "method": "get",
           "pathTemplate": "/customers",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit",
-            "cursor",
-            "status",
-            "type",
-            "search"
-          ],
+          "queryParamNames": ["limit", "cursor", "status", "type", "search"],
           "operationId": "CustomersController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List customers",
           "description": "List customers with pagination and search. Use to find a customer before charging, refunding, or inspecting their history. This list has no spend. For who spent the most, use action top.",
-          "tags": [
-            "Customers"
-          ],
+          "tags": ["Customers"],
           "requiredInput": []
         },
         "top": {
@@ -1200,38 +940,28 @@
           "method": "get",
           "pathTemplate": "/customers/top",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit"
-          ],
+          "queryParamNames": ["limit"],
           "operationId": "CustomersController_topBySpend",
           "write": false,
           "wantsBody": false,
           "title": "Top customers by spend",
           "description": "Rank customers by completed payment volume already converted into the organization currency. EUR and USD card checkouts are included (1000 EUR is not omitted and is not left as 1000). Use this for top customers. Do not sum transaction or checkout amounts yourself, and do not filter currency to XOF.",
-          "tags": [
-            "Customers"
-          ],
+          "tags": ["Customers"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /customers/{id}",
           "method": "get",
           "pathTemplate": "/customers/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get customer",
           "description": "Retrieve one customer's profile (email, name, metadata) by id.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /customers",
@@ -1244,178 +974,120 @@
           "wantsBody": true,
           "title": "Create customer",
           "description": "Create a customer record (email, name, metadata) to attach future payments and subscriptions to. Returns the new customer id.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["body"]
         },
         "update": {
           "operationKey": "PATCH /customers/{id}",
           "method": "patch",
           "pathTemplate": "/customers/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_update",
           "write": true,
           "wantsBody": true,
           "title": "Update customer",
           "description": "Update a customer's fields (email, name, metadata). Pass the id and only the fields to change in body.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["body", "id"]
         },
         "delete": {
           "operationKey": "DELETE /customers/{id}",
           "method": "delete",
           "pathTemplate": "/customers/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_remove",
           "write": true,
           "wantsBody": false,
           "title": "Delete customer",
           "description": "Permanently delete a customer by id. Destructive: past transactions are kept, but the customer can no longer be charged or subscribed.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["id"]
         },
         "block": {
           "operationKey": "POST /customers/{id}/block",
           "method": "post",
           "pathTemplate": "/customers/{id}/block",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_block",
           "write": true,
           "wantsBody": false,
           "title": "Block a customer",
           "description": "Add this customer's phone, email, and saved card fingerprints to the organization Radar blocklist. Matching charges are refused while Radar is on. Use action unblock to reverse.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["id"]
         },
         "unblock": {
           "operationKey": "POST /customers/{id}/unblock",
           "method": "post",
           "pathTemplate": "/customers/{id}/unblock",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_unblock",
           "write": true,
           "wantsBody": false,
           "title": "Unblock a customer",
           "description": "Remove this customer's phone, email, and saved card fingerprints from the organization Radar blocklist so matching charges are no longer refused for that reason.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["id"]
         },
         "transactions": {
           "operationKey": "GET /customers/{id}/transactions",
           "method": "get",
           "pathTemplate": "/customers/{id}/transactions",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_getTransactions",
           "write": false,
           "wantsBody": false,
           "title": "List a customer's transactions",
           "description": "List every payment made by one customer, in every currency. gross_amount is in currency_code. reporting_amount is converted into reporting_currency (the organization default currency). Sum reporting_amount for that customer's volume. Do not add raw gross_amount across different currencies.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["id"]
         },
         "portal": {
           "operationKey": "POST /customers/{id}/portal",
           "method": "post",
           "pathTemplate": "/customers/{id}/portal",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_createPortalSession",
           "write": true,
           "wantsBody": true,
           "title": "Launch customer portal session",
           "description": "Create a short-lived URL letting a customer manage their own subscriptions and payment methods. Share the returned link with the customer.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["body", "id"]
         },
         "portal_audit": {
           "operationKey": "GET /customers/{id}/portal-audit",
           "method": "get",
           "pathTemplate": "/customers/{id}/portal-audit",
-          "pathParamNames": [
-            "id"
-          ],
-          "queryParamNames": [
-            "eventType",
-            "pageSize",
-            "page"
-          ],
+          "pathParamNames": ["id"],
+          "queryParamNames": ["eventType", "pageSize", "page"],
           "operationId": "CustomersController_getPortalAudit",
           "write": false,
           "wantsBody": false,
           "title": "Get customer portal audit log",
           "description": "Return the audit trail of a customer's self-service actions in the billing portal (plan changes, payment-method updates). Use for support investigations.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["id"]
         },
         "subscriptions": {
           "operationKey": "GET /customers/{id}/subscriptions",
           "method": "get",
           "pathTemplate": "/customers/{id}/subscriptions",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "CustomersController_getSubscriptions",
           "write": false,
           "wantsBody": false,
           "title": "List a customer's subscriptions",
           "description": "List all subscriptions for one customer. Use before changing or canceling their plan.",
-          "tags": [
-            "Customers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Customers"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -1423,24 +1095,16 @@
       "name": "lomi_disputes",
       "title": "Disputes",
       "description": "Disputes. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List disputes (GET /disputes). No extra required fields.\n- `get` — Get dispute (GET /disputes/{id}). Required: id.\n- `submit_evidence` — Submit dispute evidence (POST /disputes/{id}/evidence). Required: body, id. Body: attachment, customer_name, files, submit, uncategorized_text.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Litiges"
-      ],
+      "tags": ["Litiges"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "submit_evidence"
-            ],
+            "enum": ["list", "get", "submit_evidence"],
             "description": "Which REST operation to run. One of: list, get, submit_evidence."
           },
           "body": {
@@ -1504,51 +1168,36 @@
           "wantsBody": false,
           "title": "List disputes",
           "description": "List chargebacks and disputes raised against your payments, with status, reason, and deadline. Use to triage disputes needing evidence.",
-          "tags": [
-            "Litiges"
-          ],
+          "tags": ["Litiges"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /disputes/{id}",
           "method": "get",
           "pathTemplate": "/disputes/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "DisputesController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get dispute",
           "description": "Retrieve one dispute by id with its status, reason, amount, and response deadline.",
-          "tags": [
-            "Litiges"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Litiges"],
+          "requiredInput": ["id"]
         },
         "submit_evidence": {
           "operationKey": "POST /disputes/{id}/evidence",
           "method": "post",
           "pathTemplate": "/disputes/{id}/evidence",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "DisputesController_submitEvidence",
           "write": true,
           "wantsBody": true,
           "title": "Submit dispute evidence",
           "description": "Attach written evidence to a card dispute. Confirm facts with the merchant before submitting.",
-          "tags": [
-            "Litiges"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Litiges"],
+          "requiredInput": ["body", "id"]
         }
       }
     },
@@ -1556,16 +1205,12 @@
       "name": "lomi_events",
       "title": "Events",
       "description": "Events. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List events (GET /events). No extra required fields.\n- `get` — Get an event desk (GET /events/{id}). Required: id.\n- `create` — Create an event (POST /events). Required: body, header_Idempotency-Key. Body: capacity, price_amount, title, currency, starts_at, ticket_name, venue.\n- `publish` — Publish or unpublish an event (POST /events/{id}/publish). Required: body, id. Body: published.\n- `scan` — Scan a ticket (POST /events/{id}/scan). Required: body, id. Body: code.\n- `door_pin` — Set the door PIN (POST /events/door-pin). Required: body. Body: pin.\n- `add_type` — Add a ticket type (POST /events/{id}/types). Required: body, id. Body: capacity, name, price_amount, currency, seats.\n- `invite` — Invite a guest (POST /events/{id}/invites). Required: body, id. Body: email, name, count.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Events"
-      ],
+      "tags": ["Events"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -1621,30 +1266,22 @@
           "wantsBody": false,
           "title": "List events",
           "description": "Each row is an event desk: sold, remaining, scanned, and recent buyers.",
-          "tags": [
-            "Events"
-          ],
+          "tags": ["Events"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /events/{id}",
           "method": "get",
           "pathTemplate": "/events/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "EventsApiController_get",
           "write": false,
           "wantsBody": false,
           "title": "Get an event desk",
           "description": "Sold, remaining, scanned, and the last buyers for one event.",
-          "tags": [
-            "Events"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Events"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /events",
@@ -1657,55 +1294,36 @@
           "wantsBody": true,
           "title": "Create an event",
           "description": "Publishes an event on the hosted slug and returns the desk. Requires Ticketing. Send Idempotency-Key.",
-          "tags": [
-            "Events"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Events"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         },
         "publish": {
           "operationKey": "POST /events/{id}/publish",
           "method": "post",
           "pathTemplate": "/events/{id}/publish",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "EventsApiController_publish",
           "write": true,
           "wantsBody": true,
           "title": "Publish or unpublish an event",
           "description": "Requires Ticketing. Omit published or send true to publish. Send published false to take the page down.",
-          "tags": [
-            "Events"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Events"],
+          "requiredInput": ["body", "id"]
         },
         "scan": {
           "operationKey": "POST /events/{id}/scan",
           "method": "post",
           "pathTemplate": "/events/{id}/scan",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "EventsApiController_scan",
           "write": true,
           "wantsBody": true,
           "title": "Scan a ticket",
           "description": "Requires Ticketing. The first scan admits the code. A second scan is already used.",
-          "tags": [
-            "Events"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Events"],
+          "requiredInput": ["body", "id"]
         },
         "door_pin": {
           "operationKey": "POST /events/door-pin",
@@ -1718,54 +1336,36 @@
           "wantsBody": true,
           "title": "Set the door PIN",
           "description": "Sets the PIN that admits tickets on the verify page. It is not the payout PIN and it does not move money. Requires Ticketing. The door phone saves this PIN in the browser.",
-          "tags": [
-            "Events"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Events"],
+          "requiredInput": ["body"]
         },
         "add_type": {
           "operationKey": "POST /events/{id}/types",
           "method": "post",
           "pathTemplate": "/events/{id}/types",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "EventsApiController_addType",
           "write": true,
           "wantsBody": true,
           "title": "Add a ticket type",
           "description": "Adds a named ticket or pack. seats is how many QR codes one sale issues. capacity is how many of that type can be sold. Requires Ticketing.",
-          "tags": [
-            "Events"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Events"],
+          "requiredInput": ["body", "id"]
         },
         "invite": {
           "operationKey": "POST /events/{id}/invites",
           "method": "post",
           "pathTemplate": "/events/{id}/invites",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "EventsApiController_invite",
           "write": true,
           "wantsBody": true,
           "title": "Invite a guest",
           "description": "Emails tickets with no charge. The guest is saved as a customer. Requires Ticketing. count is 1 to 20.",
-          "tags": [
-            "Events"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Events"],
+          "requiredInput": ["body", "id"]
         }
       }
     },
@@ -1773,24 +1373,16 @@
       "name": "lomi_exports",
       "title": "Exports",
       "description": "Exports. Pass required `action` to choose the REST call.\n\nActions:\n- `create` — Create export (POST /exports). Required: body. Body: type, filters.\n- `list` — List exports (GET /exports). No extra required fields.\n- `get` — Get export (GET /exports/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Exports"
-      ],
+      "tags": ["Exports"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "create",
-              "list",
-              "get"
-            ],
+            "enum": ["create", "list", "get"],
             "description": "Which REST operation to run. One of: create, list, get."
           },
           "body": {
@@ -1829,12 +1421,8 @@
           "wantsBody": true,
           "title": "Create export",
           "description": "Start a CSV or PDF export: transactions_csv, transactions_pdf, customers_csv, customers_pdf, statement_pdf, journal_csv, logs_csv (filters.type), webhook_deliveries_csv, or account_export. Poll list or get until download_url is set.",
-          "tags": [
-            "Exports"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Exports"],
+          "requiredInput": ["body"]
         },
         "list": {
           "operationKey": "GET /exports",
@@ -1847,30 +1435,22 @@
           "wantsBody": false,
           "title": "List exports",
           "description": "List recent export jobs for the current organization so you can poll without remembering ids.",
-          "tags": [
-            "Exports"
-          ],
+          "tags": ["Exports"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /exports/{id}",
           "method": "get",
           "pathTemplate": "/exports/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "MerchantExportsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get export",
           "description": "Check export job status. When completed, download_url is a short-lived signed URL.",
-          "tags": [
-            "Exports"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Exports"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -1878,25 +1458,16 @@
       "name": "lomi_finance",
       "title": "Finance",
       "description": "Finance. Pass required `action` to choose the REST call.\n\nActions:\n- `summary` — Finance summary (GET /finance/summary). No extra required fields.\n- `cashflow` — Cashflow (GET /finance/cashflow). No extra required fields.\n- `aging` — Receivables aging (GET /finance/aging). No extra required fields.\n- `reconcile` — Reconcile (GET /finance/reconcile). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.\n\nTotals other than cash_position are already in XOF. cash_position stays per currency. Do not add those rows together.",
-      "tags": [
-        "Finance"
-      ],
+      "tags": ["Finance"],
       "write": false,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "summary",
-              "cashflow",
-              "aging",
-              "reconcile"
-            ],
+            "enum": ["summary", "cashflow", "aging", "reconcile"],
             "description": "Which REST operation to run. One of: summary, cashflow, aging, reconcile."
           },
           "end_date": {
@@ -1930,9 +1501,7 @@
           "wantsBody": false,
           "title": "Finance summary",
           "description": "Cash position is per currency. Receivables, overdue invoices, upcoming payouts, refunds, and dispute exposure are totals already converted to XOF. Do not add cash_position rows together.",
-          "tags": [
-            "Finance"
-          ],
+          "tags": ["Finance"],
           "requiredInput": []
         },
         "cashflow": {
@@ -1940,18 +1509,13 @@
           "method": "get",
           "pathTemplate": "/finance/cashflow",
           "pathParamNames": [],
-          "queryParamNames": [
-            "end_date",
-            "start_date"
-          ],
+          "queryParamNames": ["end_date", "start_date"],
           "operationId": "FinanceController_cashflow",
           "write": false,
           "wantsBody": false,
           "title": "Cashflow",
           "description": "Daily inflow and outflow over a date range. Amounts are already converted to XOF, including foreign-currency payments.",
-          "tags": [
-            "Finance"
-          ],
+          "tags": ["Finance"],
           "requiredInput": []
         },
         "aging": {
@@ -1965,9 +1529,7 @@
           "wantsBody": false,
           "title": "Receivables aging",
           "description": "Open invoice amounts bucketed by days past due. Bucket totals are already converted to XOF.",
-          "tags": [
-            "Finance"
-          ],
+          "tags": ["Finance"],
           "requiredInput": []
         },
         "reconcile": {
@@ -1981,9 +1543,7 @@
           "wantsBody": false,
           "title": "Reconcile",
           "description": "Difference between completed transaction net and completed payouts. Both sides are already converted to XOF.",
-          "tags": [
-            "Finance"
-          ],
+          "tags": ["Finance"],
           "requiredInput": []
         }
       }
@@ -1992,16 +1552,12 @@
       "name": "lomi_invoices",
       "title": "Invoices",
       "description": "Invoices. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List invoices (GET /invoices). No extra required fields.\n- `get` — Get invoice (GET /invoices/{id}). Required: id.\n- `create` — Create invoice (POST /invoices). Required: body. Body: amount, currency_code, customer_id, customer_details, description, due_date, invoice_number, line_items, metadata, origin, payment_details, price_id, ….\n- `update` — Update invoice (PATCH /invoices/{id}). Required: body, id. Body: amount, amount_due, customer_id, description, due_date, line_items, metadata, price_id, product_id, status, subscription_id.\n- `pdf` — Download invoice PDF (GET /invoices/{id}/pdf). Required: id.\n- `checkout_session` — Invoice checkout session (POST /invoices/{id}/checkout-session). Required: id.\n- `finalize` — Finalize invoice (POST /invoices/{id}/finalize). Required: id.\n- `send` — Send invoice (POST /invoices/{id}/send). Required: id.\n- `remind` — Remind invoice (POST /invoices/{id}/remind). Required: id.\n- `void` — Void invoice (POST /invoices/{id}/void). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Invoices"
-      ],
+      "tags": ["Invoices"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -2078,30 +1634,22 @@
           "wantsBody": false,
           "title": "List invoices",
           "description": "List customer invoices (draft, open, paid, void). Use to collect receivables or send a reminder.",
-          "tags": [
-            "Invoices"
-          ],
+          "tags": ["Invoices"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /invoices/{id}",
           "method": "get",
           "pathTemplate": "/invoices/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get invoice",
           "description": "Retrieve one invoice including line items, hosted_url (/i/{token}), and amounts due.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /invoices",
@@ -2114,153 +1662,106 @@
           "wantsBody": true,
           "title": "Create invoice",
           "description": "Create a customer invoice. Omit password-style fields; send the hosted_url to the human. Poll status until paid.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["body"]
         },
         "update": {
           "operationKey": "PATCH /invoices/{id}",
           "method": "patch",
           "pathTemplate": "/invoices/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_update",
           "write": true,
           "wantsBody": true,
           "title": "Update invoice",
           "description": "Update a draft invoice (amounts, due date, line items). Paid invoices cannot be rewritten.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["body", "id"]
         },
         "pdf": {
           "operationKey": "GET /invoices/{id}/pdf",
           "method": "get",
           "pathTemplate": "/invoices/{id}/pdf",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_pdf",
           "write": false,
           "wantsBody": false,
           "title": "Download invoice PDF",
           "description": "Return hosted_url and download_url for the invoice PDF. Send this link to the human. Stdio MCP and the CLI can save the file locally.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["id"]
         },
         "checkout_session": {
           "operationKey": "POST /invoices/{id}/checkout-session",
           "method": "post",
           "pathTemplate": "/invoices/{id}/checkout-session",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_createCheckoutSession",
           "write": true,
           "wantsBody": false,
           "title": "Invoice checkout session",
           "description": "Create or reuse a hosted checkout session so the customer can pay this invoice.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["id"]
         },
         "finalize": {
           "operationKey": "POST /invoices/{id}/finalize",
           "method": "post",
           "pathTemplate": "/invoices/{id}/finalize",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_finalize",
           "write": true,
           "wantsBody": false,
           "title": "Finalize invoice",
           "description": "Mark a draft invoice as sent and create a hosted pay link. Does not email the customer.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["id"]
         },
         "send": {
           "operationKey": "POST /invoices/{id}/send",
           "method": "post",
           "pathTemplate": "/invoices/{id}/send",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_send",
           "write": true,
           "wantsBody": false,
           "title": "Send invoice",
           "description": "Finalize the invoice, create a hosted pay link, and queue the invoice email. Send hosted_url to the human if email is unavailable.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["id"]
         },
         "remind": {
           "operationKey": "POST /invoices/{id}/remind",
           "method": "post",
           "pathTemplate": "/invoices/{id}/remind",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_remind",
           "write": true,
           "wantsBody": false,
           "title": "Remind invoice",
           "description": "Queue a reminder email for a sent or overdue invoice.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["id"]
         },
         "void": {
           "operationKey": "POST /invoices/{id}/void",
           "method": "post",
           "pathTemplate": "/invoices/{id}/void",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "InvoicesController_voidInvoice",
           "write": true,
           "wantsBody": false,
           "title": "Void invoice",
           "description": "Cancel a draft, sent, or overdue invoice.",
-          "tags": [
-            "Invoices"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Invoices"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -2268,23 +1769,16 @@
       "name": "lomi_logs",
       "title": "API logs",
       "description": "API logs. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List logs (GET /logs). Required: type.\n- `get` — Get a log entry (GET /logs/{id}). Required: id, type.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Logs"
-      ],
+      "tags": ["Logs"],
       "write": false,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get"
-            ],
+            "enum": ["list", "get"],
             "description": "Which REST operation to run. One of: list, get."
           },
           "cursor": {
@@ -2318,12 +1812,7 @@
             "description": "Limit"
           },
           "severity": {
-            "enum": [
-              "info",
-              "warning",
-              "error",
-              "critical"
-            ],
+            "enum": ["info", "warning", "error", "critical"],
             "type": "string",
             "description": "Severity"
           },
@@ -2383,35 +1872,22 @@
           "wantsBody": false,
           "title": "List logs",
           "description": "`type` is required: api_request, api_error, webhook_delivery, or activity. Webhook debugging can also use lomi_webhooks deliveries/retry. Use to debug API calls or trace events.",
-          "tags": [
-            "Logs"
-          ],
-          "requiredInput": [
-            "type"
-          ]
+          "tags": ["Logs"],
+          "requiredInput": ["type"]
         },
         "get": {
           "operationKey": "GET /logs/{id}",
           "method": "get",
           "pathTemplate": "/logs/{id}",
-          "pathParamNames": [
-            "id"
-          ],
-          "queryParamNames": [
-            "type"
-          ],
+          "pathParamNames": ["id"],
+          "queryParamNames": ["type"],
           "operationId": "LogsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get a log entry",
           "description": "Retrieve one log entry by id. Pass `type` to select the log stream. Returns 404 if it doesn't exist or is outside your organization scope.",
-          "tags": [
-            "Logs"
-          ],
-          "requiredInput": [
-            "id",
-            "type"
-          ]
+          "tags": ["Logs"],
+          "requiredInput": ["id", "type"]
         }
       }
     },
@@ -2419,25 +1895,16 @@
       "name": "lomi_merchant",
       "title": "Merchant",
       "description": "Merchant. Pass required `action` to choose the REST call.\n\nActions:\n- `get` — Get merchant details (GET /merchants/{id}). Required: id.\n- `arr` — Get merchant ARR (GET /merchants/{id}/arr). Required: id.\n- `mrr` — Get merchant MRR (GET /merchants/{id}/mrr). Required: id.\n- `balance` — Get merchant balance (GET /merchants/{id}/balance). Required: currency_code, id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Merchants"
-      ],
+      "tags": ["Merchants"],
       "write": false,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "get",
-              "arr",
-              "mrr",
-              "balance"
-            ],
+            "enum": ["get", "arr", "mrr", "balance"],
             "description": "Which REST operation to run. One of: get, arr, mrr, balance."
           },
           "currency_code": {
@@ -2484,84 +1951,57 @@
           "operationKey": "GET /merchants/{id}",
           "method": "get",
           "pathTemplate": "/merchants/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "MerchantsController_getDetails",
           "write": false,
           "wantsBody": false,
           "title": "Get merchant details",
           "description": "Return the merchant profile plus headline metrics (MRR, ARR, LTV). Metrics refresh daily and on subscription changes.",
-          "tags": [
-            "Merchants"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Merchants"],
+          "requiredInput": ["id"]
         },
         "arr": {
           "operationKey": "GET /merchants/{id}/arr",
           "method": "get",
           "pathTemplate": "/merchants/{id}/arr",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "MerchantsController_getArr",
           "write": false,
           "wantsBody": false,
           "title": "Get merchant ARR",
           "description": "Return the merchant's annual recurring revenue. Use for subscription revenue reporting.",
-          "tags": [
-            "Merchants"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Merchants"],
+          "requiredInput": ["id"]
         },
         "mrr": {
           "operationKey": "GET /merchants/{id}/mrr",
           "method": "get",
           "pathTemplate": "/merchants/{id}/mrr",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "MerchantsController_getMrr",
           "write": false,
           "wantsBody": false,
           "title": "Get merchant MRR",
           "description": "Return the merchant's monthly recurring revenue. Use for subscription revenue reporting.",
-          "tags": [
-            "Merchants"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Merchants"],
+          "requiredInput": ["id"]
         },
         "balance": {
           "operationKey": "GET /merchants/{id}/balance",
           "method": "get",
           "pathTemplate": "/merchants/{id}/balance",
-          "pathParamNames": [
-            "id"
-          ],
-          "queryParamNames": [
-            "currency_code"
-          ],
+          "pathParamNames": ["id"],
+          "queryParamNames": ["currency_code"],
           "operationId": "MerchantsController_getBalance",
           "write": false,
           "wantsBody": false,
           "title": "Get merchant balance",
           "description": "Return the merchant's account balance for a currency, scoped to a merchant id.",
-          "tags": [
-            "Merchants"
-          ],
-          "requiredInput": [
-            "currency_code",
-            "id"
-          ]
+          "tags": ["Merchants"],
+          "requiredInput": ["currency_code", "id"]
         }
       }
     },
@@ -2569,26 +2009,16 @@
       "name": "lomi_meters",
       "title": "Meters",
       "description": "Meters. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List meters (GET /meters). No extra required fields.\n- `get` — Get meter (GET /meters/{id}). Required: id.\n- `create` — Create meter (POST /meters). Required: body. Body: name, aggregation, filter, product_id.\n- `update` — Update meter (PATCH /meters/{id}). Required: body, id. Body: aggregation, filter, is_active.\n- `balance` — Get a customer's meter balance (GET /meters/{id}/balances/{customerId}). Required: customerId, id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Meters"
-      ],
+      "tags": ["Meters"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create",
-              "update",
-              "balance"
-            ],
+            "enum": ["list", "get", "create", "update", "balance"],
             "description": "Which REST operation to run. One of: list, get, create, update, balance."
           },
           "body": {
@@ -2631,39 +2061,28 @@
           "method": "get",
           "pathTemplate": "/meters",
           "pathParamNames": [],
-          "queryParamNames": [
-            "isActive",
-            "productId"
-          ],
+          "queryParamNames": ["isActive", "productId"],
           "operationId": "MetersController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List meters",
           "description": "List usage meters (billable metrics) defined for usage-based products.",
-          "tags": [
-            "Meters"
-          ],
+          "tags": ["Meters"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /meters/{id}",
           "method": "get",
           "pathTemplate": "/meters/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "MetersController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get meter",
           "description": "Retrieve one usage meter by id, including its event code and aggregation method.",
-          "tags": [
-            "Meters"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Meters"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /meters",
@@ -2676,55 +2095,36 @@
           "wantsBody": true,
           "title": "Create meter",
           "description": "Define a billable metric for usage-based products. Usage events with the matching code update this meter's balances.",
-          "tags": [
-            "Meters"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Meters"],
+          "requiredInput": ["body"]
         },
         "update": {
           "operationKey": "PATCH /meters/{id}",
           "method": "patch",
           "pathTemplate": "/meters/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "MetersController_update",
           "write": true,
           "wantsBody": true,
           "title": "Update meter",
           "description": "Update a usage meter's configuration (name, aggregation). Pass the id and changed fields.",
-          "tags": [
-            "Meters"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Meters"],
+          "requiredInput": ["body", "id"]
         },
         "balance": {
           "operationKey": "GET /meters/{id}/balances/{customerId}",
           "method": "get",
           "pathTemplate": "/meters/{id}/balances/{customerId}",
-          "pathParamNames": [
-            "id",
-            "customerId"
-          ],
+          "pathParamNames": ["id", "customerId"],
           "queryParamNames": [],
           "operationId": "MetersController_getBalance",
           "write": false,
           "wantsBody": false,
           "title": "Get a customer's meter balance",
           "description": "Return units credited, units consumed, and units still available for a customer on a meter. balance is credited minus consumed.",
-          "tags": [
-            "Meters"
-          ],
-          "requiredInput": [
-            "customerId",
-            "id"
-          ]
+          "tags": ["Meters"],
+          "requiredInput": ["customerId", "id"]
         }
       }
     },
@@ -2732,26 +2132,19 @@
       "name": "lomi_network",
       "title": "Network member accounts",
       "description": "Network member accounts. Pass required `action` to choose the REST call.\n\nActions:\n- `login_link` — Create Network login link (POST /network/accounts/{account}/login_links). Required: account.\n- `account_session` — Create Network account session (POST /network/account-sessions). Required: body. Body: account, components.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Network accounts"
-      ],
+      "tags": ["Network accounts"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "account": {
             "description": "Member Account id (acct_...)"
           },
           "action": {
             "type": "string",
-            "enum": [
-              "login_link",
-              "account_session"
-            ],
+            "enum": ["login_link", "account_session"],
             "description": "Which REST operation to run. One of: login_link, account_session."
           },
           "body": {
@@ -2779,21 +2172,15 @@
           "operationKey": "POST /network/accounts/{account}/login_links",
           "method": "post",
           "pathTemplate": "/network/accounts/{account}/login_links",
-          "pathParamNames": [
-            "account"
-          ],
+          "pathParamNames": ["account"],
           "queryParamNames": [],
           "operationId": "NetworkAccountsController_createLoginLink",
           "write": true,
           "wantsBody": false,
           "title": "Create Network login link",
           "description": "lomi. Network: create a single-use URL that signs a Member Account (acct_…) into its lomi. dashboard. Hand it to the member; it expires quickly. Operator key only, no Lomi-Account.",
-          "tags": [
-            "Network accounts"
-          ],
-          "requiredInput": [
-            "account"
-          ]
+          "tags": ["Network accounts"],
+          "requiredInput": ["account"]
         },
         "account_session": {
           "operationKey": "POST /network/account-sessions",
@@ -2806,12 +2193,8 @@
           "wantsBody": true,
           "title": "Create Network account session",
           "description": "lomi. Network: mint a short-lived client_secret so a Member Account (acct_…) can render embedded components (onboarding, payments, payouts, balance, notification_banner) inside your own UI. Operator key only, no Lomi-Account.",
-          "tags": [
-            "Network accounts"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Network accounts"],
+          "requiredInput": ["body"]
         }
       }
     },
@@ -2819,27 +2202,16 @@
       "name": "lomi_organization",
       "title": "Organization",
       "description": "Organization. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List organizations (GET /organizations). No extra required fields.\n- `get` — Get organization (GET /organizations/{id}). Required: id.\n- `metrics` — Get organization metrics (GET /organizations/metrics). No extra required fields.\n- `create` — Create organization (POST /organizations). Required: body. Body: name.\n- `update` — Set the support email (PATCH /organizations/{id}). Required: body, id. Body: email.\n- `use` — Use organization (POST /organizations/{id}/keys). Required: body, id. Body: name.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Organisations"
-      ],
+      "tags": ["Organisations"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "metrics",
-              "create",
-              "update",
-              "use"
-            ],
+            "enum": ["list", "get", "metrics", "create", "update", "use"],
             "description": "Which REST operation to run. One of: list, get, metrics, create, update, use."
           },
           "body": {
@@ -2878,30 +2250,22 @@
           "wantsBody": false,
           "title": "List organizations",
           "description": "List the organizations accessible to your API key.",
-          "tags": [
-            "Organisations"
-          ],
+          "tags": ["Organisations"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /organizations/{id}",
           "method": "get",
           "pathTemplate": "/organizations/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "OrganizationsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get organization",
           "description": "Retrieve one organization's profile and settings by id.",
-          "tags": [
-            "Organisations"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Organisations"],
+          "requiredInput": ["id"]
         },
         "metrics": {
           "operationKey": "GET /organizations/metrics",
@@ -2914,9 +2278,7 @@
           "wantsBody": false,
           "title": "Get organization metrics",
           "description": "Return aggregate business metrics already converted into the organization currency, including EUR and USD card checkouts. This is one org total, not a customer ranking. For top customers use lomi_customers action top.",
-          "tags": [
-            "Organisations"
-          ],
+          "tags": ["Organisations"],
           "requiredInput": []
         },
         "create": {
@@ -2930,54 +2292,36 @@
           "wantsBody": true,
           "title": "Create organization",
           "description": "Open a new organization and return a secret key once. MCP adopts that key on the session (action=create).",
-          "tags": [
-            "Organisations"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Organisations"],
+          "requiredInput": ["body"]
         },
         "update": {
           "operationKey": "PATCH /organizations/{id}",
           "method": "patch",
           "pathTemplate": "/organizations/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "OrganizationsController_update",
           "write": true,
           "wantsBody": true,
           "title": "Set the support email",
           "description": "Set the customer-facing support email on invoices and receipts. Writes immediately. Does not change the login email.",
-          "tags": [
-            "Organisations"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Organisations"],
+          "requiredInput": ["body", "id"]
         },
         "use": {
           "operationKey": "POST /organizations/{id}/keys",
           "method": "post",
           "pathTemplate": "/organizations/{id}/keys",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "OrganizationsController_createKey",
           "write": true,
           "wantsBody": true,
           "title": "Use organization",
           "description": "Mint a secret key for an organization this merchant already belongs to. MCP adopts that key (action=use).",
-          "tags": [
-            "Organisations"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Organisations"],
+          "requiredInput": ["body", "id"]
         }
       }
     },
@@ -2985,26 +2329,16 @@
       "name": "lomi_payment_links",
       "title": "Payment links",
       "description": "Payment links. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List payment links (GET /payment-links). No extra required fields.\n- `get` — Get payment link (GET /payment-links/{id}). Required: id.\n- `create` — Create payment link (POST /payment-links). Required: body. Body: currency_code, link_type, title, allow_coupon_code, allow_quantity, amount, cancel_url, description, expires_at, fields, metadata, price_id, ….\n- `update` — Update payment link (PATCH /payment-links/{id}). Required: body, id. Body: allow_coupon_code, allow_quantity, amount, cancel_url, description, expires_at, is_active, metadata, require_billing_address, require_email, require_name, require_phone, ….\n- `archive` — Archive payment link (DELETE /payment-links/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Payment Links"
-      ],
+      "tags": ["Payment Links"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create",
-              "update",
-              "archive"
-            ],
+            "enum": ["list", "get", "create", "update", "archive"],
             "description": "Which REST operation to run. One of: list, get, create, update, archive."
           },
           "body": {
@@ -3039,10 +2373,7 @@
             "description": "Page size (max 100)"
           },
           "linkType": {
-            "enum": [
-              "product",
-              "instant"
-            ],
+            "enum": ["product", "instant"],
             "type": "string",
             "description": "Filtrer par type de lien"
           }
@@ -3058,41 +2389,28 @@
           "method": "get",
           "pathTemplate": "/payment-links",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit",
-            "cursor",
-            "isActive",
-            "linkType"
-          ],
+          "queryParamNames": ["limit", "cursor", "isActive", "linkType"],
           "operationId": "PaymentLinksController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List payment links",
           "description": "List reusable payment links with status. Use to find or audit shareable payment URLs.",
-          "tags": [
-            "Payment Links"
-          ],
+          "tags": ["Payment Links"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /payment-links/{id}",
           "method": "get",
           "pathTemplate": "/payment-links/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "PaymentLinksController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get payment link",
           "description": "Retrieve one payment link by id, including its URL, amount, and status.",
-          "tags": [
-            "Payment Links"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Payment Links"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /payment-links",
@@ -3105,53 +2423,36 @@
           "wantsBody": true,
           "title": "Create payment link",
           "description": "Create a shareable payment URL for a fixed amount or product. Pass single_use true for one payment. The link turns off after the first completed payment. Omit it to keep the link open.",
-          "tags": [
-            "Payment Links"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Payment Links"],
+          "requiredInput": ["body"]
         },
         "update": {
           "operationKey": "PATCH /payment-links/{id}",
           "method": "patch",
           "pathTemplate": "/payment-links/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "PaymentLinksController_update",
           "write": true,
           "wantsBody": true,
           "title": "Update payment link",
           "description": "Update title, URLs, checkout fields, expiry, amount on instant links, or single_use.",
-          "tags": [
-            "Payment Links"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Payment Links"],
+          "requiredInput": ["body", "id"]
         },
         "archive": {
           "operationKey": "DELETE /payment-links/{id}",
           "method": "delete",
           "pathTemplate": "/payment-links/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "PaymentLinksController_archive",
           "write": true,
           "wantsBody": false,
           "title": "Archive payment link",
           "description": "Deactivate a payment link. Existing paid checkouts stay.",
-          "tags": [
-            "Payment Links"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Payment Links"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -3159,24 +2460,16 @@
       "name": "lomi_payment_requests",
       "title": "Payment requests",
       "description": "Payment requests. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List payment requests (GET /payment-requests). No extra required fields.\n- `get` — Get payment request (GET /payment-requests/{id}). Required: id.\n- `create` — Create payment request (POST /payment-requests). Required: body, header_Idempotency-Key. Body: amount, currency_code, expiry_date, channel, customer_id, description, metadata, payment_reference.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Payment Requests"
-      ],
+      "tags": ["Payment Requests"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create"
-            ],
+            "enum": ["list", "get", "create"],
             "description": "Which REST operation to run. One of: list, get, create."
           },
           "body": {
@@ -3215,12 +2508,7 @@
             "description": "Page size (max 100)"
           },
           "status": {
-            "enum": [
-              "pending",
-              "completed",
-              "failed",
-              "expired"
-            ],
+            "enum": ["pending", "completed", "failed", "expired"],
             "type": "string",
             "description": "Filtrer par statut"
           }
@@ -3236,41 +2524,28 @@
           "method": "get",
           "pathTemplate": "/payment-requests",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit",
-            "cursor",
-            "customerId",
-            "status"
-          ],
+          "queryParamNames": ["limit", "cursor", "customerId", "status"],
           "operationId": "PaymentRequestsController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List payment requests",
           "description": "List one-off payment requests sent to customers, with status and amount. Distinct from invoices (lomi_invoices).",
-          "tags": [
-            "Payment Requests"
-          ],
+          "tags": ["Payment Requests"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /payment-requests/{id}",
           "method": "get",
           "pathTemplate": "/payment-requests/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "PaymentRequestsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get payment request",
           "description": "Retrieve one payment request by id, including amount, customer, and whether it has been paid.",
-          "tags": [
-            "Payment Requests"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Payment Requests"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /payment-requests",
@@ -3283,13 +2558,8 @@
           "wantsBody": true,
           "title": "Create payment request",
           "description": "Create a one-off payment request for a specific customer and amount, delivered as a payable link. For numbered invoices with PDF, use lomi_invoices.",
-          "tags": [
-            "Payment Requests"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Payment Requests"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         }
       }
     },
@@ -3297,23 +2567,16 @@
       "name": "lomi_payout_methods",
       "title": "Payout methods",
       "description": "Payout methods. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List payout methods (GET /payout-methods). No extra required fields.\n- `create` — Add payout method (POST /payout-methods). Required: body. Body: account_name, account_number, bank_code, bank_name, branch_code, country, is_default, payout_method_type.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Payout methods"
-      ],
+      "tags": ["Payout methods"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "create"
-            ],
+            "enum": ["list", "create"],
             "description": "Which REST operation to run. One of: list, create."
           },
           "body": {
@@ -3348,9 +2611,7 @@
           "wantsBody": false,
           "title": "List payout methods",
           "description": "List destination accounts for withdrawals. Account numbers are masked.",
-          "tags": [
-            "Payout methods"
-          ],
+          "tags": ["Payout methods"],
           "requiredInput": []
         },
         "create": {
@@ -3364,12 +2625,8 @@
           "wantsBody": true,
           "title": "Add payout method",
           "description": "Register a bank, SPI, or mobile money destination for payouts.",
-          "tags": [
-            "Payout methods"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Payout methods"],
+          "requiredInput": ["body"]
         }
       }
     },
@@ -3377,24 +2634,16 @@
       "name": "lomi_payouts",
       "title": "Payouts",
       "description": "Payouts. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List payouts (GET /payouts). No extra required fields.\n- `get` — Get payout (GET /payouts/{id}). Required: id.\n- `create` — Create payout (POST /payouts). Required: body, header_Idempotency-Key. Body: amount, currency_code, destination, rail, reason, confirmation_token, metadata, payout_method_id, recipient.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.\n\nPayout amounts stay in their own currency. Do not add them across currency_code.",
-      "tags": [
-        "Payouts"
-      ],
+      "tags": ["Payouts"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create"
-            ],
+            "enum": ["list", "get", "create"],
             "description": "Which REST operation to run. One of: list, get, create."
           },
           "body": {
@@ -3467,30 +2716,22 @@
           "wantsBody": false,
           "title": "List payouts",
           "description": "List payouts with status and amount. Amount stays in its own currency. Do not add payout amounts across currency_code.",
-          "tags": [
-            "Payouts"
-          ],
+          "tags": ["Payouts"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /payouts/{id}",
           "method": "get",
           "pathTemplate": "/payouts/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "PayoutsUnifiedController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get payout",
           "description": "Retrieve one payout by id, including status, destination, and amount.",
-          "tags": [
-            "Payouts"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Payouts"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /payouts",
@@ -3503,13 +2744,8 @@
           "wantsBody": true,
           "title": "Create payout",
           "description": "Move available funds to a matching destination: F CFA in UEMOA, USD to a US bank, EUR to a eurozone bank. Self payouts need payout_method_id. Beneficiary Wave/MTN need recipient name and phone. Purpose is required as reason (trimmed, at most 140 characters). The confirmation preview shows it, and the execute call must send the same text. Check the balance first.",
-          "tags": [
-            "Payouts"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Payouts"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         }
       }
     },
@@ -3517,16 +2753,12 @@
       "name": "lomi_products",
       "title": "Products",
       "description": "Products. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List products (GET /products). No extra required fields.\n- `get` — Get product (GET /products/{id}). Required: id.\n- `create` — Create product (POST /products). Required: body. Body: name, prices, product_type, charge_day, description, display_on_storefront, failed_payment_action, fee_type_ids, first_payment_type, images, is_active, metadata, ….\n- `add_price` — Add price to product (POST /products/{id}/prices). Required: body, id. Body: amount, currency_code, billing_interval, is_default, maximum_amount, metadata, minimum_amount, pricing_model.\n- `batch_prices` — Batch update prices (POST /products/prices/batch). Required: body. Body: updates, idempotency_key.\n- `set_default_price` — Set default product price (POST /products/{id}/prices/{priceId}/default). Required: id, priceId.\n- `update` — Update product (PATCH /products/{id}). Required: body, id. Body: continue_selling_when_out_of_stock, description, display_on_storefront, fee_type_ids, images, inventory_quantity, is_active, metadata, name, sku, track_inventory.\n- `archive` — Archive product (DELETE /products/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Products"
-      ],
+      "tags": ["Products"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -3589,40 +2821,28 @@
           "method": "get",
           "pathTemplate": "/products",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit",
-            "cursor",
-            "isActive"
-          ],
+          "queryParamNames": ["limit", "cursor", "isActive"],
           "operationId": "ProductsController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List products",
           "description": "List catalog products with their prices. Use to find a product before creating a checkout or subscription.",
-          "tags": [
-            "Products"
-          ],
+          "tags": ["Products"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /products/{id}",
           "method": "get",
           "pathTemplate": "/products/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ProductsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get product",
           "description": "Retrieve one product by id, including its prices and metadata.",
-          "tags": [
-            "Products"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Products"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /products",
@@ -3635,33 +2855,22 @@
           "wantsBody": true,
           "title": "Create product",
           "description": "Add a product to your catalog, optionally with an initial price. Do this before creating checkouts or subscriptions that reference it.",
-          "tags": [
-            "Products"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Products"],
+          "requiredInput": ["body"]
         },
         "add_price": {
           "operationKey": "POST /products/{id}/prices",
           "method": "post",
           "pathTemplate": "/products/{id}/prices",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ProductsController_addPrice",
           "write": true,
           "wantsBody": true,
           "title": "Add price to product",
           "description": "Add a new price (amount, currency, interval) to an existing product. A product can hold several prices.",
-          "tags": [
-            "Products"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Products"],
+          "requiredInput": ["body", "id"]
         },
         "batch_prices": {
           "operationKey": "POST /products/prices/batch",
@@ -3674,75 +2883,50 @@
           "wantsBody": true,
           "title": "Batch update prices",
           "description": "Update several product prices in one request. Pass updates: [{ price_id or product_id, amount, currency_code }].",
-          "tags": [
-            "Products"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Products"],
+          "requiredInput": ["body"]
         },
         "set_default_price": {
           "operationKey": "POST /products/{id}/prices/{priceId}/default",
           "method": "post",
           "pathTemplate": "/products/{id}/prices/{priceId}/default",
-          "pathParamNames": [
-            "id",
-            "priceId"
-          ],
+          "pathParamNames": ["id", "priceId"],
           "queryParamNames": [],
           "operationId": "ProductsController_setDefaultPrice",
           "write": true,
           "wantsBody": false,
           "title": "Set default product price",
           "description": "Mark one price as the product's default, used when no price is specified. Pass product id and price id.",
-          "tags": [
-            "Products"
-          ],
-          "requiredInput": [
-            "id",
-            "priceId"
-          ]
+          "tags": ["Products"],
+          "requiredInput": ["id", "priceId"]
         },
         "update": {
           "operationKey": "PATCH /products/{id}",
           "method": "patch",
           "pathTemplate": "/products/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ProductsController_update",
           "write": true,
           "wantsBody": true,
           "title": "Update product",
           "description": "Update name, description, visibility, images, SKU, or inventory. Product type cannot change after creation.",
-          "tags": [
-            "Products"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Products"],
+          "requiredInput": ["body", "id"]
         },
         "archive": {
           "operationKey": "DELETE /products/{id}",
           "method": "delete",
           "pathTemplate": "/products/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "ProductsController_archive",
           "write": true,
           "wantsBody": false,
           "title": "Archive product",
           "description": "Soft-archive a product so it no longer appears in the catalog.",
-          "tags": [
-            "Products"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Products"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -3750,22 +2934,16 @@
       "name": "lomi_providers",
       "title": "Payment providers",
       "description": "Payment providers. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List payment providers (GET /providers). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Providers"
-      ],
+      "tags": ["Providers"],
       "write": false,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list"
-            ],
+            "enum": ["list"],
             "description": "Which REST operation to run. One of: list."
           },
           "header_Lomi-Version": {
@@ -3774,12 +2952,7 @@
             "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned."
           },
           "provider_code": {
-            "enum": [
-              "CARD",
-              "WAVE",
-              "MTN",
-              "SPI"
-            ],
+            "enum": ["CARD", "WAVE", "MTN", "SPI"],
             "type": "string",
             "description": "Filter by provider. Use CARD for card payments (Visa, Mastercard, Apple Pay, Google Pay)."
           }
@@ -3795,17 +2968,13 @@
           "method": "get",
           "pathTemplate": "/providers",
           "pathParamNames": [],
-          "queryParamNames": [
-            "provider_code"
-          ],
+          "queryParamNames": ["provider_code"],
           "operationId": "ProvidersController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List payment providers",
           "description": "Return connection status for each payment provider (Wave, MTN, Orange, card) configured for your organization.",
-          "tags": [
-            "Providers"
-          ],
+          "tags": ["Providers"],
           "requiredInput": []
         }
       }
@@ -3814,23 +2983,16 @@
       "name": "lomi_radar",
       "title": "Radar settings",
       "description": "Radar settings. Pass required `action` to choose the REST call.\n\nActions:\n- `get` — Get fraud (Radar) settings (GET /organizations/radar-settings). No extra required fields.\n- `update` — Update fraud (Radar) settings (PATCH /organizations/radar-settings). Required: body. Body: enabled, mode, rule_overrides, stripe_radar_passthrough.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Organisations"
-      ],
+      "tags": ["Organisations"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "get",
-              "update"
-            ],
+            "enum": ["get", "update"],
             "description": "Which REST operation to run. One of: get, update."
           },
           "body": {
@@ -3865,9 +3027,7 @@
           "wantsBody": false,
           "title": "Get fraud (Radar) settings",
           "description": "Return your organization's Radar fraud-protection rules and thresholds.",
-          "tags": [
-            "Organisations"
-          ],
+          "tags": ["Organisations"],
           "requiredInput": []
         },
         "update": {
@@ -3881,12 +3041,8 @@
           "wantsBody": true,
           "title": "Update fraud (Radar) settings",
           "description": "Update your organization's Radar fraud rules and thresholds. Pass only the settings to change.",
-          "tags": [
-            "Organisations"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Organisations"],
+          "requiredInput": ["body"]
         }
       }
     },
@@ -3894,24 +3050,16 @@
       "name": "lomi_refunds",
       "title": "Refunds",
       "description": "Refunds. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List refunds (GET /refunds). No extra required fields.\n- `get` — Get refund (GET /refunds/{id}). Required: id.\n- `create` — Create refund (POST /refunds). Required: body, header_Idempotency-Key. Body: amount, transaction_id, confirmation_token, reason, refund_application_fee, refund_type, reverse_transfer, subscription_action.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.\n\nRefund amounts stay in their own currency. Do not add them across currency_code.",
-      "tags": [
-        "Refunds"
-      ],
+      "tags": ["Refunds"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create"
-            ],
+            "enum": ["list", "get", "create"],
             "description": "Which REST operation to run. One of: list, get, create."
           },
           "body": {
@@ -3984,30 +3132,22 @@
           "wantsBody": false,
           "title": "List refunds",
           "description": "List refunds with status and amount. Amount stays in its own currency. Do not add refund amounts across currency_code.",
-          "tags": [
-            "Refunds"
-          ],
+          "tags": ["Refunds"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /refunds/{id}",
           "method": "get",
           "pathTemplate": "/refunds/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "RefundsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get refund",
           "description": "Retrieve one refund by id, including status, amount, and the original transaction.",
-          "tags": [
-            "Refunds"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Refunds"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /refunds",
@@ -4020,13 +3160,8 @@
           "wantsBody": true,
           "title": "Create refund",
           "description": "Refund a payment fully or partially back to the customer. Pass the transaction id and optional amount. Use for returns and support.",
-          "tags": [
-            "Refunds"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Refunds"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         }
       }
     },
@@ -4034,23 +3169,16 @@
       "name": "lomi_risk",
       "title": "Risk assessments",
       "description": "Risk assessments. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List risk assessments (GET /risk-assessments). No extra required fields.\n- `get` — Get risk assessment (GET /risk-assessments/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Radar"
-      ],
+      "tags": ["Radar"],
       "write": false,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get"
-            ],
+            "enum": ["list", "get"],
             "description": "Which REST operation to run. One of: list, get."
           },
           "cursor": {
@@ -4058,11 +3186,7 @@
             "description": "Cursor"
           },
           "decision": {
-            "enum": [
-              "allow",
-              "flag",
-              "block"
-            ],
+            "enum": ["allow", "flag", "block"],
             "type": "string",
             "description": "Decision"
           },
@@ -4083,11 +3207,7 @@
             "description": "Limit"
           },
           "rail": {
-            "enum": [
-              "card",
-              "mtn",
-              "wave"
-            ],
+            "enum": ["card", "mtn", "wave"],
             "type": "string",
             "description": "Rail"
           },
@@ -4120,30 +3240,22 @@
           "wantsBody": false,
           "title": "List risk assessments",
           "description": "List Radar fraud risk assessments for payments, with score and outcome. Use to review flagged transactions.",
-          "tags": [
-            "Radar"
-          ],
+          "tags": ["Radar"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /risk-assessments/{id}",
           "method": "get",
           "pathTemplate": "/risk-assessments/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "RadarController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get risk assessment",
           "description": "Retrieve one payment's fraud risk assessment by id, including score and triggered rules.",
-          "tags": [
-            "Radar"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Radar"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -4151,16 +3263,12 @@
       "name": "lomi_settings",
       "title": "Checkout and storefront settings",
       "description": "Checkout and storefront settings. Pass required `action` to choose the REST call.\n\nActions:\n- `get_checkout` — Get checkout settings (GET /settings/checkout). No extra required fields.\n- `update_checkout` — Update checkout settings (PATCH /settings/checkout). Required: body. Body: settings.\n- `get_storefront` — Get storefront settings (GET /settings/storefront). No extra required fields.\n- `update_storefront` — Update storefront settings (PATCH /settings/storefront). Required: body. Body: announcement_active, announcement_text, description, name, shipping_config, slug, storefront_enabled, tax_config.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Paramètres"
-      ],
+      "tags": ["Paramètres"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -4204,9 +3312,7 @@
           "wantsBody": false,
           "title": "Get checkout settings",
           "description": "Language, success/cancel URLs, pay button, fee pass-through, analytics, and custom fields.",
-          "tags": [
-            "Paramètres"
-          ],
+          "tags": ["Paramètres"],
           "requiredInput": []
         },
         "update_checkout": {
@@ -4220,12 +3326,8 @@
           "wantsBody": true,
           "title": "Update checkout settings",
           "description": "Pass a settings object with the same fields as Settings → Checkout.",
-          "tags": [
-            "Paramètres"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Paramètres"],
+          "requiredInput": ["body"]
         },
         "get_storefront": {
           "operationKey": "GET /settings/storefront",
@@ -4238,9 +3340,7 @@
           "wantsBody": false,
           "title": "Get storefront settings",
           "description": "Enabled flag, slug, announcement, shipping, and tax config.",
-          "tags": [
-            "Paramètres"
-          ],
+          "tags": ["Paramètres"],
           "requiredInput": []
         },
         "update_storefront": {
@@ -4254,12 +3354,8 @@
           "wantsBody": true,
           "title": "Update storefront settings",
           "description": "Enable/disable the storefront, change slug, announcement, or shipping/tax.",
-          "tags": [
-            "Paramètres"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Paramètres"],
+          "requiredInput": ["body"]
         }
       }
     },
@@ -4267,25 +3363,16 @@
       "name": "lomi_settlements",
       "title": "Settlements",
       "description": "Settlements. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List settlement periods (GET /settlements). No extra required fields.\n- `transactions` — List transactions in a settlement (GET /settlements/{id}/transactions). Required: id.\n- `create_instant` — Request an instant settlement (POST /settlements/instant). Required: body, header_Idempotency-Key. Body: amount, currency_code, mode, confirmation_token, payout_id.\n- `get_instant` — Get an instant settlement (GET /settlements/instant/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.\n\nSettlement totals stay in their own currency. Do not add settlements across currencies.",
-      "tags": [
-        "Settlements"
-      ],
+      "tags": ["Settlements"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "transactions",
-              "create_instant",
-              "get_instant"
-            ],
+            "enum": ["list", "transactions", "create_instant", "get_instant"],
             "description": "Which REST operation to run. One of: list, transactions, create_instant, get_instant."
           },
           "body": {
@@ -4354,33 +3441,22 @@
           "wantsBody": false,
           "title": "List settlement periods",
           "description": "List settlement periods grouped by availability date and currency. Each settlement_id is {currency}:{YYYY-MM-DD} (UTC). Do not add settlements across currencies.",
-          "tags": [
-            "Settlements"
-          ],
+          "tags": ["Settlements"],
           "requiredInput": []
         },
         "transactions": {
           "operationKey": "GET /settlements/{id}/transactions",
           "method": "get",
           "pathTemplate": "/settlements/{id}/transactions",
-          "pathParamNames": [
-            "id"
-          ],
-          "queryParamNames": [
-            "limit",
-            "cursor"
-          ],
+          "pathParamNames": ["id"],
+          "queryParamNames": ["limit", "cursor"],
           "operationId": "SettlementsController_findTransactions",
           "write": false,
           "wantsBody": false,
           "title": "List transactions in a settlement",
           "description": "List the transactions included in one settlement period (settlement_id {currency}:{date}). Use to reconcile a payout against underlying payments.",
-          "tags": [
-            "Settlements"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Settlements"],
+          "requiredInput": ["id"]
         },
         "create_instant": {
           "operationKey": "POST /settlements/instant",
@@ -4393,33 +3469,22 @@
           "wantsBody": true,
           "title": "Request an instant settlement",
           "description": "Nitro: record a rail fee on an existing payout, or unlock held card funds (advance) up to the org cap. Fee is 1%, minimum 500 XOF / 1 EUR / 1 USD. Requires Idempotency-Key. Advance is on by default for KYB-approved organizations.",
-          "tags": [
-            "Settlements"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Settlements"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         },
         "get_instant": {
           "operationKey": "GET /settlements/instant/{id}",
           "method": "get",
           "pathTemplate": "/settlements/instant/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "SettlementsController_getInstant",
           "write": false,
           "wantsBody": false,
           "title": "Get an instant settlement",
           "description": "Retrieve one Nitro instant-settlement request by id, including mode, fee, net amount, and status.",
-          "tags": [
-            "Settlements"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Settlements"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -4427,16 +3492,12 @@
       "name": "lomi_subscriptions",
       "title": "Subscriptions",
       "description": "Subscriptions. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List subscriptions (GET /subscriptions). No extra required fields.\n- `get` — Get subscription (GET /subscriptions/{id}). Required: id.\n- `update` — Update subscription (PATCH /subscriptions/{id}). Required: body, id. Body: end_date, metadata, next_billing_date, start_date, status.\n- `cancel` — Cancel subscription (POST /subscriptions/{id}/cancel). Required: body, id. Body: cancel_at_period_end, cancellation_reason.\n- `resume` — Resume subscription (POST /subscriptions/{id}/resume). Required: id.\n- `change_plan` — Change subscription plan (POST /subscriptions/{id}/change-plan). Required: body, id. Body: price_id.\n- `usage` — Get subscription usage (GET /subscriptions/{id}/usage). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Subscriptions"
-      ],
+      "tags": ["Subscriptions"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -4498,144 +3559,98 @@
           "method": "get",
           "pathTemplate": "/subscriptions",
           "pathParamNames": [],
-          "queryParamNames": [
-            "status",
-            "customer_id",
-            "limit",
-            "cursor"
-          ],
+          "queryParamNames": ["status", "customer_id", "limit", "cursor"],
           "operationId": "SubscriptionsController_findAll",
           "write": false,
           "wantsBody": false,
           "title": "List subscriptions",
           "description": "List subscriptions with status (active, canceled, past_due). Filter to audit recurring billing.",
-          "tags": [
-            "Subscriptions"
-          ],
+          "tags": ["Subscriptions"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /subscriptions/{id}",
           "method": "get",
           "pathTemplate": "/subscriptions/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "SubscriptionsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get subscription",
           "description": "Retrieve one subscription by id, including plan, status, and current period.",
-          "tags": [
-            "Subscriptions"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Subscriptions"],
+          "requiredInput": ["id"]
         },
         "update": {
           "operationKey": "PATCH /subscriptions/{id}",
           "method": "patch",
           "pathTemplate": "/subscriptions/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "SubscriptionsController_update",
           "write": true,
           "wantsBody": true,
           "title": "Update subscription",
           "description": "Update a subscription's mutable fields (metadata, quantity). To switch plans use change-plan; to end it use cancel.",
-          "tags": [
-            "Subscriptions"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Subscriptions"],
+          "requiredInput": ["body", "id"]
         },
         "cancel": {
           "operationKey": "POST /subscriptions/{id}/cancel",
           "method": "post",
           "pathTemplate": "/subscriptions/{id}/cancel",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "SubscriptionsController_cancel",
           "write": true,
           "wantsBody": true,
           "title": "Cancel subscription",
           "description": "Cancel a subscription immediately or at period end. Pass the id; stops future recurring charges.",
-          "tags": [
-            "Subscriptions"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Subscriptions"],
+          "requiredInput": ["body", "id"]
         },
         "resume": {
           "operationKey": "POST /subscriptions/{id}/resume",
           "method": "post",
           "pathTemplate": "/subscriptions/{id}/resume",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "SubscriptionsController_resume",
           "write": true,
           "wantsBody": false,
           "title": "Resume subscription",
           "description": "Reverse a scheduled cancellation so the subscription keeps billing. Pass the id. Only works before the cancellation takes effect.",
-          "tags": [
-            "Subscriptions"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Subscriptions"],
+          "requiredInput": ["id"]
         },
         "change_plan": {
           "operationKey": "POST /subscriptions/{id}/change-plan",
           "method": "post",
           "pathTemplate": "/subscriptions/{id}/change-plan",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "SubscriptionsController_changePlan",
           "write": true,
           "wantsBody": true,
           "title": "Change subscription plan",
           "description": "Move a subscription to a different price/plan with proration. Pass the id and the new price. Use for upgrades and downgrades.",
-          "tags": [
-            "Subscriptions"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Subscriptions"],
+          "requiredInput": ["body", "id"]
         },
         "usage": {
           "operationKey": "GET /subscriptions/{id}/usage",
           "method": "get",
           "pathTemplate": "/subscriptions/{id}/usage",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "SubscriptionsController_getUsage",
           "write": false,
           "wantsBody": false,
           "title": "Get subscription usage",
           "description": "Return units credited, units consumed, and units still available on a usage subscription.",
-          "tags": [
-            "Subscriptions"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Subscriptions"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -4643,16 +3658,12 @@
       "name": "lomi_team",
       "title": "Team",
       "description": "Team. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List team (GET /team). No extra required fields.\n- `list_roles` — List team roles (GET /team/roles). No extra required fields.\n- `invite` — Invite team member (POST /team/invitations). Required: body. Body: email, phone, position, role, role_id, role_key.\n- `revoke_invite` — Revoke team invitation (DELETE /team/invitations). No extra required fields.\n- `update_role` — Update team member role (PATCH /team/members/{memberId}). Required: body, memberId. Body: role, role_id, role_key.\n- `remove` — Remove team member (DELETE /team/members/{memberId}). Required: memberId.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Équipe"
-      ],
+      "tags": ["Équipe"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -4702,9 +3713,7 @@
           "wantsBody": false,
           "title": "List team",
           "description": "List members and pending invitations for the current organization.",
-          "tags": [
-            "Équipe"
-          ],
+          "tags": ["Équipe"],
           "requiredInput": []
         },
         "list_roles": {
@@ -4718,9 +3727,7 @@
           "wantsBody": false,
           "title": "List team roles",
           "description": "List Admin/Member and any custom roles already created.",
-          "tags": [
-            "Équipe"
-          ],
+          "tags": ["Équipe"],
           "requiredInput": []
         },
         "invite": {
@@ -4734,12 +3741,8 @@
           "wantsBody": true,
           "title": "Invite team member",
           "description": "Invite by email with Admin/Member or role_id. The human accepts in the browser.",
-          "tags": [
-            "Équipe"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Équipe"],
+          "requiredInput": ["body"]
         },
         "revoke_invite": {
           "operationKey": "DELETE /team/invitations",
@@ -4752,51 +3755,36 @@
           "wantsBody": false,
           "title": "Revoke team invitation",
           "description": "Cancel a pending invitation by email.",
-          "tags": [
-            "Équipe"
-          ],
+          "tags": ["Équipe"],
           "requiredInput": []
         },
         "update_role": {
           "operationKey": "PATCH /team/members/{memberId}",
           "method": "patch",
           "pathTemplate": "/team/members/{memberId}",
-          "pathParamNames": [
-            "memberId"
-          ],
+          "pathParamNames": ["memberId"],
           "queryParamNames": [],
           "operationId": "TeamController_updateRole",
           "write": true,
           "wantsBody": true,
           "title": "Update team member role",
           "description": "Set Admin/Member or assign a custom role_id. You cannot change your own role.",
-          "tags": [
-            "Équipe"
-          ],
-          "requiredInput": [
-            "body",
-            "memberId"
-          ]
+          "tags": ["Équipe"],
+          "requiredInput": ["body", "memberId"]
         },
         "remove": {
           "operationKey": "DELETE /team/members/{memberId}",
           "method": "delete",
           "pathTemplate": "/team/members/{memberId}",
-          "pathParamNames": [
-            "memberId"
-          ],
+          "pathParamNames": ["memberId"],
           "queryParamNames": [],
           "operationId": "TeamController_remove",
           "write": true,
           "wantsBody": false,
           "title": "Remove team member",
           "description": "Remove a member from the organization. You cannot remove yourself.",
-          "tags": [
-            "Équipe"
-          ],
-          "requiredInput": [
-            "memberId"
-          ]
+          "tags": ["Équipe"],
+          "requiredInput": ["memberId"]
         }
       }
     },
@@ -4804,25 +3792,16 @@
       "name": "lomi_top_ups",
       "title": "Balance top-ups",
       "description": "Balance top-ups. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List Top-ups (GET /top-ups). No extra required fields.\n- `create` — Create Top-ups (POST /top-ups). No extra required fields.\n- `create_card` — Create Top-ups (POST /top-ups/card). No extra required fields.\n- `cancel` — Delete Top-ups (DELETE /top-ups/{id}). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Top-ups"
-      ],
+      "tags": ["Top-ups"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "create",
-              "create_card",
-              "cancel"
-            ],
+            "enum": ["list", "create", "create_card", "cancel"],
             "description": "Which REST operation to run. One of: list, create, create_card, cancel."
           },
           "header_Lomi-Version": {
@@ -4858,18 +3837,13 @@
           "method": "get",
           "pathTemplate": "/top-ups",
           "pathParamNames": [],
-          "queryParamNames": [
-            "offset",
-            "limit"
-          ],
+          "queryParamNames": ["offset", "limit"],
           "operationId": "TopUpsController_list",
           "write": false,
           "wantsBody": false,
           "title": "List Top-ups",
           "description": "List balance top-ups\n\nList balance top-up requests (bank and card channels) for the request organization.\n\nREST: GET /top-ups",
-          "tags": [
-            "Top-ups"
-          ],
+          "tags": ["Top-ups"],
           "requiredInput": []
         },
         "create": {
@@ -4883,9 +3857,7 @@
           "wantsBody": false,
           "title": "Create Top-ups",
           "description": "Create a bank top-up\n\nCreate a bank-transfer top-up and return the wire instructions and reference code. The balance is credited when the wire is confirmed.\n\nREST: POST /top-ups",
-          "tags": [
-            "Top-ups"
-          ],
+          "tags": ["Top-ups"],
           "requiredInput": []
         },
         "create_card": {
@@ -4899,30 +3871,22 @@
           "wantsBody": false,
           "title": "Create Top-ups",
           "description": "Create a card top-up\n\nCreate a card top-up and return a client secret and publishable key for embedded card collection (lomi. Elements — never a hosted page). The credited amount is the requested amount; the real card cost is charged on top, never less. The card payment webhook credits the balance on payment success.\n\nREST: POST /top-ups/card",
-          "tags": [
-            "Top-ups"
-          ],
+          "tags": ["Top-ups"],
           "requiredInput": []
         },
         "cancel": {
           "operationKey": "DELETE /top-ups/{id}",
           "method": "delete",
           "pathTemplate": "/top-ups/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "TopUpsController_cancel",
           "write": true,
           "wantsBody": false,
           "title": "Delete Top-ups",
           "description": "Cancel a pending top-up\n\nREST: DELETE /top-ups/{id}",
-          "tags": [
-            "Top-ups"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Top-ups"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -4930,24 +3894,16 @@
       "name": "lomi_transactions",
       "title": "Transactions",
       "description": "Transactions. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List transactions (GET /transactions). No extra required fields.\n- `get` — Get transaction (GET /transactions/{id}). Required: id.\n- `receipt_pdf` — Download receipt PDF (GET /transactions/{id}/receipt.pdf). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Transactions"
-      ],
+      "tags": ["Transactions"],
       "write": false,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "receipt_pdf"
-            ],
+            "enum": ["list", "get", "receipt_pdf"],
             "description": "Which REST operation to run. One of: list, get, receipt_pdf."
           },
           "currency": {
@@ -5043,50 +3999,36 @@
           "wantsBody": false,
           "title": "List transactions",
           "description": "List payments across all channels and currencies. gross_amount is in currency_code. reporting_amount is converted into reporting_currency (the organization default currency). Sum reporting_amount for volume. Do not filter to one currency when the question is total spend. For top customers use lomi_customers action top.",
-          "tags": [
-            "Transactions"
-          ],
+          "tags": ["Transactions"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /transactions/{id}",
           "method": "get",
           "pathTemplate": "/transactions/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "TransactionsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get transaction",
           "description": "Retrieve one payment by id, including status, gross_amount, currency_code, reporting_currency, reporting_amount, channel, customer, and fees. reporting_amount is converted into the organization default currency.",
-          "tags": [
-            "Transactions"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Transactions"],
+          "requiredInput": ["id"]
         },
         "receipt_pdf": {
           "operationKey": "GET /transactions/{id}/receipt.pdf",
           "method": "get",
           "pathTemplate": "/transactions/{id}/receipt.pdf",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "TransactionsController_receiptPdf",
           "write": false,
           "wantsBody": false,
           "title": "Download receipt PDF",
           "description": "Return download_url for the transaction receipt PDF. Send the link to the human.",
-          "tags": [
-            "Transactions"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Transactions"],
+          "requiredInput": ["id"]
         }
       }
     },
@@ -5094,25 +4036,16 @@
       "name": "lomi_transfers",
       "title": "Network transfers",
       "description": "Network transfers. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List Network transfers (GET /transfers). No extra required fields.\n- `get` — Get Network transfer (GET /transfers/{id}). Required: id.\n- `create` — Create Network transfer (POST /transfers). Required: body, header_Idempotency-Key. Body: amount, currency_code, destination, confirmation_token, description, metadata, payout, source_transaction_id, transfer_group.\n- `reverse` — Reverse Network transfer (POST /transfers/{id}/reversals). Required: body, header_Idempotency-Key, id. Body: amount, confirmation_token, description, metadata.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Network transfers"
-      ],
+      "tags": ["Network transfers"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "list",
-              "get",
-              "create",
-              "reverse"
-            ],
+            "enum": ["list", "get", "create", "reverse"],
             "description": "Which REST operation to run. One of: list, get, create, reverse."
           },
           "body": {
@@ -5185,30 +4118,22 @@
           "wantsBody": false,
           "title": "List Network transfers",
           "description": "lomi. Network: list transfers your Operator account made to Member Accounts (destination transfers, separate transfers, operator fees, reversals). Filter by destination, transfer_group, source_transaction_id, or transfer_type. Operator key only, no Lomi-Account.",
-          "tags": [
-            "Network transfers"
-          ],
+          "tags": ["Network transfers"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /transfers/{id}",
           "method": "get",
           "pathTemplate": "/transfers/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "TransfersController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get Network transfer",
           "description": "lomi. Network: retrieve one transfer (tr_…) with amount, destination, status, transfer_type, reversed_amount, and transfer_group.",
-          "tags": [
-            "Network transfers"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Network transfers"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /transfers",
@@ -5221,35 +4146,22 @@
           "wantsBody": true,
           "title": "Create Network transfer",
           "description": "lomi. Network: move funds from your Operator balance to a Member Account (acct_…) for separate charges and transfers or an ad-hoc payout. Two-step: the first call (no confirmation_token) returns a preview with confirmation_token; call again with that token to execute. Requires Idempotency-Key (reuse the same key on both calls). Operator key only, no Lomi-Account.",
-          "tags": [
-            "Network transfers"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key"
-          ]
+          "tags": ["Network transfers"],
+          "requiredInput": ["body", "header_Idempotency-Key"]
         },
         "reverse": {
           "operationKey": "POST /transfers/{id}/reversals",
           "method": "post",
           "pathTemplate": "/transfers/{id}/reversals",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "TransfersController_reverse",
           "write": true,
           "wantsBody": true,
           "title": "Reverse Network transfer",
           "description": "lomi. Network: reverse a transfer fully or partially (optional amount) back to your Operator balance. Same two-step confirmation_token flow and Idempotency-Key as transfer creation.",
-          "tags": [
-            "Network transfers"
-          ],
-          "requiredInput": [
-            "body",
-            "header_Idempotency-Key",
-            "id"
-          ]
+          "tags": ["Network transfers"],
+          "requiredInput": ["body", "header_Idempotency-Key", "id"]
         }
       }
     },
@@ -5257,16 +4169,12 @@
       "name": "lomi_usage",
       "title": "Usage billing",
       "description": "Usage billing. Pass required `action` to choose the REST call.\n\nActions:\n- `check_entitlement` — Check an entitlement (GET /usage/entitlements). Required: customer_id, feature_key.\n- `set_entitlement` — Set plan entitlement (POST /usage/entitlements). Required: body. Body: feature_key, name, description.\n- `periods` — List usage billing periods (GET /usage/periods). No extra required fields.\n- `revenue` — Get usage billing revenue (GET /usage/revenue). Required: end_date, start_date.\n- `events` — List usage events (GET /usage/events). No extra required fields.\n- `get_event` — Get usage event (GET /usage/events/{id}). Required: id.\n- `create_subscription` — Create usage subscription (POST /usage/subscriptions). Required: body. Body: customer_id, product_id, metadata, price_id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Usage"
-      ],
+      "tags": ["Usage"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -5322,11 +4230,7 @@
             "description": "Start Date"
           },
           "status": {
-            "enum": [
-              "pending",
-              "processed",
-              "failed"
-            ],
+            "enum": ["pending", "processed", "failed"],
             "type": "string",
             "description": "Status"
           },
@@ -5345,22 +4249,14 @@
           "method": "get",
           "pathTemplate": "/usage/entitlements",
           "pathParamNames": [],
-          "queryParamNames": [
-            "feature_key",
-            "customer_id"
-          ],
+          "queryParamNames": ["feature_key", "customer_id"],
           "operationId": "UsageBillingController_checkEntitlement",
           "write": false,
           "wantsBody": false,
           "title": "Check an entitlement",
           "description": "Check whether a customer/subscription is entitled to a feature and its remaining quota. Use to gate access in usage-based plans.",
-          "tags": [
-            "Usage"
-          ],
-          "requiredInput": [
-            "customer_id",
-            "feature_key"
-          ]
+          "tags": ["Usage"],
+          "requiredInput": ["customer_id", "feature_key"]
         },
         "set_entitlement": {
           "operationKey": "POST /usage/entitlements",
@@ -5373,31 +4269,21 @@
           "wantsBody": true,
           "title": "Set plan entitlement",
           "description": "Create or update a feature entitlement (limit/quota) on a plan. Use to define what usage-based plans include.",
-          "tags": [
-            "Usage"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Usage"],
+          "requiredInput": ["body"]
         },
         "periods": {
           "operationKey": "GET /usage/periods",
           "method": "get",
           "pathTemplate": "/usage/periods",
           "pathParamNames": [],
-          "queryParamNames": [
-            "limit",
-            "cursor",
-            "subscription_id"
-          ],
+          "queryParamNames": ["limit", "cursor", "subscription_id"],
           "operationId": "UsageBillingController_listPeriods",
           "write": false,
           "wantsBody": false,
           "title": "List usage billing periods",
           "description": "List historical billing-period rows for a usage subscription. Pack charges come from checkout and top-ups.",
-          "tags": [
-            "Usage"
-          ],
+          "tags": ["Usage"],
           "requiredInput": []
         },
         "revenue": {
@@ -5405,22 +4291,14 @@
           "method": "get",
           "pathTemplate": "/usage/revenue",
           "pathParamNames": [],
-          "queryParamNames": [
-            "end_date",
-            "start_date"
-          ],
+          "queryParamNames": ["end_date", "start_date"],
           "operationId": "UsageBillingController_getRevenue",
           "write": false,
           "wantsBody": false,
           "title": "Get usage billing revenue",
           "description": "Return MRR, usage pack revenue, and one-time revenue for a date range. Requires start_date and end_date.",
-          "tags": [
-            "Usage"
-          ],
-          "requiredInput": [
-            "end_date",
-            "start_date"
-          ]
+          "tags": ["Usage"],
+          "requiredInput": ["end_date", "start_date"]
         },
         "events": {
           "operationKey": "GET /usage/events",
@@ -5439,30 +4317,22 @@
           "wantsBody": false,
           "title": "List usage events",
           "description": "List usage events. Filter by meter or customer. A failed event with insufficient_balance did not spend units.",
-          "tags": [
-            "Usage"
-          ],
+          "tags": ["Usage"],
           "requiredInput": []
         },
         "get_event": {
           "operationKey": "GET /usage/events/{id}",
           "method": "get",
           "pathTemplate": "/usage/events/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "UsageEventsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get usage event",
           "description": "Retrieve one usage event by id.",
-          "tags": [
-            "Usage"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Usage"],
+          "requiredInput": ["id"]
         },
         "create_subscription": {
           "operationKey": "POST /usage/subscriptions",
@@ -5475,12 +4345,8 @@
           "wantsBody": true,
           "title": "Create usage subscription",
           "description": "Enroll a customer on a usage pack. The balance starts at zero until they pay, and events are refused until then.",
-          "tags": [
-            "Usage"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Usage"],
+          "requiredInput": ["body"]
         }
       }
     },
@@ -5488,16 +4354,12 @@
       "name": "lomi_webhooks",
       "title": "Webhooks",
       "description": "Webhooks. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List webhook endpoints (GET /webhooks). No extra required fields.\n- `get` — Get webhook endpoint (GET /webhooks/{id}). Required: id.\n- `create` — Create webhook endpoint (POST /webhooks). Required: body. Body: events, url, authorized_events, description, metadata.\n- `update` — Update webhook endpoint (PATCH /webhooks/{id}). Required: body, id. Body: authorized_events, is_active, metadata, url.\n- `delete` — Delete webhook endpoint (DELETE /webhooks/{id}). Required: id.\n- `test` — Send test webhook (POST /webhooks/{id}/test). Required: id.\n- `deliveries` — List webhook deliveries (GET /webhooks/deliveries). Required: webhookId.\n- `delivery` — Get webhook delivery (GET /webhooks/deliveries/{id}). Required: id.\n- `retry` — Retry webhook delivery (POST /webhooks/{id}/deliveries/{deliveryId}/retry). Required: deliveryId, id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Webhooks"
-      ],
+      "tags": ["Webhooks"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -5577,30 +4439,22 @@
           "wantsBody": false,
           "title": "List webhook endpoints",
           "description": "List configured webhook endpoints with their subscribed events and status.",
-          "tags": [
-            "Webhooks"
-          ],
+          "tags": ["Webhooks"],
           "requiredInput": []
         },
         "get": {
           "operationKey": "GET /webhooks/{id}",
           "method": "get",
           "pathTemplate": "/webhooks/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "WebhooksController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get webhook endpoint",
           "description": "Retrieve one webhook endpoint by id, including URL and subscribed events.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["id"]
         },
         "create": {
           "operationKey": "POST /webhooks",
@@ -5613,73 +4467,50 @@
           "wantsBody": true,
           "title": "Create webhook endpoint",
           "description": "Register a URL to receive event notifications (payments, subscriptions, disputes). Specify the URL and events to subscribe to; returns a signing secret.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["body"]
         },
         "update": {
           "operationKey": "PATCH /webhooks/{id}",
           "method": "patch",
           "pathTemplate": "/webhooks/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "WebhooksController_update",
           "write": true,
           "wantsBody": true,
           "title": "Update webhook endpoint",
           "description": "Update a webhook endpoint's URL or subscribed events. Pass the id and changed fields.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "body",
-            "id"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["body", "id"]
         },
         "delete": {
           "operationKey": "DELETE /webhooks/{id}",
           "method": "delete",
           "pathTemplate": "/webhooks/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "WebhooksController_remove",
           "write": true,
           "wantsBody": false,
           "title": "Delete webhook endpoint",
           "description": "Remove a webhook endpoint by id so lomi. stops sending event notifications to its URL. Destructive and immediate.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["id"]
         },
         "test": {
           "operationKey": "POST /webhooks/{id}/test",
           "method": "post",
           "pathTemplate": "/webhooks/{id}/test",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "WebhooksController_test",
           "write": true,
           "wantsBody": false,
           "title": "Send test webhook",
           "description": "Send a sample event to a webhook endpoint to verify it is reachable and handling payloads. Pass the id.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["id"]
         },
         "deliveries": {
           "operationKey": "GET /webhooks/deliveries",
@@ -5698,54 +4529,36 @@
           "wantsBody": false,
           "title": "List webhook deliveries",
           "description": "List outbound webhook delivery attempts with response status and retries. Same stream as lomi_logs action=list type=webhook_delivery. Use retry on a failed delivery id.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "webhookId"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["webhookId"]
         },
         "delivery": {
           "operationKey": "GET /webhooks/deliveries/{id}",
           "method": "get",
           "pathTemplate": "/webhooks/deliveries/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "WebhookDeliveryLogsController_findOne",
           "write": false,
           "wantsBody": false,
           "title": "Get webhook delivery",
           "description": "Retrieve one webhook delivery attempt by id, including request/response and status. Use to debug a specific failed delivery.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["id"]
         },
         "retry": {
           "operationKey": "POST /webhooks/{id}/deliveries/{deliveryId}/retry",
           "method": "post",
           "pathTemplate": "/webhooks/{id}/deliveries/{deliveryId}/retry",
-          "pathParamNames": [
-            "id",
-            "deliveryId"
-          ],
+          "pathParamNames": ["id", "deliveryId"],
           "queryParamNames": [],
           "operationId": "WebhooksController_retryDelivery",
           "write": true,
           "wantsBody": false,
           "title": "Retry webhook delivery",
           "description": "Re-send a previously failed webhook delivery. Pass the webhook id and the delivery log id from the delivery logs.",
-          "tags": [
-            "Webhooks"
-          ],
-          "requiredInput": [
-            "deliveryId",
-            "id"
-          ]
+          "tags": ["Webhooks"],
+          "requiredInput": ["deliveryId", "id"]
         }
       }
     },
@@ -5753,25 +4566,16 @@
       "name": "lomi_whatsapp",
       "title": "WhatsApp",
       "description": "WhatsApp. Pass required `action` to choose the REST call.\n\nActions:\n- `status` — Get WhatsApp connection (GET /whatsapp). No extra required fields.\n- `update` — Update WhatsApp replies (PATCH /whatsapp). Required: body. Body: inbound_payment_link.\n- `connect` — Connect WhatsApp (POST /whatsapp/setup-links). Required: body. Body: connection_type, language.\n- `send_payment_link` — Send a WhatsApp payment link (POST /whatsapp/payment-messages). Required: body. Body: to, amount, checkout_session_id, currency_code, title.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "WhatsApp"
-      ],
+      "tags": ["WhatsApp"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "status",
-              "update",
-              "connect",
-              "send_payment_link"
-            ],
+            "enum": ["status", "update", "connect", "send_payment_link"],
             "description": "Which REST operation to run. One of: status, update, connect, send_payment_link."
           },
           "body": {
@@ -5810,9 +4614,7 @@
           "wantsBody": false,
           "title": "Get WhatsApp connection",
           "description": "Read whether this organization has connected a WhatsApp number, the display number, and when inbound texts get a payment link (off, keyword, or any).",
-          "tags": [
-            "WhatsApp"
-          ],
+          "tags": ["WhatsApp"],
           "requiredInput": []
         },
         "update": {
@@ -5826,12 +4628,8 @@
           "wantsBody": true,
           "title": "Update WhatsApp replies",
           "description": "Set inbound_payment_link. keyword replies when the customer writes a pay word or a message that is only an amount. any replies to every text. off never auto-replies. The merchant still receives the chat in WhatsApp.",
-          "tags": [
-            "WhatsApp"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["WhatsApp"],
+          "requiredInput": ["body"]
         },
         "connect": {
           "operationKey": "POST /whatsapp/setup-links",
@@ -5844,12 +4642,8 @@
           "wantsBody": true,
           "title": "Connect WhatsApp",
           "description": "Create a setup link the merchant opens on their phone. Default connection_type is coexistence, so the WhatsApp Business app stays on the phone. Pass dedicated for an API-only number. Open url, then call status until connected is true. Requires about 150 000 F CFA of monthly volume before the first connection.",
-          "tags": [
-            "WhatsApp"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["WhatsApp"],
+          "requiredInput": ["body"]
         },
         "send_payment_link": {
           "operationKey": "POST /whatsapp/payment-messages",
@@ -5862,12 +4656,8 @@
           "wantsBody": true,
           "title": "Send a WhatsApp payment link",
           "description": "Send a pay.lomi.africa link to a customer on the connected WhatsApp number. Pass to in E.164 and the amount the customer pays (5000 XOF is 5000, 10.00 USD is 10), or checkout_session_id for a checkout you already created. This uses an approved template, so the customer does not need to have written first. Send idempotency_key.",
-          "tags": [
-            "WhatsApp"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["WhatsApp"],
+          "requiredInput": ["body"]
         }
       }
     }

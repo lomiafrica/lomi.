@@ -1,5 +1,6 @@
 import type { Redis } from "ioredis";
 import type { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { isFunction, isNumber } from "@lomi./shared";
 import {
   type McpSessionRegistry,
   type MerchantAccessLevel,
@@ -53,7 +54,7 @@ export class RedisMcpSessionRegistry implements McpSessionRegistry {
       this.pruneLocal(now);
       void this.pruneShared(now);
     }, intervalMs);
-    if (typeof this.pruneTimer.unref === "function") {
+    if (isFunction(this.pruneTimer.unref)) {
       this.pruneTimer.unref();
     }
   }
@@ -332,7 +333,7 @@ function readZcardResult(
   index: number,
 ): number | null {
   const entry = results[index];
-  if (!entry || entry[0] !== null || typeof entry[1] !== "number") {
+  if (!entry || entry[0] !== null || !isNumber(entry[1])) {
     return null;
   }
   return entry[1];

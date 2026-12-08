@@ -295,6 +295,21 @@ export function createLomiElements(
   return lomi.elements(elementsOptions);
 }
 
+const paymentElementWallets = {
+  applePay: "auto" as const,
+  googlePay: "auto" as const,
+  link: "never" as const,
+};
+
+const expressCheckoutWallets = {
+  applePay: "always" as const,
+  googlePay: "always" as const,
+  link: "never" as const,
+  paypal: "never" as const,
+  revolutPay: "auto" as const,
+  amazonPay: "auto" as const,
+};
+
 /**
  * Creates a Payment Element with optional billing-address collection override.
  * Use `billingAddress: 'never'` to hide country/address selector in UI.
@@ -321,11 +336,7 @@ export function createLomiPaymentElement(
       "upi",
       "sepa_debit",
     ],
-    wallets: {
-      applePay: "auto",
-      googlePay: "auto",
-      link: "never",
-    } as LomiPaymentElementCreateOptions["wallets"],
+    wallets: paymentElementWallets,
     fields: {
       billingDetails: {
         address: options?.billingAddress ?? "auto",
@@ -417,19 +428,7 @@ export function mountLomiExpressCheckout(
 ): LomiElements {
   const elements = lomi.elements({ clientSecret });
   const wallets = elements.create("expressCheckout", {
-    paymentMethods: {
-      applePay: "always",
-      googlePay: "always",
-      link: "never",
-      paypal: "never",
-      revolutPay: "auto",
-      amazonPay: "auto",
-    } as unknown as {
-      applePay: "always";
-      googlePay: "always";
-      link: "never";
-      paypal: "auto";
-    },
+    paymentMethods: expressCheckoutWallets,
     buttonTheme: {
       applePay: "black",
       googlePay: "black",

@@ -27,7 +27,13 @@ export const REST_API_SIDEBAR_GROUPS = [
   },
   {
     separator: '---Manage commerce---',
-    folders: ['customers', 'products', 'subscriptions', 'coupons', 'company-formations'],
+    folders: [
+      'customers',
+      'products',
+      'subscriptions',
+      'coupons',
+      'company-formations',
+    ],
   },
   {
     separator: '---Move money---',

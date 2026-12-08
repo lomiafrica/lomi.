@@ -1283,7 +1283,8 @@ export const EN_OPERATION_COPY = {
   getCompanyFormation: {
     summary: 'Get a company file',
     body: 'Returns one company-formation file, including its status and the documents already on it.',
-    whenToUse: 'Use to refresh a file after a write, or to open it again later.',
+    whenToUse:
+      'Use to refresh a file after a write, or to open it again later.',
     related:
       '[List company files](/api/company-formations/listCompanyFormations) · [Get a quote](/api/company-formations/getCompanyFormationQuote)',
   },
@@ -1310,7 +1311,8 @@ export const EN_OPERATION_COPY = {
   getCompanyFormationQuote: {
     summary: 'Quote a company file',
     body: 'Returns the price for submitting this company file.',
-    whenToUse: 'Use before checkout so the merchant sees the fee before paying.',
+    whenToUse:
+      'Use before checkout so the merchant sees the fee before paying.',
     related:
       '[Create company checkout](/api/company-formations/createCompanyFormationCheckout) · [Submit a company file](/api/company-formations/submitCompanyFormation)',
   },

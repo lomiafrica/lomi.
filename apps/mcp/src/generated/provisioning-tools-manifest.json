@@ -8,16 +8,12 @@
       "name": "lomi_provision",
       "title": "Merchant provisioning",
       "description": "Merchant provisioning. Pass required `action` to choose the REST call.\n\nActions:\n- `create_account` — Create a merchant account (POST /provisioning/accounts). Required: body.\n- `upload_document` — Upload a KYC document (POST /provisioning/merchants/{merchantId}/onboarding/documents). Required: body, merchantId.\n- `extract` — Extract onboarding data (POST /provisioning/merchants/{merchantId}/onboarding/extract). Required: body, merchantId.\n- `complete` — Complete merchant onboarding and submit KYC (POST /provisioning/merchants/{merchantId}/onboarding/complete). Required: body, merchantId.\n- `status` — Get onboarding status (GET /provisioning/merchants/{merchantId}/onboarding/status). Required: merchantId.\n- `api_keys` — Retrieve provisioned test API keys for the merchant (GET /provisioning/merchants/{merchantId}/api-keys). Required: merchantId.\n- `request_live` — Request live mode activation (POST /provisioning/merchants/{merchantId}/live-activation/request). Required: body, merchantId.\n- `live_status` — Get live activation request status (GET /provisioning/merchants/{merchantId}/live-activation/status). Required: merchantId.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Provisioning"
-      ],
+      "tags": ["Provisioning"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -70,156 +66,106 @@
           "wantsBody": true,
           "title": "Create a merchant account",
           "description": "Create a merchant account for agent-driven onboarding. body: email, full_name, terms_accepted_at (ISO 8601), terms_version, optional preferred_language. Leave password out: the human receives a claim link by email (claim_delivery: email) and sets their own password; claim links are never returned to you. Poll status for human_claimed. Only pass password if the human explicitly gave you one.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "body"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["body"]
         },
         "upload_document": {
           "operationKey": "POST /provisioning/merchants/{merchantId}/onboarding/documents",
           "method": "POST",
           "pathTemplate": "/provisioning/merchants/{merchantId}/onboarding/documents",
-          "pathParamNames": [
-            "merchantId"
-          ],
+          "pathParamNames": ["merchantId"],
           "queryParamNames": [],
           "operationId": "ProvisioningController_uploadDocument",
           "write": true,
           "wantsBody": true,
           "title": "Upload a KYC document",
           "description": "Upload a KYC/identity document (ID, business registration, proof of address) for a merchant's onboarding. Pass the merchantId and the document; submit required documents before calling onboarding/complete.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "body",
-            "merchantId"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["body", "merchantId"]
         },
         "extract": {
           "operationKey": "POST /provisioning/merchants/{merchantId}/onboarding/extract",
           "method": "POST",
           "pathTemplate": "/provisioning/merchants/{merchantId}/onboarding/extract",
-          "pathParamNames": [
-            "merchantId"
-          ],
+          "pathParamNames": ["merchantId"],
           "queryParamNames": [],
           "operationId": "ProvisioningController_extractOnboarding",
           "write": true,
           "wantsBody": true,
           "title": "Extract onboarding data",
           "description": "Auto-extract onboarding details from the merchant's website or uploaded documents to pre-fill their profile. Pass the merchantId; review the extracted fields before completing onboarding.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "body",
-            "merchantId"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["body", "merchantId"]
         },
         "complete": {
           "operationKey": "POST /provisioning/merchants/{merchantId}/onboarding/complete",
           "method": "POST",
           "pathTemplate": "/provisioning/merchants/{merchantId}/onboarding/complete",
-          "pathParamNames": [
-            "merchantId"
-          ],
+          "pathParamNames": ["merchantId"],
           "queryParamNames": [],
           "operationId": "ProvisioningController_completeOnboarding",
           "write": true,
           "wantsBody": true,
           "title": "Complete merchant onboarding and submit KYC",
           "description": "Atomically creates the organization, provisions test API keys, and queues KYC review.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "body",
-            "merchantId"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["body", "merchantId"]
         },
         "status": {
           "operationKey": "GET /provisioning/merchants/{merchantId}/onboarding/status",
           "method": "GET",
           "pathTemplate": "/provisioning/merchants/{merchantId}/onboarding/status",
-          "pathParamNames": [
-            "merchantId"
-          ],
+          "pathParamNames": ["merchantId"],
           "queryParamNames": [],
           "operationId": "ProvisioningController_getOnboardingStatus",
           "write": false,
           "wantsBody": false,
           "title": "Get onboarding status",
           "description": "Return onboarding progress, KYC, verification, human_claimed, and next_step. Follow next_step. It covers the emailed claim link, the identity photo upload (and the RCCM for a registered business), the identity check, a new document after a rejection, test merchant tools, and sending the person to the dashboard for live mode. Live secret keys are never returned.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "merchantId"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["merchantId"]
         },
         "api_keys": {
           "operationKey": "GET /provisioning/merchants/{merchantId}/api-keys",
           "method": "GET",
           "pathTemplate": "/provisioning/merchants/{merchantId}/api-keys",
-          "pathParamNames": [
-            "merchantId"
-          ],
+          "pathParamNames": ["merchantId"],
           "queryParamNames": [],
           "operationId": "ProvisioningController_getApiKeys",
           "write": false,
           "wantsBody": false,
           "title": "Retrieve provisioned test API keys for the merchant",
           "description": "Returns test secret keys and publishable keys after onboarding completes.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "merchantId"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["merchantId"]
         },
         "request_live": {
           "operationKey": "POST /provisioning/merchants/{merchantId}/live-activation/request",
           "method": "POST",
           "pathTemplate": "/provisioning/merchants/{merchantId}/live-activation/request",
-          "pathParamNames": [
-            "merchantId"
-          ],
+          "pathParamNames": ["merchantId"],
           "queryParamNames": [],
           "operationId": "ProvisioningController_requestLiveActivation",
           "write": true,
           "wantsBody": true,
           "title": "Request live mode activation",
           "description": "Ask to move the merchant from TEST to LIVE. Returns merchant_approval_path (the human approves on the dashboard) and human_claimed. If human_claimed is false, the human receives the claim link by email first, then approves at merchant_approval_path. Live secret keys are never returned here; the human reads them in the dashboard.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "body",
-            "merchantId"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["body", "merchantId"]
         },
         "live_status": {
           "operationKey": "GET /provisioning/merchants/{merchantId}/live-activation/status",
           "method": "GET",
           "pathTemplate": "/provisioning/merchants/{merchantId}/live-activation/status",
-          "pathParamNames": [
-            "merchantId"
-          ],
+          "pathParamNames": ["merchantId"],
           "queryParamNames": [],
           "operationId": "ProvisioningController_getLiveActivationStatus",
           "write": false,
           "wantsBody": false,
           "title": "Get live activation request status",
           "description": "Poll until approved. When live_keys_available is true, the merchant must retrieve the live secret key from the dashboard; not via this API.",
-          "tags": [
-            "Provisioning"
-          ],
-          "requiredInput": [
-            "merchantId"
-          ]
+          "tags": ["Provisioning"],
+          "requiredInput": ["merchantId"]
         }
       },
       "authMode": "provisioning"
@@ -228,25 +174,16 @@
       "name": "lomi_partners",
       "title": "Partner provisioning keys",
       "description": "Partner provisioning keys. Pass required `action` to choose the REST call.\n\nActions:\n- `mint_key` — Mint a per-user provisioning key (POST /partners/provisioning-keys). No extra required fields.\n- `list_keys` — List provisioning keys minted by this partner (GET /partners/provisioning-keys). No extra required fields.\n- `revoke_key` — Revoke a provisioning key (DELETE /partners/provisioning-keys/{provisioningKeyId}). Required: provisioningKeyId.\n- `usage` — Partner provisioning usage summary (GET /partners/usage). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Partners"
-      ],
+      "tags": ["Partners"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "mint_key",
-              "list_keys",
-              "revoke_key",
-              "usage"
-            ],
+            "enum": ["mint_key", "list_keys", "revoke_key", "usage"],
             "description": "Which REST operation to run. One of: mint_key, list_keys, revoke_key, usage."
           },
           "header_Lomi-Version": {
@@ -281,9 +218,7 @@
           "wantsBody": false,
           "title": "Mint a per-user provisioning key",
           "description": "Creates a scoped lomi_prov_* key for an end user. The key can be passed to MCP or /provisioning for agent onboarding.",
-          "tags": [
-            "Partners"
-          ],
+          "tags": ["Partners"],
           "requiredInput": []
         },
         "list_keys": {
@@ -297,30 +232,22 @@
           "wantsBody": false,
           "title": "List provisioning keys minted by this partner",
           "description": "List provisioning keys minted by this partner",
-          "tags": [
-            "Partners"
-          ],
+          "tags": ["Partners"],
           "requiredInput": []
         },
         "revoke_key": {
           "operationKey": "DELETE /partners/provisioning-keys/{provisioningKeyId}",
           "method": "DELETE",
           "pathTemplate": "/partners/provisioning-keys/{provisioningKeyId}",
-          "pathParamNames": [
-            "provisioningKeyId"
-          ],
+          "pathParamNames": ["provisioningKeyId"],
           "queryParamNames": [],
           "operationId": "PartnersController_revokeProvisioningKey",
           "write": true,
           "wantsBody": false,
           "title": "Revoke a provisioning key",
           "description": "Revoke a provisioning key",
-          "tags": [
-            "Partners"
-          ],
-          "requiredInput": [
-            "provisioningKeyId"
-          ]
+          "tags": ["Partners"],
+          "requiredInput": ["provisioningKeyId"]
         },
         "usage": {
           "operationKey": "GET /partners/usage",
@@ -333,9 +260,7 @@
           "wantsBody": false,
           "title": "Partner provisioning usage summary",
           "description": "Partner provisioning usage summary",
-          "tags": [
-            "Partners"
-          ],
+          "tags": ["Partners"],
           "requiredInput": []
         }
       },
@@ -345,16 +270,12 @@
       "name": "lomi_company_formation_support",
       "title": "incorporate.africa support",
       "description": "incorporate.africa support. Pass required `action` to choose the REST call.\n\nActions:\n- `find_files` — Find company files (GET /company-formation-support/files). No extra required fields.\n- `get_file` — File status for support (GET /company-formation-support/files/{id}). Required: id.\n- `reveal_person` — Reveal one person's contact and ID details (POST /company-formation-support/files/{id}/reveal). Required: id.\n- `add_note` — Internal note (staff only) (POST /company-formation-support/files/{id}/notes). Required: id.\n- `escalate` — Escalate to the filing partner (POST /company-formation-support/files/{id}/escalate). Required: id.\n- `resend_request` — Send the open request to the founder again (POST /company-formation-support/files/{id}/resend-request). Required: id.\n- `link_thread` — Link a support conversation to the file (POST /company-formation-support/files/{id}/threads). Required: id.\n- `get_pricing` — Pricing and coverage as data (GET /company-formation-support/pricing). No extra required fields.\n- `list_stuck` — Files with no change for N days (GET /company-formation-support/stuck). No extra required fields.\n- `list_events` — Event feed (GET /company-formation-support/events). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Company formation support"
-      ],
+      "tags": ["Company formation support"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -403,130 +324,92 @@
           "wantsBody": false,
           "title": "Find company files",
           "description": "Look up by formation_id, organization_id or the founder email. PII is masked. Every lookup is audited. Scope: support.read.",
-          "tags": [
-            "Company formation support"
-          ],
+          "tags": ["Company formation support"],
           "requiredInput": []
         },
         "get_file": {
           "operationKey": "GET /company-formation-support/files/{id}",
           "method": "GET",
           "pathTemplate": "/company-formation-support/files/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "supportGetFormationFile",
           "write": false,
           "wantsBody": false,
           "title": "File status for support",
           "description": "Timeline with timestamps and actors, document checklist (received, requested, missing), assigned partner, next step and ETA (only an agreed SLA or the partner's own words), country, legal form, company name, registration number, payment state with checkout link, masked people, linked support threads. Scope: support.read.",
-          "tags": [
-            "Company formation support"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation support"],
+          "requiredInput": ["id"]
         },
         "reveal_person": {
           "operationKey": "POST /company-formation-support/files/{id}/reveal",
           "method": "POST",
           "pathTemplate": "/company-formation-support/files/{id}/reveal",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "supportRevealPerson",
           "write": true,
           "wantsBody": false,
           "title": "Reveal one person's contact and ID details",
           "description": "Explicit, audited reveal with a reason. Scope: support.reveal.",
-          "tags": [
-            "Company formation support"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation support"],
+          "requiredInput": ["id"]
         },
         "add_note": {
           "operationKey": "POST /company-formation-support/files/{id}/notes",
           "method": "POST",
           "pathTemplate": "/company-formation-support/files/{id}/notes",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "supportAddNote",
           "write": true,
           "wantsBody": false,
           "title": "Internal note (staff only)",
           "description": "Scope: support.write.",
-          "tags": [
-            "Company formation support"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation support"],
+          "requiredInput": ["id"]
         },
         "escalate": {
           "operationKey": "POST /company-formation-support/files/{id}/escalate",
           "method": "POST",
           "pathTemplate": "/company-formation-support/files/{id}/escalate",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "supportEscalateToPartner",
           "write": true,
           "wantsBody": false,
           "title": "Escalate to the filing partner",
           "description": "Message visible to the partner and lomi. staff, not to the founder. Scope: support.write.",
-          "tags": [
-            "Company formation support"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation support"],
+          "requiredInput": ["id"]
         },
         "resend_request": {
           "operationKey": "POST /company-formation-support/files/{id}/resend-request",
           "method": "POST",
           "pathTemplate": "/company-formation-support/files/{id}/resend-request",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "supportResendInfoRequest",
           "write": true,
           "wantsBody": false,
           "title": "Send the open request to the founder again",
           "description": "Queues company_formation.info_requested again with resent=true. Scope: support.write. founder_email reports whether the founder was emailed (off by default; TEST files to allowlisted addresses only when COMPANY_FORMATION_FOUNDER_EMAIL=test).",
-          "tags": [
-            "Company formation support"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation support"],
+          "requiredInput": ["id"]
         },
         "link_thread": {
           "operationKey": "POST /company-formation-support/files/{id}/threads",
           "method": "POST",
           "pathTemplate": "/company-formation-support/files/{id}/threads",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "supportLinkThread",
           "write": true,
           "wantsBody": false,
           "title": "Link a support conversation to the file",
           "description": "Email thread, chat or call reference. The inbox address is COMPANY_FORMATION_SUPPORT_INBOX. Scope: support.write.",
-          "tags": [
-            "Company formation support"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation support"],
+          "requiredInput": ["id"]
         },
         "get_pricing": {
           "operationKey": "GET /company-formation-support/pricing",
@@ -539,9 +422,7 @@
           "wantsBody": false,
           "title": "Pricing and coverage as data",
           "description": "Per country and legal form: our price, official fee, service fee, partner fee, typical timeline in the partner's words, required documents. Values stay null until set. Scope: support.read.",
-          "tags": [
-            "Company formation support"
-          ],
+          "tags": ["Company formation support"],
           "requiredInput": []
         },
         "list_stuck": {
@@ -555,9 +436,7 @@
           "wantsBody": false,
           "title": "Files with no change for N days",
           "description": "Paid, ready, in progress or waiting on the founder with no event, request or message for N days (default 5). Scope: support.read.",
-          "tags": [
-            "Company formation support"
-          ],
+          "tags": ["Company formation support"],
           "requiredInput": []
         },
         "list_events": {
@@ -571,9 +450,7 @@
           "wantsBody": false,
           "title": "Event feed",
           "description": "Status changes, rejections, info requests and answers, partner messages since a time. Scope: support.read.",
-          "tags": [
-            "Company formation support"
-          ],
+          "tags": ["Company formation support"],
           "requiredInput": []
         }
       },
@@ -583,16 +460,12 @@
       "name": "lomi_company_formation_partner",
       "title": "incorporate.africa partner firm",
       "description": "incorporate.africa partner firm. Pass required `action` to choose the REST call.\n\nActions:\n- `list_files` — Files assigned to your firm (GET /company-formation-partner/files). No extra required fields.\n- `get_file` — Full file for filing (GET /company-formation-partner/files/{id}). Required: id.\n- `read_document` — Open one document (GET /company-formation-partner/files/{id}/documents/{documentId}). Required: documentId, id.\n- `accept` — Accept the file (POST /company-formation-partner/files/{id}/accept). Required: id.\n- `decline` — Decline the file (POST /company-formation-partner/files/{id}/decline). Required: id.\n- `request_info` — Ask the founder for information (POST /company-formation-partner/files/{id}/info-requests). Required: id.\n- `accept_answer` — Accept the founder answer (POST /company-formation-partner/files/{id}/info-requests/{requestId}/accept). Required: id, requestId.\n- `mark_filed` — Mark filed with the registry (POST /company-formation-partner/files/{id}/filed). Required: id.\n- `upload_document` — Upload an issued document (RCCM, IFU, CNSS, legal notice, bank) (POST /company-formation-partner/files/{id}/documents). Required: id.\n- `mark_milestone` — Mark a registry number issued (POST /company-formation-partner/files/{id}/milestones). Required: id.\n- `message` — Message the founder or lomi. staff (POST /company-formation-partner/files/{id}/messages). Required: id.\n- `list_payouts` — Your payouts (read-only) (GET /company-formation-partner/payouts). No extra required fields.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
-      "tags": [
-        "Company formation partners"
-      ],
+      "tags": ["Company formation partners"],
       "write": true,
       "inputSchema": {
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "action"
-        ],
+        "required": ["action"],
         "properties": {
           "action": {
             "type": "string",
@@ -651,214 +524,148 @@
           "wantsBody": false,
           "title": "Files assigned to your firm",
           "description": "incorporate.africa partner workspace inbox: country, legal form, partner state (submitted, assigned, info_requested, filed, registered, delivered), assignment time, SLA due time when one was agreed, and open info requests.",
-          "tags": [
-            "Company formation partners"
-          ],
+          "tags": ["Company formation partners"],
           "requiredInput": []
         },
         "get_file": {
           "operationKey": "GET /company-formation-partner/files/{id}",
           "method": "GET",
           "pathTemplate": "/company-formation-partner/files/{id}",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "getPartnerFormationFile",
           "write": false,
           "wantsBody": false,
           "title": "Full file for filing",
           "description": "Company, people, documents (sealed identity documents are listed, not returned), signature evidence, per-country checklist, milestones, timeline, info requests, messages and the payout terms. Every view is written to the audit log.",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "read_document": {
           "operationKey": "GET /company-formation-partner/files/{id}/documents/{documentId}",
           "method": "GET",
           "pathTemplate": "/company-formation-partner/files/{id}/documents/{documentId}",
-          "pathParamNames": [
-            "id",
-            "documentId"
-          ],
+          "pathParamNames": ["id", "documentId"],
           "queryParamNames": [],
           "operationId": "readPartnerFormationDocument",
           "write": false,
           "wantsBody": false,
           "title": "Open one document",
           "description": "Returns one document for in-browser viewing. Identity documents are decrypted on the server for this call only. Each read is written to the document access log with your purpose.",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "documentId",
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["documentId", "id"]
         },
         "accept": {
           "operationKey": "POST /company-formation-partner/files/{id}/accept",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/accept",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "acceptPartnerFormationFile",
           "write": true,
           "wantsBody": false,
           "title": "Accept the file",
           "description": "Accept the file",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "decline": {
           "operationKey": "POST /company-formation-partner/files/{id}/decline",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/decline",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "declinePartnerFormationFile",
           "write": true,
           "wantsBody": false,
           "title": "Decline the file",
           "description": "The file goes back to the router, which skips your firm for this file.",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "request_info": {
           "operationKey": "POST /company-formation-partner/files/{id}/info-requests",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/info-requests",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "requestFounderInformation",
           "write": true,
           "wantsBody": false,
           "title": "Ask the founder for information",
           "description": "Typed request (field, document or free text). The file moves to needs_founder and the founder sees the task in the dashboard and the app. founder_email reports whether the founder was emailed (off by default; TEST files to allowlisted addresses only when COMPANY_FORMATION_FOUNDER_EMAIL=test).",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "accept_answer": {
           "operationKey": "POST /company-formation-partner/files/{id}/info-requests/{requestId}/accept",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/info-requests/{requestId}/accept",
-          "pathParamNames": [
-            "id",
-            "requestId"
-          ],
+          "pathParamNames": ["id", "requestId"],
           "queryParamNames": [],
           "operationId": "acceptFounderAnswer",
           "write": true,
           "wantsBody": false,
           "title": "Accept the founder answer",
           "description": "Accept the founder answer",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id",
-            "requestId"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id", "requestId"]
         },
         "mark_filed": {
           "operationKey": "POST /company-formation-partner/files/{id}/filed",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/filed",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "markPartnerFormationFiled",
           "write": true,
           "wantsBody": false,
           "title": "Mark filed with the registry",
           "description": "Records the registry reference once. The same reference again is a no-op; a different one is refused.",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "upload_document": {
           "operationKey": "POST /company-formation-partner/files/{id}/documents",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/documents",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "uploadPartnerIssuedDocument",
           "write": true,
           "wantsBody": false,
           "title": "Upload an issued document (RCCM, IFU, CNSS, legal notice, bank)",
           "description": "Upload an issued document (RCCM, IFU, CNSS, legal notice, bank)",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "mark_milestone": {
           "operationKey": "POST /company-formation-partner/files/{id}/milestones",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/milestones",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "markPartnerMilestoneIssued",
           "write": true,
           "wantsBody": false,
           "title": "Mark a registry number issued",
           "description": "Needs a note or an issued document. When every milestone is issued the file is delivered.",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "message": {
           "operationKey": "POST /company-formation-partner/files/{id}/messages",
           "method": "POST",
           "pathTemplate": "/company-formation-partner/files/{id}/messages",
-          "pathParamNames": [
-            "id"
-          ],
+          "pathParamNames": ["id"],
           "queryParamNames": [],
           "operationId": "postPartnerFormationMessage",
           "write": true,
           "wantsBody": false,
           "title": "Message the founder or lomi. staff",
           "description": "Message the founder or lomi. staff",
-          "tags": [
-            "Company formation partners"
-          ],
-          "requiredInput": [
-            "id"
-          ]
+          "tags": ["Company formation partners"],
+          "requiredInput": ["id"]
         },
         "list_payouts": {
           "operationKey": "GET /company-formation-partner/payouts",
@@ -871,9 +678,7 @@
           "wantsBody": false,
           "title": "Your payouts (read-only)",
           "description": "Partner fee per file from the agreed route. Paid out only to an account in your firm's own name.",
-          "tags": [
-            "Company formation partners"
-          ],
+          "tags": ["Company formation partners"],
           "requiredInput": []
         }
       },

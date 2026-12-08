@@ -11,14 +11,14 @@ patchedDependencies:
   vinext@1.4.7: patches/vinext@1.4.7.patch
 
 overrides:
-  'cross-spawn': "7.1.1"
-  'dompurify': "3.5.1"
-  'terser': "5.51.4"
-  'websocket-driver': "0.8.3"
-  'glob@>=14 <14.0.6': "14.0.6"
-  'ws@>=8 <8.23.1': "8.23.1"
-  'ws@>=7 <7.5.14': "7.5.14"
-  'ws@>=6 <6.2.7': "6.2.7"
+  'cross-spawn': '7.1.1'
+  'dompurify': '3.5.1'
+  'terser': '5.51.4'
+  'websocket-driver': '0.8.3'
+  'glob@>=14 <14.0.6': '14.0.6'
+  'ws@>=8 <8.23.1': '8.23.1'
+  'ws@>=7 <7.5.14': '7.5.14'
+  'ws@>=6 <6.2.7': '6.2.7'
   fast-xml-parser: ^5.3.4
   '@isaacs/brace-expansion': ^5.0.1
   js-yaml: ^4.3.1

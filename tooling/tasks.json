@@ -213,17 +213,17 @@
       "risk": "medium"
     },
     {
-      "id": "connect",
-      "path": "apps/connect",
+      "id": "network",
+      "path": "apps/network",
       "kind": "app",
       "manager": "pnpm",
       "workspace": false,
-      "submodule": false,
+      "submodule": true,
       "required": false,
       "capabilities": ["install", "dev", "build", "start", "test"],
-      "owner": "connected-accounts",
+      "owner": "network",
       "risk": "medium",
-      "notes": "Hosted connected-account app for connect.lomi.africa. Same shell as customers."
+      "notes": "Hosted Network member app for network.lomi.africa. Same shell as customers."
     },
     {
       "id": "api",

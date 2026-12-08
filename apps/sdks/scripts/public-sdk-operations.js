@@ -49,7 +49,8 @@ export const METHOD_NAME_BY_OP = {
   "PATCH /company-formations/{id}": "update",
   "GET /company-formations/pricing": "getPricing",
   "GET /company-formations/{id}/progress": "getProgress",
-  "POST /company-formations/{id}/info-requests/{requestId}/answer": "answerInfoRequest",
+  "POST /company-formations/{id}/info-requests/{requestId}/answer":
+    "answerInfoRequest",
   "POST /company-formations/{id}/messages": "postMessage",
   "GET /coupons": "list",
   "GET /coupons/{id}": "get",

@@ -89,7 +89,8 @@ const ensure = () => {
 };
 
 const compose = (...args) =>
-  spawn("docker", ["compose", ...args], { cwd: dest, env: COMPOSE_ENV }).status ?? 1;
+  spawn("docker", ["compose", ...args], { cwd: dest, env: COMPOSE_ENV })
+    .status ?? 1;
 
 const usage = () =>
   console.log(
@@ -116,23 +117,38 @@ const [verb, ...rest] = process.argv.slice(2);
 if (verb === "update") {
   ensure();
   if (git(["fetch", "origin"]) !== 0) process.exit(1);
-  const remote = spawnSync("git", ["-C", dest, "ls-remote", "origin", "refs/heads/main"], {
-    encoding: "utf8",
-  }).stdout.trim().split(/\s+/)[0];
+  const remote = spawnSync(
+    "git",
+    ["-C", dest, "ls-remote", "origin", "refs/heads/main"],
+    {
+      encoding: "utf8",
+    },
+  )
+    .stdout.trim()
+    .split(/\s+/)[0];
   if (!remote || remote === pin.ref) {
-    console.log(remote === pin.ref ? "already at upstream main" : "could not resolve upstream main");
+    console.log(
+      remote === pin.ref
+        ? "already at upstream main"
+        : "could not resolve upstream main",
+    );
     process.exit(remote ? 0 : 1);
   }
   if (git(["checkout", "--detach", remote]) !== 0) process.exit(1);
   const next = { ...pin, ref: remote };
   writeFileSync(pinPath, JSON.stringify(next, null, 2) + "\n");
-  console.log(`pinned ${remote}\nrun: pnpm artexpot all   (self-test before shipping the new ref)`);
+  console.log(
+    `pinned ${remote}\nrun: pnpm artexpot all   (self-test before shipping the new ref)`,
+  );
   process.exit(0);
 }
 
 if (verb === "status") {
   ensure();
-  const drift = head() === pin.ref ? "pinned" : `DRIFTED (checkout ${head().slice(0, 12)}, pin ${pin.ref.slice(0, 12)})`;
+  const drift =
+    head() === pin.ref
+      ? "pinned"
+      : `DRIFTED (checkout ${head().slice(0, 12)}, pin ${pin.ref.slice(0, 12)})`;
   console.log(`pin:      ${pin.ref}\ncheckout: ${dest} (${drift})`);
   process.exit(compose("ps") === 0 ? 0 : 1);
 }
@@ -160,7 +176,9 @@ switch (verb) {
   case "up":
     process.exit(compose("up", "-d", "--build"));
   case "down":
-    process.exit(compose("--profile", "demo", "down", "-v", "--remove-orphans"));
+    process.exit(
+      compose("--profile", "demo", "down", "-v", "--remove-orphans"),
+    );
   case "ps":
     process.exit(compose("ps"));
   case "logs":
@@ -171,7 +189,13 @@ switch (verb) {
   case "watch":
   case "timeline":
   case "results":
-    if (!rest.length && (verb === "timeline" || verb === "results" || verb === "register" || verb === "prove")) {
+    if (
+      !rest.length &&
+      (verb === "timeline" ||
+        verb === "results" ||
+        verb === "register" ||
+        verb === "prove")
+    ) {
       usage();
       process.exit(2);
     }
@@ -183,15 +207,23 @@ switch (verb) {
     }
     process.exit(compose("exec", "-T", "shell-listener", "hpctl", ...rest));
   case "callbacks":
-    process.exit(compose("exec", "-T", "c2", "tail", "-50", "/state/callbacks.jsonl"));
+    process.exit(
+      compose("exec", "-T", "c2", "tail", "-50", "/state/callbacks.jsonl"),
+    );
   case "evidence": {
-    const dir = rest[0] ?? `artexpot-evidence-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+    const dir =
+      rest[0] ??
+      `artexpot-evidence-${new Date().toISOString().replace(/[:.]/g, "-")}`;
     console.log(`exporting c2:/state/results -> ${dir}`);
-    const copy = spawnSync("docker", ["compose", "cp", "c2:/state/results", dir], {
-      stdio: "inherit",
-      cwd: dest,
-      env: COMPOSE_ENV,
-    });
+    const copy = spawnSync(
+      "docker",
+      ["compose", "cp", "c2:/state/results", dir],
+      {
+        stdio: "inherit",
+        cwd: dest,
+        env: COMPOSE_ENV,
+      },
+    );
     process.exit(copy.status ?? 1);
   }
   default:

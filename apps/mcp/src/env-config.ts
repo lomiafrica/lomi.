@@ -267,11 +267,10 @@ export function mcpMaxSessionsPerIp(): number {
  * service is linked to the Redis service).
  */
 export function mcpRedisUrl(): string | null {
-  const raw = (
+  const raw =
     process.env.LOMI_MCP_REDIS_URL?.trim() ||
     process.env.REDIS_URL?.trim() ||
-    ""
-  );
+    "";
   return raw || null;
 }
 

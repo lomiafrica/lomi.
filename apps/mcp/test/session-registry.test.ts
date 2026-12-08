@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import type { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { Redis } from "ioredis";
 import { InMemoryMcpSessionRegistry } from "../src/session-registry.js";
 import { RedisMcpSessionRegistry } from "../src/redis-session-registry.js";
 
@@ -118,6 +119,12 @@ describe("McpSessionRegistry", () => {
   });
 });
 
+type PipelineValue = string | number;
+
+function pipelineEntry(value: PipelineValue): [null, PipelineValue] {
+  return [null, value];
+}
+
 /** Minimal in-memory fake of the ioredis Sorted Set commands the registry uses. */
 function fakeRedis(options?: { failExec?: boolean }) {
   const zsets = new Map<string, Map<string, number>>();
@@ -147,7 +154,7 @@ function fakeRedis(options?: { failExec?: boolean }) {
     zremrangebyscore: async (k: string, _min: string, max: number) =>
       removeByScore(k, max),
     multi: () => {
-      const ops: Array<() => unknown> = [];
+      const ops: Array<() => PipelineValue> = [];
       const pipeline = {
         set: (k: string, v: string) => {
           ops.push(() => {
@@ -183,12 +190,17 @@ function fakeRedis(options?: { failExec?: boolean }) {
           if (options?.failExec) {
             throw new Error("ECONNREFUSED");
           }
-          return ops.map((op) => [null, op()] as [Error | null, unknown]);
+          return ops.map((op) => pipelineEntry(op()));
         },
       };
       return pipeline;
     },
   };
+}
+
+function asSessionRedis(redis: ReturnType<typeof fakeRedis>): Redis {
+  // SAFETY: The fake implements multi(), exec(), and zremrangebyscore, the only Redis commands RedisMcpSessionRegistry calls.
+  return asSessionRedis(redis);
 }
 
 describe("RedisMcpSessionRegistry", () => {
@@ -202,10 +214,40 @@ describe("RedisMcpSessionRegistry", () => {
 
   it("shares the per-credential cap across registry instances", async () => {
     const redis = fakeRedis();
-    const a = new RedisMcpSessionRegistry(redis as never, 100, 60_000, 2, 20);
-    const b = new RedisMcpSessionRegistry(redis as never, 100, 60_000, 2, 20);
-    a.attachSession("s1", mockTransport(), "key-a", null, "full", null, "fp", "1.1.1.1");
-    b.attachSession("s2", mockTransport(), "key-a", null, "full", null, "fp", "2.2.2.2");
+    const a = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      100,
+      60_000,
+      2,
+      20,
+    );
+    const b = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      100,
+      60_000,
+      2,
+      20,
+    );
+    a.attachSession(
+      "s1",
+      mockTransport(),
+      "key-a",
+      null,
+      "full",
+      null,
+      "fp",
+      "1.1.1.1",
+    );
+    b.attachSession(
+      "s2",
+      mockTransport(),
+      "key-a",
+      null,
+      "full",
+      null,
+      "fp",
+      "2.2.2.2",
+    );
     const verdict = await b.canAcceptSessionFor("fp", "3.3.3.3");
     expect(verdict).toEqual({ ok: false, reason: "max_per_key" });
     expect((await b.canAcceptSessionFor("other", "3.3.3.3")).ok).toBe(true);
@@ -213,20 +255,80 @@ describe("RedisMcpSessionRegistry", () => {
 
   it("shares the global and per-IP session caps across registry instances", async () => {
     const redis = fakeRedis();
-    const a = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 20, 2);
-    const b = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 20, 2);
-    a.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "9.9.9.9");
-    b.attachSession("s2", mockTransport(), "k2", null, "full", null, "fp2", "9.9.9.9");
+    const a = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      10,
+      60_000,
+      20,
+      2,
+    );
+    const b = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      10,
+      60_000,
+      20,
+      2,
+    );
+    a.attachSession(
+      "s1",
+      mockTransport(),
+      "k1",
+      null,
+      "full",
+      null,
+      "fp1",
+      "9.9.9.9",
+    );
+    b.attachSession(
+      "s2",
+      mockTransport(),
+      "k2",
+      null,
+      "full",
+      null,
+      "fp2",
+      "9.9.9.9",
+    );
     expect(await b.canAcceptSessionFor("fp3", "9.9.9.9")).toEqual({
       ok: false,
       reason: "max_per_ip",
     });
 
     const redisGlobal = fakeRedis();
-    const g1 = new RedisMcpSessionRegistry(redisGlobal as never, 2, 60_000, 20, 20);
-    const g2 = new RedisMcpSessionRegistry(redisGlobal as never, 2, 60_000, 20, 20);
-    g1.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
-    g2.attachSession("s2", mockTransport(), "k2", null, "full", null, "fp2", "2.2.2.2");
+    const g1 = new RedisMcpSessionRegistry(
+      asSessionRedis(redisGlobal),
+      2,
+      60_000,
+      20,
+      20,
+    );
+    const g2 = new RedisMcpSessionRegistry(
+      asSessionRedis(redisGlobal),
+      2,
+      60_000,
+      20,
+      20,
+    );
+    g1.attachSession(
+      "s1",
+      mockTransport(),
+      "k1",
+      null,
+      "full",
+      null,
+      "fp1",
+      "1.1.1.1",
+    );
+    g2.attachSession(
+      "s2",
+      mockTransport(),
+      "k2",
+      null,
+      "full",
+      null,
+      "fp2",
+      "2.2.2.2",
+    );
     expect(await g2.canAcceptSessionFor("fp3", "3.3.3.3")).toEqual({
       ok: false,
       reason: "max_sessions",
@@ -235,7 +337,13 @@ describe("RedisMcpSessionRegistry", () => {
 
   it("never writes plaintext API keys to Redis", async () => {
     const redis = fakeRedis();
-    const reg = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 8, 20);
+    const reg = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      10,
+      60_000,
+      8,
+      20,
+    );
     reg.attachSession(
       "s1",
       mockTransport(),
@@ -258,9 +366,30 @@ describe("RedisMcpSessionRegistry", () => {
 
   it("automatically evicts expired slots across replicas without leaking caps", async () => {
     const redis = fakeRedis();
-    const a = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
-    const b = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
-    a.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
+    const a = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      1,
+      60_000,
+      1,
+      1,
+    );
+    const b = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      1,
+      60_000,
+      1,
+      1,
+    );
+    a.attachSession(
+      "s1",
+      mockTransport(),
+      "k1",
+      null,
+      "full",
+      null,
+      "fp1",
+      "1.1.1.1",
+    );
     expect((await b.canAcceptSessionFor("fp1", "1.1.1.1")).ok).toBe(false);
 
     // Simulate replica A crashing without drop(); after TTL, replica B reclaims all caps.
@@ -270,9 +399,30 @@ describe("RedisMcpSessionRegistry", () => {
 
   it("touch refreshes expiry in Redis so active sessions remain counted", async () => {
     const redis = fakeRedis();
-    const a = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
-    const b = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 1, 1);
-    a.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
+    const a = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      1,
+      60_000,
+      1,
+      1,
+    );
+    const b = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      1,
+      60_000,
+      1,
+      1,
+    );
+    a.attachSession(
+      "s1",
+      mockTransport(),
+      "k1",
+      null,
+      "full",
+      null,
+      "fp1",
+      "1.1.1.1",
+    );
 
     vi.advanceTimersByTime(45_000);
     a.touch("s1");
@@ -287,9 +437,30 @@ describe("RedisMcpSessionRegistry", () => {
 
   it("frees a shared slot when a session drops", async () => {
     const redis = fakeRedis();
-    const a = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 20, 20);
-    const b = new RedisMcpSessionRegistry(redis as never, 1, 60_000, 20, 20);
-    a.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
+    const a = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      1,
+      60_000,
+      20,
+      20,
+    );
+    const b = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      1,
+      60_000,
+      20,
+      20,
+    );
+    a.attachSession(
+      "s1",
+      mockTransport(),
+      "k1",
+      null,
+      "full",
+      null,
+      "fp1",
+      "1.1.1.1",
+    );
     expect((await b.canAcceptSessionFor("fp1", "2.2.2.2")).ok).toBe(false);
     a.drop("s1");
     expect((await b.canAcceptSessionFor("fp1", "2.2.2.2")).ok).toBe(true);
@@ -297,8 +468,23 @@ describe("RedisMcpSessionRegistry", () => {
 
   it("falls back to local caps when Redis errors", async () => {
     const redis = fakeRedis({ failExec: true });
-    const reg = new RedisMcpSessionRegistry(redis as never, 10, 60_000, 1, 20);
-    reg.attachSession("s1", mockTransport(), "k1", null, "full", null, "fp1", "1.1.1.1");
+    const reg = new RedisMcpSessionRegistry(
+      asSessionRedis(redis),
+      10,
+      60_000,
+      1,
+      20,
+    );
+    reg.attachSession(
+      "s1",
+      mockTransport(),
+      "k1",
+      null,
+      "full",
+      null,
+      "fp1",
+      "1.1.1.1",
+    );
     expect(await reg.canAcceptSessionFor("fp1", "2.2.2.2")).toEqual({
       ok: false,
       reason: "max_per_key",

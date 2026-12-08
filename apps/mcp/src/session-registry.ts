@@ -53,7 +53,8 @@ export interface McpSessionRegistry {
     clientIp: string | null,
     now?: number,
   ): Promise<
-    { ok: true } | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
+    | { ok: true }
+    | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
   >;
   drop(sessionId: string): void;
   has(sessionId: string): boolean;
@@ -199,7 +200,8 @@ export class InMemoryMcpSessionRegistry implements McpSessionRegistry {
     clientIp: string | null,
     now: number = Date.now(),
   ): Promise<
-    { ok: true } | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
+    | { ok: true }
+    | { ok: false; reason: "max_sessions" | "max_per_key" | "max_per_ip" }
   > {
     if (!this.canAcceptNewSession(now)) {
       return { ok: false, reason: "max_sessions" };

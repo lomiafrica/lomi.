@@ -18,7 +18,8 @@ import {
 export type { McpCatalogCategory } from '@/lib/mcp-catalog';
 export { MCP_CATALOG_CATEGORIES } from '@/lib/mcp-catalog';
 
-export type McpAuthMode = 'merchant' | 'provisioning' | 'partner' | 'incorporate';
+export type McpAuthMode =
+  'merchant' | 'provisioning' | 'partner' | 'incorporate';
 
 const SIDEBAR_SEPARATOR_TO_CATEGORY = {
   '---Accept payments---': 'accept',

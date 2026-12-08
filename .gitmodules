@@ -136,7 +136,7 @@
 	path = apps/tools/interledger
 	url = https://github.com/lomiafrica/interledger.git
 	branch = main
-[submodule "apps/connect"]
-	path = apps/connect
-	url = https://github.com/lomiafrica/connect-portal.git
+[submodule "apps/network"]
+	path = apps/network
+	url = https://github.com/lomiafrica/network.git
 	branch = main

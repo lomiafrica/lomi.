@@ -35,7 +35,7 @@ function loadOgFonts(): Promise<OgFonts> {
         regular: toArrayBuffer(regular),
         bold: toArrayBuffer(bold),
       }))
-      .catch((error: unknown) => {
+      .catch((error) => {
         fontsPromise = null;
         throw error;
       });

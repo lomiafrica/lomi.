@@ -10,7 +10,12 @@ import { getDocsSiteOrigin } from '@/lib/utils/metadata';
 import { remarkNpm } from 'fumadocs-core/mdx-plugins';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { isJsonObject, isString, readString } from '@lomi./shared';
+import {
+  isJsonObject,
+  isString,
+  readString,
+  type JsonObject,
+} from '@lomi./shared';
 
 const processor = remark()
   .use(remarkMdx)
@@ -19,7 +24,7 @@ const processor = remark()
   .use(remarkAutoTypeTable)
   .use(remarkNpm);
 
-function isMissingFile(error: unknown): boolean {
+function isMissingFile(error: unknown): error is Error | JsonObject {
   if (error instanceof Error) {
     if ('code' in error && isString(error.code) && error.code === 'ENOENT') {
       return true;
