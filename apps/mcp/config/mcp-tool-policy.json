@@ -410,7 +410,11 @@
         "get_pricing": "GET /company-formations/pricing",
         "get_progress": "GET /company-formations/{id}/progress",
         "answer_info_request": "POST /company-formations/{id}/info-requests/{requestId}/answer",
-        "message_partner": "POST /company-formations/{id}/messages"
+        "message_partner": "POST /company-formations/{id}/messages",
+        "list_countries": "GET /company-formations/countries",
+        "get_country": "GET /company-formations/countries/{country}",
+        "get_country_requirements": "GET /company-formations/countries/{country}/requirements",
+        "rate_partner": "POST /company-formations/{id}/rating"
       }
     }
   ],
@@ -455,7 +459,13 @@
         "link_thread": "POST /company-formation-support/files/{id}/threads",
         "get_pricing": "GET /company-formation-support/pricing",
         "list_stuck": "GET /company-formation-support/stuck",
-        "list_events": "GET /company-formation-support/events"
+        "list_events": "GET /company-formation-support/events",
+        "list_partner_applications": "GET /company-formation-support/partner-applications",
+        "get_partner_application": "GET /company-formation-support/partner-applications/{id}",
+        "read_partner_proof": "GET /company-formation-support/partner-applications/{id}/proofs/{proofId}",
+        "decide_partner_application": "POST /company-formation-support/partner-applications/{id}/decision",
+        "get_partner_metrics": "GET /company-formation-support/partners/{partnerId}/metrics",
+        "reassign_file": "POST /company-formation-support/files/{id}/reassign"
       }
     },
     {
@@ -474,7 +484,10 @@
         "upload_document": "POST /company-formation-partner/files/{id}/documents",
         "mark_milestone": "POST /company-formation-partner/files/{id}/milestones",
         "message": "POST /company-formation-partner/files/{id}/messages",
-        "list_payouts": "GET /company-formation-partner/payouts"
+        "list_payouts": "GET /company-formation-partner/payouts",
+        "get_coverage": "GET /company-formation-partner/coverage",
+        "update_coverage": "PUT /company-formation-partner/coverage",
+        "get_metrics": "GET /company-formation-partner/metrics"
       }
     }
   ]

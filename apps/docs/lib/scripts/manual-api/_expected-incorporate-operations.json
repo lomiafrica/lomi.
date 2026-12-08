@@ -11,6 +11,9 @@
   "POST /company-formation-partner/files/{id}/milestones",
   "POST /company-formation-partner/files/{id}/messages",
   "GET /company-formation-partner/payouts",
+  "GET /company-formation-partner/coverage",
+  "PUT /company-formation-partner/coverage",
+  "GET /company-formation-partner/metrics",
   "GET /company-formation-support/files",
   "GET /company-formation-support/files/{id}",
   "POST /company-formation-support/files/{id}/reveal",
@@ -20,5 +23,11 @@
   "POST /company-formation-support/files/{id}/threads",
   "GET /company-formation-support/pricing",
   "GET /company-formation-support/stuck",
-  "GET /company-formation-support/events"
+  "GET /company-formation-support/events",
+  "GET /company-formation-support/partner-applications",
+  "GET /company-formation-support/partner-applications/{id}",
+  "GET /company-formation-support/partner-applications/{id}/proofs/{proofId}",
+  "POST /company-formation-support/partner-applications/{id}/decision",
+  "GET /company-formation-support/partners/{partnerId}/metrics",
+  "POST /company-formation-support/files/{id}/reassign"
 ]

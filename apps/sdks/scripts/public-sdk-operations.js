@@ -52,6 +52,11 @@ export const METHOD_NAME_BY_OP = {
   "POST /company-formations/{id}/info-requests/{requestId}/answer":
     "answerInfoRequest",
   "POST /company-formations/{id}/messages": "postMessage",
+  "GET /company-formations/countries": "listCountries",
+  "GET /company-formations/countries/{country}": "getCountry",
+  "GET /company-formations/countries/{country}/requirements":
+    "getCountryRequirements",
+  "POST /company-formations/{id}/rating": "ratePartner",
   "GET /coupons": "list",
   "GET /coupons/{id}": "get",
   "GET /coupons/{id}/performance": "getPerformance",
