@@ -4970,6 +4970,258 @@
         ]
       }
     },
+    "/company-formations/countries": {
+      "get": {
+        "description": "One row per African country: status (unknown, researching, draft, verified), legal system, the legal forms on file and the filing channel. unknown means nothing is researched yet; draft means researched but not yet checked against the registry.",
+        "operationId": "listCompanyFormationCountries",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "All 54 countries and how far each is researched",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/countries/{country}": {
+      "get": {
+        "description": "The full structured config: legal forms and minimum capital, documents per person and per company, who can file and the rules for founders abroad, e-signature, official fees with source and date, filing route, deliverables, sources and open questions.",
+        "operationId": "getCompanyFormationCountry",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "path",
+            "description": "ISO 3166-1 alpha-2 code.",
+            "schema": {
+              "example": "SN"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "A country’s requirements config",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/countries/{country}/requirements": {
+      "get": {
+        "description": "Generated from the country config. quote has the sourced official fees and the price of the firm that would take the file now; quote.blocks says why no total is shown (not_verified, no_official_fees, variable_official_fee, no_partner_price, currency_mismatch). not_researched for countries still unknown.",
+        "operationId": "getCompanyFormationCountryRequirements",
+        "parameters": [
+          {
+            "name": "married",
+            "required": false,
+            "in": "query",
+            "description": "A founder is married. Adds the documents tied to marital status.",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "corporate_shareholder",
+            "required": false,
+            "in": "query",
+            "description": "A company is a shareholder.",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "regulated_activity",
+            "required": false,
+            "in": "query",
+            "description": "The activity needs a licence or approval.",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "in_kind_contribution",
+            "required": false,
+            "in": "query",
+            "description": "Capital includes contributions in kind.",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "via_mandataire",
+            "required": false,
+            "in": "query",
+            "description": "A firm files under a power of attorney. Defaults to true.",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "founder_abroad",
+            "required": false,
+            "in": "query",
+            "description": "At least one person signs from abroad.",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "foreign_national",
+            "required": false,
+            "in": "query",
+            "description": "At least one person is not a national.",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "fr"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "legal_form",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "SARL"
+            }
+          },
+          {
+            "name": "country",
+            "required": true,
+            "in": "path",
+            "description": "ISO 3166-1 alpha-2 code.",
+            "schema": {
+              "example": "SN"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Founder form, document checklist and quote for a country",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
     "/company-formations": {
       "get": {
         "description": "Company files for the organization on this API key. Cursor pagination: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. Invalid cursors return code invalid_cursor.",
@@ -5432,6 +5684,65 @@
           }
         ],
         "summary": "Live status for the founder",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/rating": {
+      "post": {
+        "description": "Once per company file, after it is completed. score is 1 to 5. Ratings feed the firm’s metrics.",
+        "operationId": "rateCompanyFormationPartner",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Rate the firm that delivered",
         "tags": [
           "Company formation"
         ]
@@ -6021,6 +6332,7 @@
     },
     "/company-formation-partner/files/{id}/documents": {
       "post": {
+        "description": "kind is one of rccm, ifu, cnss, legal_notice, bank, registration_certificate, tax_id, statutes, cac, idu, dfe, registration. PDF or image, as base64 or a data URL.",
         "operationId": "uploadPartnerIssuedDocument",
         "parameters": [
           {
@@ -6056,7 +6368,7 @@
             "incorporate-key": []
           }
         ],
-        "summary": "Upload an issued document (RCCM, IFU, CNSS, legal notice, bank)",
+        "summary": "Upload a deliverable the registry issued",
         "tags": [
           "Company formation partners"
         ]
@@ -6568,6 +6880,577 @@
           }
         ],
         "summary": "Event feed",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-partner/application": {
+      "get": {
+        "description": "Null until you save one. Payout details and proof files are never returned; the payout shows the holder name and the last 4 characters.",
+        "operationId": "getPartnerApplication",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your firm’s application",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "put": {
+        "description": "Creates the application on first save. Each part you send replaces the saved one. coverage lists the countries (any of the 54) and entity types you file, with your own price for each. The payout account must be in the firm's own name: its legal or trade name, exactly. Editable while draft or after a rejection.",
+        "operationId": "savePartnerApplication",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveApplicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save your firm profile, coverage, prices and payout account",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/application/proofs": {
+      "post": {
+        "description": "Bar or notary registration, or the firm registration. PDF, JPEG or PNG. Stored encrypted; staff open it with a reason and each read is logged.",
+        "operationId": "uploadPartnerProof",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProofUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload professional proof",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/application/submit": {
+      "post": {
+        "description": "Checks the profile, the professional proof for your kind of firm, coverage with prices, and a payout account in the firm’s own name. application_incomplete lists what is missing; payout_holder_mismatch means the account holder is not the firm.",
+        "operationId": "submitPartnerApplication",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send your application for review",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/coverage": {
+      "get": {
+        "description": "active entries receive files; pending entries wait for staff review. Scope: partner.read.",
+        "operationId": "getPartnerCoverage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Countries, entity types and prices you file",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "put": {
+        "description": "Replaces the list. A new price on an active entry applies to files routed from now on. A new country or entity type is pending until staff approve it; a removed one stops receiving files. Owner or key with partner.write.",
+        "operationId": "updatePartnerCoverage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCoverageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Change your coverage and prices",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/metrics": {
+      "get": {
+        "description": "Counts, median hours to accept and median days to deliver, and the founders’ average rating, all from recorded files. Null where there is no data yet.",
+        "operationId": "getPartnerMetrics",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your turnaround and ratings",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-support/partner-applications": {
+      "get": {
+        "description": "Filter with state. Scope: network.read.",
+        "operationId": "supportListPartnerApplications",
+        "parameters": [
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "draft",
+                "submitted",
+                "approved",
+                "rejected",
+                "suspended"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Firm applications",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partner-applications/{id}": {
+      "get": {
+        "description": "Profile, coverage and prices, payout holder and last 4, proof list, what is missing, and metrics from recorded files. Scope: network.read.",
+        "operationId": "supportGetPartnerApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "6f1c2a9e-3b4d-4c5e-8f70-1a2b3c4d5e6f"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "One firm application",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partner-applications/{id}/proofs/{proofId}": {
+      "get": {
+        "description": "Returns the file. reason is required and the read is logged. Scope: network.review.",
+        "operationId": "supportReadPartnerProof",
+        "parameters": [
+          {
+            "name": "reason",
+            "required": true,
+            "in": "query",
+            "description": "Why you open it. Logged.",
+            "schema": {}
+          },
+          {
+            "name": "proofId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "6f1c2a9e-3b4d-4c5e-8f70-1a2b3c4d5e6f"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "6f1c2a9e-3b4d-4c5e-8f70-1a2b3c4d5e6f"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Open a professional proof",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partner-applications/{id}/decision": {
+      "post": {
+        "description": "approve makes the firm an active partner and opens its coverage to routing; it also approves pending coverage. reject sends the application back for changes. suspend pauses routing to the firm and lists its open files so you can reassign them. Scope: network.review.",
+        "operationId": "supportDecidePartnerApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "6f1c2a9e-3b4d-4c5e-8f70-1a2b3c4d5e6f"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Approve, reject or suspend a firm",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partners/{partnerId}/metrics": {
+      "get": {
+        "description": "From recorded files only. Scope: network.read.",
+        "operationId": "supportGetPartnerMetrics",
+        "parameters": [
+          {
+            "name": "partnerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "6f1c2a9e-3b4d-4c5e-8f70-1a2b3c4d5e6f"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "A firm’s turnaround and ratings",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/reassign": {
+      "post": {
+        "description": "Closes the open assignment and sends the file to route_id, or to the next firm the router picks without the current one. Refused once a registry reference is recorded. Scope: network.assign.",
+        "operationId": "supportReassignFormationFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "frm_BENINFILE"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Reassign a file",
         "tags": [
           "Company formation support"
         ]
@@ -15189,6 +16072,24 @@
           }
         }
       },
+      "RatingDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "example": "Clear answers at every step."
+          }
+        },
+        "required": [
+          "score"
+        ]
+      },
       "AnswerDto": {
         "type": "object",
         "properties": {
@@ -15356,6 +16257,267 @@
             ]
           }
         }
+      },
+      "FirmProfileDto": {
+        "type": "object",
+        "properties": {
+          "legal_name": {
+            "type": "string",
+            "example": "Cabinet Ama Houngbo",
+            "description": "Registered name of the firm, or the practitioner for a sole practice."
+          },
+          "trade_name": {
+            "type": "string",
+            "example": "Houngbo Avocats"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lawyer",
+              "notary",
+              "formation_agent",
+              "accountant"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "example": "BJ",
+            "description": "Where the firm is established. One of the 54."
+          },
+          "address": {
+            "type": "string",
+            "example": "Lot 12, Cotonou"
+          },
+          "registration_number": {
+            "type": "string",
+            "description": "Trade register or firm registration number."
+          },
+          "professional_number": {
+            "type": "string",
+            "description": "Bar roll, notary chamber or licence number. Required for lawyers and notaries."
+          },
+          "website": {
+            "type": "string",
+            "example": "https://houngbo.example"
+          },
+          "contact_email": {
+            "type": "string",
+            "example": "ops@houngbo.example"
+          },
+          "contact_phone": {
+            "type": "string",
+            "example": "+22961000000"
+          },
+          "languages": {
+            "example": [
+              "fr",
+              "en"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "legal_name",
+          "kind",
+          "country",
+          "address",
+          "contact_email"
+        ]
+      },
+      "CoveragePriceDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "example": 45000,
+            "description": "Your service price for this entity type, in the currency below."
+          },
+          "currency": {
+            "type": "string",
+            "example": "XOF"
+          },
+          "includes_official_fees": {
+            "type": "boolean",
+            "example": false,
+            "description": "True when your price already includes the registry fees."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "includes_official_fees"
+        ]
+      },
+      "CoverageEntryDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "legal_form": {
+            "type": "string",
+            "example": "SARL"
+          },
+          "price": {
+            "$ref": "#/components/schemas/CoveragePriceDto"
+          }
+        },
+        "required": [
+          "country",
+          "legal_form",
+          "price"
+        ]
+      },
+      "PayoutAccountDto": {
+        "type": "object",
+        "properties": {
+          "holder_name": {
+            "type": "string",
+            "example": "Cabinet Ama Houngbo",
+            "description": "Must be the firm's legal or trade name, exactly. Payouts go only to an account in the firm's own name."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "bank",
+              "mobile_money"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "currency": {
+            "type": "string",
+            "example": "XOF"
+          },
+          "details": {
+            "type": "object",
+            "example": {
+              "bank_name": "Example Bank",
+              "account_number": "BJ00 1234 5678 9012"
+            },
+            "description": "bank_name with account_number or iban, or provider with mobile_number. Stored sealed; only the last 4 characters are shown."
+          }
+        },
+        "required": [
+          "holder_name",
+          "method",
+          "country",
+          "currency",
+          "details"
+        ]
+      },
+      "SaveApplicationDto": {
+        "type": "object",
+        "properties": {
+          "firm": {
+            "$ref": "#/components/schemas/FirmProfileDto"
+          },
+          "coverage": {
+            "description": "Countries and entity types you file, each with your price. Replaces the list.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageEntryDto"
+            }
+          },
+          "payout": {
+            "$ref": "#/components/schemas/PayoutAccountDto"
+          }
+        }
+      },
+      "ProofUploadDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bar_registration",
+              "notary_registration",
+              "firm_registration",
+              "professional_licence",
+              "other"
+            ],
+            "description": "bar_registration for lawyers, notary_registration for notaries, firm_registration for formation agents and accountants."
+          },
+          "filename": {
+            "type": "string",
+            "example": "bar-roll.pdf"
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "File content as base64 or a data URL. Stored sealed; every read is logged."
+          }
+        },
+        "required": [
+          "kind",
+          "filename",
+          "mime",
+          "text"
+        ]
+      },
+      "UpdateCoverageDto": {
+        "type": "object",
+        "properties": {
+          "coverage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageEntryDto"
+            }
+          }
+        },
+        "required": [
+          "coverage"
+        ]
+      },
+      "DecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject",
+              "suspend"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "example": "Bar roll checked with the chamber."
+          }
+        },
+        "required": [
+          "decision",
+          "reason"
+        ]
+      },
+      "ReassignDto": {
+        "type": "object",
+        "properties": {
+          "route_id": {
+            "type": "string",
+            "description": "Route to send the file to. Without it the router picks the next firm, skipping the current one."
+          },
+          "reason": {
+            "type": "string",
+            "example": "The firm asked to hand the file back."
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "CreateEventDto": {
         "type": "object",

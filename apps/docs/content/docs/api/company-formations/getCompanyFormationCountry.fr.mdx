@@ -1,0 +1,81 @@
+---
+title: "A country’s requirements config"
+description: "A country’s requirements config"
+full: true
+method: get
+path: /company-formations/countries/{country}
+operationId: getCompanyFormationCountry
+---
+
+## Aperçu
+
+A country’s requirements config
+
+The full structured config: legal forms and minimum capital, documents per person and per company, who can file and the rules for founders abroad, e-signature, official fees with source and date, filing route, deliverables, sources and open questions.
+
+
+### Quand l’utiliser
+
+Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/countries/&#123;country&#125;` (A country’s requirements config).
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/countries/{country}`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `country` | Oui | - | ISO 3166-1 alpha-2 code. |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/countries/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormationCountry`
+- **Operation**: `GET /company-formations/countries/{country}`
+
+Schémas complets et **Try it** : [référence API](/api).

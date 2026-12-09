@@ -670,5 +670,21 @@
   "POST /company-formations/{id}/messages": {
     "title": "Message the filing firm",
     "description": "Send a message to the firm working on the founder's file. Body: body. The founder and the firm both see it."
+  },
+  "GET /company-formations/countries": {
+    "title": "List countries for company formation",
+    "description": "Return every African country the engine knows: legal forms, the registry, whether its requirements are verified or a sourced draft, research coverage, and whether checkout is open. Fields the research could not confirm stay null or say unknown."
+  },
+  "GET /company-formations/countries/{country}": {
+    "title": "Get one country's formation summary",
+    "description": "Return one country by its two-letter code: legal forms with minimum capital and sources, the registry, apostille or legalisation status, official fees where they are structured, and open questions. A country with no research returns not_researched."
+  },
+  "GET /company-formations/countries/{country}/requirements": {
+    "title": "Get a country's checklist for one legal form",
+    "description": "Return the document checklist, quote, filing rules, and deliverables for a country and legal_form. Optional flags (foreign_national, founder_abroad, via_mandataire, in_kind_contribution, regulated_activity, corporate_shareholder, married; each true or false) narrow the checklist. Each document carries its source and confidence. Amounts stay null until set. An unknown legal form returns unknown_route."
+  },
+  "POST /company-formations/{id}/rating": {
+    "title": "Rate the filing firm",
+    "description": "Rate the firm that handled a delivered company file. Body: score 1 to 5 and an optional comment. One rating per file. Ratings feed the firm's metrics."
   }
 }

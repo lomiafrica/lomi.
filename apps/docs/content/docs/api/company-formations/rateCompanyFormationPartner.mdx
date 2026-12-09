@@ -1,0 +1,109 @@
+---
+title: "Rate the firm that delivered"
+description: "Rate the firm that delivered"
+full: true
+method: post
+path: /company-formations/{id}/rating
+operationId: rateCompanyFormationPartner
+---
+
+## Overview
+
+Rate the firm that delivered
+
+Records a score from 1 to 5 and an optional comment for the firm that handled the company file.
+
+
+### When to use this
+
+Use once the company file is completed.
+
+### Good to know
+
+One rating per company file. Ratings feed the firm’s metrics.
+
+### See also
+
+[Live status](/api/company-formations/getCompanyFormationProgress) · [Get a company file](/api/company-formations/getCompanyFormation)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /company-formations/{id}/rating`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - |  |
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `RatingDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `score` | Yes | `number` | - |
+| `comment` | No | `string` | - |
+
+Example body:
+
+```json
+{
+  "score": 5
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Created successfully |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/rating" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"score":5}'
+```
+
+## OpenAPI
+
+- **operationId**: `rateCompanyFormationPartner`
+- **Operation**: `POST /company-formations/{id}/rating`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.
