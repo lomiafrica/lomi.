@@ -5,6 +5,8 @@
 
 import type { components } from "./schema.js";
 
+export type ActivateNetworkAccount =
+  components["schemas"]["ActivateNetworkAccountDto"];
 export type AddPrice = components["schemas"]["AddPriceDto"];
 export type BatchUpdatePrices = components["schemas"]["BatchUpdatePricesDto"];
 export type CaptureCardCharge = components["schemas"]["CaptureCardChargeDto"];
@@ -17,12 +19,15 @@ export type CreateApiKey = components["schemas"]["CreateApiKeyDto"];
 export type CreateCardCharge = components["schemas"]["CreateCardChargeDto"];
 export type CreateDiscountCoupon =
   components["schemas"]["CreateDiscountCouponDto"];
+export type CreateEnrollment = components["schemas"]["CreateEnrollmentDto"];
 export type CreateExport = components["schemas"]["CreateExportDto"];
 export type CreateInstantSettlement =
   components["schemas"]["CreateInstantSettlementDto"];
 export type CreateInvoice = components["schemas"]["CreateInvoiceDto"];
 export type CreateMeter = components["schemas"]["CreateMeterDto"];
 export type CreateMtnCharge = components["schemas"]["CreateMtnChargeDto"];
+export type CreateNetworkFeeRule =
+  components["schemas"]["CreateNetworkFeeRuleDto"];
 export type CreateOrganization = components["schemas"]["CreateOrganizationDto"];
 export type CreateOrganizationKey =
   components["schemas"]["CreateOrganizationKeyDto"];
@@ -81,7 +86,15 @@ export type PortalLaunchSessionResponse =
 export type PriceResponse = components["schemas"]["PriceResponseDto"];
 export type ProductResponse = components["schemas"]["ProductResponseDto"];
 export type RefundListItem = components["schemas"]["RefundListItemDto"];
+export type RequestNetworkLive = components["schemas"]["RequestNetworkLiveDto"];
 export type RevokeTeamInvite = components["schemas"]["RevokeTeamInviteDto"];
+export type SendNetworkEnrollment =
+  components["schemas"]["SendNetworkEnrollmentDto"];
+export type SetMemberFeeRule = components["schemas"]["SetMemberFeeRuleDto"];
+export type SetNetworkCapability =
+  components["schemas"]["SetNetworkCapabilityDto"];
+export type SetupNetworkProfile =
+  components["schemas"]["SetupNetworkProfileDto"];
 export type SubmitDisputeEvidence =
   components["schemas"]["SubmitDisputeEvidenceDto"];
 export type SubscriptionResponse =
@@ -92,9 +105,18 @@ export type TransactionResponse =
   components["schemas"]["TransactionResponseDto"];
 export type UpdateCheckoutSettings =
   components["schemas"]["UpdateCheckoutSettingsDto"];
+export type UpdateCustomerPortalSettings =
+  components["schemas"]["UpdateCustomerPortalSettingsDto"];
 export type UpdateInvoice = components["schemas"]["UpdateInvoiceDto"];
 export type UpdateMeter = components["schemas"]["UpdateMeterDto"];
+export type UpdateNetworkAccount =
+  components["schemas"]["UpdateNetworkAccountDto"];
+export type UpdateNetworkFeeRule =
+  components["schemas"]["UpdateNetworkFeeRuleDto"];
+export type UpdateNetworkProfile =
+  components["schemas"]["UpdateNetworkProfileDto"];
 export type UpdatePaymentLink = components["schemas"]["UpdatePaymentLinkDto"];
+export type UpdatePayoutMethod = components["schemas"]["UpdatePayoutMethodDto"];
 export type UpdateProduct = components["schemas"]["UpdateProductDto"];
 export type UpdateRadarSettings =
   components["schemas"]["UpdateRadarSettingsDto"];
@@ -103,6 +125,8 @@ export type UpdateStorefrontSettings =
 export type UpdateSubscription = components["schemas"]["UpdateSubscriptionDto"];
 export type UpdateTeamMemberRole =
   components["schemas"]["UpdateTeamMemberRoleDto"];
+export type UploadNetworkDocument =
+  components["schemas"]["UploadNetworkDocumentDto"];
 export type UsageEventListItem = components["schemas"]["UsageEventListItemDto"];
 export type UsageEventResponse = components["schemas"]["UsageEventResponseDto"];
 export type UsageSubscriptionResponse =

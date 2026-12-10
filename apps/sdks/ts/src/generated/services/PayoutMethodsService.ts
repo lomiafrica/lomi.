@@ -27,6 +27,38 @@ export class PayoutMethodsService {
   }
 
   /**
+   * Delete payout method
+   * @see OpenAPI `PayoutMethodsController_remove`
+   */
+  public async delete(
+    id: string,
+    options?: import("../../request-options.js").LomiRequestOptions,
+  ): Promise<unknown> {
+    return requestWithClient<unknown>(this.client, {
+      method: "DELETE",
+      url: "/payout-methods/{id}",
+      path: { id: id },
+      ...options,
+    });
+  }
+
+  /**
+   * Retrieve payout method
+   * @see OpenAPI `PayoutMethodsController_retrieve`
+   */
+  public async get(
+    id: string,
+    options?: import("../../request-options.js").LomiRequestOptions,
+  ): Promise<unknown> {
+    return requestWithClient<unknown>(this.client, {
+      method: "GET",
+      url: "/payout-methods/{id}",
+      path: { id: id },
+      ...options,
+    });
+  }
+
+  /**
    * List payout methods
    * @see OpenAPI `PayoutMethodsController_list`
    */
@@ -75,5 +107,39 @@ export class PayoutMethodsService {
 
       page += 1;
     }
+  }
+
+  /**
+   * Set default payout method
+   * @see OpenAPI `PayoutMethodsController_setDefault`
+   */
+  public async setDefault(
+    id: string,
+    options?: import("../../request-options.js").LomiRequestOptions,
+  ): Promise<unknown> {
+    return requestWithClient<unknown>(this.client, {
+      method: "POST",
+      url: "/payout-methods/{id}/default",
+      path: { id: id },
+      ...options,
+    });
+  }
+
+  /**
+   * Update payout method
+   * @see OpenAPI `PayoutMethodsController_update`
+   */
+  public async update(
+    id: string,
+    body: components["schemas"]["UpdatePayoutMethodDto"],
+    options?: import("../../request-options.js").LomiRequestOptions,
+  ): Promise<unknown> {
+    return requestWithClient<unknown>(this.client, {
+      method: "PATCH",
+      url: "/payout-methods/{id}",
+      path: { id: id },
+      body,
+      ...options,
+    });
   }
 }

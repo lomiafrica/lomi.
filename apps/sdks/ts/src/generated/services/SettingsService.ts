@@ -25,6 +25,20 @@ export class SettingsService {
   }
 
   /**
+   * Get customer portal settings
+   * @see OpenAPI `SettingsController_getCustomerPortal`
+   */
+  public async getCustomerPortal(
+    options?: import("../../request-options.js").LomiRequestOptions,
+  ): Promise<unknown> {
+    return requestWithClient<unknown>(this.client, {
+      method: "GET",
+      url: "/settings/customer-portal",
+      ...options,
+    });
+  }
+
+  /**
    * Get storefront settings
    * @see OpenAPI `SettingsController_getStorefront`
    */
@@ -49,6 +63,22 @@ export class SettingsService {
     return requestWithClient<unknown>(this.client, {
       method: "PATCH",
       url: "/settings/checkout",
+      body,
+      ...options,
+    });
+  }
+
+  /**
+   * Update customer portal settings
+   * @see OpenAPI `SettingsController_updateCustomerPortal`
+   */
+  public async updateCustomerPortal(
+    body: components["schemas"]["UpdateCustomerPortalSettingsDto"],
+    options?: import("../../request-options.js").LomiRequestOptions,
+  ): Promise<unknown> {
+    return requestWithClient<unknown>(this.client, {
+      method: "PATCH",
+      url: "/settings/customer-portal",
       body,
       ...options,
     });
