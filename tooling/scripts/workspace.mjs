@@ -50,8 +50,8 @@ const SKIP_FORMAT_REL = new Set([
   "apps/plugins/references",
   // Upstream forks: format via their own tooling, not the leftover walker.
   "apps/tools/crm",
-  "apps/tools/plane",
-  "apps/tools/outline",
+  "apps/tools/projects",
+  "apps/tools/guru",
 ]);
 
 const PRETTIER_SOURCE_GLOB = "**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css}";

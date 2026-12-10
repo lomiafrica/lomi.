@@ -92,16 +92,16 @@
 	path = apps/alize
 	url = https://github.com/lomiafrica/alize.git
 	branch = main
-[submodule "apps/tools/outline"]
-	path = apps/tools/outline
+[submodule "apps/tools/guru"]
+	path = apps/tools/guru
 	url = https://github.com/lomiafrica/guru.git
 	branch = main
 [submodule "apps/nomad"]
 	path = apps/nomad
 	url = https://github.com/lomiafrica/nomad.git
 	branch = main
-[submodule "apps/tools/plane"]
-	path = apps/tools/plane
+[submodule "apps/tools/projects"]
+	path = apps/tools/projects
 	url = https://github.com/lomiafrica/projects.git
 	branch = main
 [submodule "apps/core"]
