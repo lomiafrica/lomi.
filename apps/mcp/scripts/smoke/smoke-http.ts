@@ -150,7 +150,7 @@ async function main(): Promise<void> {
   console.log(`smoke-http: ok (${listed.tools.length} tools)`);
 }
 
-await main().catch((err) => {
-  console.error(err);
+await main().catch(() => {
+  console.error("smoke-http failed");
   process.exit(1);
 });

@@ -5,13 +5,13 @@ import { startStdioServer } from "./server.js";
 
 const mode = getTransportMode();
 if (mode === "http") {
-  await startHttpServer().catch((err) => {
-    console.error(err);
+  await startHttpServer().catch(() => {
+    console.error("lomi mcp failed to start");
     process.exit(1);
   });
 } else {
-  await startStdioServer().catch((err) => {
-    console.error(err);
+  await startStdioServer().catch(() => {
+    console.error("lomi mcp failed to start");
     process.exit(1);
   });
 }
