@@ -1,0 +1,107 @@
+---
+title: "Restreindre, suspendre ou résilier"
+description: "Restrict, suspend, or terminate a Member Account"
+full: true
+method: patch
+path: /network/accounts/{account}
+operationId: NetworkOperatorController_updateAccount
+---
+
+## Aperçu
+
+Restreindre, suspendre ou résilier
+
+Operator API key, no Lomi-Account header. Changes the membership status. Emits NETWORK_MEMBERSHIP_RESTRICTED or NETWORK_MEMBERSHIP_TERMINATED. To make the member active again, call POST /network/accounts/&#123;account&#125;/activate.
+
+
+### Quand l’utiliser
+
+Utilisez quand votre équipe risque ou support agit sur un vendeur.
+
+### À savoir
+
+`restricted` bloque les nouveaux paiements, `suspended` bloque tout, `terminated` met fin à l’adhésion. Pour réactiver, appelez Activer le compte membre. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Activer le compte membre](/api/network/NetworkAccountsController_activate)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /network/accounts/{account}`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `account` | Oui | - | Member Account id (acct_...) |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `UpdateNetworkAccountDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `status` | Oui | `enum ("restricted", "suspended", "terminated")` | restricted pauses new payments, suspended pauses everything, terminated ends the membership. Use POST /network/accounts/&#123;account&#125;/activate to make it active again. |
+| `reason` | Non | `string` | - |
+| `metadata` | Non | `object` | - |
+
+Exemple de corps :
+
+```json
+{
+  "status": "restricted"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | Member (object: network_account) |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/accounts/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"restricted"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateAccount`
+- **Operation**: `PATCH /network/accounts/{account}`
+
+Schémas complets et **Try it** : [référence API](/api).

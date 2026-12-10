@@ -2,8 +2,10 @@
   "title": "Settings",
   "pages": [
     "SettingsController_getCheckout",
+    "SettingsController_getCustomerPortal",
     "SettingsController_getStorefront",
     "SettingsController_updateCheckout",
+    "SettingsController_updateCustomerPortal",
     "SettingsController_updateStorefront"
   ]
 }

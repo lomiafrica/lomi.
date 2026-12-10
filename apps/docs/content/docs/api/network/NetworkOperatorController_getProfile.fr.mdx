@@ -1,0 +1,85 @@
+---
+title: "Lire le profil Network"
+description: "Read your Network profile"
+full: true
+method: get
+path: /network/profile
+operationId: NetworkOperatorController_getProfile
+---
+
+## Aperçu
+
+Lire le profil Network
+
+Operator API key, no Lomi-Account header. Returns how your Network is set up (platform type, charge model, fee and loss collectors, member dashboard, onboarding mode) and its live status. configured is false until POST /network/profile.
+
+
+### Quand l’utiliser
+
+Utilisez au démarrage de votre agent ou backend pour savoir s’il faut configurer le Network, demander le live ou passer directement aux invitations.
+
+### À savoir
+
+Clé secrète Opérateur **sans** `Lomi-Account`. `configured` vaut false tant que le Network n’est pas configuré.
+
+### Voir aussi
+
+[Configurer le Network](/api/network/NetworkOperatorController_setupProfile) · [Demander le live](/api/network/NetworkOperatorController_requestLive)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/profile`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | Profile (object: network_profile): &#123; configured, operator_status, live_status, live_requested_at, platform_type, charge_model, fees_collector, losses_collector, member_dashboard, onboarding_mode, default_capabilities, default_fee_rule_id, active_member_count &#125; |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_getProfile`
+- **Operation**: `GET /network/profile`
+
+Schémas complets et **Try it** : [référence API](/api).

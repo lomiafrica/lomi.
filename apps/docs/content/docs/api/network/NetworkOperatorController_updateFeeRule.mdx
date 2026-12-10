@@ -1,0 +1,117 @@
+---
+title: "Update fee rule"
+description: "Update fee rule"
+full: true
+method: patch
+path: /network/fee-rules/{id}
+operationId: NetworkOperatorController_updateFeeRule
+---
+
+## Overview
+
+Update fee rule
+
+Changes only the fields you send. Set `status` to `archived` to retire a rule, or `is_default: true` to make it the Network default.
+
+
+### When to use this
+
+Use when the platform changes a price without creating a new rule.
+
+### Good to know
+
+Changes apply to new payments only. Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[List fee rules](/api/network/NetworkOperatorController_listFeeRules) · [Fee rules](/build/platform/network#fee-rules)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /network/fee-rules/{id}`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | Fee rule id |
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `UpdateNetworkFeeRuleDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | No | `string` | - |
+| `fee_type` | No | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | No | `number` | - |
+| `percent_bps` | No | `number` | - |
+| `currency_code` | No | `string` | - |
+| `min_amount` | No | `number` | - |
+| `max_amount` | No | `number` | - |
+| `status` | No | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | No | `object` | - |
+| `is_default` | No | `boolean` | - |
+
+Example body:
+
+```json
+{
+  "name": "string",
+  "fee_type": "fixed",
+  "fixed_amount": 0
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Fee rule (object: network_fee_rule) |
+| `404` | Fee rule not found |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/fee-rules/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"string","fee_type":"fixed","fixed_amount":0}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateFeeRule`
+- **Operation**: `PATCH /network/fee-rules/{id}`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

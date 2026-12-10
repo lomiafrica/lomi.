@@ -1,0 +1,86 @@
+---
+title: "Lire le statut KYC"
+description: "Read KYC status for a Member Account"
+full: true
+method: get
+path: /network/accounts/{account}/kyc
+operationId: NetworkAccountsController_getKyc
+---
+
+## Aperçu
+
+Lire le statut KYC
+
+Operator API key, no Lomi-Account header. Returns KYC status, organization verification, which documents are on file, and activation_block when activation would be refused.
+
+
+### Quand l’utiliser
+
+Utilisez pour savoir ce que le membre doit encore fournir avant activation.
+
+### À savoir
+
+`activation_block` donne la raison d’un refus d’activation. Abonnez-vous à `NETWORK_MEMBER_KYC_UPDATED` plutôt que d’interroger. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Envoyer un document KYC](/api/network/NetworkAccountsController_uploadDocument) · [Activer le compte membre](/api/network/NetworkAccountsController_activate)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/accounts/{account}/kyc`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `account` | Oui | - | Member Account id (acct_...) |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | KYC (object: network_kyc): &#123; account, kyc_status, verification_status, membership_status, has_payout_method, documents, activation_block &#125; |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value/kyc" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_getKyc`
+- **Operation**: `GET /network/accounts/{account}/kyc`
+
+Schémas complets et **Try it** : [référence API](/api).

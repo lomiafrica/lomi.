@@ -10,7 +10,7 @@
 //   - Separate charges and transfers: charge with a transfer_group, then move
 //     funds later with Transfers.Create.
 //
-// Transfers, login links and account sessions are Operator-level calls: they
+// Transfers and every client.Network call are Operator-level calls: they
 // use your Operator API key and never send Lomi-Account (this file strips the
 // client default for those routes).
 //
@@ -432,15 +432,203 @@ func (s *NetworkAccountSessionsService) Create(account string, components *Accou
 	return out, decodeInto(body, out)
 }
 
-// NetworkService groups Member Account helpers: client.Network.Accounts and
-// client.Network.AccountSessions.
+// Params is a JSON request body or query for Network operator calls. See the
+// API reference for the fields each route accepts.
+type Params = map[string]interface{}
+
+// operatorCall sends an Operator-level request (never Lomi-Account) and decodes
+// the JSON response into a generic map or list.
+func operatorCall(c *Client, method, path string, query url.Values, body interface{}, opts []RequestOption) (interface{}, error) {
+	ro := applyRequestOptions(opts)
+	ro.account, ro.accountSet = "", true
+	raw, err := c.doRequestWithOptions(method, path, query, body, ro)
+	if err != nil {
+		return nil, err
+	}
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	var out interface{}
+	return out, decodeInto(raw, &out)
+}
+
+func paramsQuery(params Params) url.Values {
+	if len(params) == 0 {
+		return nil
+	}
+	q := url.Values{}
+	for k, v := range params {
+		if v == nil {
+			continue
+		}
+		q.Set(k, fmt.Sprint(v))
+	}
+	return q
+}
+
+func bodyOrNil(params Params) interface{} {
+	if params == nil {
+		return nil
+	}
+	return params
+}
+
+func accountPath(account, suffix string) string {
+	return "/network/accounts/" + url.PathEscape(account) + suffix
+}
+
+// List lists Member Accounts (GET /network/accounts). Filters: limit, cursor,
+// search, status.
+func (s *NetworkAccountsService) List(params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "GET", "/network/accounts", paramsQuery(params), nil, opts)
+}
+
+// Get reads one Member Account (GET /network/accounts/{account}).
+func (s *NetworkAccountsService) Get(account string, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "GET", accountPath(account, ""), nil, nil, opts)
+}
+
+// Update sets the membership status to restricted, suspended, or terminated
+// (PATCH /network/accounts/{account}).
+func (s *NetworkAccountsService) Update(account string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "PATCH", accountPath(account, ""), nil, bodyOrNil(params), opts)
+}
+
+// Activate activates a membership and grants capabilities
+// (POST /network/accounts/{account}/activate).
+func (s *NetworkAccountsService) Activate(account string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", accountPath(account, "/activate"), nil, bodyOrNil(params), opts)
+}
+
+// SetCapability grants or revokes one capability
+// (POST /network/accounts/{account}/capabilities).
+func (s *NetworkAccountsService) SetCapability(account string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", accountPath(account, "/capabilities"), nil, bodyOrNil(params), opts)
+}
+
+// SetFeeRule assigns or clears the member fee rule
+// (POST /network/accounts/{account}/fee-rule).
+func (s *NetworkAccountsService) SetFeeRule(account string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", accountPath(account, "/fee-rule"), nil, bodyOrNil(params), opts)
+}
+
+// UploadDocument sends a verification document for the member
+// (POST /network/accounts/{account}/documents).
+func (s *NetworkAccountsService) UploadDocument(account string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", accountPath(account, "/documents"), nil, bodyOrNil(params), opts)
+}
+
+// GetKyc reads the member verification status (GET /network/accounts/{account}/kyc).
+func (s *NetworkAccountsService) GetKyc(account string, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "GET", accountPath(account, "/kyc"), nil, nil, opts)
+}
+
+// ListPayoutMethods lists the member payout methods
+// (GET /network/accounts/{account}/payout-methods).
+func (s *NetworkAccountsService) ListPayoutMethods(account string, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "GET", accountPath(account, "/payout-methods"), nil, nil, opts)
+}
+
+// CreatePayoutMethod adds a payout method for a member you provisioned
+// (POST /network/accounts/{account}/payout-methods). Mobile money takes
+// mobile_provider "wave" or "mtn".
+func (s *NetworkAccountsService) CreatePayoutMethod(account string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", accountPath(account, "/payout-methods"), nil, bodyOrNil(params), opts)
+}
+
+// DeletePayoutMethod removes a member payout method
+// (DELETE /network/accounts/{account}/payout-methods/{id}).
+func (s *NetworkAccountsService) DeletePayoutMethod(account, id string, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "DELETE", accountPath(account, "/payout-methods/"+url.PathEscape(id)), nil, nil, opts)
+}
+
+// NetworkEnrollmentsService: /network/enrollments (member invites).
+type NetworkEnrollmentsService struct {
+	client *Client
+}
+
+// Create creates an invite and returns its invite_url (POST /network/enrollments).
+func (s *NetworkEnrollmentsService) Create(params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", "/network/enrollments", nil, bodyOrNil(params), opts)
+}
+
+// List lists invites, or finds one by email (GET /network/enrollments).
+// Filters: limit, cursor, status, email.
+func (s *NetworkEnrollmentsService) List(params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "GET", "/network/enrollments", paramsQuery(params), nil, opts)
+}
+
+// Cancel revokes an open invite (POST /network/enrollments/{id}/cancel).
+func (s *NetworkEnrollmentsService) Cancel(id string, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", "/network/enrollments/"+url.PathEscape(id)+"/cancel", nil, nil, opts)
+}
+
+// Send emails the invite link again (POST /network/enrollments/{id}/send).
+func (s *NetworkEnrollmentsService) Send(id string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", "/network/enrollments/"+url.PathEscape(id)+"/send", nil, bodyOrNil(params), opts)
+}
+
+// NetworkProfileService: /network/profile and /network/live-requests.
+type NetworkProfileService struct {
+	client *Client
+}
+
+// Get reads the Operator profile (GET /network/profile).
+func (s *NetworkProfileService) Get(opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "GET", "/network/profile", nil, nil, opts)
+}
+
+// Setup creates the Operator profile and collectors (POST /network/profile).
+func (s *NetworkProfileService) Setup(params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", "/network/profile", nil, bodyOrNil(params), opts)
+}
+
+// Update changes the Operator profile (PATCH /network/profile).
+func (s *NetworkProfileService) Update(params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "PATCH", "/network/profile", nil, bodyOrNil(params), opts)
+}
+
+// RequestLive asks lomi. for live access (POST /network/live-requests).
+func (s *NetworkProfileService) RequestLive(params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", "/network/live-requests", nil, bodyOrNil(params), opts)
+}
+
+// NetworkFeeRulesService: /network/fee-rules.
+type NetworkFeeRulesService struct {
+	client *Client
+}
+
+// List lists Operator fee rules (GET /network/fee-rules).
+func (s *NetworkFeeRulesService) List(opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "GET", "/network/fee-rules", nil, nil, opts)
+}
+
+// Create creates a fee rule (POST /network/fee-rules).
+func (s *NetworkFeeRulesService) Create(params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "POST", "/network/fee-rules", nil, bodyOrNil(params), opts)
+}
+
+// Update changes a fee rule; is_default true makes it the default
+// (PATCH /network/fee-rules/{id}).
+func (s *NetworkFeeRulesService) Update(id string, params Params, opts ...RequestOption) (interface{}, error) {
+	return operatorCall(s.client, "PATCH", "/network/fee-rules/"+url.PathEscape(id), nil, bodyOrNil(params), opts)
+}
+
+// NetworkService groups the Operator helpers: client.Network.Profile,
+// FeeRules, Enrollments, Accounts and AccountSessions.
 type NetworkService struct {
+	Profile         *NetworkProfileService
+	FeeRules        *NetworkFeeRulesService
+	Enrollments     *NetworkEnrollmentsService
 	Accounts        *NetworkAccountsService
 	AccountSessions *NetworkAccountSessionsService
 }
 
 func newNetworkService(c *Client) *NetworkService {
 	return &NetworkService{
+		Profile:         &NetworkProfileService{client: c},
+		FeeRules:        &NetworkFeeRulesService{client: c},
+		Enrollments:     &NetworkEnrollmentsService{client: c},
 		Accounts:        &NetworkAccountsService{client: c},
 		AccountSessions: &NetworkAccountSessionsService{client: c},
 	}

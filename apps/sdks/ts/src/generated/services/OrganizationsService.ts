@@ -166,17 +166,14 @@ export class OrganizationsService {
     id: string,
     body: components["schemas"]["UpdateOrganizationDto"],
     options?: import("../../request-options.js").LomiRequestOptions,
-  ): Promise<components["schemas"]["SupportEmailResponseDto"]> {
-    return requestWithClient<components["schemas"]["SupportEmailResponseDto"]>(
-      this.client,
-      {
-        method: "PATCH",
-        url: "/organizations/{id}",
-        path: { id: id },
-        body,
-        ...options,
-      },
-    );
+  ): Promise<unknown> {
+    return requestWithClient<unknown>(this.client, {
+      method: "PATCH",
+      url: "/organizations/{id}",
+      path: { id: id },
+      body,
+      ...options,
+    });
   }
 
   /**

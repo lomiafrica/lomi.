@@ -1,0 +1,107 @@
+---
+title: "Update payout method"
+description: "Update payout method"
+full: true
+method: patch
+path: /payout-methods/{id}
+operationId: PayoutMethodsController_update
+---
+
+## Overview
+
+Update payout method
+
+Renames the account holder or makes the method the default.
+
+
+### When to use this
+
+Use to fix the holder name or switch where payouts go.
+
+### Good to know
+
+Account numbers cannot change: add a new method and delete the old one. A bank account still being verified cannot be the default.
+
+### See also
+
+[Set default payout method](/api/payout-methods/PayoutMethodsController_setDefault) · [Delete payout method](/api/payout-methods/PayoutMethodsController_remove)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /payout-methods/{id}`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | payout_method_id |
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `UpdatePayoutMethodDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `account_name` | No | `string` | Name of the account holder shown on payouts. |
+| `is_default` | No | `boolean` | true makes this the default payout method. A bank account still being verified cannot be the default. |
+
+Example body:
+
+```json
+{
+  "account_name": "string",
+  "is_default": true
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account_name":"string","is_default":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_update`
+- **Operation**: `PATCH /payout-methods/{id}`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

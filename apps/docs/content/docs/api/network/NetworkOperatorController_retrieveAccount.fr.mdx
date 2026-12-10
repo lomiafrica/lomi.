@@ -1,0 +1,87 @@
+---
+title: "Lire un compte membre"
+description: "Retrieve a Member Account"
+full: true
+method: get
+path: /network/accounts/{account}
+operationId: NetworkOperatorController_retrieveAccount
+---
+
+## Aperçu
+
+Lire un compte membre
+
+Operator API key, no Lomi-Account header.
+
+
+### Quand l’utiliser
+
+Utilisez avant d’agir sur un membre, par exemple pour vérifier `membership_status` avant un transfert.
+
+### À savoir
+
+404 si le compte n’est pas membre de votre Network. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Restreindre, suspendre ou résilier](/api/network/NetworkOperatorController_updateAccount)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/accounts/{account}`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `account` | Oui | - | Member Account id (acct_...) |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | Member (object: network_account): &#123; account, name, legal_name, country, email, membership_status, capabilities, verification_status, onboarding_completed, has_payout_method, fee_rule_id &#125; |
+| `404` | Member Account not found |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_retrieveAccount`
+- **Operation**: `GET /network/accounts/{account}`
+
+Schémas complets et **Try it** : [référence API](/api).

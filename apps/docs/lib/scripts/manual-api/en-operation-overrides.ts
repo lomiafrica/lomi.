@@ -1405,4 +1405,270 @@ export const EN_OPERATION_COPY = {
     related:
       '[Live status](/api/company-formations/getCompanyFormationProgress) · [Get a company file](/api/company-formations/getCompanyFormation)',
   },
+  NetworkOperatorController_getProfile: {
+    summary: 'Get Network profile',
+    body: 'Returns how your Network is set up and whether it is live: platform type, charge model, who collects fees and absorbs losses, the member dashboard mode, onboarding mode, default capabilities, default fee rule, and live status. `configured` is false until you set the Network up.',
+    whenToUse:
+      'Use when your agent or backend starts, to know whether to call Set up Network, Request live access, or go straight to invites.',
+    caveats: 'Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Set up Network](/api/network/NetworkOperatorController_setupProfile) · [Request live access](/api/network/NetworkOperatorController_requestLive) · [lomi. Network guide](/build/platform/network#design-your-integration)',
+  },
+  NetworkOperatorController_setupProfile: {
+    summary: 'Set up Network',
+    body: 'Turns your organization into a Network operator: pick `platform_type` (marketplace, saas, other), `charge_model` (direct, destination, separate), who collects fees and absorbs losses, the member dashboard mode, and the onboarding mode. The Network starts in test.',
+    whenToUse:
+      'Use once, before your first invite, when a platform sets itself up without the dashboard.',
+    caveats:
+      '`acknowledge_responsibilities` must be `true`: you accept operator responsibility for members, fees, and losses. Calling it again on a configured Network updates it. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Update Network profile](/api/network/NetworkOperatorController_updateProfile) · [Request live access](/api/network/NetworkOperatorController_requestLive) · [lomi. Network guide](/build/platform/network#design-your-integration)',
+  },
+  NetworkOperatorController_updateProfile: {
+    summary: 'Update Network profile',
+    body: 'Changes only the profile fields you send, for example `member_dashboard` or `fees_collector`.',
+    whenToUse:
+      'Use when the platform changes how members see lomi. or who pays fees.',
+    caveats:
+      'Returns 404 until the Network is set up. Changing `charge_model` affects new payments only. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Get Network profile](/api/network/NetworkOperatorController_getProfile) · [lomi. Network guide](/build/platform/network#fees-and-settlement)',
+  },
+  NetworkOperatorController_requestLive: {
+    summary: 'Request live access',
+    body: 'Asks the lomi. team to approve your Network for live payments. Track the decision with Get Network profile (`live_status`, `live_rejected_reason`).',
+    whenToUse:
+      'Use when your test integration works and the organization is verified.',
+    caveats:
+      'Needs an active operator profile, acknowledged responsibilities, and a verified organization; otherwise 400 with `operator_not_active`, `responsibilities_not_acknowledged`, or `organization_not_verified`. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Get Network profile](/api/network/NetworkOperatorController_getProfile) · [Go live](/build/platform/network#go-live)',
+  },
+  NetworkOperatorController_listFeeRules: {
+    summary: 'List fee rules',
+    body: 'Returns every operator fee rule of your Network. `is_default` marks the rule applied to members that have none of their own.',
+    whenToUse: 'Use to show or audit what each member pays your platform.',
+    caveats: 'Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Create fee rule](/api/network/NetworkOperatorController_createFeeRule) · [Fee rules](/build/platform/network#fee-rules)',
+  },
+  NetworkOperatorController_createFeeRule: {
+    summary: 'Create fee rule',
+    body: 'Creates an operator fee rule. `fixed` uses `fixed_amount`, `percentage` uses `percent_bps` (250 = 2.5%), `blended` uses both, with optional `min_amount` and `max_amount`.',
+    whenToUse:
+      'Use when the platform sets or changes its take rate. Send `is_default: true` to apply it to every member without their own rule.',
+    caveats:
+      'Rules apply to new payments only. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Set member fee rule](/api/network/NetworkOperatorController_setMemberFeeRule) · [Fee rules](/build/platform/network#fee-rules)',
+  },
+  NetworkOperatorController_updateFeeRule: {
+    summary: 'Update fee rule',
+    body: 'Changes only the fields you send. Set `status` to `archived` to retire a rule, or `is_default: true` to make it the Network default.',
+    whenToUse:
+      'Use when the platform changes a price without creating a new rule.',
+    caveats:
+      'Changes apply to new payments only. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[List fee rules](/api/network/NetworkOperatorController_listFeeRules) · [Fee rules](/build/platform/network#fee-rules)',
+  },
+  NetworkOperatorController_setMemberFeeRule: {
+    summary: 'Set member fee rule',
+    body: 'Gives one Member Account its own fee rule. `fee_rule_id: null` clears it so the Network default applies.',
+    whenToUse: 'Use for negotiated rates with a single member.',
+    caveats:
+      'The rule must belong to your Network. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Create fee rule](/api/network/NetworkOperatorController_createFeeRule) · [Retrieve Member Account](/api/network/NetworkOperatorController_retrieveAccount)',
+  },
+  NetworkAccountsController_createEnrollment: {
+    summary: 'Create enrollment',
+    body: 'Invites a member. Send `email` alone to get a hosted invite `url` the person completes (account, business details, payout method, KYC). Send `legal_name`, `country`, `terms_accepted_at`, and `terms_version` as well to create the Member Account in this call, with optional business identifiers and a bank, SPI, or mobile money payout method (Wave or MTN MoMo).',
+    whenToUse:
+      'Use when a seller or creator signs up on your platform and should be able to receive money.',
+    caveats:
+      'An email that already has a lomi. account returns 409 `account_exists_requires_member_consent`; nothing is changed on that account and `error.details.invite_url` is the invite its owner accepts. No password or sign-in link is returned. Emits `NETWORK_ENROLLMENT_CREATED`. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[List or look up enrollments](/api/network/NetworkAccountsController_lookupEnrollment) · [Upload KYC document](/api/network/NetworkAccountsController_uploadDocument) · [Onboarding members](/build/platform/network#onboarding-members)',
+  },
+  NetworkAccountsController_lookupEnrollment: {
+    summary: 'List or look up enrollments',
+    body: 'With `email`, returns the latest invite for that address with the invite status, `membership_status`, `public_account_id`, KYC, and whether a payout method is on file. Without `email`, returns a page of invites (`object: list`) you can filter by `status`.',
+    whenToUse:
+      'Use to follow a member from invite to active, or to find open invites to cancel or send again.',
+    caveats:
+      'A missing invite for an email is 404. `url` is only returned while the invite is open. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Create enrollment](/api/network/NetworkAccountsController_createEnrollment) · [Cancel enrollment](/api/network/NetworkOperatorController_cancelEnrollment) · [Send enrollment again](/api/network/NetworkOperatorController_sendEnrollment)',
+  },
+  NetworkOperatorController_cancelEnrollment: {
+    summary: 'Cancel enrollment',
+    body: 'Cancels an open invite (`created` or `opened`) so its link stops working. `id` is the enrollment id from List enrollments.',
+    whenToUse:
+      'Use when an invite was sent to the wrong person or the seller left your platform before finishing.',
+    caveats:
+      'Completed, expired, or cancelled invites return 400 `enrollment_not_cancellable`. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[List or look up enrollments](/api/network/NetworkAccountsController_lookupEnrollment)',
+  },
+  NetworkOperatorController_sendEnrollment: {
+    summary: 'Send enrollment again',
+    body: 'Emails the invite link again for an open, unexpired invite.',
+    whenToUse: 'Use when the member says they never got the email.',
+    caveats:
+      'Rate limited to 5 per minute. Expired invites need a new Create enrollment. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Create enrollment](/api/network/NetworkAccountsController_createEnrollment) · [List or look up enrollments](/api/network/NetworkAccountsController_lookupEnrollment)',
+  },
+  NetworkOperatorController_listAccounts: {
+    summary: 'List Member Accounts',
+    body: 'Returns the members of your Network with membership status, capabilities, verification, fee rule, and whether a payout method is on file. Filter by `status` or `search` (name, email, or `acct_` id).',
+    whenToUse:
+      'Use to sync your seller list with lomi. or to find members that still need KYC or a payout method.',
+    caveats:
+      'Operator secret key **without** `Lomi-Account`. Paginate with `next_cursor`.',
+    related:
+      '[Retrieve Member Account](/api/network/NetworkOperatorController_retrieveAccount) · [Member statuses](/build/platform/network#member-statuses)',
+  },
+  NetworkOperatorController_retrieveAccount: {
+    summary: 'Retrieve Member Account',
+    body: 'Returns one member of your Network.',
+    whenToUse:
+      'Use before acting on a member, for example to check `membership_status` before a transfer.',
+    caveats:
+      'Returns 404 when the account is not a member of your Network. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Restrict, suspend, or terminate](/api/network/NetworkOperatorController_updateAccount) · [Get KYC status](/api/network/NetworkAccountsController_getKyc)',
+  },
+  NetworkOperatorController_updateAccount: {
+    summary: 'Restrict, suspend, or terminate',
+    body: 'Changes the membership status: `restricted` pauses new payments, `suspended` pauses everything, `terminated` ends the membership.',
+    whenToUse: 'Use when your risk or support team acts on a seller.',
+    caveats:
+      'To make a member active again, call Activate Member Account. Emits `NETWORK_MEMBERSHIP_RESTRICTED` or `NETWORK_MEMBERSHIP_TERMINATED`. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Activate Member Account](/api/network/NetworkAccountsController_activate) · [Member statuses](/build/platform/network#member-statuses)',
+  },
+  NetworkAccountsController_activate: {
+    summary: 'Activate Member Account',
+    body: 'Sets the membership to active and grants the capabilities requested on the invite (for API invites, `transfer.receive` and `payout.request`) in test and live.',
+    whenToUse:
+      'Use when KYC is approved and the member can start receiving money, or to reinstate a restricted member.',
+    caveats:
+      'Refused with 400 until KYC is `approved` or `starter_business`, or the organization verification is `verified` or `starter`; Get KYC status returns `activation_block` with the reason. Emits `NETWORK_MEMBERSHIP_ACTIVE`. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Get KYC status](/api/network/NetworkAccountsController_getKyc) · [Upload KYC document](/api/network/NetworkAccountsController_uploadDocument)',
+  },
+  NetworkOperatorController_setCapability: {
+    summary: 'Set member capability',
+    body: 'Grants, restricts, or revokes one capability (for example `payment.create`, `transfer.receive`, `payout.request`, `customer.read`) for the key environment.',
+    whenToUse:
+      'Use when a member should start or stop doing something through your platform, such as taking payments under their own name.',
+    caveats:
+      'Applies to the environment of the key (test or live) only. Unknown capability keys return 400. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Capabilities](/build/platform/network#capabilities) · [Retrieve Member Account](/api/network/NetworkOperatorController_retrieveAccount)',
+  },
+  NetworkAccountsController_uploadDocument: {
+    summary: 'Upload KYC document',
+    body: 'Stores an identity, business registration, or address document on a Member Account and returns the KYC status. An identity upload moves KYC that is not yet approved to pending and starts the automatic review.',
+    whenToUse:
+      'Use when your platform already collected the seller documents and created the account with Create enrollment.',
+    caveats:
+      'Only accounts your enrollment created accept operator uploads; members who opened their own lomi. account return 403 `kyc_not_owned_by_operator`. Send the file as base64 (PDF, JPEG, PNG, HEIC, up to 10 MB). This does not approve KYC. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Get KYC status](/api/network/NetworkAccountsController_getKyc) · [Activate Member Account](/api/network/NetworkAccountsController_activate)',
+  },
+  NetworkAccountsController_getKyc: {
+    summary: 'Get KYC status',
+    body: 'Returns the KYC status, organization verification, which documents are on file, whether a payout method exists, and `activation_block` when activation would be refused.',
+    whenToUse:
+      'Use to decide what the member still has to provide before you activate them.',
+    caveats:
+      'Operator secret key **without** `Lomi-Account`. Subscribe to `NETWORK_MEMBER_KYC_UPDATED` instead of polling.',
+    related:
+      '[Upload KYC document](/api/network/NetworkAccountsController_uploadDocument) · [Activate Member Account](/api/network/NetworkAccountsController_activate)',
+  },
+  NetworkOperatorController_listMemberPayoutMethods: {
+    summary: 'List member payout methods',
+    body: 'Returns the payout methods of a Member Account your enrollment created. Account numbers are masked.',
+    whenToUse:
+      'Use to check where a member will be paid before you send a payout.',
+    caveats:
+      'Members who opened their own lomi. account manage payout methods in their dashboard: 403 `kyc_not_owned_by_operator`. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Add member payout method](/api/network/NetworkOperatorController_createMemberPayoutMethod)',
+  },
+  NetworkOperatorController_createMemberPayoutMethod: {
+    summary: 'Add member payout method',
+    body: 'Adds a bank account, SPI account, or mobile money wallet to a Member Account your enrollment created. For mobile money send `mobile_provider` `wave` or `mtn`. The first method becomes the default.',
+    whenToUse:
+      'Use when the member gives your platform a new place to be paid.',
+    caveats:
+      'Only for accounts your enrollment created (403 `kyc_not_owned_by_operator` otherwise). MTN MoMo payouts run in live only. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[List member payout methods](/api/network/NetworkOperatorController_listMemberPayoutMethods) · [Delete member payout method](/api/network/NetworkOperatorController_deleteMemberPayoutMethod)',
+  },
+  NetworkOperatorController_deleteMemberPayoutMethod: {
+    summary: 'Delete member payout method',
+    body: 'Deletes a payout method of a Member Account your enrollment created. When it was the default, the newest remaining method becomes the default.',
+    whenToUse:
+      'Use when the member closes the account or wallet you were paying.',
+    caveats:
+      'A method already used by payouts returns 409. Operator secret key **without** `Lomi-Account`.',
+    related:
+      '[Add member payout method](/api/network/NetworkOperatorController_createMemberPayoutMethod)',
+  },
+  PayoutMethodsController_retrieve: {
+    summary: 'Retrieve payout method',
+    body: 'Returns one payout method of the organization, with the account number masked.',
+    whenToUse: 'Use to show the destination before a payout.',
+    related:
+      '[List payout methods](/api/payout-methods/PayoutMethodsController_list) · [Update payout method](/api/payout-methods/PayoutMethodsController_update)',
+  },
+  PayoutMethodsController_update: {
+    summary: 'Update payout method',
+    body: 'Renames the account holder or makes the method the default.',
+    whenToUse: 'Use to fix the holder name or switch where payouts go.',
+    caveats:
+      'Account numbers cannot change: add a new method and delete the old one. A bank account still being verified cannot be the default.',
+    related:
+      '[Set default payout method](/api/payout-methods/PayoutMethodsController_setDefault) · [Delete payout method](/api/payout-methods/PayoutMethodsController_remove)',
+  },
+  PayoutMethodsController_setDefault: {
+    summary: 'Set default payout method',
+    body: 'Makes this method the default destination for payouts and clears the previous default.',
+    whenToUse:
+      'Use when the merchant switches between Wave, MTN MoMo, and bank payouts.',
+    caveats: 'A bank account still being verified cannot be the default.',
+    related:
+      '[List payout methods](/api/payout-methods/PayoutMethodsController_list)',
+  },
+  PayoutMethodsController_remove: {
+    summary: 'Delete payout method',
+    body: 'Deletes a payout method. When it was the default, the newest remaining method becomes the default.',
+    whenToUse: 'Use when the merchant closes an account or wallet.',
+    caveats:
+      'A method already used by payouts returns 409; remove it from the lomi. dashboard instead.',
+    related:
+      '[Add payout method](/api/payout-methods/PayoutMethodsController_create)',
+  },
+  SettingsController_getCustomerPortal: {
+    summary: 'Get customer portal settings',
+    body: 'Returns what customers can do in the hosted customer portal (pause, resume, cancel, change plan, update payment method, edit invoices, change email, see metered usage), how they sign in, the allowed return URLs, and how long sessions last.',
+    whenToUse:
+      'Use before creating portal sessions, or when your agent explains to a customer what the portal lets them do.',
+    related:
+      '[Update customer portal settings](/api/settings/SettingsController_updateCustomerPortal) · [Create a portal session](/api/customers/CustomersController_createPortalSession)',
+  },
+  SettingsController_updateCustomerPortal: {
+    summary: 'Update customer portal settings',
+    body: 'Changes only the fields you send; the others keep their value.',
+    whenToUse:
+      'Use when the merchant decides what customers can change themselves, or adds a return URL for their app.',
+    caveats:
+      '`return_url_allowlist` takes https URLs; send an empty list to clear it. `portal_session_ttl_seconds` is 300 to 2592000 and `verification_max_attempts` is 1 to 25. The API key creator must be an Admin or Member of the organization.',
+    related:
+      '[Get customer portal settings](/api/settings/SettingsController_getCustomerPortal)',
+  },
 };

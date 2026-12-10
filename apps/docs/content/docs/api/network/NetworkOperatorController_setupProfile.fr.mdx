@@ -1,0 +1,116 @@
+---
+title: "Configurer le Network"
+description: "Set up your Network"
+full: true
+method: post
+path: /network/profile
+operationId: NetworkOperatorController_setupProfile
+---
+
+## Aperçu
+
+Configurer le Network
+
+Operator API key, no Lomi-Account header. Turns this organization into a Network operator. acknowledge_responsibilities must be true. The Network starts in test; request live with POST /network/live-requests.
+
+
+### Quand l’utiliser
+
+Utilisez une fois, avant la première invitation, quand une plateforme se configure sans le tableau de bord.
+
+### À savoir
+
+`acknowledge_responsibilities` doit valoir `true` : vous acceptez la responsabilité d’opérateur pour les membres, les frais et les pertes. Le Network démarre en test. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Modifier le profil Network](/api/network/NetworkOperatorController_updateProfile) · [Demander le live](/api/network/NetworkOperatorController_requestLive)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/profile`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `SetupNetworkProfileDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `platform_type` | Oui | `enum ("marketplace", "saas", "other")` | - |
+| `charge_model` | Oui | `enum ("direct", "destination", "separate")` | - |
+| `fees_collector` | Non | `enum ("member", "operator")` | - |
+| `losses_collector` | Non | `enum ("member", "operator")` | - |
+| `member_dashboard` | Non | `enum ("full", "member_mode", "none")` | - |
+| `onboarding_mode` | Non | `enum ("hosted", "embedded")` | - |
+| `default_capabilities` | Non | `array<string>` | Capabilities new members are asked for, e.g. transfer.receive and payout.request. |
+| `branding` | Non | `object` | Branding shown on hosted onboarding (logo, colors). |
+| `profile` | Non | `object` | - |
+| `acknowledge_responsibilities` | Oui | `boolean` | Must be true. You accept the operator responsibilities for members, fees, and losses. |
+
+Exemple de corps :
+
+```json
+{
+  "platform_type": "marketplace",
+  "charge_model": "direct",
+  "acknowledge_responsibilities": true
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Profile (object: network_profile) |
+| `400` | Invalid platform_type or charge_model, organization not active, or responsibilities not acknowledged |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform_type":"marketplace","charge_model":"direct","acknowledge_responsibilities":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setupProfile`
+- **Operation**: `POST /network/profile`
+
+Schémas complets et **Try it** : [référence API](/api).

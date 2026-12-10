@@ -1,0 +1,113 @@
+---
+title: "Créer une règle de frais"
+description: "Create a Network fee rule"
+full: true
+method: post
+path: /network/fee-rules
+operationId: NetworkOperatorController_createFeeRule
+---
+
+## Aperçu
+
+Créer une règle de frais
+
+Operator API key, no Lomi-Account header. fixed uses fixed_amount, percentage uses percent_bps (250 = 2.5%), blended uses both. Send is_default: true to make it the Network default.
+
+
+### Quand l’utiliser
+
+Utilisez quand la plateforme fixe ou change sa commission. Envoyez `is_default: true` pour l’appliquer à tous les membres sans règle propre.
+
+### À savoir
+
+`fixed` utilise `fixed_amount`, `percentage` utilise `percent_bps` (250 = 2,5 %), `blended` les deux. S’applique aux nouveaux paiements. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Règle de frais d’un membre](/api/network/NetworkOperatorController_setMemberFeeRule)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/fee-rules`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `CreateNetworkFeeRuleDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Non | `string` | - |
+| `fee_type` | Oui | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | Non | `number` | Fixed part, in the currency unit. |
+| `percent_bps` | Non | `number` | Percentage part in basis points (250 = 2.5%). |
+| `currency_code` | Non | `string` | - |
+| `min_amount` | Non | `number` | - |
+| `max_amount` | Non | `number` | - |
+| `status` | Non | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | Non | `object` | - |
+| `is_default` | Non | `boolean` | Make this the default rule for members without their own. |
+
+Exemple de corps :
+
+```json
+{
+  "fee_type": "fixed"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Fee rule (object: network_fee_rule) |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/fee-rules" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_type":"fixed"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_createFeeRule`
+- **Operation**: `POST /network/fee-rules`
+
+Schémas complets et **Try it** : [référence API](/api).

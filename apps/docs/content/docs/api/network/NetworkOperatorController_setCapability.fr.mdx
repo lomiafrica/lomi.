@@ -1,0 +1,108 @@
+---
+title: "Capacité d’un membre"
+description: "Grant or revoke a Member Account capability"
+full: true
+method: post
+path: /network/accounts/{account}/capabilities
+operationId: NetworkOperatorController_setCapability
+---
+
+## Aperçu
+
+Capacité d’un membre
+
+Operator API key, no Lomi-Account header. Sets one capability (for example payment.create or payout.request) for the key environment. status active grants it, restricted pauses it, revoked removes it.
+
+
+### Quand l’utiliser
+
+Utilisez quand un membre doit commencer ou arrêter une action via votre plateforme, par exemple encaisser en son nom.
+
+### À savoir
+
+S’applique à l’environnement de la clé (test ou live). Clé inconnue : 400. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Lire un compte membre](/api/network/NetworkOperatorController_retrieveAccount)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/accounts/{account}/capabilities`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `account` | Oui | - | Member Account id (acct_...) |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `SetNetworkCapabilityDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `capability` | Oui | `string` | Capability key, e.g. payment.create, transfer.receive, payout.request, customer.read, account.login_link. |
+| `status` | Non | `enum ("active", "restricted", "revoked")` | - |
+| `metadata` | Non | `object` | - |
+
+Exemple de corps :
+
+```json
+{
+  "capability": "payment.create"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Capability (object: network_capability): &#123; account, capability, environment, status &#125; |
+| `400` | Unknown capability |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/capabilities" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"capability":"payment.create"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setCapability`
+- **Operation**: `POST /network/accounts/{account}/capabilities`
+
+Schémas complets et **Try it** : [référence API](/api).

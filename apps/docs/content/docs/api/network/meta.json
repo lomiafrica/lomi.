@@ -1,7 +1,29 @@
 {
   "title": "Network",
   "pages": [
+    "NetworkAccountsController_activate",
     "NetworkAccountsController_createAccountSession",
-    "NetworkAccountsController_createLoginLink"
+    "NetworkAccountsController_createEnrollment",
+    "NetworkAccountsController_createLoginLink",
+    "NetworkAccountsController_getKyc",
+    "NetworkAccountsController_lookupEnrollment",
+    "NetworkAccountsController_uploadDocument",
+    "NetworkOperatorController_cancelEnrollment",
+    "NetworkOperatorController_createFeeRule",
+    "NetworkOperatorController_createMemberPayoutMethod",
+    "NetworkOperatorController_deleteMemberPayoutMethod",
+    "NetworkOperatorController_getProfile",
+    "NetworkOperatorController_listAccounts",
+    "NetworkOperatorController_listFeeRules",
+    "NetworkOperatorController_listMemberPayoutMethods",
+    "NetworkOperatorController_requestLive",
+    "NetworkOperatorController_retrieveAccount",
+    "NetworkOperatorController_sendEnrollment",
+    "NetworkOperatorController_setCapability",
+    "NetworkOperatorController_setMemberFeeRule",
+    "NetworkOperatorController_setupProfile",
+    "NetworkOperatorController_updateAccount",
+    "NetworkOperatorController_updateFeeRule",
+    "NetworkOperatorController_updateProfile"
   ]
 }

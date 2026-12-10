@@ -276,3 +276,39 @@ func contains(s, sub string) bool {
 	}
 	return false
 }
+
+func TestNetworkOperatorRoutesSkipLomiAccount(t *testing.T) {
+	srv, seen := newTestServer(t, `{"id":"en_1","invite_url":"https://x"}`, `{"data":[]}`, `{"status":"pending"}`, `{"id":"pm_1"}`)
+	defer srv.Close()
+	c := NewClient("k", WithBaseURL(srv.URL), WithAccount("acct_member"))
+	if _, err := c.Network.Enrollments.Create(Params{"email": "a@b.co"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Network.Enrollments.List(Params{"status": "pending"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Network.Accounts.GetKyc("acct_1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Network.Accounts.CreatePayoutMethod("acct_1", Params{"payout_method_type": "mobile_money", "mobile_provider": "mtn"}); err != nil {
+		t.Fatal(err)
+	}
+	want := []struct{ method, path, query string }{
+		{"POST", "/network/enrollments", ""},
+		{"GET", "/network/enrollments", "status=pending"},
+		{"GET", "/network/accounts/acct_1/kyc", ""},
+		{"POST", "/network/accounts/acct_1/payout-methods", ""},
+	}
+	for i, w := range want {
+		r := (*seen)[i]
+		if r.Method != w.method || r.Path != w.path || r.Query != w.query {
+			t.Fatalf("request %d = %s %s?%s", i, r.Method, r.Path, r.Query)
+		}
+		if got := r.Headers.Get("Lomi-Account"); got != "" {
+			t.Fatalf("request %d sent Lomi-Account %q", i, got)
+		}
+	}
+	if (*seen)[3].Body["mobile_provider"] != "mtn" {
+		t.Fatalf("body = %v", (*seen)[3].Body)
+	}
+}

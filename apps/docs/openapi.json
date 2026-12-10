@@ -3254,6 +3254,261 @@
         ]
       }
     },
+    "/network/enrollments": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Send { email } to open a hosted invite for transfer.receive and payout.request; the person finishes signup at url. Send legal_name, country, terms_accepted_at, and terms_version to create the member account in this call instead, with optional business identifiers and a bank, mobile money, or SPI payout method. account_created is true in that case. No password or sign-in link is returned. url is still the invite link.",
+        "operationId": "NetworkAccountsController_createEnrollment",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Enrollment (object: network_enrollment): { email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status, account_created }"
+          },
+          "409": {
+            "description": "account_exists_requires_member_consent: the email already has a lomi. account. Nothing is created or changed on it. error.details.invite_url is the invite the owner accepts while signed in; error.details.invite_email_sent says whether it was emailed (send_email: false skips the email)."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a Network enrollment",
+        "tags": [
+          "Network accounts"
+        ]
+      },
+      "get": {
+        "description": "lomi. Network: with email, returns the latest invite for that address with public_account_id, enrollment status, KYC, and membership_status (pending until the member exists); a missing invite is 404. Without email, returns a page of invites (object: list) you can filter by status. Uses your Operator API key without a Lomi-Account header.",
+        "operationId": "NetworkAccountsController_lookupEnrollment",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "List only: comma-separated created, opened, submitted, approved, completed, expired, cancelled",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "email",
+            "required": false,
+            "in": "query",
+            "description": "Look up the latest invite for this email",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "With email: enrollment (object: network_enrollment): { email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status }. Without email: { object: list, data: [{ id, email, status, url, public_account_id, created_at, expires_at, completed_at }], has_more, next_cursor }"
+          },
+          "404": {
+            "description": "No enrollment for that email"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List Network enrollments or look one up by email",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}/documents": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Stores an identity, business registration, or address document on the member and returns the KYC status. An identity upload moves a not-yet-approved KYC row to pending. This does not approve KYC.",
+        "operationId": "NetworkAccountsController_uploadDocument",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadNetworkDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document stored (object: network_kyc_document): { account, document_type, storage_path, kyc_status }"
+          },
+          "403": {
+            "description": "kyc_not_owned_by_operator: the member opened their own lomi. account and manages their KYC there. Only accounts your enrollment created accept operator uploads."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Upload a KYC document for a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}/kyc": {
+      "get": {
+        "description": "Operator API key, no Lomi-Account header. Returns KYC status, organization verification, which documents are on file, and activation_block when activation would be refused.",
+        "operationId": "NetworkAccountsController_getKyc",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "KYC (object: network_kyc): { account, kyc_status, verification_status, membership_status, has_payout_method, documents, activation_block }"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Read KYC status for a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}/activate": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Sets the membership to active when KYC is approved or starter_business, or the organization verification is verified or starter. Activation grants the capabilities requested on the invite (for invites from this API, transfer.receive and payout.request) in test and live. Already-active memberships return their grants.",
+        "operationId": "NetworkAccountsController_activate",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivateNetworkAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Membership (object: network_membership): { account, membership_status, kyc_status, verification_status, capabilities: { test, live } }"
+          },
+          "400": {
+            "description": "KYC is not approved, or the membership cannot be activated"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Activate a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
     "/network/account-sessions": {
       "post": {
         "description": "lomi. Network: mint a short-lived client secret (nas_...) your front end passes to the embedded member components (balance, payments, payouts, onboarding). Uses your Operator API key without a Lomi-Account header. Sessions expire after 60 minutes. Requires member_dashboard to be full or member_mode on your operator profile.",
@@ -3297,6 +3552,781 @@
           }
         ],
         "summary": "Create an account session for embedded components",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/profile": {
+      "get": {
+        "description": "Operator API key, no Lomi-Account header. Returns how your Network is set up (platform type, charge model, fee and loss collectors, member dashboard, onboarding mode) and its live status. configured is false until POST /network/profile.",
+        "operationId": "NetworkOperatorController_getProfile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile (object: network_profile): { configured, operator_status, live_status, live_requested_at, platform_type, charge_model, fees_collector, losses_collector, member_dashboard, onboarding_mode, default_capabilities, default_fee_rule_id, active_member_count }"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Read your Network profile",
+        "tags": [
+          "Network accounts"
+        ]
+      },
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Turns this organization into a Network operator. acknowledge_responsibilities must be true. The Network starts in test; request live with POST /network/live-requests.",
+        "operationId": "NetworkOperatorController_setupProfile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupNetworkProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Profile (object: network_profile)"
+          },
+          "400": {
+            "description": "Invalid platform_type or charge_model, organization not active, or responsibilities not acknowledged"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Set up your Network",
+        "tags": [
+          "Network accounts"
+        ]
+      },
+      "patch": {
+        "description": "Operator API key, no Lomi-Account header. Changes only the fields you send.",
+        "operationId": "NetworkOperatorController_updateProfile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNetworkProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile (object: network_profile)"
+          },
+          "404": {
+            "description": "Network not set up yet"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Update your Network profile",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/live-requests": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Asks the lomi. team to approve your Network for live. Needs an active operator profile, acknowledged responsibilities, and a verified organization. Read the result with GET /network/profile (live_status).",
+        "operationId": "NetworkOperatorController_requestLive",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestNetworkLiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Live request (object: network_live_request): { live_requested_at, live_status }"
+          },
+          "400": {
+            "description": "operator_not_active, responsibilities_not_acknowledged, or organization_not_verified"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Request live access for your Network",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/fee-rules": {
+      "get": {
+        "description": "Operator API key, no Lomi-Account header. Fee rules decide the operator fee taken on member payments. is_default marks the rule members get when they have none of their own.",
+        "operationId": "NetworkOperatorController_listFeeRules",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of network_fee_rule objects"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List Network fee rules",
+        "tags": [
+          "Network accounts"
+        ]
+      },
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. fixed uses fixed_amount, percentage uses percent_bps (250 = 2.5%), blended uses both. Send is_default: true to make it the Network default.",
+        "operationId": "NetworkOperatorController_createFeeRule",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNetworkFeeRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fee rule (object: network_fee_rule)"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a Network fee rule",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/fee-rules/{id}": {
+      "patch": {
+        "description": "Operator API key, no Lomi-Account header. Changes only the fields you send. Set status to archived to retire a rule.",
+        "operationId": "NetworkOperatorController_updateFeeRule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Fee rule id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNetworkFeeRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fee rule (object: network_fee_rule)"
+          },
+          "404": {
+            "description": "Fee rule not found"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Update a Network fee rule",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}/fee-rule": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Gives one member its own fee rule. fee_rule_id null clears it so the Network default applies.",
+        "operationId": "NetworkOperatorController_setMemberFeeRule",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMemberFeeRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Member (object: network_account)"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Set the fee rule for a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts": {
+      "get": {
+        "description": "Operator API key, no Lomi-Account header. Every member of your Network with membership status, capabilities, verification, and whether a payout method is on file.",
+        "operationId": "NetworkOperatorController_listAccounts",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Name, email, or acct_ id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated: invited, pending_member_acceptance, pending_review, active, restricted, suspended, terminated",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of network_account objects: { object, data, has_more, next_cursor, limit }"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List Member Accounts",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}": {
+      "get": {
+        "description": "Operator API key, no Lomi-Account header.",
+        "operationId": "NetworkOperatorController_retrieveAccount",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Member (object: network_account): { account, name, legal_name, country, email, membership_status, capabilities, verification_status, onboarding_completed, has_payout_method, fee_rule_id }"
+          },
+          "404": {
+            "description": "Member Account not found"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Retrieve a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      },
+      "patch": {
+        "description": "Operator API key, no Lomi-Account header. Changes the membership status. Emits NETWORK_MEMBERSHIP_RESTRICTED or NETWORK_MEMBERSHIP_TERMINATED. To make the member active again, call POST /network/accounts/{account}/activate.",
+        "operationId": "NetworkOperatorController_updateAccount",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNetworkAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Member (object: network_account)"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restrict, suspend, or terminate a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}/capabilities": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Sets one capability (for example payment.create or payout.request) for the key environment. status active grants it, restricted pauses it, revoked removes it.",
+        "operationId": "NetworkOperatorController_setCapability",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNetworkCapabilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Capability (object: network_capability): { account, capability, environment, status }"
+          },
+          "400": {
+            "description": "Unknown capability"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Grant or revoke a Member Account capability",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}/payout-methods": {
+      "get": {
+        "description": "Operator API key, no Lomi-Account header. Only for accounts your enrollment created. Members who opened their own lomi. account manage payout methods in their dashboard (403 kyc_not_owned_by_operator).",
+        "operationId": "NetworkOperatorController_listMemberPayoutMethods",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of payout_method objects"
+          },
+          "403": {
+            "description": "kyc_not_owned_by_operator"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List payout methods of a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      },
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Only for accounts your enrollment created. Same body as POST /payout-methods: bank, spi, or mobile_money with mobile_provider wave or mtn.",
+        "operationId": "NetworkOperatorController_createMemberPayoutMethod",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayoutMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Payout method (object: payout_method)"
+          },
+          "403": {
+            "description": "kyc_not_owned_by_operator"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Add a payout method to a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/accounts/{account}/payout-methods/{id}": {
+      "delete": {
+        "description": "Operator API key, no Lomi-Account header. Only for accounts your enrollment created. A method already used by payouts returns 409.",
+        "operationId": "NetworkOperatorController_deleteMemberPayoutMethod",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "account",
+            "required": true,
+            "in": "path",
+            "description": "Member Account id (acct_...)",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted payout method"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete a payout method of a Member Account",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/enrollments/{id}/cancel": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Cancels an open invite (created or opened) so its link stops working. id is the enrollment id from GET /network/enrollments.",
+        "operationId": "NetworkOperatorController_cancelEnrollment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Enrollment id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Enrollment (object: network_enrollment)"
+          },
+          "400": {
+            "description": "enrollment_not_cancellable"
+          },
+          "404": {
+            "description": "Enrollment not found"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Cancel a Network enrollment",
+        "tags": [
+          "Network accounts"
+        ]
+      }
+    },
+    "/network/enrollments/{id}/send": {
+      "post": {
+        "description": "Operator API key, no Lomi-Account header. Emails the invite link again for an open, unexpired invite.",
+        "operationId": "NetworkOperatorController_sendEnrollment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Enrollment id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNetworkEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Enrollment (object: network_enrollment) with invite_email_sent and sent_to"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Send a Network enrollment invite email again",
         "tags": [
           "Network accounts"
         ]
@@ -10940,6 +11970,7 @@
         ]
       },
       "post": {
+        "description": "Adds a bank account, SPI account, or mobile money wallet. For mobile money send mobile_provider wave or mtn (MTN MoMo payouts run in live only). The first method on the account becomes the default.",
         "operationId": "PayoutMethodsController_create",
         "parameters": [
           {
@@ -10966,6 +11997,9 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "409": {
+            "description": "Already on file"
           }
         },
         "security": [
@@ -10974,6 +12008,172 @@
           }
         ],
         "summary": "Add a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      }
+    },
+    "/payout-methods/{id}": {
+      "get": {
+        "operationId": "PayoutMethodsController_retrieve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "404": {
+            "description": "Payout method not found"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Retrieve a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      },
+      "patch": {
+        "description": "Renames the account holder or makes the method the default. Account numbers cannot change: add a new method and delete the old one.",
+        "operationId": "PayoutMethodsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePayoutMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Update a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      },
+      "delete": {
+        "description": "Deletes the method. When it was the default, the newest remaining method becomes the default. A method already used by payouts returns 409.",
+        "operationId": "PayoutMethodsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "409": {
+            "description": "Used by existing payouts"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      }
+    },
+    "/payout-methods/{id}/default": {
+      "post": {
+        "operationId": "PayoutMethodsController_setDefault",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Set the default payout method",
         "tags": [
           "Payout methods"
         ]
@@ -12118,6 +13318,78 @@
           }
         ],
         "summary": "Mettre à jour la vitrine",
+        "tags": [
+          "Paramètres"
+        ]
+      }
+    },
+    "/settings/customer-portal": {
+      "get": {
+        "description": "Ce que vos clients peuvent faire dans le portail hébergé (pause, reprise, résiliation, changement de plan, moyen de paiement), comment ils se connectent, les URLs de retour autorisées et la durée des sessions (Paramètres → Checkout → Portail client).",
+        "operationId": "SettingsController_getCustomerPortal",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "customer_portal_settings: allow_pause, allow_resume, allow_cancel, allow_plan_change, collect_cancellation_reason, allow_payment_method_update, allow_invoice_edit, allow_email_change, show_metered_usage, allow_email_auth, allow_sms_auth, allow_trusted_launch, return_url_allowlist, portal_session_ttl_seconds, verification_max_attempts"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Lire les réglages du portail client",
+        "tags": [
+          "Paramètres"
+        ]
+      },
+      "patch": {
+        "description": "Change seulement les champs envoyés. Les autres gardent leur valeur.",
+        "operationId": "SettingsController_updateCustomerPortal",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerPortalSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Mettre à jour les réglages du portail client",
         "tags": [
           "Paramètres"
         ]
@@ -13965,6 +15237,149 @@
           "success"
         ]
       },
+      "EnrollmentPayoutDto": {
+        "type": "object",
+        "properties": {
+          "payout_method_type": {
+            "type": "string",
+            "enum": [
+              "bank",
+              "mobile_money",
+              "spi"
+            ]
+          },
+          "account_name": {
+            "type": "string",
+            "example": "Ada Lovelace"
+          },
+          "account_number": {
+            "type": "string",
+            "description": "Bank account number, SPI alias, or mobile money phone.",
+            "example": "+221771234567"
+          },
+          "bank_name": {
+            "type": "string",
+            "description": "Bank name, or wave / mtn when payout_method_type is mobile_money."
+          },
+          "mobile_provider": {
+            "type": "string",
+            "enum": [
+              "wave",
+              "mtn"
+            ],
+            "description": "Mobile money only: wave or mtn (MTN MoMo). When omitted, lomi. reads it from bank_name."
+          },
+          "country": {
+            "type": "string",
+            "example": "SN"
+          },
+          "bank_code": {
+            "type": "string"
+          },
+          "branch_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "payout_method_type",
+          "account_name",
+          "account_number"
+        ]
+      },
+      "CreateEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "legal_name": {
+            "type": "string",
+            "description": "Legal or business name. With country and terms, the operator creates the member account in this call. Omit it to receive only a hosted invite."
+          },
+          "country": {
+            "type": "string",
+            "example": "SN"
+          },
+          "business_identifier": {
+            "type": "string"
+          },
+          "tax_identifier": {
+            "type": "string"
+          },
+          "registry_identifier": {
+            "type": "string"
+          },
+          "contact_phone": {
+            "type": "string",
+            "example": "+221771234567"
+          },
+          "terms_accepted_at": {
+            "type": "string",
+            "description": "When the person accepted the Network terms. Required when legal_name is sent."
+          },
+          "terms_version": {
+            "type": "string",
+            "example": "network-v1"
+          },
+          "payout": {
+            "$ref": "#/components/schemas/EnrollmentPayoutDto"
+          },
+          "send_email": {
+            "type": "boolean",
+            "description": "When opening a hosted invite (email only), send the onboarding link by email. Defaults to true when Resend is configured."
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "UploadNetworkDocumentDto": {
+        "type": "object",
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "enum": [
+              "identity",
+              "business_registration",
+              "address_proof"
+            ]
+          },
+          "content_base64": {
+            "type": "string",
+            "description": "Base64-encoded file contents"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png",
+              "image/heic",
+              "image/heif"
+            ]
+          },
+          "file_name": {
+            "type": "string",
+            "example": "national-id.jpg"
+          }
+        },
+        "required": [
+          "document_type",
+          "content_base64",
+          "content_type",
+          "file_name"
+        ]
+      },
+      "ActivateNetworkAccountDto": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "object",
+            "description": "Stored on the membership audit event."
+          }
+        }
+      },
       "AccountSessionComponentDto": {
         "type": "object",
         "properties": {
@@ -14016,6 +15431,311 @@
         },
         "required": [
           "account"
+        ]
+      },
+      "SetupNetworkProfileDto": {
+        "type": "object",
+        "properties": {
+          "platform_type": {
+            "type": "string",
+            "enum": [
+              "marketplace",
+              "saas",
+              "other"
+            ]
+          },
+          "charge_model": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "destination",
+              "separate"
+            ]
+          },
+          "fees_collector": {
+            "type": "string",
+            "enum": [
+              "member",
+              "operator"
+            ],
+            "default": "member"
+          },
+          "losses_collector": {
+            "type": "string",
+            "enum": [
+              "member",
+              "operator"
+            ],
+            "default": "member"
+          },
+          "member_dashboard": {
+            "type": "string",
+            "enum": [
+              "full",
+              "member_mode",
+              "none"
+            ],
+            "default": "member_mode"
+          },
+          "onboarding_mode": {
+            "type": "string",
+            "enum": [
+              "hosted",
+              "embedded"
+            ],
+            "default": "hosted"
+          },
+          "default_capabilities": {
+            "description": "Capabilities new members are asked for, e.g. transfer.receive and payout.request.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "branding": {
+            "type": "object",
+            "description": "Branding shown on hosted onboarding (logo, colors)."
+          },
+          "profile": {
+            "type": "object"
+          },
+          "acknowledge_responsibilities": {
+            "type": "boolean",
+            "description": "Must be true. You accept the operator responsibilities for members, fees, and losses."
+          }
+        },
+        "required": [
+          "platform_type",
+          "charge_model",
+          "acknowledge_responsibilities"
+        ]
+      },
+      "UpdateNetworkProfileDto": {
+        "type": "object",
+        "properties": {
+          "platform_type": {
+            "type": "string",
+            "enum": [
+              "marketplace",
+              "saas",
+              "other"
+            ]
+          },
+          "charge_model": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "destination",
+              "separate"
+            ]
+          },
+          "fees_collector": {
+            "type": "string",
+            "enum": [
+              "member",
+              "operator"
+            ]
+          },
+          "losses_collector": {
+            "type": "string",
+            "enum": [
+              "member",
+              "operator"
+            ]
+          },
+          "member_dashboard": {
+            "type": "string",
+            "enum": [
+              "full",
+              "member_mode",
+              "none"
+            ]
+          },
+          "onboarding_mode": {
+            "type": "string",
+            "enum": [
+              "hosted",
+              "embedded"
+            ]
+          },
+          "branding": {
+            "type": "object"
+          },
+          "profile": {
+            "type": "object"
+          }
+        }
+      },
+      "RequestNetworkLiveDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Shown to the lomi. team reviewing the request."
+          }
+        }
+      },
+      "CreateNetworkFeeRuleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Marketplace fee"
+          },
+          "fee_type": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "percentage",
+              "blended"
+            ]
+          },
+          "fixed_amount": {
+            "type": "number",
+            "description": "Fixed part, in the currency unit."
+          },
+          "percent_bps": {
+            "type": "number",
+            "description": "Percentage part in basis points (250 = 2.5%)."
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "XOF"
+          },
+          "min_amount": {
+            "type": "number"
+          },
+          "max_amount": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "archived"
+            ]
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Make this the default rule for members without their own."
+          }
+        },
+        "required": [
+          "fee_type"
+        ]
+      },
+      "UpdateNetworkFeeRuleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "fee_type": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "percentage",
+              "blended"
+            ]
+          },
+          "fixed_amount": {
+            "type": "number"
+          },
+          "percent_bps": {
+            "type": "number"
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "min_amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "max_amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "archived"
+            ]
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "is_default": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SetMemberFeeRuleDto": {
+        "type": "object",
+        "properties": {
+          "fee_rule_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Fee rule id for this member. null clears it so the Network default applies."
+          }
+        },
+        "required": [
+          "fee_rule_id"
+        ]
+      },
+      "UpdateNetworkAccountDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "restricted",
+              "suspended",
+              "terminated"
+            ],
+            "description": "restricted pauses new payments, suspended pauses everything, terminated ends the membership. Use POST /network/accounts/{account}/activate to make it active again."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "metadata": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "SetNetworkCapabilityDto": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "type": "string",
+            "example": "payment.create",
+            "description": "Capability key, e.g. payment.create, transfer.receive, payout.request, customer.read, account.login_link."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "restricted",
+              "revoked"
+            ],
+            "default": "active"
+          },
+          "metadata": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "capability"
         ]
       },
       "PriceResponseDto": {
@@ -18559,6 +20279,14 @@
               "mobile_money"
             ]
           },
+          "mobile_provider": {
+            "type": "string",
+            "enum": [
+              "wave",
+              "mtn"
+            ],
+            "description": "Mobile money only: wave or mtn (MTN MoMo). When omitted, lomi. reads it from bank_name."
+          },
           "is_default": {
             "type": "boolean"
           }
@@ -18567,6 +20295,28 @@
           "account_name",
           "account_number"
         ]
+      },
+      "SendNetworkEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Send to this address instead of the invite email."
+          }
+        }
+      },
+      "UpdatePayoutMethodDto": {
+        "type": "object",
+        "properties": {
+          "account_name": {
+            "type": "string",
+            "description": "Name of the account holder shown on payouts."
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "true makes this the default payout method. A bank account still being verified cannot be the default."
+          }
+        }
       },
       "CreateMeterDto": {
         "type": "object",
@@ -18948,6 +20698,78 @@
           },
           "tax_config": {
             "type": "object"
+          }
+        }
+      },
+      "UpdateCustomerPortalSettingsDto": {
+        "type": "object",
+        "properties": {
+          "allow_pause": {
+            "type": "boolean",
+            "description": "Customers can pause subscriptions"
+          },
+          "allow_resume": {
+            "type": "boolean",
+            "description": "Customers can resume paused subscriptions"
+          },
+          "allow_cancel": {
+            "type": "boolean",
+            "description": "Customers can cancel subscriptions"
+          },
+          "allow_plan_change": {
+            "type": "boolean",
+            "description": "Customers can switch to another price of the same product"
+          },
+          "collect_cancellation_reason": {
+            "type": "boolean",
+            "description": "Ask for a reason when a customer cancels"
+          },
+          "allow_payment_method_update": {
+            "type": "boolean",
+            "description": "Customers can update their saved payment method"
+          },
+          "allow_invoice_edit": {
+            "type": "boolean",
+            "description": "Customers can edit billing details on invoices"
+          },
+          "allow_email_change": {
+            "type": "boolean",
+            "description": "Customers can request an email change"
+          },
+          "show_metered_usage": {
+            "type": "boolean",
+            "description": "Show metered usage on subscriptions"
+          },
+          "allow_email_auth": {
+            "type": "boolean",
+            "description": "Customers can sign in with an email code"
+          },
+          "allow_sms_auth": {
+            "type": "boolean",
+            "description": "Customers can sign in with an SMS code"
+          },
+          "allow_trusted_launch": {
+            "type": "boolean",
+            "description": "Portal sessions you create for a known customer_id open without a code"
+          },
+          "return_url_allowlist": {
+            "description": "https URLs (or origins) a portal session may return to. An empty list clears it.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "portal_session_ttl_seconds": {
+            "type": "number",
+            "minimum": 300,
+            "maximum": 2592000,
+            "description": "How long a portal session lasts, in seconds"
+          },
+          "verification_max_attempts": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Wrong sign-in codes allowed before the code is locked"
           }
         }
       },

@@ -1,0 +1,87 @@
+---
+title: "Moyens de versement d’un membre"
+description: "List payout methods of a Member Account"
+full: true
+method: get
+path: /network/accounts/{account}/payout-methods
+operationId: NetworkOperatorController_listMemberPayoutMethods
+---
+
+## Aperçu
+
+Moyens de versement d’un membre
+
+Operator API key, no Lomi-Account header. Only for accounts your enrollment created. Members who opened their own lomi. account manage payout methods in their dashboard (403 kyc_not_owned_by_operator).
+
+
+### Quand l’utiliser
+
+Utilisez pour vérifier où un membre sera payé avant un versement.
+
+### À savoir
+
+Comptes créés par votre inscription seulement ; sinon 403 `kyc_not_owned_by_operator`. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Ajouter un moyen de versement membre](/api/network/NetworkOperatorController_createMemberPayoutMethod)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/accounts/{account}/payout-methods`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `account` | Oui | - | Member Account id (acct_...) |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | List of payout_method objects |
+| `403` | kyc_not_owned_by_operator |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value/payout-methods" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_listMemberPayoutMethods`
+- **Operation**: `GET /network/accounts/{account}/payout-methods`
+
+Schémas complets et **Try it** : [référence API](/api).

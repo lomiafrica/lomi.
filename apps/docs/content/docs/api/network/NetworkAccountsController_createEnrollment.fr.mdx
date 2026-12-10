@@ -1,0 +1,115 @@
+---
+title: "Créer une inscription"
+description: "Create a Network enrollment"
+full: true
+method: post
+path: /network/enrollments
+operationId: NetworkAccountsController_createEnrollment
+---
+
+## Aperçu
+
+Créer une inscription
+
+Operator API key, no Lomi-Account header. Send &#123; email &#125; to open a hosted invite for transfer.receive and payout.request; the person finishes signup at url. Send legal_name, country, terms_accepted_at, and terms_version to create the member account in this call instead, with optional business identifiers and a bank, mobile money, or SPI payout method. account_created is true in that case. No password or sign-in link is returned. url is still the invite link.
+
+
+### Quand l’utiliser
+
+Utilisez quand un vendeur ou créateur s’inscrit sur votre plateforme et doit pouvoir recevoir de l’argent.
+
+### À savoir
+
+Avec seulement `email`, vous recevez une invitation hébergée. Avec `legal_name`, `country`, `terms_accepted_at` et `terms_version`, le compte membre est créé dans l’appel, avec un moyen de versement banque, SPI ou mobile money (Wave ou MTN MoMo). Un e-mail déjà client lomi. renvoie 409 `account_exists_requires_member_consent`. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Lister ou retrouver les inscriptions](/api/network/NetworkAccountsController_lookupEnrollment) · [Envoyer un document KYC](/api/network/NetworkAccountsController_uploadDocument)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/enrollments`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `CreateEnrollmentDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `email` | Oui | `string` | - |
+| `legal_name` | Non | `string` | Legal or business name. With country and terms, the operator creates the member account in this call. Omit it to receive only a hosted invite. |
+| `country` | Non | `string` | - |
+| `business_identifier` | Non | `string` | - |
+| `tax_identifier` | Non | `string` | - |
+| `registry_identifier` | Non | `string` | - |
+| `contact_phone` | Non | `string` | - |
+| `terms_accepted_at` | Non | `string` | When the person accepted the Network terms. Required when legal_name is sent. |
+| `terms_version` | Non | `string` | - |
+| `payout` | Non | `EnrollmentPayoutDto` | - |
+| `send_email` | Non | `boolean` | When opening a hosted invite (email only), send the onboarding link by email. Defaults to true when Resend is configured. |
+
+Exemple de corps :
+
+```json
+{
+  "email": "string"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Enrollment (object: network_enrollment): &#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status, account_created &#125; |
+| `409` | account_exists_requires_member_consent: the email already has a lomi. account. Nothing is created or changed on it. error.details.invite_url is the invite the owner accepts while signed in; error.details.invite_email_sent says whether it was emailed (send_email: false skips the email). |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createEnrollment`
+- **Operation**: `POST /network/enrollments`
+
+Schémas complets et **Try it** : [référence API](/api).

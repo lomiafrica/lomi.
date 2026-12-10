@@ -360,4 +360,245 @@ export const FR_OPERATION_COPY = {
     related:
       '[Métriques d’organisation](/api/organizations/OrganizationsController_getMetrics) · [Facturation à l’usage](/build/billing/usage-billing)',
   },
+  NetworkOperatorController_getProfile: {
+    summary: 'Lire le profil Network',
+    whenToUse:
+      'Utilisez au démarrage de votre agent ou backend pour savoir s’il faut configurer le Network, demander le live ou passer directement aux invitations.',
+    caveats:
+      'Clé secrète Opérateur **sans** `Lomi-Account`. `configured` vaut false tant que le Network n’est pas configuré.',
+    related:
+      '[Configurer le Network](/api/network/NetworkOperatorController_setupProfile) · [Demander le live](/api/network/NetworkOperatorController_requestLive)',
+  },
+  NetworkOperatorController_setupProfile: {
+    summary: 'Configurer le Network',
+    whenToUse:
+      'Utilisez une fois, avant la première invitation, quand une plateforme se configure sans le tableau de bord.',
+    caveats:
+      '`acknowledge_responsibilities` doit valoir `true` : vous acceptez la responsabilité d’opérateur pour les membres, les frais et les pertes. Le Network démarre en test. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Modifier le profil Network](/api/network/NetworkOperatorController_updateProfile) · [Demander le live](/api/network/NetworkOperatorController_requestLive)',
+  },
+  NetworkOperatorController_updateProfile: {
+    summary: 'Modifier le profil Network',
+    whenToUse:
+      'Utilisez quand la plateforme change ce que voient les membres ou qui paie les frais.',
+    caveats:
+      'Seuls les champs envoyés changent. 404 tant que le Network n’est pas configuré. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lire le profil Network](/api/network/NetworkOperatorController_getProfile)',
+  },
+  NetworkOperatorController_requestLive: {
+    summary: 'Demander le live',
+    whenToUse:
+      'Utilisez quand l’intégration de test fonctionne et que l’organisation est vérifiée.',
+    caveats:
+      'Exige un profil opérateur actif, les responsabilités acceptées et une organisation vérifiée ; sinon 400 avec `operator_not_active`, `responsibilities_not_acknowledged` ou `organization_not_verified`. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lire le profil Network](/api/network/NetworkOperatorController_getProfile)',
+  },
+  NetworkOperatorController_listFeeRules: {
+    summary: 'Lister les règles de frais',
+    whenToUse:
+      'Utilisez pour afficher ou vérifier ce que chaque membre paie à votre plateforme.',
+    caveats:
+      '`is_default` marque la règle appliquée aux membres sans règle propre. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Créer une règle de frais](/api/network/NetworkOperatorController_createFeeRule)',
+  },
+  NetworkOperatorController_createFeeRule: {
+    summary: 'Créer une règle de frais',
+    whenToUse:
+      'Utilisez quand la plateforme fixe ou change sa commission. Envoyez `is_default: true` pour l’appliquer à tous les membres sans règle propre.',
+    caveats:
+      '`fixed` utilise `fixed_amount`, `percentage` utilise `percent_bps` (250 = 2,5 %), `blended` les deux. S’applique aux nouveaux paiements. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Règle de frais d’un membre](/api/network/NetworkOperatorController_setMemberFeeRule)',
+  },
+  NetworkOperatorController_updateFeeRule: {
+    summary: 'Modifier une règle de frais',
+    whenToUse:
+      'Utilisez quand la plateforme change un prix sans créer de nouvelle règle.',
+    caveats:
+      'Seuls les champs envoyés changent. `status: archived` retire la règle. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lister les règles de frais](/api/network/NetworkOperatorController_listFeeRules)',
+  },
+  NetworkOperatorController_setMemberFeeRule: {
+    summary: 'Règle de frais d’un membre',
+    whenToUse: 'Utilisez pour un tarif négocié avec un seul membre.',
+    caveats:
+      '`fee_rule_id: null` revient à la règle par défaut du Network. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Créer une règle de frais](/api/network/NetworkOperatorController_createFeeRule)',
+  },
+  NetworkAccountsController_createEnrollment: {
+    summary: 'Créer une inscription',
+    whenToUse:
+      'Utilisez quand un vendeur ou créateur s’inscrit sur votre plateforme et doit pouvoir recevoir de l’argent.',
+    caveats:
+      'Avec seulement `email`, vous recevez une invitation hébergée. Avec `legal_name`, `country`, `terms_accepted_at` et `terms_version`, le compte membre est créé dans l’appel, avec un moyen de versement banque, SPI ou mobile money (Wave ou MTN MoMo). Un e-mail déjà client lomi. renvoie 409 `account_exists_requires_member_consent`. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lister ou retrouver les inscriptions](/api/network/NetworkAccountsController_lookupEnrollment) · [Envoyer un document KYC](/api/network/NetworkAccountsController_uploadDocument)',
+  },
+  NetworkAccountsController_lookupEnrollment: {
+    summary: 'Lister ou retrouver les inscriptions',
+    whenToUse:
+      'Utilisez pour suivre un membre de l’invitation jusqu’à l’activation, ou pour trouver les invitations ouvertes à annuler ou renvoyer.',
+    caveats:
+      'Avec `email` : dernière invitation pour cette adresse (404 si aucune). Sans `email` : liste paginée filtrable par `status`. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Annuler une inscription](/api/network/NetworkOperatorController_cancelEnrollment) · [Renvoyer une inscription](/api/network/NetworkOperatorController_sendEnrollment)',
+  },
+  NetworkOperatorController_cancelEnrollment: {
+    summary: 'Annuler une inscription',
+    whenToUse:
+      'Utilisez quand une invitation est partie à la mauvaise personne ou que le vendeur a quitté votre plateforme.',
+    caveats:
+      'Seules les invitations `created` ou `opened` s’annulent ; sinon 400 `enrollment_not_cancellable`. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lister ou retrouver les inscriptions](/api/network/NetworkAccountsController_lookupEnrollment)',
+  },
+  NetworkOperatorController_sendEnrollment: {
+    summary: 'Renvoyer une inscription',
+    whenToUse: 'Utilisez quand le membre n’a pas reçu l’e-mail.',
+    caveats:
+      'Invitations ouvertes et non expirées seulement. Limité à 5 par minute. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Créer une inscription](/api/network/NetworkAccountsController_createEnrollment)',
+  },
+  NetworkOperatorController_listAccounts: {
+    summary: 'Lister les comptes membres',
+    whenToUse:
+      'Utilisez pour synchroniser vos vendeurs avec lomi. ou trouver ceux à qui il manque le KYC ou un moyen de versement.',
+    caveats:
+      'Filtrez par `status` ou `search`, paginez avec `next_cursor`. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lire un compte membre](/api/network/NetworkOperatorController_retrieveAccount)',
+  },
+  NetworkOperatorController_retrieveAccount: {
+    summary: 'Lire un compte membre',
+    whenToUse:
+      'Utilisez avant d’agir sur un membre, par exemple pour vérifier `membership_status` avant un transfert.',
+    caveats:
+      '404 si le compte n’est pas membre de votre Network. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Restreindre, suspendre ou résilier](/api/network/NetworkOperatorController_updateAccount)',
+  },
+  NetworkOperatorController_updateAccount: {
+    summary: 'Restreindre, suspendre ou résilier',
+    whenToUse:
+      'Utilisez quand votre équipe risque ou support agit sur un vendeur.',
+    caveats:
+      '`restricted` bloque les nouveaux paiements, `suspended` bloque tout, `terminated` met fin à l’adhésion. Pour réactiver, appelez Activer le compte membre. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Activer le compte membre](/api/network/NetworkAccountsController_activate)',
+  },
+  NetworkAccountsController_activate: {
+    summary: 'Activer le compte membre',
+    whenToUse:
+      'Utilisez quand le KYC est approuvé et que le membre peut recevoir de l’argent, ou pour réactiver un membre restreint.',
+    caveats:
+      'Refusé (400) tant que le KYC n’est pas `approved` ou `starter_business`, ou la vérification `verified` ou `starter`. Émet `NETWORK_MEMBERSHIP_ACTIVE`. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lire le statut KYC](/api/network/NetworkAccountsController_getKyc)',
+  },
+  NetworkOperatorController_setCapability: {
+    summary: 'Capacité d’un membre',
+    whenToUse:
+      'Utilisez quand un membre doit commencer ou arrêter une action via votre plateforme, par exemple encaisser en son nom.',
+    caveats:
+      'S’applique à l’environnement de la clé (test ou live). Clé inconnue : 400. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lire un compte membre](/api/network/NetworkOperatorController_retrieveAccount)',
+  },
+  NetworkAccountsController_uploadDocument: {
+    summary: 'Envoyer un document KYC',
+    whenToUse:
+      'Utilisez quand votre plateforme a déjà collecté les documents du vendeur et créé le compte avec Créer une inscription.',
+    caveats:
+      'Seuls les comptes créés par votre inscription acceptent les envois de l’opérateur ; sinon 403 `kyc_not_owned_by_operator`. Fichier en base64 (PDF, JPEG, PNG, HEIC, 10 Mo max). N’approuve pas le KYC. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Lire le statut KYC](/api/network/NetworkAccountsController_getKyc)',
+  },
+  NetworkAccountsController_getKyc: {
+    summary: 'Lire le statut KYC',
+    whenToUse:
+      'Utilisez pour savoir ce que le membre doit encore fournir avant activation.',
+    caveats:
+      '`activation_block` donne la raison d’un refus d’activation. Abonnez-vous à `NETWORK_MEMBER_KYC_UPDATED` plutôt que d’interroger. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Envoyer un document KYC](/api/network/NetworkAccountsController_uploadDocument) · [Activer le compte membre](/api/network/NetworkAccountsController_activate)',
+  },
+  NetworkOperatorController_listMemberPayoutMethods: {
+    summary: 'Moyens de versement d’un membre',
+    whenToUse:
+      'Utilisez pour vérifier où un membre sera payé avant un versement.',
+    caveats:
+      'Comptes créés par votre inscription seulement ; sinon 403 `kyc_not_owned_by_operator`. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Ajouter un moyen de versement membre](/api/network/NetworkOperatorController_createMemberPayoutMethod)',
+  },
+  NetworkOperatorController_createMemberPayoutMethod: {
+    summary: 'Ajouter un moyen de versement membre',
+    whenToUse:
+      'Utilisez quand le membre donne à votre plateforme un nouveau compte où être payé.',
+    caveats:
+      'Mobile money : `mobile_provider` `wave` ou `mtn` (MTN MoMo en live seulement). Comptes créés par votre inscription seulement. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Moyens de versement d’un membre](/api/network/NetworkOperatorController_listMemberPayoutMethods)',
+  },
+  NetworkOperatorController_deleteMemberPayoutMethod: {
+    summary: 'Supprimer un moyen de versement membre',
+    whenToUse:
+      'Utilisez quand le membre ferme le compte ou le portefeuille utilisé.',
+    caveats:
+      'Un moyen déjà utilisé par des versements renvoie 409. Clé secrète Opérateur **sans** `Lomi-Account`.',
+    related:
+      '[Ajouter un moyen de versement membre](/api/network/NetworkOperatorController_createMemberPayoutMethod)',
+  },
+  PayoutMethodsController_retrieve: {
+    summary: 'Lire un moyen de versement',
+    whenToUse: 'Utilisez pour afficher la destination avant un versement.',
+    related:
+      '[Lister les moyens de versement](/api/payout-methods/PayoutMethodsController_list)',
+  },
+  PayoutMethodsController_update: {
+    summary: 'Modifier un moyen de versement',
+    whenToUse:
+      'Utilisez pour corriger le nom du titulaire ou changer la destination par défaut.',
+    caveats:
+      'Le numéro ne change pas : ajoutez un nouveau moyen puis supprimez l’ancien. Un compte bancaire en vérification ne peut pas être par défaut.',
+    related:
+      '[Moyen de versement par défaut](/api/payout-methods/PayoutMethodsController_setDefault)',
+  },
+  PayoutMethodsController_setDefault: {
+    summary: 'Moyen de versement par défaut',
+    whenToUse:
+      'Utilisez quand le marchand passe de Wave à MTN MoMo ou à la banque.',
+    caveats: 'Un compte bancaire en vérification ne peut pas être par défaut.',
+    related:
+      '[Lister les moyens de versement](/api/payout-methods/PayoutMethodsController_list)',
+  },
+  PayoutMethodsController_remove: {
+    summary: 'Supprimer un moyen de versement',
+    whenToUse: 'Utilisez quand le marchand ferme un compte ou un portefeuille.',
+    caveats:
+      'Un moyen déjà utilisé par des versements renvoie 409 ; supprimez-le depuis le tableau de bord.',
+    related:
+      '[Ajouter un moyen de versement](/api/payout-methods/PayoutMethodsController_create)',
+  },
+  SettingsController_getCustomerPortal: {
+    whenToUse:
+      'Utilisez avant de créer des sessions de portail, ou quand votre agent explique au client ce que le portail permet.',
+    related:
+      '[Mettre à jour le portail client](/api/settings/SettingsController_updateCustomerPortal)',
+  },
+  SettingsController_updateCustomerPortal: {
+    whenToUse:
+      'Utilisez quand le marchand choisit ce que les clients peuvent changer eux-mêmes, ou ajoute une URL de retour.',
+    caveats:
+      '`return_url_allowlist` accepte des URLs https ; une liste vide l’efface. `portal_session_ttl_seconds` va de 300 à 2592000 et `verification_max_attempts` de 1 à 25.',
+    related:
+      '[Lire le portail client](/api/settings/SettingsController_getCustomerPortal)',
+  },
 };

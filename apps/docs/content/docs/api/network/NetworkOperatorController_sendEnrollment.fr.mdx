@@ -1,0 +1,105 @@
+---
+title: "Renvoyer une inscription"
+description: "Send a Network enrollment invite email again"
+full: true
+method: post
+path: /network/enrollments/{id}/send
+operationId: NetworkOperatorController_sendEnrollment
+---
+
+## Aperçu
+
+Renvoyer une inscription
+
+Operator API key, no Lomi-Account header. Emails the invite link again for an open, unexpired invite.
+
+
+### Quand l’utiliser
+
+Utilisez quand le membre n’a pas reçu l’e-mail.
+
+### À savoir
+
+Invitations ouvertes et non expirées seulement. Limité à 5 par minute. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Créer une inscription](/api/network/NetworkAccountsController_createEnrollment)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/enrollments/{id}/send`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | Enrollment id |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `SendNetworkEnrollmentDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `email` | Non | `string` | Send to this address instead of the invite email. |
+
+Exemple de corps :
+
+```json
+{
+  "email": "string"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Enrollment (object: network_enrollment) with invite_email_sent and sent_to |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments/value/send" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_sendEnrollment`
+- **Operation**: `POST /network/enrollments/{id}/send`
+
+Schémas complets et **Try it** : [référence API](/api).

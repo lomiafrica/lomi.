@@ -1,0 +1,90 @@
+---
+title: "Lister ou retrouver les inscriptions"
+description: "List Network enrollments or look one up by email"
+full: true
+method: get
+path: /network/enrollments
+operationId: NetworkAccountsController_lookupEnrollment
+---
+
+## Aperçu
+
+Lister ou retrouver les inscriptions
+
+lomi. Network: with email, returns the latest invite for that address with public_account_id, enrollment status, KYC, and membership_status (pending until the member exists); a missing invite is 404. Without email, returns a page of invites (object: list) you can filter by status. Uses your Operator API key without a Lomi-Account header.
+
+
+### Quand l’utiliser
+
+Utilisez pour suivre un membre de l’invitation jusqu’à l’activation, ou pour trouver les invitations ouvertes à annuler ou renvoyer.
+
+### À savoir
+
+Avec `email` : dernière invitation pour cette adresse (404 si aucune). Sans `email` : liste paginée filtrable par `status`. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Annuler une inscription](/api/network/NetworkOperatorController_cancelEnrollment) · [Renvoyer une inscription](/api/network/NetworkOperatorController_sendEnrollment)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/enrollments`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `limit` | query | Non | - |  |
+| `cursor` | query | Non | - |  |
+| `status` | query | Non | - | List only: comma-separated created, opened, submitted, approved, completed, expired, cancelled |
+| `email` | query | Non | - | Look up the latest invite for this email |
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | With email: enrollment (object: network_enrollment): &#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status &#125;. Without email: &#123; object: list, data: [&#123; id, email, status, url, public_account_id, created_at, expires_at, completed_at &#125;], has_more, next_cursor &#125; |
+| `404` | No enrollment for that email |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/enrollments?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_lookupEnrollment`
+- **Operation**: `GET /network/enrollments`
+
+Schémas complets et **Try it** : [référence API](/api).

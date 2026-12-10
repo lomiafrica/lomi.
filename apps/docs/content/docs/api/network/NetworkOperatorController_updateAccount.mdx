@@ -1,0 +1,107 @@
+---
+title: "Restrict, suspend, or terminate"
+description: "Restrict, suspend, or terminate"
+full: true
+method: patch
+path: /network/accounts/{account}
+operationId: NetworkOperatorController_updateAccount
+---
+
+## Overview
+
+Restrict, suspend, or terminate
+
+Changes the membership status: `restricted` pauses new payments, `suspended` pauses everything, `terminated` ends the membership.
+
+
+### When to use this
+
+Use when your risk or support team acts on a seller.
+
+### Good to know
+
+To make a member active again, call Activate Member Account. Emits `NETWORK_MEMBERSHIP_RESTRICTED` or `NETWORK_MEMBERSHIP_TERMINATED`. Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[Activate Member Account](/api/network/NetworkAccountsController_activate) · [Member statuses](/build/platform/network#member-statuses)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /network/accounts/{account}`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `account` | Yes | - | Member Account id (acct_...) |
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `UpdateNetworkAccountDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `status` | Yes | `enum ("restricted", "suspended", "terminated")` | restricted pauses new payments, suspended pauses everything, terminated ends the membership. Use POST /network/accounts/&#123;account&#125;/activate to make it active again. |
+| `reason` | No | `string` | - |
+| `metadata` | No | `object` | - |
+
+Example body:
+
+```json
+{
+  "status": "restricted"
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Member (object: network_account) |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/accounts/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"restricted"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateAccount`
+- **Operation**: `PATCH /network/accounts/{account}`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

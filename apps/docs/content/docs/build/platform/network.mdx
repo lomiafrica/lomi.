@@ -80,6 +80,16 @@ After completion the member lands in their own lomi. dashboard in **member mode*
 
 If you would rather start onboarding from your product, mount the `onboarding` [embedded component](#embedded-components) with an account session. It shows the membership status and open requirements, then opens the same hosted enrollment link so the member can sign in, verify, and add a payout method. Use the hosted invite when you only need to send a link. Use the embedded component when your product already has a seller settings area and you want that status next to it.
 
+### Onboarding with the API
+
+Every dashboard step has a REST route on the Operator secret key (no `Lomi-Account`), so an agent can run onboarding end to end:
+
+1. `POST /network/enrollments` creates the invite and returns its `invite_url`. `GET /network/enrollments` lists invites (filter by `status`, or pass `email` to find one), `POST /network/enrollments/{id}/send` emails the link again, and `POST /network/enrollments/{id}/cancel` revokes it.
+2. When you collect the member's documents yourself, send them with `POST /network/accounts/{account}/documents` and read progress with `GET /network/accounts/{account}/kyc`. Members who use the hosted link upload them in the **Verification** step instead.
+3. `POST /network/accounts/{account}/activate` activates the membership and grants capabilities. `POST /network/accounts/{account}/capabilities` changes one capability later.
+4. `GET /network/accounts` and `GET /network/accounts/{account}` list and read members. `PATCH /network/accounts/{account}` sets `restricted`, `suspended`, or `terminated`.
+5. For members you provisioned, `GET`, `POST`, and `DELETE /network/accounts/{account}/payout-methods` manage the payout destination (bank is the hosted onboarding path; the API also accepts mobile money with `mobile_provider: "wave"` or `"mtn"`).
+
 ### Member statuses
 
 Statuses are per membership and per environment. They show in **Members** and on the member's Home.
@@ -198,7 +208,7 @@ If `Lomi-Account` is sent to another endpoint, the API rejects the request inste
 
 ### MCP
 
-The same Operator secret key works on [hosted MCP](/build/mcp). Pass `header_Lomi-Account` on the resource tool that maps to a row above (`lomi_checkout`, `lomi_card_holds`, `lomi_customers`, `lomi_transactions`, `lomi_refunds`, `lomi_balance`, `lomi_payouts`). Destination charges and `lomi_transfers` stay on the Operator key without that header. `lomi_network` (`login_link`, `account_session`) is Operator-only. Wave and MTN direct charges accept `Lomi-Account` on the REST API only. Payment links do not accept the header.
+The same Operator secret key works on [hosted MCP](/build/mcp). Pass `header_Lomi-Account` on the resource tool that maps to a row above (`lomi_checkout`, `lomi_card_holds`, `lomi_customers`, `lomi_transactions`, `lomi_refunds`, `lomi_balance`, `lomi_payouts`). Destination charges and `lomi_transfers` stay on the Operator key without that header. `lomi_network` (profile, fee rules, invites, members, verification, member payout methods, `login_link`, `account_session`) is Operator-only. Wave and MTN direct charges accept `Lomi-Account` on the REST API only. Payment links do not accept the header.
 
 Customer calls create and update customers under the member organization. lomi. records Network metadata on customers created by an Operator, and customer lists include customers created by that Operator or attached to delegated transactions. Buyer portal links (`POST /customers/{id}/portal`) stay on the member's own key. That route rejects `Lomi-Account`. The buyer then uses `customers.lomi.africa`.
 
@@ -208,7 +218,7 @@ For endpoints that support `Idempotency-Key`, send a normal key. lomi. scopes it
 
 ### Fee rules
 
-Fee rules live in the dashboard **Fees** tab. A rule is `fixed`, `percentage` (basis points), or `blended`, with optional minimum and maximum. Make one rule the **Operator default** and, when a member needs different terms, assign a **per-member rule** from **Members**. Memberships activated without an explicit rule inherit the default at activation time. Each completed delegated payment writes a fee entry you can read in **Fees → Fee entries**.
+Fee rules live in the dashboard **Fees** tab. A rule is `fixed`, `percentage` (basis points), or `blended`, with optional minimum and maximum. Make one rule the **Operator default** and, when a member needs different terms, assign a **per-member rule** from **Members**. Memberships activated without an explicit rule inherit the default at activation time. Each completed delegated payment writes a fee entry you can read in **Fees → Fee entries**. The API mirrors this: `GET` and `POST /network/fee-rules`, `PATCH /network/fee-rules/{id}` (pass `is_default: true` to make it the default), and `POST /network/accounts/{account}/fee-rule` for a per-member rule.
 
 ### `application_fee_amount`
 
@@ -428,13 +438,21 @@ Register webhook endpoints on the **Operator** organization and subscribe to the
 | `NETWORK_TRANSFER_CREATED` | A `destination` or `separate` transfer posted | the transfer object |
 | `NETWORK_TRANSFER_REVERSED` | A transfer was pulled back by a refund or `POST /transfers/{id}/reversals` | the reversal, `reversed_transfer` |
 | `NETWORK_MEMBER_PAYOUT_PAID` | A member payout left lomi. | payout id, amount, member |
+| `NETWORK_MEMBER_PAYOUT_CREATED` | A member payout was created | payout id, amount, member |
+| `NETWORK_MEMBER_PAYOUT_FAILED` | A member payout failed | payout id, amount, member |
+| `NETWORK_MEMBER_KYC_UPDATED` | A member's verification status changed | KYC status, member |
+| `NETWORK_ENROLLMENT_CREATED` | An invite was created | enrollment id, email |
+| `NETWORK_ENROLLMENT_COMPLETED` | A member finished the hosted onboarding | enrollment id, member |
+| `NETWORK_MEMBERSHIP_ACTIVE` | A membership was activated | member, capabilities |
+| `NETWORK_MEMBERSHIP_RESTRICTED` | A membership was restricted | member, status |
+| `NETWORK_MEMBERSHIP_TERMINATED` | A membership was terminated | member |
 
 Members with `webhook.receive` also get their own webhooks on their organization. Verify signatures and confirm with `GET /transactions/{id}` or `GET /transfers/{id}` before fulfilling; see [Handling webhooks](/build/reliability/handling-webhooks).
 
 ## Go live
 
-1. **Test.** Open **Network** in the dashboard and finish the setup wizard (platform profile, default fee rule, `fees_collector`, `losses_collector`). Your Network is active for **test** right away: invite a test member, choose **Activate** on that member, then run every charge type, transfer, and refund with a `lomi_sk_test_...` key against `https://sandbox.api.lomi.africa`.
-2. **Request live access.** In **Network → Settings**, click **Request live access** and describe your platform. lomi. reviews the use case and the fee setup.
+1. **Test.** Open **Network** in the dashboard and finish the setup wizard (platform profile, default fee rule, `fees_collector`, `losses_collector`). With the API, `POST /network/profile` does the same setup and `GET /network/profile` reads it. Your Network is active for **test** right away: invite a test member, choose **Activate** on that member, then run every charge type, transfer, and refund with a `lomi_sk_test_...` key against `https://sandbox.api.lomi.africa`.
+2. **Request live access.** In **Network → Settings**, click **Request live access** and describe your platform, or call `POST /network/live-requests`. lomi. reviews the use case and the fee setup.
 3. **Approval.** Once approved, live memberships and live capability grants become available. Invite members in live (or re-invite test members), register live webhooks, and switch to a `lomi_sk_live_...` key against `https://api.lomi.africa`.
 
 Members must also be verified in live: a member who was only enrolled in test goes through verification once when they accept the live invite. See [Go live](/start/go-live) for the merchant-side checklist.

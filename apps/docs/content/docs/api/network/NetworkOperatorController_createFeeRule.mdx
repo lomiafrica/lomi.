@@ -1,0 +1,113 @@
+---
+title: "Create fee rule"
+description: "Create fee rule"
+full: true
+method: post
+path: /network/fee-rules
+operationId: NetworkOperatorController_createFeeRule
+---
+
+## Overview
+
+Create fee rule
+
+Creates an operator fee rule. `fixed` uses `fixed_amount`, `percentage` uses `percent_bps` (250 = 2.5%), `blended` uses both, with optional `min_amount` and `max_amount`.
+
+
+### When to use this
+
+Use when the platform sets or changes its take rate. Send `is_default: true` to apply it to every member without their own rule.
+
+### Good to know
+
+Rules apply to new payments only. Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[Set member fee rule](/api/network/NetworkOperatorController_setMemberFeeRule) · [Fee rules](/build/platform/network#fee-rules)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/fee-rules`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+_No path parameters beyond the URL pattern._
+
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `CreateNetworkFeeRuleDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | No | `string` | - |
+| `fee_type` | Yes | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | No | `number` | Fixed part, in the currency unit. |
+| `percent_bps` | No | `number` | Percentage part in basis points (250 = 2.5%). |
+| `currency_code` | No | `string` | - |
+| `min_amount` | No | `number` | - |
+| `max_amount` | No | `number` | - |
+| `status` | No | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | No | `object` | - |
+| `is_default` | No | `boolean` | Make this the default rule for members without their own. |
+
+Example body:
+
+```json
+{
+  "fee_type": "fixed"
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Fee rule (object: network_fee_rule) |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/fee-rules" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_type":"fixed"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_createFeeRule`
+- **Operation**: `POST /network/fee-rules`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

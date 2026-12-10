@@ -1,0 +1,120 @@
+---
+title: "Mettre à jour les réglages du portail client"
+description: "Mettre à jour les réglages du portail client"
+full: true
+method: patch
+path: /settings/customer-portal
+operationId: SettingsController_updateCustomerPortal
+---
+
+## Aperçu
+
+Mettre à jour les réglages du portail client
+
+Change seulement les champs envoyés. Les autres gardent leur valeur.
+
+
+### Quand l’utiliser
+
+Utilisez quand le marchand choisit ce que les clients peuvent changer eux-mêmes, ou ajoute une URL de retour.
+
+### À savoir
+
+`return_url_allowlist` accepte des URLs https ; une liste vide l’efface. `portal_session_ttl_seconds` va de 300 à 2592000 et `verification_max_attempts` de 1 à 25.
+
+### Voir aussi
+
+[Lire le portail client](/api/settings/SettingsController_getCustomerPortal)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /settings/customer-portal`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `UpdateCustomerPortalSettingsDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `allow_pause` | Non | `boolean` | Customers can pause subscriptions |
+| `allow_resume` | Non | `boolean` | Customers can resume paused subscriptions |
+| `allow_cancel` | Non | `boolean` | Customers can cancel subscriptions |
+| `allow_plan_change` | Non | `boolean` | Customers can switch to another price of the same product |
+| `collect_cancellation_reason` | Non | `boolean` | Ask for a reason when a customer cancels |
+| `allow_payment_method_update` | Non | `boolean` | Customers can update their saved payment method |
+| `allow_invoice_edit` | Non | `boolean` | Customers can edit billing details on invoices |
+| `allow_email_change` | Non | `boolean` | Customers can request an email change |
+| `show_metered_usage` | Non | `boolean` | Show metered usage on subscriptions |
+| `allow_email_auth` | Non | `boolean` | Customers can sign in with an email code |
+| `allow_sms_auth` | Non | `boolean` | Customers can sign in with an SMS code |
+| `allow_trusted_launch` | Non | `boolean` | Portal sessions you create for a known customer_id open without a code |
+| `return_url_allowlist` | Non | `array<string>` | https URLs (or origins) a portal session may return to. An empty list clears it. |
+| `portal_session_ttl_seconds` | Non | `number` | How long a portal session lasts, in seconds |
+| `verification_max_attempts` | Non | `number` | Wrong sign-in codes allowed before the code is locked |
+
+Exemple de corps :
+
+```json
+{
+  "allow_pause": true,
+  "allow_resume": true,
+  "allow_cancel": true
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/settings/customer-portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"allow_pause":true,"allow_resume":true,"allow_cancel":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `SettingsController_updateCustomerPortal`
+- **Operation**: `PATCH /settings/customer-portal`
+
+Schémas complets et **Try it** : [référence API](/api).

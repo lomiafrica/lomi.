@@ -1,0 +1,105 @@
+---
+title: "Set member fee rule"
+description: "Set member fee rule"
+full: true
+method: post
+path: /network/accounts/{account}/fee-rule
+operationId: NetworkOperatorController_setMemberFeeRule
+---
+
+## Overview
+
+Set member fee rule
+
+Gives one Member Account its own fee rule. `fee_rule_id: null` clears it so the Network default applies.
+
+
+### When to use this
+
+Use for negotiated rates with a single member.
+
+### Good to know
+
+The rule must belong to your Network. Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[Create fee rule](/api/network/NetworkOperatorController_createFeeRule) · [Retrieve Member Account](/api/network/NetworkOperatorController_retrieveAccount)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/accounts/{account}/fee-rule`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `account` | Yes | - | Member Account id (acct_...) |
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `SetMemberFeeRuleDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `fee_rule_id` | Yes | `string` | Fee rule id for this member. null clears it so the Network default applies. |
+
+Example body:
+
+```json
+{
+  "fee_rule_id": "string"
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Member (object: network_account) |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/fee-rule" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_rule_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setMemberFeeRule`
+- **Operation**: `POST /network/accounts/{account}/fee-rule`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

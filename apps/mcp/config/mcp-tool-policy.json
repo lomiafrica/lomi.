@@ -231,7 +231,11 @@
       "title": "Payout methods",
       "actions": {
         "list": "GET /payout-methods",
-        "create": "POST /payout-methods"
+        "create": "POST /payout-methods",
+        "get": "GET /payout-methods/{id}",
+        "update": "PATCH /payout-methods/{id}",
+        "delete": "DELETE /payout-methods/{id}",
+        "set_default": "POST /payout-methods/{id}/default"
       }
     },
     {
@@ -336,12 +340,14 @@
     },
     {
       "name": "lomi_settings",
-      "title": "Checkout and storefront settings",
+      "title": "Checkout, storefront and customer portal settings",
       "actions": {
         "get_checkout": "GET /settings/checkout",
         "update_checkout": "PATCH /settings/checkout",
         "get_storefront": "GET /settings/storefront",
-        "update_storefront": "PATCH /settings/storefront"
+        "update_storefront": "PATCH /settings/storefront",
+        "get_customer_portal": "GET /settings/customer-portal",
+        "update_customer_portal": "PATCH /settings/customer-portal"
       }
     },
     {
@@ -364,8 +370,30 @@
     },
     {
       "name": "lomi_network",
-      "title": "Network member accounts",
+      "title": "Network operator setup and member accounts",
       "actions": {
+        "get_profile": "GET /network/profile",
+        "setup_profile": "POST /network/profile",
+        "update_profile": "PATCH /network/profile",
+        "request_live": "POST /network/live-requests",
+        "list_fee_rules": "GET /network/fee-rules",
+        "create_fee_rule": "POST /network/fee-rules",
+        "update_fee_rule": "PATCH /network/fee-rules/{id}",
+        "set_member_fee_rule": "POST /network/accounts/{account}/fee-rule",
+        "create_invite": "POST /network/enrollments",
+        "list_invites": "GET /network/enrollments",
+        "send_invite": "POST /network/enrollments/{id}/send",
+        "cancel_invite": "POST /network/enrollments/{id}/cancel",
+        "list_members": "GET /network/accounts",
+        "get_member": "GET /network/accounts/{account}",
+        "update_member": "PATCH /network/accounts/{account}",
+        "activate_member": "POST /network/accounts/{account}/activate",
+        "set_capability": "POST /network/accounts/{account}/capabilities",
+        "upload_document": "POST /network/accounts/{account}/documents",
+        "get_kyc": "GET /network/accounts/{account}/kyc",
+        "list_member_payout_methods": "GET /network/accounts/{account}/payout-methods",
+        "create_member_payout_method": "POST /network/accounts/{account}/payout-methods",
+        "delete_member_payout_method": "DELETE /network/accounts/{account}/payout-methods/{id}",
         "login_link": "POST /network/accounts/{account}/login_links",
         "account_session": "POST /network/account-sessions"
       }

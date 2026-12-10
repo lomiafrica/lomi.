@@ -1,0 +1,114 @@
+---
+title: "Update Network profile"
+description: "Update Network profile"
+full: true
+method: patch
+path: /network/profile
+operationId: NetworkOperatorController_updateProfile
+---
+
+## Overview
+
+Update Network profile
+
+Changes only the profile fields you send, for example `member_dashboard` or `fees_collector`.
+
+
+### When to use this
+
+Use when the platform changes how members see lomi. or who pays fees.
+
+### Good to know
+
+Returns 404 until the Network is set up. Changing `charge_model` affects new payments only. Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[Get Network profile](/api/network/NetworkOperatorController_getProfile) · [lomi. Network guide](/build/platform/network#fees-and-settlement)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /network/profile`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+_No path parameters beyond the URL pattern._
+
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `UpdateNetworkProfileDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `platform_type` | No | `enum ("marketplace", "saas", "other")` | - |
+| `charge_model` | No | `enum ("direct", "destination", "separate")` | - |
+| `fees_collector` | No | `enum ("member", "operator")` | - |
+| `losses_collector` | No | `enum ("member", "operator")` | - |
+| `member_dashboard` | No | `enum ("full", "member_mode", "none")` | - |
+| `onboarding_mode` | No | `enum ("hosted", "embedded")` | - |
+| `branding` | No | `object` | - |
+| `profile` | No | `object` | - |
+
+Example body:
+
+```json
+{
+  "platform_type": "marketplace",
+  "charge_model": "direct",
+  "fees_collector": "member"
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Profile (object: network_profile) |
+| `404` | Network not set up yet |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform_type":"marketplace","charge_model":"direct","fees_collector":"member"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateProfile`
+- **Operation**: `PATCH /network/profile`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.
