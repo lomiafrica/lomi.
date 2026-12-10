@@ -4,7 +4,7 @@ import { appendFileSync } from "node:fs";
 const aliases = {
   website: "https://lomi.africa",
   dashboard: "https://dashboard.lomi.africa",
-  admin: "https://admin.lomi.africa",
+  admin: "https://admin.lomihq.com",
   checkout: "https://pay.lomi.africa",
   storefront: "https://store.lomi.africa",
   customers: "https://customers.lomi.africa",

@@ -18,7 +18,11 @@ const require = createRequire(import.meta.url);
 const TARGETS = {
   website: [{ url: "https://lomi.africa/" }],
   dashboard: [{ url: "https://dashboard.lomi.africa/" }],
-  admin: [{ url: "https://admin.lomi.africa/" }],
+  admin: [
+    {
+      url: "https://admin.lomihq.com/.well-known/oauth-protected-resource/mcp",
+    },
+  ],
   // Checkout root 308-redirects to lomi.africa; a missing slug boots the full
   // Next/React StatusPage bundle (404) while still catching 5xx or client crashes.
   checkout: [

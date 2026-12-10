@@ -159,6 +159,7 @@ jobs:
         id: verify-key
         env:
           APP: ${{ inputs.app }}
+          APP_DIR: ${{ steps.wd.outputs.dir }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: node .github/scripts/verify-shipped-supabase-key.mjs
 
@@ -168,7 +169,7 @@ jobs:
           APP: ${{ inputs.app }}
         run: |
           npm --prefix /tmp/lomi-smoke install --no-save playwright-core
-          /tmp/lomi-smoke/node_modules/.bin/playwright-core install --with-deps chromium
+          /tmp/lomi-smoke/node_modules/.bin/playwright-core install chromium
           NODE_PATH=/tmp/lomi-smoke/node_modules node .github/scripts/verify-live-boot.mjs
 
       - name: Auto-rollback Cloudflare Worker on verification failure

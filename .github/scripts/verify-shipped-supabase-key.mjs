@@ -7,6 +7,9 @@
  *
  * Env: APP (one app name, or "all"). Optional SLACK_WEBHOOK_URL.
  */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 const SUPABASE_URL = (
   process.env.SUPABASE_URL || "https://mdswvokxrnfggrujsfjd.supabase.co"
 ).replace(/\/$/, "");
@@ -14,7 +17,7 @@ const SUPABASE_URL = (
 const HOSTS = {
   website: ["https://lomi.africa"],
   dashboard: ["https://dashboard.lomi.africa"],
-  admin: ["https://admin.lomi.africa"],
+  admin: ["https://admin.lomihq.com"],
   checkout: ["https://pay.lomi.africa", "https://checkout.lomi.africa"],
   storefront: ["https://store.lomi.africa"],
   customers: ["https://customers.lomi.africa"],
@@ -78,7 +81,48 @@ async function scrapeKey(origin) {
   return null;
 }
 
+function scrapeLocalDistKey(appDir) {
+  if (!appDir) return null;
+  const assetsDir = path.join(appDir, "dist", "assets");
+  let files = [];
+  try {
+    files = readdirSync(assetsDir).filter((name) => name.endsWith(".js"));
+  } catch {
+    return null;
+  }
+  for (const file of files) {
+    const text = readFileSync(path.join(assetsDir, file), "utf8");
+    const found = text.match(KEY_RE);
+    if (found?.[0]) return found[0];
+  }
+  return null;
+}
+
 async function checkHost(origin) {
+  if (origin === "https://admin.lomihq.com") {
+    try {
+      const { response } = await fetchText(
+        `${origin}/.well-known/oauth-protected-resource/mcp`,
+      );
+      if (!response.ok) {
+        return `${origin} discovery endpoint returned HTTP ${response.status}`;
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return `${origin} discovery endpoint unreachable (${message})`;
+    }
+    const localKey = scrapeLocalDistKey(process.env.APP_DIR || "");
+    if (!localKey) return null;
+    try {
+      const accepted = await probeKey(localKey);
+      if (!accepted) return `${origin} bundle key was rejected by Supabase`;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return `${origin} Supabase probe failed (${message})`;
+    }
+    return null;
+  }
+
   const readyUrl = `${origin}/api/ready/supabase`;
   try {
     const { response, text } = await fetchText(readyUrl);
