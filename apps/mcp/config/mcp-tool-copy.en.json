@@ -3,6 +3,14 @@
     "title": "Delete customer",
     "description": "Permanently delete a customer by id. Destructive: past transactions are kept, but the customer can no longer be charged or subscribed."
   },
+  "DELETE /network/accounts/{account}/payout-methods/{id}": {
+    "title": "Delete member payout method",
+    "description": "lomi. Network: remove a payout method from a Member Account you provisioned. Destructive. Fails with 409 when payouts already used it. Operator key only, no Lomi-Account."
+  },
+  "DELETE /payout-methods/{id}": {
+    "title": "Delete payout method",
+    "description": "Remove a payout method. Destructive. Fails with 409 when payouts already used it; add another method first if it is the default."
+  },
   "DELETE /webhooks/{id}": {
     "title": "Delete webhook endpoint",
     "description": "Remove a webhook endpoint by id so lomi. stops sending event notifications to its URL. Destructive and immediate."
@@ -22,6 +30,62 @@
   "GET /charge/card/{id}": {
     "title": "Get card hold",
     "description": "Read a card charge. For a hold, status requires_capture means the block is ready. amount_capturable is still blocked in the original currency. can_increment is true when this card can take a higher total. capture_before is the deadline."
+  },
+  "GET /network/accounts": {
+    "title": "List Network members",
+    "description": "lomi. Network: list Member Accounts (acct_…) with membership status, capabilities and verification. Filter by status or search. Operator key only, no Lomi-Account."
+  },
+  "GET /network/accounts/{account}": {
+    "title": "Get Network member",
+    "description": "lomi. Network: read one Member Account (acct_…): status, capabilities, fee rule and verification. Operator key only, no Lomi-Account."
+  },
+  "GET /network/accounts/{account}/kyc": {
+    "title": "Get member verification",
+    "description": "lomi. Network: read a Member Account's verification status, submitted documents and open requirements. Operator key only, no Lomi-Account."
+  },
+  "GET /network/accounts/{account}/payout-methods": {
+    "title": "List member payout methods",
+    "description": "lomi. Network: list the payout methods of a Member Account you provisioned. Operator key only, no Lomi-Account."
+  },
+  "GET /network/enrollments": {
+    "title": "List Network invites",
+    "description": "lomi. Network: list member invites with status, or pass email to find the invite sent to that address. Operator key only, no Lomi-Account."
+  },
+  "GET /network/fee-rules": {
+    "title": "List Network fee rules",
+    "description": "lomi. Network: list your fee rules (fixed, percentage in basis points, or blended) and which one is the default. Operator key only, no Lomi-Account."
+  },
+  "GET /network/profile": {
+    "title": "Get Network profile",
+    "description": "lomi. Network: read your Operator profile: platform type, charge model, collectors, branding, onboarding mode, default capabilities and live_status. Operator key only, no Lomi-Account."
+  },
+  "GET /payout-methods/{id}": {
+    "title": "Get payout method",
+    "description": "Read one of your payout methods (bank or mobile money) by id."
+  },
+  "GET /settings/customer-portal": {
+    "title": "Get customer portal settings",
+    "description": "Read what buyers can do in the customer portal (pause, resume, cancel, plan change, payment method and email updates, invoice edits), sign-in methods, the return URL allowlist and session TTL."
+  },
+  "PATCH /network/accounts/{account}": {
+    "title": "Update Network member status",
+    "description": "lomi. Network: set a Member Account to restricted, suspended or terminated. Use activate_member to enable it. Suspending stops payments and holds payouts. Operator key only, no Lomi-Account."
+  },
+  "PATCH /network/fee-rules/{id}": {
+    "title": "Update Network fee rule",
+    "description": "lomi. Network: change a fee rule's amounts, limits or name. is_default true makes it the default. Operator key only, no Lomi-Account."
+  },
+  "PATCH /network/profile": {
+    "title": "Update Network profile",
+    "description": "lomi. Network: change the Operator platform type, charge model, collectors, branding, onboarding mode or member dashboard mode. Operator key only, no Lomi-Account."
+  },
+  "PATCH /payout-methods/{id}": {
+    "title": "Update payout method",
+    "description": "Change a payout method's holder name (account_name) or make it the default with is_default."
+  },
+  "PATCH /settings/customer-portal": {
+    "title": "Update customer portal settings",
+    "description": "Change customer portal permissions, sign-in methods, return URL allowlist (https only) or session TTL. Send only the fields to change."
   },
   "POST /charge/card": {
     "title": "Create card charge or hold",
@@ -323,9 +387,53 @@
     "title": "Create Network account session",
     "description": "lomi. Network: mint a short-lived client_secret so a Member Account (acct_…) can render embedded components (onboarding, payments, payouts, balance, notification_banner) inside your own UI. Operator key only, no Lomi-Account."
   },
+  "POST /network/accounts/{account}/activate": {
+    "title": "Activate Network member",
+    "description": "lomi. Network: activate a membership in review and grant the requested or default capabilities. Delegated payments are refused until you do. Operator key only, no Lomi-Account."
+  },
+  "POST /network/accounts/{account}/capabilities": {
+    "title": "Set member capability",
+    "description": "lomi. Network: set one capability (for example payment.create or payout.request) on a Member Account to active, restricted or revoked in the key's environment. Operator key only, no Lomi-Account."
+  },
+  "POST /network/accounts/{account}/documents": {
+    "title": "Upload member KYC document",
+    "description": "lomi. Network: send a base64 verification document (document_type, content_type, file_name) for a Member Account you provisioned. Read progress with get_kyc. Operator key only, no Lomi-Account."
+  },
+  "POST /network/accounts/{account}/fee-rule": {
+    "title": "Set member fee rule",
+    "description": "lomi. Network: assign a fee rule to one Member Account (acct_…). fee_rule_id null returns the member to the default rule. Operator key only, no Lomi-Account."
+  },
   "POST /network/accounts/{account}/login_links": {
     "title": "Create Network login link",
     "description": "lomi. Network: create a single-use URL that signs a Member Account (acct_…) into its lomi. dashboard. Hand it to the member; it expires quickly. Operator key only, no Lomi-Account."
+  },
+  "POST /network/accounts/{account}/payout-methods": {
+    "title": "Add member payout method",
+    "description": "lomi. Network: add a bank or mobile money payout method for a Member Account you provisioned. Mobile money needs mobile_provider wave or mtn. Operator key only, no Lomi-Account."
+  },
+  "POST /network/enrollments": {
+    "title": "Invite Network member",
+    "description": "lomi. Network: create a member invite and return invite_url for hosted onboarding. Requires email; optional business details, payout destination, and send_email to email the link. Operator key only, no Lomi-Account."
+  },
+  "POST /network/enrollments/{id}/cancel": {
+    "title": "Cancel Network invite",
+    "description": "lomi. Network: revoke an open invite so its link stops working. Completed invites cannot be cancelled. Operator key only, no Lomi-Account."
+  },
+  "POST /network/enrollments/{id}/send": {
+    "title": "Resend Network invite",
+    "description": "lomi. Network: email the onboarding link of an open invite again, optionally to a new address. Operator key only, no Lomi-Account."
+  },
+  "POST /network/fee-rules": {
+    "title": "Create Network fee rule",
+    "description": "lomi. Network: create a fee rule. Pass is_default true to make it the rule for members without their own. Operator key only, no Lomi-Account."
+  },
+  "POST /network/live-requests": {
+    "title": "Request Network live access",
+    "description": "lomi. Network: ask lomi. to review your platform for live access, with an optional note for the reviewer. Check live_status with get_profile. Operator key only, no Lomi-Account."
+  },
+  "POST /network/profile": {
+    "title": "Set up Network",
+    "description": "lomi. Network: set up your Operator. Requires platform_type, charge_model and acknowledge_responsibilities; optional fees_collector, losses_collector, branding and onboarding mode. Your Network is active in test right after. Operator key only, no Lomi-Account."
   },
   "POST /payment-links": {
     "title": "Create payment link",
@@ -334,6 +442,10 @@
   "POST /payment-requests": {
     "title": "Create payment request",
     "description": "Create a one-off payment request for a specific customer and amount, delivered as a payable link. For numbered invoices with PDF, use lomi_invoices."
+  },
+  "POST /payout-methods/{id}/default": {
+    "title": "Set default payout method",
+    "description": "Make this payout method the destination for payouts that do not name one."
   },
   "POST /payouts": {
     "title": "Create payout",

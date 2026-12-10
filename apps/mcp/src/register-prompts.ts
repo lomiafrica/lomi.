@@ -59,6 +59,54 @@ export function registerLomiPrompts(
     manifest,
     "POST /network/account-sessions",
   );
+  const networkSetup = toolRefForOperation(
+    manifest,
+    "POST /network/profile",
+  );
+  const networkProfile = toolRefForOperation(
+    manifest,
+    "GET /network/profile",
+  );
+  const networkLive = toolRefForOperation(
+    manifest,
+    "POST /network/live-requests",
+  );
+  const networkFeeRule = toolRefForOperation(
+    manifest,
+    "POST /network/fee-rules",
+  );
+  const networkMemberFeeRule = toolRefForOperation(
+    manifest,
+    "POST /network/accounts/{account}/fee-rule",
+  );
+  const networkInvite = toolRefForOperation(
+    manifest,
+    "POST /network/enrollments",
+  );
+  const networkInvites = toolRefForOperation(
+    manifest,
+    "GET /network/enrollments",
+  );
+  const networkMemberDocument = toolRefForOperation(
+    manifest,
+    "POST /network/accounts/{account}/documents",
+  );
+  const networkMemberKyc = toolRefForOperation(
+    manifest,
+    "GET /network/accounts/{account}/kyc",
+  );
+  const networkActivate = toolRefForOperation(
+    manifest,
+    "POST /network/accounts/{account}/activate",
+  );
+  const networkMembers = toolRefForOperation(
+    manifest,
+    "GET /network/accounts",
+  );
+  const networkMemberStatus = toolRefForOperation(
+    manifest,
+    "PATCH /network/accounts/{account}",
+  );
 
   const createAccount = provisionRef(
     provisioningManifest,
@@ -248,17 +296,19 @@ export function registerLomiPrompts(
               "3. Separate charges and transfers: operator charge with transfer_group, then later one or more POST /transfers to members sharing that transfer_group (split one payment across sellers, or pay later).",
               "",
               "SETUP PATH",
-              `- Dashboard → Network → setup wizard: choose platform type (marketplace → destination recommended, saas → direct), charge model, fees_collector and losses_collector, member dashboard mode, onboarding mode (hosted or embedded). Finishing the wizard makes the Network active in TEST right away.`,
-              `- Request live from the same panel; a lomi. admin reviews and approves. Until then live transfers and live Lomi-Account charges are refused.`,
+              `- Dashboard → Network → setup wizard: choose platform type (marketplace → destination recommended, saas → direct), charge model, fees_collector and losses_collector, member dashboard mode, onboarding mode (hosted or embedded). Finishing the wizard makes the Network active in TEST right away. Agents can do the same with ${networkSetup} (platform_type, charge_model, acknowledge_responsibilities, collectors) and read it back with ${networkProfile}.`,
+              `- Request live from the same panel or with ${networkLive}; a lomi. admin reviews and approves (live_status on ${networkProfile}). Until then live transfers and live Lomi-Account charges are refused.`,
               `- Use lomi_sk_test_* keys and a test member first; ${getBalance} with header_Lomi-Account = acct_… shows a member balance.`,
               "",
               "MEMBER ONBOARDING",
               "- Hosted: create an enrollment invite from Network → Members and share https://dashboard.lomi.africa/network/enroll/{token}. The member signs in, picks or creates an organization, completes verification, adds a payout method, accepts the data-sharing terms. Then Activate the membership (pending review → active). Capabilities grant at that moment. Payments stay refused until you do.",
+              `- By API: ${networkInvite} (email required) returns invite_url; ${networkInvites} lists invites or finds one by email. When you collect documents yourself, send them with ${networkMemberDocument} and follow ${networkMemberKyc}. Then ${networkActivate}. ${networkMembers} lists members; ${networkMemberStatus} restricts, suspends or terminates one.`,
               `- Embedded: ${createAccountSession} with body { account: "acct_…", components: { onboarding: {enabled}, payments: {enabled}, payouts: {enabled}, balance: {enabled}, notification_banner: {enabled} } } returns client_secret + embed_base_url. The onboarding component shows status and opens the hosted enrollment link. The payouts component lists payout history; the member withdraws from Balance in their dashboard.`,
               `- Member dashboard access later: ${createLoginLink} (account = acct_…) returns a single-use, short-lived url. Operator key only, no Lomi-Account.`,
               "",
               "FEES",
               "- application_fee_amount on the charge overrides the fee rules for that payment; without it the default or member-assigned fee rule from Network → Fees applies.",
+              `- Fee rules by API: ${networkFeeRule} (is_default true for the default) and ${networkMemberFeeRule} for a per-member rule.`,
               "- fees_collector decides who pays lomi. processing fees (member or operator); losses_collector decides who absorbs refunds, disputes and negative balances. Both are set in the wizard / Settings tab.",
               "- Fees are recorded per transaction and show up as operator_fee transfers.",
               "",
@@ -273,15 +323,15 @@ export function registerLomiPrompts(
               "- The destination must be an active membership with the transfer.receive capability in that environment.",
               "",
               "WEBHOOKS",
-              `- ${createWebhook} on the operator with NETWORK_PAYMENT_CREATED, NETWORK_OPERATOR_FEE_CREATED, NETWORK_OPERATOR_FEE_REVERSED, NETWORK_TRANSFER_CREATED, NETWORK_TRANSFER_REVERSED, NETWORK_MEMBER_PAYOUT_PAID. Then ${testWebhook} and ${listWebhookLogs}.`,
+              `- ${createWebhook} on the operator with NETWORK_PAYMENT_CREATED, NETWORK_OPERATOR_FEE_CREATED, NETWORK_OPERATOR_FEE_REVERSED, NETWORK_TRANSFER_CREATED, NETWORK_TRANSFER_REVERSED, NETWORK_MEMBER_PAYOUT_CREATED, NETWORK_MEMBER_PAYOUT_PAID, NETWORK_MEMBER_PAYOUT_FAILED, NETWORK_MEMBER_KYC_UPDATED, NETWORK_ENROLLMENT_CREATED, NETWORK_ENROLLMENT_COMPLETED, NETWORK_MEMBERSHIP_ACTIVE, NETWORK_MEMBERSHIP_RESTRICTED, NETWORK_MEMBERSHIP_TERMINATED. Then ${testWebhook} and ${listWebhookLogs}.`,
               "",
               "SUGGESTED ORDER",
-              `1. Finish the dashboard wizard (test active), invite one test member, and Activate them.`,
+              `1. Finish the dashboard wizard or ${networkSetup} (test active), invite one test member with ${networkInvite}, and activate them with ${networkActivate}.`,
               `2. ${createCheckout} in the chosen model (Lomi-Account for direct, transfer_data for destination, transfer_group for separate), then ${listTransactions} with the same header when direct.`,
               `3. For separate charges, ${createTransfer} to the member, then ${listTransfers} by transfer_group.`,
               `4. Test a refund with reverse_transfer / refund_application_fee, then a ${reverseTransfer}.`,
               "5. Subscribe the NETWORK_* webhooks and verify deliveries.",
-              "6. Request live activation and wait for admin approval before switching to lomi_sk_* live keys.",
+              `6. Request live with ${networkLive} and wait for admin approval before switching to lomi_sk_* live keys.`,
               "",
               "Send idempotency_key on every money write and never execute a confirmation_token preview without the operator confirming the amounts.",
             ].join("\n"),

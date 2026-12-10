@@ -2878,8 +2878,8 @@
     },
     {
       "name": "lomi_network",
-      "title": "Network member accounts",
-      "description": "Network member accounts. Pass required `action` to choose the REST call.\n\nActions:\n- `login_link` — Create Network login link (POST /network/accounts/{account}/login_links). Required: account.\n- `account_session` — Create Network account session (POST /network/account-sessions). Required: body. Body: account, components.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "title": "Network operator setup and member accounts",
+      "description": "Network operator setup and member accounts. Pass required `action` to choose the REST call.\n\nActions:\n- `get_profile` — Get Network profile (GET /network/profile). No extra required fields.\n- `setup_profile` — Set up Network (POST /network/profile). Required: body. Body: acknowledge_responsibilities, charge_model, platform_type, branding, default_capabilities, fees_collector, losses_collector, member_dashboard, onboarding_mode, profile.\n- `update_profile` — Update Network profile (PATCH /network/profile). Required: body. Body: branding, charge_model, fees_collector, losses_collector, member_dashboard, onboarding_mode, platform_type, profile.\n- `request_live` — Request Network live access (POST /network/live-requests). Required: body. Body: note.\n- `list_fee_rules` — List Network fee rules (GET /network/fee-rules). No extra required fields.\n- `create_fee_rule` — Create Network fee rule (POST /network/fee-rules). Required: body. Body: fee_type, currency_code, fixed_amount, is_default, max_amount, metadata, min_amount, name, percent_bps, status.\n- `update_fee_rule` — Update Network fee rule (PATCH /network/fee-rules/{id}). Required: body, id. Body: currency_code, fee_type, fixed_amount, is_default, max_amount, metadata, min_amount, name, percent_bps, status.\n- `set_member_fee_rule` — Set member fee rule (POST /network/accounts/{account}/fee-rule). Required: account, body. Body: fee_rule_id.\n- `create_invite` — Invite Network member (POST /network/enrollments). Required: body. Body: email, business_identifier, contact_phone, country, legal_name, payout, registry_identifier, send_email, tax_identifier, terms_accepted_at, terms_version.\n- `list_invites` — List Network invites (GET /network/enrollments). No extra required fields.\n- `send_invite` — Resend Network invite (POST /network/enrollments/{id}/send). Required: body, id. Body: email.\n- `cancel_invite` — Cancel Network invite (POST /network/enrollments/{id}/cancel). Required: id.\n- `list_members` — List Network members (GET /network/accounts). No extra required fields.\n- `get_member` — Get Network member (GET /network/accounts/{account}). Required: account.\n- `update_member` — Update Network member status (PATCH /network/accounts/{account}). Required: account, body. Body: status, metadata, reason.\n- `activate_member` — Activate Network member (POST /network/accounts/{account}/activate). Required: account, body. Body: metadata.\n- `set_capability` — Set member capability (POST /network/accounts/{account}/capabilities). Required: account, body. Body: capability, metadata, status.\n- `upload_document` — Upload member KYC document (POST /network/accounts/{account}/documents). Required: account, body. Body: content_base64, content_type, document_type, file_name.\n- `get_kyc` — Get member verification (GET /network/accounts/{account}/kyc). Required: account.\n- `list_member_payout_methods` — List member payout methods (GET /network/accounts/{account}/payout-methods). Required: account.\n- `create_member_payout_method` — Add member payout method (POST /network/accounts/{account}/payout-methods). Required: account, body. Body: account_name, account_number, bank_code, bank_name, branch_code, country, is_default, mobile_provider, payout_method_type.\n- `delete_member_payout_method` — Delete member payout method (DELETE /network/accounts/{account}/payout-methods/{id}). Required: account, id.\n- `login_link` — Create Network login link (POST /network/accounts/{account}/login_links). Required: account.\n- `account_session` — Create Network account session (POST /network/account-sessions). Required: body. Body: account, components.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Network accounts"
       ],
@@ -2897,32 +2897,511 @@
           "action": {
             "type": "string",
             "enum": [
+              "get_profile",
+              "setup_profile",
+              "update_profile",
+              "request_live",
+              "list_fee_rules",
+              "create_fee_rule",
+              "update_fee_rule",
+              "set_member_fee_rule",
+              "create_invite",
+              "list_invites",
+              "send_invite",
+              "cancel_invite",
+              "list_members",
+              "get_member",
+              "update_member",
+              "activate_member",
+              "set_capability",
+              "upload_document",
+              "get_kyc",
+              "list_member_payout_methods",
+              "create_member_payout_method",
+              "delete_member_payout_method",
               "login_link",
               "account_session"
             ],
-            "description": "Which REST operation to run. One of: login_link, account_session."
+            "description": "Which REST operation to run. One of: get_profile, setup_profile, update_profile, request_live, list_fee_rules, create_fee_rule, update_fee_rule, set_member_fee_rule, create_invite, list_invites, send_invite, cancel_invite, list_members, get_member, update_member, activate_member, set_capability, upload_document, get_kyc, list_member_payout_methods, create_member_payout_method, delete_member_payout_method, login_link, account_session."
           },
           "body": {
             "type": "object",
             "additionalProperties": true,
             "description": "JSON request body. Required for write actions that send a body; shape depends on action."
           },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor"
+          },
+          "email": {
+            "type": "string",
+            "description": "Look up the latest invite for this email"
+          },
           "header_Lomi-Version": {
             "type": "string",
             "example": "1.2.0",
             "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned."
           },
+          "id": {
+            "description": "Fee rule id"
+          },
           "idempotency_key": {
             "type": "string",
             "description": "Optional Idempotency-Key header (recommended on writes for safe retries)."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Limit"
+          },
+          "search": {
+            "type": "string",
+            "description": "Name, email, or acct_ id"
+          },
+          "status": {
+            "type": "string",
+            "description": "List only: comma-separated created, opened, submitted, approved, completed, expired, cancelled"
           }
         }
       },
       "readOnly": false,
-      "destructive": false,
+      "destructive": true,
       "alwaysLoad": false,
-      "searchHint": "account account_session accounts login_link login_links network post sessions",
+      "searchHint": "account account_session accounts activate activate_member cancel cancel_invite capabilities create_fee_rule create_invite create_member_payout_method delete delete_member_payout_method documents enrollments fee get get_kyc get_member get_profile kyc list_fee_rules list_invites list_member_payout_methods list_members live login_link login_links methods network patch payout post profile request_live requests rule rules send send_invite sessions set_capability set_member_fee_rule setup_profile update_fee_rule update_member update_profile upload_document",
       "actions": {
+        "get_profile": {
+          "operationKey": "GET /network/profile",
+          "method": "get",
+          "pathTemplate": "/network/profile",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_getProfile",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get Network profile",
+          "description": "lomi. Network: read your Operator profile: platform type, charge model, collectors, branding, onboarding mode, default capabilities and live_status. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": []
+        },
+        "setup_profile": {
+          "operationKey": "POST /network/profile",
+          "method": "post",
+          "pathTemplate": "/network/profile",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_setupProfile",
+          "write": true,
+          "wantsBody": true,
+          "title": "Set up Network",
+          "description": "lomi. Network: set up your Operator. Requires platform_type, charge_model and acknowledge_responsibilities; optional fees_collector, losses_collector, branding and onboarding mode. Your Network is active in test right after. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "body"
+          ]
+        },
+        "update_profile": {
+          "operationKey": "PATCH /network/profile",
+          "method": "patch",
+          "pathTemplate": "/network/profile",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_updateProfile",
+          "write": true,
+          "wantsBody": true,
+          "title": "Update Network profile",
+          "description": "lomi. Network: change the Operator platform type, charge model, collectors, branding, onboarding mode or member dashboard mode. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "body"
+          ]
+        },
+        "request_live": {
+          "operationKey": "POST /network/live-requests",
+          "method": "post",
+          "pathTemplate": "/network/live-requests",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_requestLive",
+          "write": true,
+          "wantsBody": true,
+          "title": "Request Network live access",
+          "description": "lomi. Network: ask lomi. to review your platform for live access, with an optional note for the reviewer. Check live_status with get_profile. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "body"
+          ]
+        },
+        "list_fee_rules": {
+          "operationKey": "GET /network/fee-rules",
+          "method": "get",
+          "pathTemplate": "/network/fee-rules",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_listFeeRules",
+          "write": false,
+          "wantsBody": false,
+          "title": "List Network fee rules",
+          "description": "lomi. Network: list your fee rules (fixed, percentage in basis points, or blended) and which one is the default. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": []
+        },
+        "create_fee_rule": {
+          "operationKey": "POST /network/fee-rules",
+          "method": "post",
+          "pathTemplate": "/network/fee-rules",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_createFeeRule",
+          "write": true,
+          "wantsBody": true,
+          "title": "Create Network fee rule",
+          "description": "lomi. Network: create a fee rule. Pass is_default true to make it the rule for members without their own. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "body"
+          ]
+        },
+        "update_fee_rule": {
+          "operationKey": "PATCH /network/fee-rules/{id}",
+          "method": "patch",
+          "pathTemplate": "/network/fee-rules/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_updateFeeRule",
+          "write": true,
+          "wantsBody": true,
+          "title": "Update Network fee rule",
+          "description": "lomi. Network: change a fee rule's amounts, limits or name. is_default true makes it the default. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "body",
+            "id"
+          ]
+        },
+        "set_member_fee_rule": {
+          "operationKey": "POST /network/accounts/{account}/fee-rule",
+          "method": "post",
+          "pathTemplate": "/network/accounts/{account}/fee-rule",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_setMemberFeeRule",
+          "write": true,
+          "wantsBody": true,
+          "title": "Set member fee rule",
+          "description": "lomi. Network: assign a fee rule to one Member Account (acct_…). fee_rule_id null returns the member to the default rule. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account",
+            "body"
+          ]
+        },
+        "create_invite": {
+          "operationKey": "POST /network/enrollments",
+          "method": "post",
+          "pathTemplate": "/network/enrollments",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "NetworkAccountsController_createEnrollment",
+          "write": true,
+          "wantsBody": true,
+          "title": "Invite Network member",
+          "description": "lomi. Network: create a member invite and return invite_url for hosted onboarding. Requires email; optional business details, payout destination, and send_email to email the link. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "body"
+          ]
+        },
+        "list_invites": {
+          "operationKey": "GET /network/enrollments",
+          "method": "get",
+          "pathTemplate": "/network/enrollments",
+          "pathParamNames": [],
+          "queryParamNames": [
+            "limit",
+            "cursor",
+            "status",
+            "email"
+          ],
+          "operationId": "NetworkAccountsController_lookupEnrollment",
+          "write": false,
+          "wantsBody": false,
+          "title": "List Network invites",
+          "description": "lomi. Network: list member invites with status, or pass email to find the invite sent to that address. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": []
+        },
+        "send_invite": {
+          "operationKey": "POST /network/enrollments/{id}/send",
+          "method": "post",
+          "pathTemplate": "/network/enrollments/{id}/send",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_sendEnrollment",
+          "write": true,
+          "wantsBody": true,
+          "title": "Resend Network invite",
+          "description": "lomi. Network: email the onboarding link of an open invite again, optionally to a new address. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "body",
+            "id"
+          ]
+        },
+        "cancel_invite": {
+          "operationKey": "POST /network/enrollments/{id}/cancel",
+          "method": "post",
+          "pathTemplate": "/network/enrollments/{id}/cancel",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_cancelEnrollment",
+          "write": true,
+          "wantsBody": false,
+          "title": "Cancel Network invite",
+          "description": "lomi. Network: revoke an open invite so its link stops working. Completed invites cannot be cancelled. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "list_members": {
+          "operationKey": "GET /network/accounts",
+          "method": "get",
+          "pathTemplate": "/network/accounts",
+          "pathParamNames": [],
+          "queryParamNames": [
+            "limit",
+            "cursor",
+            "search",
+            "status"
+          ],
+          "operationId": "NetworkOperatorController_listAccounts",
+          "write": false,
+          "wantsBody": false,
+          "title": "List Network members",
+          "description": "lomi. Network: list Member Accounts (acct_…) with membership status, capabilities and verification. Filter by status or search. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": []
+        },
+        "get_member": {
+          "operationKey": "GET /network/accounts/{account}",
+          "method": "get",
+          "pathTemplate": "/network/accounts/{account}",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_retrieveAccount",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get Network member",
+          "description": "lomi. Network: read one Member Account (acct_…): status, capabilities, fee rule and verification. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account"
+          ]
+        },
+        "update_member": {
+          "operationKey": "PATCH /network/accounts/{account}",
+          "method": "patch",
+          "pathTemplate": "/network/accounts/{account}",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_updateAccount",
+          "write": true,
+          "wantsBody": true,
+          "title": "Update Network member status",
+          "description": "lomi. Network: set a Member Account to restricted, suspended or terminated. Use activate_member to enable it. Suspending stops payments and holds payouts. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account",
+            "body"
+          ]
+        },
+        "activate_member": {
+          "operationKey": "POST /network/accounts/{account}/activate",
+          "method": "post",
+          "pathTemplate": "/network/accounts/{account}/activate",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkAccountsController_activate",
+          "write": true,
+          "wantsBody": true,
+          "title": "Activate Network member",
+          "description": "lomi. Network: activate a membership in review and grant the requested or default capabilities. Delegated payments are refused until you do. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account",
+            "body"
+          ]
+        },
+        "set_capability": {
+          "operationKey": "POST /network/accounts/{account}/capabilities",
+          "method": "post",
+          "pathTemplate": "/network/accounts/{account}/capabilities",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_setCapability",
+          "write": true,
+          "wantsBody": true,
+          "title": "Set member capability",
+          "description": "lomi. Network: set one capability (for example payment.create or payout.request) on a Member Account to active, restricted or revoked in the key's environment. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account",
+            "body"
+          ]
+        },
+        "upload_document": {
+          "operationKey": "POST /network/accounts/{account}/documents",
+          "method": "post",
+          "pathTemplate": "/network/accounts/{account}/documents",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkAccountsController_uploadDocument",
+          "write": true,
+          "wantsBody": true,
+          "title": "Upload member KYC document",
+          "description": "lomi. Network: send a base64 verification document (document_type, content_type, file_name) for a Member Account you provisioned. Read progress with get_kyc. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account",
+            "body"
+          ]
+        },
+        "get_kyc": {
+          "operationKey": "GET /network/accounts/{account}/kyc",
+          "method": "get",
+          "pathTemplate": "/network/accounts/{account}/kyc",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkAccountsController_getKyc",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get member verification",
+          "description": "lomi. Network: read a Member Account's verification status, submitted documents and open requirements. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account"
+          ]
+        },
+        "list_member_payout_methods": {
+          "operationKey": "GET /network/accounts/{account}/payout-methods",
+          "method": "get",
+          "pathTemplate": "/network/accounts/{account}/payout-methods",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_listMemberPayoutMethods",
+          "write": false,
+          "wantsBody": false,
+          "title": "List member payout methods",
+          "description": "lomi. Network: list the payout methods of a Member Account you provisioned. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account"
+          ]
+        },
+        "create_member_payout_method": {
+          "operationKey": "POST /network/accounts/{account}/payout-methods",
+          "method": "post",
+          "pathTemplate": "/network/accounts/{account}/payout-methods",
+          "pathParamNames": [
+            "account"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_createMemberPayoutMethod",
+          "write": true,
+          "wantsBody": true,
+          "title": "Add member payout method",
+          "description": "lomi. Network: add a bank or mobile money payout method for a Member Account you provisioned. Mobile money needs mobile_provider wave or mtn. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account",
+            "body"
+          ]
+        },
+        "delete_member_payout_method": {
+          "operationKey": "DELETE /network/accounts/{account}/payout-methods/{id}",
+          "method": "delete",
+          "pathTemplate": "/network/accounts/{account}/payout-methods/{id}",
+          "pathParamNames": [
+            "account",
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "NetworkOperatorController_deleteMemberPayoutMethod",
+          "write": true,
+          "wantsBody": false,
+          "title": "Delete member payout method",
+          "description": "lomi. Network: remove a payout method from a Member Account you provisioned. Destructive. Fails with 409 when payouts already used it. Operator key only, no Lomi-Account.",
+          "tags": [
+            "Network accounts"
+          ],
+          "requiredInput": [
+            "account",
+            "id"
+          ]
+        },
         "login_link": {
           "operationKey": "POST /network/accounts/{account}/login_links",
           "method": "post",
@@ -3444,7 +3923,7 @@
     {
       "name": "lomi_payout_methods",
       "title": "Payout methods",
-      "description": "Payout methods. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List payout methods (GET /payout-methods). No extra required fields.\n- `create` — Add payout method (POST /payout-methods). Required: body. Body: account_name, account_number, bank_code, bank_name, branch_code, country, is_default, payout_method_type.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Payout methods. Pass required `action` to choose the REST call.\n\nActions:\n- `list` — List payout methods (GET /payout-methods). No extra required fields.\n- `create` — Add payout method (POST /payout-methods). Required: body. Body: account_name, account_number, bank_code, bank_name, branch_code, country, is_default, mobile_provider, payout_method_type.\n- `get` — Get payout method (GET /payout-methods/{id}). Required: id.\n- `update` — Update payout method (PATCH /payout-methods/{id}). Required: body, id. Body: account_name, is_default.\n- `delete` — Delete payout method (DELETE /payout-methods/{id}). Required: id.\n- `set_default` — Set default payout method (POST /payout-methods/{id}/default). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Payout methods"
       ],
@@ -3460,9 +3939,13 @@
             "type": "string",
             "enum": [
               "list",
-              "create"
+              "create",
+              "get",
+              "update",
+              "delete",
+              "set_default"
             ],
-            "description": "Which REST operation to run. One of: list, create."
+            "description": "Which REST operation to run. One of: list, create, get, update, delete, set_default."
           },
           "body": {
             "type": "object",
@@ -3474,6 +3957,9 @@
             "example": "1.2.0",
             "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned."
           },
+          "id": {
+            "description": "payout_method_id"
+          },
           "idempotency_key": {
             "type": "string",
             "description": "Optional Idempotency-Key header (recommended on writes for safe retries)."
@@ -3481,9 +3967,9 @@
         }
       },
       "readOnly": false,
-      "destructive": false,
+      "destructive": true,
       "alwaysLoad": false,
-      "searchHint": "create get list methods payout post",
+      "searchHint": "create default delete get list methods patch payout post set_default update",
       "actions": {
         "list": {
           "operationKey": "GET /payout-methods",
@@ -3517,6 +4003,87 @@
           ],
           "requiredInput": [
             "body"
+          ]
+        },
+        "get": {
+          "operationKey": "GET /payout-methods/{id}",
+          "method": "get",
+          "pathTemplate": "/payout-methods/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "PayoutMethodsController_retrieve",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get payout method",
+          "description": "Read one of your payout methods (bank or mobile money) by id.",
+          "tags": [
+            "Payout methods"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "update": {
+          "operationKey": "PATCH /payout-methods/{id}",
+          "method": "patch",
+          "pathTemplate": "/payout-methods/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "PayoutMethodsController_update",
+          "write": true,
+          "wantsBody": true,
+          "title": "Update payout method",
+          "description": "Change a payout method's holder name (account_name) or make it the default with is_default.",
+          "tags": [
+            "Payout methods"
+          ],
+          "requiredInput": [
+            "body",
+            "id"
+          ]
+        },
+        "delete": {
+          "operationKey": "DELETE /payout-methods/{id}",
+          "method": "delete",
+          "pathTemplate": "/payout-methods/{id}",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "PayoutMethodsController_remove",
+          "write": true,
+          "wantsBody": false,
+          "title": "Delete payout method",
+          "description": "Remove a payout method. Destructive. Fails with 409 when payouts already used it; add another method first if it is the default.",
+          "tags": [
+            "Payout methods"
+          ],
+          "requiredInput": [
+            "id"
+          ]
+        },
+        "set_default": {
+          "operationKey": "POST /payout-methods/{id}/default",
+          "method": "post",
+          "pathTemplate": "/payout-methods/{id}/default",
+          "pathParamNames": [
+            "id"
+          ],
+          "queryParamNames": [],
+          "operationId": "PayoutMethodsController_setDefault",
+          "write": true,
+          "wantsBody": false,
+          "title": "Set default payout method",
+          "description": "Make this payout method the destination for payouts that do not name one.",
+          "tags": [
+            "Payout methods"
+          ],
+          "requiredInput": [
+            "id"
           ]
         }
       }
@@ -4297,8 +4864,8 @@
     },
     {
       "name": "lomi_settings",
-      "title": "Checkout and storefront settings",
-      "description": "Checkout and storefront settings. Pass required `action` to choose the REST call.\n\nActions:\n- `get_checkout` — Get checkout settings (GET /settings/checkout). No extra required fields.\n- `update_checkout` — Update checkout settings (PATCH /settings/checkout). Required: body. Body: settings.\n- `get_storefront` — Get storefront settings (GET /settings/storefront). No extra required fields.\n- `update_storefront` — Update storefront settings (PATCH /settings/storefront). Required: body. Body: announcement_active, announcement_text, description, name, shipping_config, slug, storefront_enabled, tax_config.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "title": "Checkout, storefront and customer portal settings",
+      "description": "Checkout, storefront and customer portal settings. Pass required `action` to choose the REST call.\n\nActions:\n- `get_checkout` — Get checkout settings (GET /settings/checkout). No extra required fields.\n- `update_checkout` — Update checkout settings (PATCH /settings/checkout). Required: body. Body: settings.\n- `get_storefront` — Get storefront settings (GET /settings/storefront). No extra required fields.\n- `update_storefront` — Update storefront settings (PATCH /settings/storefront). Required: body. Body: announcement_active, announcement_text, description, name, shipping_config, slug, storefront_enabled, tax_config.\n- `get_customer_portal` — Get customer portal settings (GET /settings/customer-portal). No extra required fields.\n- `update_customer_portal` — Update customer portal settings (PATCH /settings/customer-portal). Required: body. Body: allow_cancel, allow_email_auth, allow_email_change, allow_invoice_edit, allow_pause, allow_payment_method_update, allow_plan_change, allow_resume, allow_sms_auth, allow_trusted_launch, collect_cancellation_reason, portal_session_ttl_seconds, ….\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Paramètres"
       ],
@@ -4316,9 +4883,11 @@
               "get_checkout",
               "update_checkout",
               "get_storefront",
-              "update_storefront"
+              "update_storefront",
+              "get_customer_portal",
+              "update_customer_portal"
             ],
-            "description": "Which REST operation to run. One of: get_checkout, update_checkout, get_storefront, update_storefront."
+            "description": "Which REST operation to run. One of: get_checkout, update_checkout, get_storefront, update_storefront, get_customer_portal, update_customer_portal."
           },
           "body": {
             "type": "object",
@@ -4339,7 +4908,7 @@
       "readOnly": false,
       "destructive": false,
       "alwaysLoad": false,
-      "searchHint": "checkout get get_checkout get_storefront paramètres patch settings storefront update_checkout update_storefront",
+      "searchHint": "checkout customer get get_checkout get_customer_portal get_storefront paramètres patch portal settings storefront update_checkout update_customer_portal update_storefront",
       "actions": {
         "get_checkout": {
           "operationKey": "GET /settings/checkout",
@@ -4402,6 +4971,40 @@
           "wantsBody": true,
           "title": "Update storefront settings",
           "description": "Enable/disable the storefront, change slug, announcement, or shipping/tax.",
+          "tags": [
+            "Paramètres"
+          ],
+          "requiredInput": [
+            "body"
+          ]
+        },
+        "get_customer_portal": {
+          "operationKey": "GET /settings/customer-portal",
+          "method": "get",
+          "pathTemplate": "/settings/customer-portal",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "SettingsController_getCustomerPortal",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get customer portal settings",
+          "description": "Read what buyers can do in the customer portal (pause, resume, cancel, plan change, payment method and email updates, invoice edits), sign-in methods, the return URL allowlist and session TTL.",
+          "tags": [
+            "Paramètres"
+          ],
+          "requiredInput": []
+        },
+        "update_customer_portal": {
+          "operationKey": "PATCH /settings/customer-portal",
+          "method": "patch",
+          "pathTemplate": "/settings/customer-portal",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "SettingsController_updateCustomerPortal",
+          "write": true,
+          "wantsBody": true,
+          "title": "Update customer portal settings",
+          "description": "Change customer portal permissions, sign-in methods, return URL allowlist (https only) or session TTL. Send only the fields to change.",
           "tags": [
             "Paramètres"
           ],
