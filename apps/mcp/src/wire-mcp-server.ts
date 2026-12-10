@@ -32,7 +32,9 @@ import { registerLomiMail } from "./register-mail.js";
 import { registerLomiSms } from "./register-sms.js";
 import {
   registerLomiEnvironment,
+  registerLomiSwitchOrganization,
   type MerchantEnvironmentState,
+  type MerchantOrganizationsState,
 } from "./register-environment.js";
 import { mcpLog } from "./mcp-request-context.js";
 import { validateJsonValue } from "@lomi./shared";
@@ -52,6 +54,8 @@ export type WireMcpServerOptions = {
   merchantAllowedTools?: readonly string[] | null;
   /** Set when this connection was granted both live and test keys. */
   merchantEnvironment?: MerchantEnvironmentState;
+  /** Set when this OAuth connection was granted multiple organizations. */
+  merchantOrganizations?: MerchantOrganizationsState;
   /**
    * Invoked when a provisioning tool returns a usable merchant secret key.
    * Implementations should adopt it as the session's merchant credential so
@@ -85,6 +89,7 @@ export function wireMcpServer(options: WireMcpServerOptions): McpServer {
     merchantAccessLevel = "full",
     merchantAllowedTools = null,
     merchantEnvironment,
+    merchantOrganizations,
     onMerchantKeyDiscovered,
     onProvisioningKeyDiscovered,
     guest = false,
@@ -102,6 +107,9 @@ export function wireMcpServer(options: WireMcpServerOptions): McpServer {
         dualEnvironment: Boolean(
           merchantEnvironment?.live && merchantEnvironment.test,
         ),
+        multiOrganization: Boolean(
+          merchantOrganizations && merchantOrganizations.organizations.length > 1,
+        ),
       }),
     },
   );
@@ -111,6 +119,21 @@ export function wireMcpServer(options: WireMcpServerOptions): McpServer {
     merchantAllowedTools == null || merchantAllowedTools.includes(name);
   if (!guest && merchantEnvironment?.live && merchantEnvironment.test) {
     registerLomiEnvironment(server, merchantEnvironment);
+  }
+  if (
+    !guest &&
+    merchantOrganizations &&
+    merchantOrganizations.organizations.length > 1
+  ) {
+    const envState: MerchantEnvironmentState = merchantEnvironment ?? {
+      active: "live",
+    };
+    registerLomiSwitchOrganization(
+      server,
+      merchantOrganizations,
+      envState,
+      onMerchantKeyDiscovered,
+    );
   }
   if (!guest && merchantAccessLevel !== "read") {
     if (allowExtra("lomi_domains")) registerLomiDomains(server, { getApiKey });

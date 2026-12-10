@@ -8,7 +8,7 @@ export type InstructionMode = "stdio" | "http";
 export function buildServerInstructions(
   mode: InstructionMode,
   guest = false,
-  extras?: { dualEnvironment?: boolean },
+  extras?: { dualEnvironment?: boolean; multiOrganization?: boolean },
 ): string {
   const baseUrl = getLomiApiBaseUrl();
   const lines = [
@@ -54,6 +54,9 @@ export function buildServerInstructions(
     "- Money moves (payouts, refunds, instant settlement) return a confirmation_token preview first. Resend with that token to execute. merchant.write cannot move money; reconnect with merchant.money.",
     extras?.dualEnvironment
       ? "- This connection includes live and test. Calls use live until lomi_environment sets environment to test or back to live."
+      : "",
+    extras?.multiOrganization
+      ? "- Multiple organizations are connected on this session. Call lomi_switch_organization to list connected organizations or switch the active organization without reconnecting."
       : "",
     "- Tool results use { ok, status, body } JSON; errors include an error object when ok is false, plus next_steps when a recovery action is known.",
   ].filter(Boolean);

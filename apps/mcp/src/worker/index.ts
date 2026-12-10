@@ -43,7 +43,11 @@ import {
 } from "../oauth-introspection.js";
 import {
   readMerchantConnectionKeys,
+  readMerchantGrantedOrganizations,
+  selectMerchantApiKey,
   type MerchantEnvironmentState,
+  type MerchantGrantedOrganization,
+  type MerchantOrganizationsState,
 } from "../register-environment.js";
 import { CONNECTOR_ICON_SVG, connectorIconPng } from "../connector-icon.js";
 import {
@@ -77,6 +81,7 @@ export type SessionProps = {
   allowedTools: string[] | null;
   envLive: string | null;
   envTest: string | null;
+  organizations?: MerchantGrantedOrganization[];
 };
 
 const manifest: ToolsManifest = parseManifest(validateJsonValue(manifestJson));
@@ -163,6 +168,7 @@ type MerchantGrant = {
   accessLevel: "read" | "write" | "full";
   allowedTools: string[] | null;
   connectionKeys: { live?: string; test?: string } | null;
+  organizations: MerchantGrantedOrganization[];
 };
 
 /** Mirrors resolveMerchantGrantFromRequest in src/http.ts. */
@@ -176,6 +182,7 @@ async function resolveMerchantGrant(
       accessLevel: "full",
       allowedTools: null,
       connectionKeys: null,
+      organizations: [],
     };
   }
   const oauthToken = extractOAuthAccessToken(req);
@@ -200,6 +207,7 @@ async function resolveMerchantGrant(
     accessLevel,
     allowedTools: allowedTools && allowedTools.length > 0 ? allowedTools : null,
     connectionKeys: readMerchantConnectionKeys(introspected.connection_keys),
+    organizations: readMerchantGrantedOrganizations(introspected.organizations),
   };
 }
 
@@ -344,9 +352,18 @@ export class LomiMcpAgent extends McpAgent<Env, unknown, SessionProps> {
     if (!props) {
       throw new Error("LomiMcpAgent started without session props");
     }
-    const merchantEnvironment: MerchantEnvironmentState | undefined =
-      props.envLive && props.envTest
-        ? { live: props.envLive, test: props.envTest, active: "live" }
+    const merchantEnvironment: MerchantEnvironmentState = {
+      live: props.envLive ?? undefined,
+      test: props.envTest ?? undefined,
+      active: props.envLive ? "live" : "test",
+    };
+    const grantedOrgs = props.organizations ?? [];
+    const merchantOrganizations: MerchantOrganizationsState | undefined =
+      grantedOrgs.length > 1
+        ? {
+            organizations: grantedOrgs,
+            activeOrganizationId: grantedOrgs[0]!.organization_id,
+          }
         : undefined;
 
     this.server = wireMcpServer({
@@ -355,8 +372,16 @@ export class LomiMcpAgent extends McpAgent<Env, unknown, SessionProps> {
       guest: props.guest,
       merchantAccessLevel: props.accessLevel,
       merchantAllowedTools: props.allowedTools,
-      merchantEnvironment,
-      getApiKey: () => this.props?.merchantKey ?? null,
+      merchantEnvironment:
+        merchantEnvironment.live && merchantEnvironment.test
+          ? merchantEnvironment
+          : undefined,
+      merchantOrganizations,
+      getApiKey: () =>
+        selectMerchantApiKey(
+          merchantEnvironment,
+          this.props?.merchantKey ?? null,
+        ),
       getProvisioningKey: () => this.props?.provisioningKey ?? null,
       getPartnerKey: () => this.props?.partnerKey ?? null,
       onMerchantKeyDiscovered: (secretKey) => {
@@ -490,6 +515,10 @@ async function handleMcpTransport(
       allowedTools: merchantGrant?.allowedTools ?? null,
       envLive: merchantGrant?.connectionKeys?.live ?? null,
       envTest: merchantGrant?.connectionKeys?.test ?? null,
+      organizations:
+        merchantGrant && merchantGrant.organizations.length > 1
+          ? merchantGrant.organizations
+          : undefined,
     };
   }
 

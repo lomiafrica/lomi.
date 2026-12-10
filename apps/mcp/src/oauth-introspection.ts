@@ -1,5 +1,13 @@
 import { getLomiApiBaseUrl } from "./env-config.js";
 
+export type MerchantGrantedOrganizationInfo = {
+  organization_id: string;
+  public_id?: string;
+  name: string;
+  live?: string;
+  test?: string;
+};
+
 export type OAuthIntrospectionResult = {
   active: boolean;
   grant_type?: "provisioning" | "merchant";
@@ -9,6 +17,7 @@ export type OAuthIntrospectionResult = {
   access_level?: "read" | "write" | "full";
   connection_key?: string;
   connection_keys?: { live?: string; test?: string };
+  organizations?: MerchantGrantedOrganizationInfo[];
   allowed_tools?: string[];
   exp?: number;
   scope?: string;

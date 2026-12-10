@@ -64,8 +64,11 @@ import {
 import { mcpLog, mcpRequestAls } from "./mcp-request-context.js";
 import {
   readMerchantConnectionKeys,
+  readMerchantGrantedOrganizations,
   selectMerchantApiKey,
   type MerchantEnvironmentState,
+  type MerchantGrantedOrganization,
+  type MerchantOrganizationsState,
 } from "./register-environment.js";
 import { wireMcpServer } from "./wire-mcp-server.js";
 import {
@@ -147,6 +150,7 @@ async function resolveMerchantGrantFromRequest(req: Request): Promise<{
   accessLevel: MerchantAccessLevel;
   allowedTools: string[] | null;
   connectionKeys: { live?: string; test?: string } | null;
+  organizations: MerchantGrantedOrganization[];
 } | null> {
   const headerMerchantKey = extractSessionMerchantApiKey(req);
   if (headerMerchantKey) {
@@ -155,6 +159,7 @@ async function resolveMerchantGrantFromRequest(req: Request): Promise<{
       accessLevel: "full",
       allowedTools: null,
       connectionKeys: null,
+      organizations: [],
     };
   }
 
@@ -180,6 +185,7 @@ async function resolveMerchantGrantFromRequest(req: Request): Promise<{
     accessLevel,
     allowedTools: allowedTools && allowedTools.length > 0 ? allowedTools : null,
     connectionKeys: readMerchantConnectionKeys(introspected.connection_keys),
+    organizations: readMerchantGrantedOrganizations(introspected.organizations),
   };
 }
 
@@ -968,6 +974,14 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
             test: merchantGrant?.connectionKeys?.test,
             active: merchantGrant?.connectionKeys?.live ? "live" : "test",
           };
+          const grantedOrgs = merchantGrant?.organizations ?? [];
+          const merchantOrganizations: MerchantOrganizationsState | undefined =
+            grantedOrgs.length > 1
+              ? {
+                  organizations: grantedOrgs,
+                  activeOrganizationId: grantedOrgs[0]!.organization_id,
+                }
+              : undefined;
 
           const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: () => generateMcpSessionId(),
@@ -1006,6 +1020,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
               merchantEnvironments.live && merchantEnvironments.test
                 ? merchantEnvironments
                 : undefined,
+            merchantOrganizations,
             getApiKey: () => {
               const sessionKey = resolveMerchantKey(
                 registry,
