@@ -23,7 +23,7 @@ while read -r key path; do
   repo="${repo%.git}"
 
   tmp="$(mktemp)"
-  code="$(curl -sS -o "$tmp" -w "%{http_code}" \
+  code="$(curl -sS -L -o "$tmp" -w "%{http_code}" \
     "${auth_args[@]}" \
     "https://api.github.com/repos/${repo}/commits/${sha}" || true)"
 
