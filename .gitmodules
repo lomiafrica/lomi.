@@ -94,7 +94,7 @@
 	branch = main
 [submodule "apps/tools/outline"]
 	path = apps/tools/outline
-	url = https://github.com/lomiafrica/outline.git
+	url = https://github.com/lomiafrica/guru.git
 	branch = main
 [submodule "apps/nomad"]
 	path = apps/nomad
@@ -102,7 +102,7 @@
 	branch = main
 [submodule "apps/tools/plane"]
 	path = apps/tools/plane
-	url = https://github.com/lomiafrica/plane.git
+	url = https://github.com/lomiafrica/projects.git
 	branch = main
 [submodule "apps/core"]
 	path = apps/core
