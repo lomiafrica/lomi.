@@ -80,6 +80,16 @@ Une fois terminé, le membre arrive sur son propre tableau de bord lomi. en **mo
 
 Si vous préférez lancer l'inscription depuis votre produit, montez le [composant intégré](#composants-intégrés) `onboarding` avec une session de compte. Il affiche le statut de l'adhésion et les exigences ouvertes, puis ouvre le même lien d'inscription hébergé pour que le membre se connecte, se fasse vérifier et ajoute un moyen de versement. Utilisez l'invitation hébergée quand vous n'avez qu'un lien à envoyer. Utilisez le composant intégré quand votre produit a déjà un espace de réglages vendeur et que vous voulez y montrer ce statut.
 
+### Onboarding par l'API
+
+Chaque étape du tableau de bord a une route REST sur la clé secrète Opérateur (sans `Lomi-Account`), ce qui permet à un agent de mener l'onboarding de bout en bout :
+
+1. `POST /network/enrollments` crée l'invitation et renvoie son `invite_url`. `GET /network/enrollments` liste les invitations (filtre `status`, ou `email` pour en retrouver une), `POST /network/enrollments/{id}/send` renvoie le lien par e-mail et `POST /network/enrollments/{id}/cancel` le révoque.
+2. Si vous collectez vous-même les documents du membre, envoyez-les avec `POST /network/accounts/{account}/documents` et suivez l'avancement avec `GET /network/accounts/{account}/kyc`. Les membres qui passent par le lien hébergé les téléversent à l'étape **Vérification**.
+3. `POST /network/accounts/{account}/activate` active l'adhésion et accorde les capacités. `POST /network/accounts/{account}/capabilities` modifie ensuite une capacité.
+4. `GET /network/accounts` et `GET /network/accounts/{account}` listent et lisent les membres. `PATCH /network/accounts/{account}` applique `restricted`, `suspended` ou `terminated`.
+5. Pour les membres que vous avez provisionnés, `GET`, `POST` et `DELETE /network/accounts/{account}/payout-methods` gèrent la destination de versement (la banque est le chemin de l'onboarding hébergé ; l'API accepte aussi le mobile money avec `mobile_provider: "wave"` ou `"mtn"`).
+
 ### Statuts des membres
 
 Les statuts sont par adhésion et par environnement. Ils s'affichent dans **Members** et sur l'accueil du membre.
@@ -198,7 +208,7 @@ Si `Lomi-Account` est envoyé vers un autre endpoint, l'API rejette la requête 
 
 ### MCP
 
-La même clé secrète Opérateur fonctionne sur le [MCP hébergé](/build/mcp). Passez `header_Lomi-Account` sur l’outil ressource qui correspond à une ligne ci-dessus (`lomi_checkout`, `lomi_card_holds`, `lomi_customers`, `lomi_transactions`, `lomi_refunds`, `lomi_balance`, `lomi_payouts`). Les paiements destination et `lomi_transfers` restent sur la clé Opérateur sans cet en-tête. `lomi_network` (`login_link`, `account_session`) est réservé à l’Opérateur. Les charges Wave et MTN acceptent `Lomi-Account` uniquement sur l’API REST. Les liens de paiement n’acceptent pas l’en-tête.
+La même clé secrète Opérateur fonctionne sur le [MCP hébergé](/build/mcp). Passez `header_Lomi-Account` sur l’outil ressource qui correspond à une ligne ci-dessus (`lomi_checkout`, `lomi_card_holds`, `lomi_customers`, `lomi_transactions`, `lomi_refunds`, `lomi_balance`, `lomi_payouts`). Les paiements destination et `lomi_transfers` restent sur la clé Opérateur sans cet en-tête. `lomi_network` (profil, règles de frais, invitations, membres, vérification, moyens de versement des membres, `login_link`, `account_session`) est réservé à l’Opérateur. Les charges Wave et MTN acceptent `Lomi-Account` uniquement sur l’API REST. Les liens de paiement n’acceptent pas l’en-tête.
 
 Les appels clients créent et mettent à jour des clients sous l'organisation du membre. lomi. enregistre les métadonnées Network sur les clients créés par un Opérateur, et les listes incluent les clients créés par cet Opérateur ou rattachés à des transactions déléguées. Les liens vers le portail acheteur (`POST /customers/{id}/portal`) restent sur la clé du membre. Cette route refuse `Lomi-Account`. L'acheteur utilise ensuite `customers.lomi.africa`.
 
@@ -208,7 +218,7 @@ Pour les endpoints qui prennent en charge `Idempotency-Key`, envoyez une clé no
 
 ### Règles de frais
 
-Les règles de frais vivent dans l'onglet **Fees** du tableau de bord. Une règle est `fixed`, `percentage` (points de base) ou `blended`, avec minimum et maximum optionnels. Définissez une règle comme **défaut Opérateur** et, quand un membre a des conditions différentes, affectez une **règle par membre** depuis **Members**. Les adhésions activées sans règle explicite héritent du défaut au moment de l'activation. Chaque paiement délégué terminé écrit une écriture de frais consultable dans **Fees → Fee entries**.
+Les règles de frais vivent dans l'onglet **Fees** du tableau de bord. Une règle est `fixed`, `percentage` (points de base) ou `blended`, avec minimum et maximum optionnels. Définissez une règle comme **défaut Opérateur** et, quand un membre a des conditions différentes, affectez une **règle par membre** depuis **Members**. Les adhésions activées sans règle explicite héritent du défaut au moment de l'activation. Chaque paiement délégué terminé écrit une écriture de frais consultable dans **Fees → Fee entries**. L'API fait de même : `GET` et `POST /network/fee-rules`, `PATCH /network/fee-rules/{id}` (passez `is_default: true` pour en faire le défaut) et `POST /network/accounts/{account}/fee-rule` pour une règle par membre.
 
 ### `application_fee_amount`
 
@@ -428,13 +438,21 @@ Enregistrez des endpoints webhook sur l'organisation **Opérateur** et abonnez-v
 | `NETWORK_TRANSFER_CREATED` | Un transfert `destination` ou `separate` a été comptabilisé | l'objet transfert |
 | `NETWORK_TRANSFER_REVERSED` | Un transfert a été rapatrié par un remboursement ou `POST /transfers/{id}/reversals` | l'annulation, `reversed_transfer` |
 | `NETWORK_MEMBER_PAYOUT_PAID` | Un versement membre a quitté lomi. | id du versement, montant, membre |
+| `NETWORK_MEMBER_PAYOUT_CREATED` | Un versement membre a été créé | id du versement, montant, membre |
+| `NETWORK_MEMBER_PAYOUT_FAILED` | Un versement membre a échoué | id du versement, montant, membre |
+| `NETWORK_MEMBER_KYC_UPDATED` | Le statut de vérification d'un membre a changé | statut KYC, membre |
+| `NETWORK_ENROLLMENT_CREATED` | Une invitation a été créée | id de l'invitation, e-mail |
+| `NETWORK_ENROLLMENT_COMPLETED` | Un membre a terminé l'onboarding hébergé | id de l'invitation, membre |
+| `NETWORK_MEMBERSHIP_ACTIVE` | Une adhésion a été activée | membre, capacités |
+| `NETWORK_MEMBERSHIP_RESTRICTED` | Une adhésion a été restreinte | membre, statut |
+| `NETWORK_MEMBERSHIP_TERMINATED` | Une adhésion a été résiliée | membre |
 
 Les membres avec `webhook.receive` reçoivent aussi leurs propres webhooks sur leur organisation. Vérifiez les signatures et confirmez avec `GET /transactions/{id}` ou `GET /transfers/{id}` avant de livrer ; voir [Gérer les webhooks](/build/reliability/handling-webhooks).
 
 ## Passer en production
 
-1. **Test.** Ouvrez **Network** dans le tableau de bord et terminez l'assistant de configuration (profil de plateforme, règle de frais par défaut, `fees_collector`, `losses_collector`). Votre Network est actif en **test** tout de suite : invitez un membre test, choisissez **Activer** sur ce membre, puis testez chaque type de paiement, transfert et remboursement avec une clé `lomi_sk_test_...` sur `https://sandbox.api.lomi.africa`.
-2. **Demander l'accès live.** Dans **Network → Paramètres**, cliquez sur **Demander l'accès live** et décrivez votre plateforme. lomi. examine le cas d'usage et la configuration des frais.
+1. **Test.** Ouvrez **Network** dans le tableau de bord et terminez l'assistant de configuration (profil de plateforme, règle de frais par défaut, `fees_collector`, `losses_collector`). Par l'API, `POST /network/profile` fait la même configuration et `GET /network/profile` la lit. Votre Network est actif en **test** tout de suite : invitez un membre test, choisissez **Activer** sur ce membre, puis testez chaque type de paiement, transfert et remboursement avec une clé `lomi_sk_test_...` sur `https://sandbox.api.lomi.africa`.
+2. **Demander l'accès live.** Dans **Network → Paramètres**, cliquez sur **Demander l'accès live** et décrivez votre plateforme, ou appelez `POST /network/live-requests`. lomi. examine le cas d'usage et la configuration des frais.
 3. **Approbation.** Une fois approuvé, les adhésions live et les capacités live deviennent disponibles. Invitez des membres en live (ou réinvitez les membres test), enregistrez les webhooks live et passez à une clé `lomi_sk_live_...` sur `https://api.lomi.africa`.
 
 Les membres doivent aussi être vérifiés en live : un membre inscrit uniquement en test passe la vérification une fois, en acceptant l'invitation live. Voir [Passer en production](/start/go-live) pour la check-list côté marchand.
