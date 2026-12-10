@@ -1,0 +1,89 @@
+---
+title: "List Member Accounts"
+description: "List Member Accounts"
+full: true
+method: get
+path: /network/accounts
+operationId: NetworkOperatorController_listAccounts
+---
+
+## Overview
+
+List Member Accounts
+
+Returns the members of your Network with membership status, capabilities, verification, fee rule, and whether a payout method is on file. Filter by `status` or `search` (name, email, or `acct_` id).
+
+
+### When to use this
+
+Use to sync your seller list with lomi. or to find members that still need KYC or a payout method.
+
+### Good to know
+
+Operator secret key **without** `Lomi-Account`. Paginate with `next_cursor`.
+
+### See also
+
+[Retrieve Member Account](/api/network/NetworkOperatorController_retrieveAccount) · [Member statuses](/build/platform/network#member-statuses)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/accounts`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+_No path parameters beyond the URL pattern._
+
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `limit` | query | No | - |  |
+| `cursor` | query | No | - |  |
+| `search` | query | No | - | Name, email, or acct_ id |
+| `status` | query | No | - | Comma-separated: invited, pending_member_acceptance, pending_review, active, restricted, suspended, terminated |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | List of network_account objects: &#123; object, data, has_more, next_cursor, limit &#125; |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_listAccounts`
+- **Operation**: `GET /network/accounts`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

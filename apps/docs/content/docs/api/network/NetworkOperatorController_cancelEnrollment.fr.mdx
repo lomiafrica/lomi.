@@ -1,0 +1,93 @@
+---
+title: "Annuler une inscription"
+description: "Cancel a Network enrollment"
+full: true
+method: post
+path: /network/enrollments/{id}/cancel
+operationId: NetworkOperatorController_cancelEnrollment
+---
+
+## Aperçu
+
+Annuler une inscription
+
+Operator API key, no Lomi-Account header. Cancels an open invite (created or opened) so its link stops working. id is the enrollment id from GET /network/enrollments.
+
+
+### Quand l’utiliser
+
+Utilisez quand une invitation est partie à la mauvaise personne ou que le vendeur a quitté votre plateforme.
+
+### À savoir
+
+Seules les invitations `created` ou `opened` s’annulent ; sinon 400 `enrollment_not_cancellable`. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Lister ou retrouver les inscriptions](/api/network/NetworkAccountsController_lookupEnrollment)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/enrollments/{id}/cancel`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | Enrollment id |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+_Pas de corps JSON pour cette opération._
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Enrollment (object: network_enrollment) |
+| `400` | enrollment_not_cancellable |
+| `404` | Enrollment not found |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments/value/cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_cancelEnrollment`
+- **Operation**: `POST /network/enrollments/{id}/cancel`
+
+Schémas complets et **Try it** : [référence API](/api).

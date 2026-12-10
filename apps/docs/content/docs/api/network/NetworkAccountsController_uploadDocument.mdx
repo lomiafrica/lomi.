@@ -1,0 +1,112 @@
+---
+title: "Upload KYC document"
+description: "Upload KYC document"
+full: true
+method: post
+path: /network/accounts/{account}/documents
+operationId: NetworkAccountsController_uploadDocument
+---
+
+## Overview
+
+Upload KYC document
+
+Stores an identity, business registration, or address document on a Member Account and returns the KYC status. An identity upload moves KYC that is not yet approved to pending and starts the automatic review.
+
+
+### When to use this
+
+Use when your platform already collected the seller documents and created the account with Create enrollment.
+
+### Good to know
+
+Only accounts your enrollment created accept operator uploads; members who opened their own lomi. account return 403 `kyc_not_owned_by_operator`. Send the file as base64 (PDF, JPEG, PNG, HEIC, up to 10 MB). This does not approve KYC. Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[Get KYC status](/api/network/NetworkAccountsController_getKyc) · [Activate Member Account](/api/network/NetworkAccountsController_activate)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/accounts/{account}/documents`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `account` | Yes | - | Member Account id (acct_...) |
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Request body
+
+JSON request payload.
+
+Schema: `UploadNetworkDocumentDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `document_type` | Yes | `enum ("identity", "business_registration", "address_proof")` | - |
+| `content_base64` | Yes | `string` | Base64-encoded file contents |
+| `content_type` | Yes | `enum ("application/pdf", "image/jpeg", "image/png", ...)` | - |
+| `file_name` | Yes | `string` | - |
+
+Example body:
+
+```json
+{
+  "document_type": "identity",
+  "content_base64": "string",
+  "content_type": "application/pdf",
+  "file_name": "national-id.jpg"
+}
+```
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Document stored (object: network_kyc_document): &#123; account, document_type, storage_path, kyc_status &#125; |
+| `403` | kyc_not_owned_by_operator: the member opened their own lomi. account and manages their KYC there. Only accounts your enrollment created accept operator uploads. |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/documents" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"document_type":"identity","content_base64":"string","content_type":"application/pdf","file_name":"national-id.jpg"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_uploadDocument`
+- **Operation**: `POST /network/accounts/{account}/documents`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

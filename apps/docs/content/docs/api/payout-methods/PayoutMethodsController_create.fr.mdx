@@ -11,6 +11,9 @@ operationId: PayoutMethodsController_create
 
 Add a payout method
 
+Adds a bank account, SPI account, or mobile money wallet. For mobile money send mobile_provider wave or mtn (MTN MoMo payouts run in live only). The first method on the account becomes the default.
+
+
 ### Quand l’utiliser
 
 Utilisez cet endpoint quand vous devez exécuter `POST /payout-methods` (Add a payout method).
@@ -49,7 +52,30 @@ _Aucun paramètre de requête._
 
 ### Corps de la requête
 
-_Pas de corps JSON pour cette opération._
+Corps JSON.
+
+Schéma: `CreatePayoutMethodDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `account_name` | Oui | `string` | - |
+| `account_number` | Oui | `string` | - |
+| `bank_name` | Non | `string` | - |
+| `country` | Non | `string` | - |
+| `bank_code` | Non | `string` | - |
+| `branch_code` | Non | `string` | - |
+| `payout_method_type` | Non | `enum ("spi", "bank", "mobile_money")` | - |
+| `mobile_provider` | Non | `enum ("wave", "mtn")` | Mobile money only: wave or mtn (MTN MoMo). When omitted, lomi. reads it from bank_name. |
+| `is_default` | Non | `boolean` | - |
+
+Exemple de corps :
+
+```json
+{
+  "account_name": "Wave",
+  "account_number": "+221771234567"
+}
+```
 
 
 ## Réponses
@@ -57,6 +83,7 @@ _Pas de corps JSON pour cette opération._
 | Statut | Description |
 | --- | --- |
 | `201` | - |
+| `409` | Already on file |
 
 ## Erreurs
 
@@ -68,7 +95,7 @@ Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalid
 curl -sS -X POST "https://sandbox.api.lomi.africa/payout-methods" \
   -H "X-API-KEY: $LOMI_SECRET_KEY" \
   -H "Content-Type: application/json" \
-  -d '{}'
+  -d '{"account_name":"Wave","account_number":"+221771234567"}'
 ```
 
 ## OpenAPI

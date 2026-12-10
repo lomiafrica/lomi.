@@ -1,0 +1,105 @@
+---
+title: "Demander le live"
+description: "Request live access for your Network"
+full: true
+method: post
+path: /network/live-requests
+operationId: NetworkOperatorController_requestLive
+---
+
+## Aperçu
+
+Demander le live
+
+Operator API key, no Lomi-Account header. Asks the lomi. team to approve your Network for live. Needs an active operator profile, acknowledged responsibilities, and a verified organization. Read the result with GET /network/profile (live_status).
+
+
+### Quand l’utiliser
+
+Utilisez quand l’intégration de test fonctionne et que l’organisation est vérifiée.
+
+### À savoir
+
+Exige un profil opérateur actif, les responsabilités acceptées et une organisation vérifiée ; sinon 400 avec `operator_not_active`, `responsibilities_not_acknowledged` ou `organization_not_verified`. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Lire le profil Network](/api/network/NetworkOperatorController_getProfile)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/live-requests`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `RequestNetworkLiveDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `note` | Non | `string` | Shown to the lomi. team reviewing the request. |
+
+Exemple de corps :
+
+```json
+{
+  "note": "string"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Live request (object: network_live_request): &#123; live_requested_at, live_status &#125; |
+| `400` | operator_not_active, responsibilities_not_acknowledged, or organization_not_verified |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/live-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"note":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_requestLive`
+- **Operation**: `POST /network/live-requests`
+
+Schémas complets et **Try it** : [référence API](/api).

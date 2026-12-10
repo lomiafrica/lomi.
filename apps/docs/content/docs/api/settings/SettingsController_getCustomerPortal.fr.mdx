@@ -1,0 +1,81 @@
+---
+title: "Lire les réglages du portail client"
+description: "Lire les réglages du portail client"
+full: true
+method: get
+path: /settings/customer-portal
+operationId: SettingsController_getCustomerPortal
+---
+
+## Aperçu
+
+Lire les réglages du portail client
+
+Ce que vos clients peuvent faire dans le portail hébergé (pause, reprise, résiliation, changement de plan, moyen de paiement), comment ils se connectent, les URLs de retour autorisées et la durée des sessions (Paramètres → Checkout → Portail client).
+
+
+### Quand l’utiliser
+
+Utilisez avant de créer des sessions de portail, ou quand votre agent explique au client ce que le portail permet.
+
+### Voir aussi
+
+[Mettre à jour le portail client](/api/settings/SettingsController_updateCustomerPortal)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /settings/customer-portal`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+_Pas d’autre paramètre dans l’URL._
+
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | customer_portal_settings: allow_pause, allow_resume, allow_cancel, allow_plan_change, collect_cancellation_reason, allow_payment_method_update, allow_invoice_edit, allow_email_change, show_metered_usage, allow_email_auth, allow_sms_auth, allow_trusted_launch, return_url_allowlist, portal_session_ttl_seconds, verification_max_attempts |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/settings/customer-portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SettingsController_getCustomerPortal`
+- **Operation**: `GET /settings/customer-portal`
+
+Schémas complets et **Try it** : [référence API](/api).

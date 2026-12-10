@@ -1,0 +1,105 @@
+---
+title: "Règle de frais d’un membre"
+description: "Set the fee rule for a Member Account"
+full: true
+method: post
+path: /network/accounts/{account}/fee-rule
+operationId: NetworkOperatorController_setMemberFeeRule
+---
+
+## Aperçu
+
+Règle de frais d’un membre
+
+Operator API key, no Lomi-Account header. Gives one member its own fee rule. fee_rule_id null clears it so the Network default applies.
+
+
+### Quand l’utiliser
+
+Utilisez pour un tarif négocié avec un seul membre.
+
+### À savoir
+
+`fee_rule_id: null` revient à la règle par défaut du Network. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Créer une règle de frais](/api/network/NetworkOperatorController_createFeeRule)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /network/accounts/{account}/fee-rule`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `account` | Oui | - | Member Account id (acct_...) |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `SetMemberFeeRuleDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `fee_rule_id` | Oui | `string` | Fee rule id for this member. null clears it so the Network default applies. |
+
+Exemple de corps :
+
+```json
+{
+  "fee_rule_id": "string"
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | Member (object: network_account) |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/fee-rule" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_rule_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setMemberFeeRule`
+- **Operation**: `POST /network/accounts/{account}/fee-rule`
+
+Schémas complets et **Try it** : [référence API](/api).

@@ -1,0 +1,80 @@
+---
+title: "Lire un moyen de versement"
+description: "Retrieve a payout method"
+full: true
+method: get
+path: /payout-methods/{id}
+operationId: PayoutMethodsController_retrieve
+---
+
+## Aperçu
+
+Lire un moyen de versement
+
+### Quand l’utiliser
+
+Utilisez pour afficher la destination avant un versement.
+
+### Voir aussi
+
+[Lister les moyens de versement](/api/payout-methods/PayoutMethodsController_list)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /payout-methods/{id}`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | payout_method_id |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+| `404` | Payout method not found |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_retrieve`
+- **Operation**: `GET /payout-methods/{id}`
+
+Schémas complets et **Try it** : [référence API](/api).

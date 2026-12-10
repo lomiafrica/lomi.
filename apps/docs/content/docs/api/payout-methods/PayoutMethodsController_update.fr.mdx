@@ -1,0 +1,107 @@
+---
+title: "Modifier un moyen de versement"
+description: "Update a payout method"
+full: true
+method: patch
+path: /payout-methods/{id}
+operationId: PayoutMethodsController_update
+---
+
+## Aperçu
+
+Modifier un moyen de versement
+
+Renames the account holder or makes the method the default. Account numbers cannot change: add a new method and delete the old one.
+
+
+### Quand l’utiliser
+
+Utilisez pour corriger le nom du titulaire ou changer la destination par défaut.
+
+### À savoir
+
+Le numéro ne change pas : ajoutez un nouveau moyen puis supprimez l’ancien. Un compte bancaire en vérification ne peut pas être par défaut.
+
+### Voir aussi
+
+[Moyen de versement par défaut](/api/payout-methods/PayoutMethodsController_setDefault)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`PATCH /payout-methods/{id}`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | payout_method_id |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+Corps JSON.
+
+Schéma: `UpdatePayoutMethodDto`
+
+| Champ | Obligatoire | Type | Description |
+| --- | --- | --- | --- |
+| `account_name` | Non | `string` | Name of the account holder shown on payouts. |
+| `is_default` | Non | `boolean` | true makes this the default payout method. A bank account still being verified cannot be the default. |
+
+Exemple de corps :
+
+```json
+{
+  "account_name": "string",
+  "is_default": true
+}
+```
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account_name":"string","is_default":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_update`
+- **Operation**: `PATCH /payout-methods/{id}`
+
+Schémas complets et **Try it** : [référence API](/api).

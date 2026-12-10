@@ -1,0 +1,85 @@
+---
+title: "Get Network profile"
+description: "Get Network profile"
+full: true
+method: get
+path: /network/profile
+operationId: NetworkOperatorController_getProfile
+---
+
+## Overview
+
+Get Network profile
+
+Returns how your Network is set up and whether it is live: platform type, charge model, who collects fees and absorbs losses, the member dashboard mode, onboarding mode, default capabilities, default fee rule, and live status. `configured` is false until you set the Network up.
+
+
+### When to use this
+
+Use when your agent or backend starts, to know whether to call Set up Network, Request live access, or go straight to invites.
+
+### Good to know
+
+Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[Set up Network](/api/network/NetworkOperatorController_setupProfile) · [Request live access](/api/network/NetworkOperatorController_requestLive) · [lomi. Network guide](/build/platform/network#design-your-integration)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/profile`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+_No path parameters beyond the URL pattern._
+
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Profile (object: network_profile): &#123; configured, operator_status, live_status, live_requested_at, platform_type, charge_model, fees_collector, losses_collector, member_dashboard, onboarding_mode, default_capabilities, default_fee_rule_id, active_member_count &#125; |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_getProfile`
+- **Operation**: `GET /network/profile`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

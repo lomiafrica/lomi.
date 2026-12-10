@@ -1,0 +1,87 @@
+---
+title: "Supprimer un moyen de versement membre"
+description: "Delete a payout method of a Member Account"
+full: true
+method: delete
+path: /network/accounts/{account}/payout-methods/{id}
+operationId: NetworkOperatorController_deleteMemberPayoutMethod
+---
+
+## Aperçu
+
+Supprimer un moyen de versement membre
+
+Operator API key, no Lomi-Account header. Only for accounts your enrollment created. A method already used by payouts returns 409.
+
+
+### Quand l’utiliser
+
+Utilisez quand le membre ferme le compte ou le portefeuille utilisé.
+
+### À savoir
+
+Un moyen déjà utilisé par des versements renvoie 409. Clé secrète Opérateur **sans** `Lomi-Account`.
+
+### Voir aussi
+
+[Ajouter un moyen de versement membre](/api/network/NetworkOperatorController_createMemberPayoutMethod)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`DELETE /network/accounts/{account}/payout-methods/{id}`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | payout_method_id |
+| `account` | Oui | - | Member Account id (acct_...) |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | Deleted payout method |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/network/accounts/value/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_deleteMemberPayoutMethod`
+- **Operation**: `DELETE /network/accounts/{account}/payout-methods/{id}`
+
+Schémas complets et **Try it** : [référence API](/api).

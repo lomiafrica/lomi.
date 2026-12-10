@@ -1,6 +1,6 @@
 ---
-title: "Add a payout method"
-description: "Add a payout method"
+title: "Add payout method"
+description: "Add payout method"
 full: true
 method: post
 path: /payout-methods
@@ -9,11 +9,14 @@ operationId: PayoutMethodsController_create
 
 ## Overview
 
-Add a payout method
+Add payout method
+
+Registers a bank, SPI, or mobile money destination for payouts.
+
 
 ### When to use this
 
-Use this endpoint when your flow needs `POST /payout-methods` (Add a payout method).
+Use when the merchant needs a new withdrawal destination.
 
 
 ## Authentication
@@ -49,7 +52,30 @@ _No query parameters._
 
 ### Request body
 
-_No application/json body for this operation._
+JSON request payload.
+
+Schema: `CreatePayoutMethodDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `account_name` | Yes | `string` | - |
+| `account_number` | Yes | `string` | - |
+| `bank_name` | No | `string` | - |
+| `country` | No | `string` | - |
+| `bank_code` | No | `string` | - |
+| `branch_code` | No | `string` | - |
+| `payout_method_type` | No | `enum ("spi", "bank", "mobile_money")` | - |
+| `mobile_provider` | No | `enum ("wave", "mtn")` | Mobile money only: wave or mtn (MTN MoMo). When omitted, lomi. reads it from bank_name. |
+| `is_default` | No | `boolean` | - |
+
+Example body:
+
+```json
+{
+  "account_name": "Wave",
+  "account_number": "+221771234567"
+}
+```
 
 
 ## Responses
@@ -57,6 +83,7 @@ _No application/json body for this operation._
 | Status | Description |
 | --- | --- |
 | `201` | Created successfully |
+| `409` | Already on file |
 
 ## Errors
 
@@ -68,7 +95,7 @@ Errors follow the standard JSON error format (status code and machine-readable m
 curl -sS -X POST "https://sandbox.api.lomi.africa/payout-methods" \
   -H "X-API-KEY: $LOMI_SECRET_KEY" \
   -H "Content-Type: application/json" \
-  -d '{}'
+  -d '{"account_name":"Wave","account_number":"+221771234567"}'
 ```
 
 ## OpenAPI

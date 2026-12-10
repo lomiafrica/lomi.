@@ -1,0 +1,90 @@
+---
+title: "List or look up enrollments"
+description: "List or look up enrollments"
+full: true
+method: get
+path: /network/enrollments
+operationId: NetworkAccountsController_lookupEnrollment
+---
+
+## Overview
+
+List or look up enrollments
+
+With `email`, returns the latest invite for that address with the invite status, `membership_status`, `public_account_id`, KYC, and whether a payout method is on file. Without `email`, returns a page of invites (`object: list`) you can filter by `status`.
+
+
+### When to use this
+
+Use to follow a member from invite to active, or to find open invites to cancel or send again.
+
+### Good to know
+
+A missing invite for an email is 404. `url` is only returned while the invite is open. Operator secret key **without** `Lomi-Account`.
+
+### See also
+
+[Create enrollment](/api/network/NetworkAccountsController_createEnrollment) · [Cancel enrollment](/api/network/NetworkOperatorController_cancelEnrollment) · [Send enrollment again](/api/network/NetworkOperatorController_sendEnrollment)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /network/enrollments`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+_No path parameters beyond the URL pattern._
+
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `limit` | query | No | - |  |
+| `cursor` | query | No | - |  |
+| `status` | query | No | - | List only: comma-separated created, opened, submitted, approved, completed, expired, cancelled |
+| `email` | query | No | - | Look up the latest invite for this email |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | With email: enrollment (object: network_enrollment): &#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status &#125;. Without email: &#123; object: list, data: [&#123; id, email, status, url, public_account_id, created_at, expires_at, completed_at &#125;], has_more, next_cursor &#125; |
+| `404` | No enrollment for that email |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/enrollments?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_lookupEnrollment`
+- **Operation**: `GET /network/enrollments`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.
