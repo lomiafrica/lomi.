@@ -25,14 +25,14 @@ strict=false
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 
-token="${GITHUB_TOKEN:-${REPO_CHECKOUT_PAT:-${TOKEN:-}}}"
+token="${REPO_CHECKOUT_PAT:-${GITHUB_TOKEN:-${TOKEN:-}}}"
 auth_args=(-H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
 if [[ -n "$token" ]]; then
   auth_args+=(-H "Authorization: Bearer ${token}")
 fi
 
 # gh api prefers the graphql/rest token; curl the REST API directly so the
-# GITHUB_TOKEN in CI works without extra setup.
+# REPO_CHECKOUT_PAT / GITHUB_TOKEN in CI works without extra setup.
 api() {
   curl -sS -L "${auth_args[@]}" "$1"
 }
@@ -40,7 +40,7 @@ api() {
 main_sha() { # repo -> sha of default branch head
   local repo="$1" body
   body="$(api "https://api.github.com/repos/${repo}/commits/HEAD")" || true
-  grep -o '"sha": *"[0-9a-f]\+"' <<<"$body" | head -1 \
+  { grep -o '"sha": *"[0-9a-f]\+"' <<<"$body" || true; } | head -1 \
     | sed -E 's/.*"sha": *"([0-9a-f]+)"/\1/'
 }
 
