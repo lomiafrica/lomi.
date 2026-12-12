@@ -56,6 +56,7 @@ const PACKAGE_INSTALL_ORDER = [
   "packages/shared",
   "packages/ui",
   "packages/queries",
+  "packages/nomad",
   "packages/receipt-pdf",
   "packages/pay",
 ];
@@ -64,6 +65,7 @@ const FILE_SPEC_TO_DIR = {
   "@lomi./shared": "packages/shared",
   "@lomi./ui": "packages/ui",
   "@lomi./queries": "packages/queries",
+  "@lomi./nomad": "packages/nomad",
   "@lomi./receipt-pdf": "packages/receipt-pdf",
   "@lomi./pay": "packages/pay",
 };

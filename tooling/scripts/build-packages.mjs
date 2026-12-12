@@ -15,7 +15,7 @@ const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
-const PACKAGES = ["packages/shared", "packages/queries"];
+const PACKAGES = ["packages/shared", "packages/queries", "packages/nomad"];
 
 function runBuild(relDir) {
   console.log(`\n==> ${relDir} (build)`);

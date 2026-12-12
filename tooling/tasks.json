@@ -81,6 +81,18 @@
       "risk": "medium"
     },
     {
+      "id": "nomad",
+      "path": "packages/nomad",
+      "kind": "package",
+      "manager": "pnpm",
+      "workspace": true,
+      "submodule": false,
+      "required": true,
+      "capabilities": ["install", "typecheck", "build"],
+      "owner": "shared-packages",
+      "risk": "medium"
+    },
+    {
       "id": "receipt-pdf",
       "path": "packages/receipt-pdf",
       "kind": "package",
