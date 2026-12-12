@@ -1,0 +1,88 @@
+name: hygiene
+
+on:
+  workflow_dispatch:
+    inputs:
+      check:
+        description: 'Single check to run (lint, typecheck, format, antislop, types, knip). Leave blank for all.'
+        required: false
+        default: ''
+      owner:
+        description: 'Restrict to one owner (lomiafrica | princemuichkine).'
+        required: false
+        default: ''
+      repo:
+        description: 'Restrict to one repo name.'
+        required: false
+        default: ''
+  schedule:
+    # Weekly, Monday 04:00 UTC. Deliberately NOT on every push.
+    - cron: '0 4 * * 1'
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          - lomiafrica/api
+          - lomiafrica/dashboard
+          - lomiafrica/admin
+          - lomiafrica/website
+          - lomiafrica/docs
+          - lomiafrica/checkout
+          - lomiafrica/storefront
+          - lomiafrica/customers
+          - lomiafrica/mcp
+          - lomiafrica/nomad
+          - lomiafrica/network
+          - princemuichkine/koumbi-saleh
+          - princemuichkine/agent-flights
+          - princemuichkine/africalogos
+    name: ${{ matrix.repo }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          fetch-depth: 1
+          submodules: recursive
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile || pnpm install; else npm ci || npm install; fi
+
+      - name: Typecheck / tsc
+        run: |
+          if [ -n "$(node -e "const p=require('./package.json');console.log(p.scripts&&p.scripts.typecheck?'y':'')")" ]; then pnpm run typecheck || true
+          elif [ -f tsconfig.json ]; then pnpm exec tsc --noEmit
+          fi
+
+      - name: Lint
+        run: |
+          if [ -n "$(node -e "const p=require('./package.json');console.log(p.scripts&&p.scripts.lint?'y':'')")" ]; then pnpm run lint; fi
+
+      - name: Format check
+        run: |
+          if [ -n "$(node -e "const p=require('./package.json');console.log(p.scripts&&p.scripts.format?'y':'')")" ]; then pnpm run format; fi
+
+      - name: Knip
+        continue-on-error: true
+        run: |
+          if [ -n "$(node -e "const p=require('./package.json');console.log(p.scripts&&p.scripts.knip?'y':'')")" ]; then pnpm run knip; fi

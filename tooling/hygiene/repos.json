@@ -1,0 +1,38 @@
+{
+  "$comment": "Repo manifest for the cross-repo hygiene runner. Each entry maps a GitHub repo to a local checkout (optional) and the checks to run. `checks` is the set of pnpm/npm scripts OR umbrella-level commands to run, in order. An empty `checks` means 'hold-out' (skipped until wired).",
+  "orgs": [
+    {
+      "owner": "lomiafrica",
+      "repos": [
+        { "name": "api", "path": "apps/api", "manager": "pnpm", "checks": ["typecheck", "lint", "format"] },
+        { "name": "dashboard", "path": "apps/dashboard", "manager": "pnpm", "checks": ["typecheck", "lint", "format", "knip"] },
+        { "name": "admin", "path": "apps/admin", "manager": "pnpm", "checks": ["typecheck", "lint", "format", "knip"] },
+        { "name": "website", "path": "apps/website", "manager": "pnpm", "checks": ["typecheck", "lint", "format"] },
+        { "name": "checkout", "path": "apps/checkout", "manager": "pnpm", "checks": ["typecheck", "lint", "format"] },
+        { "name": "storefront", "path": "apps/storefront", "manager": "pnpm", "checks": ["typecheck", "lint", "format"] },
+        { "name": "customers", "path": "apps/customers", "manager": "pnpm", "checks": ["typecheck", "lint", "format"] },
+        { "name": "nomad", "path": "apps/nomad", "manager": "pnpm", "checks": ["typecheck", "lint", "format"] },
+        { "name": "network", "path": "apps/network", "manager": "pnpm", "checks": [] },
+        { "name": "packages", "path": "packages", "manager": "pnpm", "checks": ["typecheck"] },
+        { "name": "incorporate", "path": "apps/tools/incorporate", "manager": "pnpm", "checks": [] }
+      ]
+    },
+    {
+      "owner": "princemuichkine",
+      "repos": [
+        { "name": "koumbi-saleh", "path": "koumbi-saleh", "manager": "auto", "checks": ["typecheck", "lint", "format"] },
+        { "name": "agent-flights", "path": null, "manager": "auto", "checks": ["typecheck", "lint", "format"] },
+        { "name": "africalogos", "path": null, "manager": "auto", "checks": ["typecheck", "lint", "format"] },
+        { "name": "claude-code", "path": null, "manager": "auto", "checks": [] },
+        { "name": "rill", "path": null, "manager": "auto", "checks": [] },
+        { "name": "beecargo", "path": null, "manager": "auto", "checks": [] }
+      ]
+    }
+  ],
+  "umbrella": {
+    "repo": "lomiafrica/lomi.",
+    "path": "lomi.",
+    "manager": "pnpm",
+    "checks": ["antislop", "types", "lint", "format", "typecheck", "knip"]
+  }
+}

@@ -37,3 +37,7 @@ node_modules/
 .agents/
 skills-lock.json
 .wrangler/
+
+# Local hygiene runner snapshots (regenerate with `drift.mjs report/check`).
+/tooling/hygiene/expected.json
+/tooling/hygiene/actual.json
