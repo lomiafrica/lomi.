@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { getDocsSiteOrigin } from '@/lib/utils/metadata';
 import { SiteJsonLd } from '@/components/seo/site-json-ld';
+import { ScreenViewTracker } from '@/components/analytics/screen-view-tracker';
 
 const docsOrigin = getDocsSiteOrigin();
 
@@ -145,6 +146,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="relative flex min-h-screen flex-col">
         <SiteJsonLd />
         {children}
+        <ScreenViewTracker />
       </body>
     </html>
   );

@@ -219,7 +219,7 @@ const securityHeaders = [
       {
         key: 'Content-Security-Policy',
         value:
-          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https://*.supabase.co https://*.google.com https://*.googleusercontent.com https://lh3.googleusercontent.com blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google.com https://*.googleusercontent.com https://cloud.orama.run https://collections.orama.com https://api.mixpanel.com https://challenges.cloudflare.com; frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;",
+          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https://*.supabase.co https://*.google.com https://*.googleusercontent.com https://lh3.googleusercontent.com blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://*.google.com https://*.googleusercontent.com https://cloud.orama.run https://collections.orama.com https://api.mixpanel.com https://challenges.cloudflare.com https://analytics.lomihq.com; frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;",
       },
       {
         key: 'Cross-Origin-Opener-Policy',
