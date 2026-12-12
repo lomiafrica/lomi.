@@ -588,6 +588,343 @@ function payButtonForeground(backgroundColor: string): "#121317" | "#ffffff" {
   return luminance > 0.55 ? "#121317" : "#ffffff";
 }
 
+export interface LomiAdaptivePricingOption {
+  currency: string;
+  amount: number;
+  amount_minor: number;
+  decimals: number;
+  is_base: boolean;
+  is_recommended: boolean;
+  exchange_rate: number;
+  spread_bps: number;
+  quote_token?: string;
+}
+
+export interface LomiAdaptivePricingQuoteResult {
+  enabled: boolean;
+  reason?: string;
+  base_currency: string;
+  base_amount: number;
+  detected_country: string | null;
+  country_source: string;
+  recommended_currency: string;
+  options: LomiAdaptivePricingOption[];
+}
+
+export interface LomiSwitchedCardCharge {
+  id: string;
+  client_secret: string;
+  publishable_key?: string | null;
+  amount: number;
+  currency: string;
+  original_amount: number;
+  original_currency: string;
+  adaptive_pricing: {
+    enabled: boolean;
+    base_currency: string;
+    base_amount: number;
+    presentment_currency: string;
+    presentment_amount: number;
+    presentment_amount_minor: number;
+    exchange_rate: number;
+    spread_bps: number;
+    switch_token: string;
+  };
+}
+
+export interface QuoteLomiAdaptivePricingOptions {
+  publishableKey: string;
+  chargeId: string;
+  switchToken: string;
+  customerCountry?: string;
+  presentmentCurrency?: string;
+  apiBaseUrl?: string;
+}
+
+export interface SwitchLomiChargeCurrencyOptions {
+  publishableKey: string;
+  chargeId: string;
+  switchToken: string;
+  currency: string;
+  customerCountry?: string;
+  apiBaseUrl?: string;
+}
+
+export interface MountLomiAdaptiveCurrencySelectorOptions {
+  publishableKey: string;
+  chargeId: string;
+  switchToken: string;
+  customerCountry?: string;
+  apiBaseUrl?: string;
+  locale?: string;
+  label?: string;
+  onCurrencyChanged?: (next: LomiSwitchedCardCharge) => void | Promise<void>;
+  onError?: (error: Error) => void;
+}
+
+function resolveElementsApiBase(
+  publishableKey: string,
+  override?: string,
+): string {
+  if (override?.trim()) return override.trim().replace(/\/+$/, "");
+  return publishableKey.startsWith("lomi_pk_test_")
+    ? "https://sandbox.api.lomi.africa"
+    : "https://api.lomi.africa";
+}
+
+function formatSelectorAmount(
+  amount: number,
+  currency: string,
+  decimals: number,
+  locale = "en-US",
+): string {
+  const code = currency.trim().toUpperCase();
+  const formatted = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(amount);
+  if (code === "XOF") return `${formatted} F CFA`;
+  if (code === "XAF") return `${formatted} FCFA`;
+  return `${formatted} ${code}`;
+}
+
+/**
+ * Fetches buyer-localized Adaptive Pricing options for an unconfirmed direct
+ * card charge (`POST /charge/card` with `adaptive_pricing: true`).
+ *
+ * Called from the browser so lomi. detects the buyer's real location via edge
+ * geo-IP without requiring server-side IP lookup from the merchant.
+ */
+export async function quoteLomiAdaptivePricing(
+  options: QuoteLomiAdaptivePricingOptions,
+): Promise<LomiAdaptivePricingQuoteResult | null> {
+  const base = resolveElementsApiBase(
+    options.publishableKey,
+    options.apiBaseUrl,
+  );
+  const body: Record<string, string> = {
+    switch_token: options.switchToken,
+  };
+  if (options.customerCountry) {
+    body.customer_country = options.customerCountry;
+  }
+  if (options.presentmentCurrency) {
+    body.presentment_currency = options.presentmentCurrency;
+  }
+  const response = await fetch(
+    `${base}/elements/card-charges/${encodeURIComponent(options.chargeId)}/quote`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-API-KEY": options.publishableKey,
+      },
+      body: JSON.stringify(body),
+    },
+  );
+  if (!response.ok) return null;
+  // SAFETY: response matches /elements/card-charges/:id/quote contract.
+  return (await response.json()) as LomiAdaptivePricingQuoteResult;
+}
+
+/**
+ * Switches an unconfirmed direct card charge to a chosen presentment currency
+ * (or back to the merchant's base currency) prior to card confirmation.
+ */
+export async function switchLomiChargeCurrency(
+  options: SwitchLomiChargeCurrencyOptions,
+): Promise<LomiSwitchedCardCharge> {
+  const base = resolveElementsApiBase(
+    options.publishableKey,
+    options.apiBaseUrl,
+  );
+  const body: Record<string, string> = {
+    switch_token: options.switchToken,
+    currency: options.currency,
+  };
+  if (options.customerCountry) {
+    body.customer_country = options.customerCountry;
+  }
+  const response = await fetch(
+    `${base}/elements/card-charges/${encodeURIComponent(options.chargeId)}/currency`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-API-KEY": options.publishableKey,
+      },
+      body: JSON.stringify(body),
+    },
+  );
+  if (!response.ok) {
+    const text = await response.text().catch(() => "");
+    throw new Error(text || `Currency switch failed (${response.status})`);
+  }
+  // SAFETY: response matches /elements/card-charges/:id/currency contract.
+  const payload = (await response.json()) as {
+    success?: boolean;
+    data?: LomiSwitchedCardCharge;
+  };
+  if (!payload.data) {
+    throw new Error("Missing charge data in currency switch response");
+  }
+  return payload.data;
+}
+
+/**
+ * Mounts a zero-dependency Adaptive Pricing currency switcher inside `container`
+ * for direct card charges using lomi. Elements. Automatically detects the buyer's
+ * browser country and swaps the underlying charge currency when toggled.
+ */
+export async function mountLomiAdaptiveCurrencySelector(
+  container: HTMLElement | string,
+  options: MountLomiAdaptiveCurrencySelectorOptions,
+): Promise<{
+  destroy: () => void;
+  quote: LomiAdaptivePricingQuoteResult | null;
+}> {
+  const host =
+    typeof container === "string"
+      ? hasDocument(globalThis)
+        ? globalThis.document.querySelector<HTMLElement>(container)
+        : null
+      : container;
+  if (!host || !hasDocument(globalThis)) {
+    return { destroy: () => undefined, quote: null };
+  }
+
+  const quote = await quoteLomiAdaptivePricing({
+    publishableKey: options.publishableKey,
+    chargeId: options.chargeId,
+    switchToken: options.switchToken,
+    customerCountry: options.customerCountry,
+    apiBaseUrl: options.apiBaseUrl,
+  }).catch(() => null);
+
+  if (!quote || !quote.enabled || quote.options.length < 2) {
+    return { destroy: () => undefined, quote };
+  }
+
+  let currentChargeId = options.chargeId;
+  let currentSwitchToken = options.switchToken;
+  let selectedCurrency = quote.base_currency;
+  let busy = false;
+
+  const doc = globalThis.document;
+  const wrapper = doc.createElement("div");
+  wrapper.style.marginBottom = "12px";
+  wrapper.style.fontFamily =
+    '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif';
+
+  const header = doc.createElement("div");
+  header.style.display = "flex";
+  header.style.justifyContent = "space-between";
+  header.style.alignItems = "center";
+  header.style.marginBottom = "6px";
+  header.style.fontSize = "12px";
+  header.style.color = "#525252";
+  header.textContent = options.label ?? "Choose currency";
+  wrapper.appendChild(header);
+
+  const grid = doc.createElement("div");
+  grid.setAttribute("role", "radiogroup");
+  grid.style.display = "grid";
+  grid.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+  grid.style.gap = "8px";
+  wrapper.appendChild(grid);
+
+  const buttons = new Map<string, HTMLButtonElement>();
+
+  const syncSelectionStyles = () => {
+    for (const [curr, btn] of buttons.entries()) {
+      const active = curr === selectedCurrency;
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+      btn.disabled = busy;
+      btn.style.border = active ? "1px solid #171717" : "1px solid #e5e5e5";
+      btn.style.boxShadow = active ? "0 0 0 1px rgba(23,23,23,0.12)" : "none";
+      btn.style.opacity = busy ? "0.6" : "1";
+    }
+  };
+
+  for (const option of quote.options) {
+    const btn = doc.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "radio");
+    btn.style.display = "flex";
+    btn.style.flexDirection = "column";
+    btn.style.alignItems = "flex-start";
+    btn.style.justifyContent = "center";
+    btn.style.minHeight = "52px";
+    btn.style.padding = "8px 12px";
+    btn.style.borderRadius = "4px";
+    btn.style.background = "#ffffff";
+    btn.style.color = "#171717";
+    btn.style.cursor = "pointer";
+    btn.style.textAlign = "left";
+
+    const tag = doc.createElement("span");
+    tag.style.fontSize = "11px";
+    tag.style.fontWeight = "500";
+    tag.style.color = "#737373";
+    tag.textContent = option.currency === "XOF" ? "F CFA" : option.currency;
+
+    const amt = doc.createElement("span");
+    amt.style.fontSize = "14px";
+    amt.style.fontWeight = "600";
+    amt.style.fontVariantNumeric = "tabular-nums";
+    amt.textContent = formatSelectorAmount(
+      option.amount,
+      option.currency,
+      option.decimals,
+      options.locale,
+    );
+
+    btn.appendChild(tag);
+    btn.appendChild(amt);
+
+    btn.addEventListener("click", () => {
+      if (busy || selectedCurrency === option.currency) return;
+      busy = true;
+      syncSelectionStyles();
+      void switchLomiChargeCurrency({
+        publishableKey: options.publishableKey,
+        chargeId: currentChargeId,
+        switchToken: currentSwitchToken,
+        currency: option.currency,
+        customerCountry: options.customerCountry,
+        apiBaseUrl: options.apiBaseUrl,
+      })
+        .then(async (switched) => {
+          currentChargeId = switched.id;
+          currentSwitchToken = switched.adaptive_pricing.switch_token;
+          selectedCurrency = option.currency;
+          await options.onCurrencyChanged?.(switched);
+        })
+        .catch((err) => {
+          options.onError?.(err instanceof Error ? err : new Error(String(err)));
+        })
+        .finally(() => {
+          busy = false;
+          syncSelectionStyles();
+        });
+    });
+
+    buttons.set(option.currency, btn);
+    grid.appendChild(btn);
+  }
+
+  syncSelectionStyles();
+  host.innerHTML = "";
+  host.appendChild(wrapper);
+
+  return {
+    quote,
+    destroy: () => {
+      wrapper.remove();
+    },
+  };
+}
+
 /**
  * Namespace export for alternative import style
  */
@@ -602,6 +939,9 @@ export const lomi = {
   applyCardChrome: applyLomiCardChrome,
   mountCardBrands: mountLomiCardBrands,
   applyPayButton: applyLomiPayButton,
+  quoteAdaptivePricing: quoteLomiAdaptivePricing,
+  switchChargeCurrency: switchLomiChargeCurrency,
+  mountAdaptiveCurrencySelector: mountLomiAdaptiveCurrencySelector,
 };
 
 // Default export

@@ -63,8 +63,17 @@ export {
   applyLomiCardChrome,
   mountLomiCardBrands,
   applyLomiPayButton,
+  quoteLomiAdaptivePricing,
+  switchLomiChargeCurrency,
+  mountLomiAdaptiveCurrencySelector,
 } from "./elements.js";
 export type {
+  LomiAdaptivePricingOption,
+  LomiAdaptivePricingQuoteResult,
+  LomiSwitchedCardCharge,
+  QuoteLomiAdaptivePricingOptions,
+  SwitchLomiChargeCurrencyOptions,
+  MountLomiAdaptiveCurrencySelectorOptions,
   Lomi,
   LomiElements,
   LomiElementsOptions,
