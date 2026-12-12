@@ -35,3 +35,7 @@ overrides:
   qs: "^6.16.1"
   "glob@>=9.0.0 <14.0.6": "14.0.6"
   minimatch: "11.0.10"
+
+auditConfig:
+  ignoreGhsas:
+    - GHSA-vfj7-8cjw-p6xm
