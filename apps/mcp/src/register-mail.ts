@@ -22,10 +22,13 @@ export function registerLomiMail(
     {
       title: "Merchant inbox",
       description:
-        "Read or send from the merchant Gmail or Outlook inbox. action=list, send, or authenticate. authenticate returns authorization_url. send needs to, subject, and body. Confirm the recipient before send. Requires a merchant key.",
+        "Read or send from the merchant Gmail or Outlook inbox. action=list, send, or authenticate. authenticate returns authorization_url. send needs to, subject, and body. Pass account when several accounts are connected (the error names them). Pass query for a Gmail search and page to page through list. Confirm the recipient before send. Requires a merchant key.",
       inputSchema: {
         action: z.enum(["list", "send", "authenticate"]),
         provider: z.enum(["gmail", "outlook"]),
+        account: z.string().optional(),
+        query: z.string().optional(),
+        page: z.string().optional(),
         to: z.string().optional(),
         subject: z.string().optional(),
         body: z.string().optional(),
@@ -43,6 +46,9 @@ export function registerLomiMail(
         action: input.action,
         provider: input.provider,
       };
+      if (isString(input.account)) body.account = input.account;
+      if (isString(input.query)) body.query = input.query;
+      if (isString(input.page)) body.page = input.page;
       if (isString(input.to)) body.to = input.to;
       if (isString(input.subject)) body.subject = input.subject;
       if (isString(input.body)) body.body = input.body;
