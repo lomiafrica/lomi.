@@ -51,6 +51,21 @@ only reports a version id / uploaded timestamp. For workers the checker reports
 `UNKNOWN` unless the app embeds its SHA (deployment annotation), so a missing
 SHA is never reported as drift.
 
+## Branch protection audit & apply
+
+Enforces PR-only shipping (`enforce_admins=true`, PR required, `approving_reviews=0`,
+no force pushes, no branch deletion) across every active repo under `lomiafrica`
+and `princemuichkine`.
+
+```bash
+# Read-only audit across all active repos (exits 2 if any protectable repo is unprotected)
+node tooling/hygiene/protect-branches.mjs --audit
+
+# Apply to all active repos (re-run after upgrading lomiafrica org to GitHub Team)
+node tooling/hygiene/protect-branches.mjs --apply
+node tooling/hygiene/protect-branches.mjs --apply --owner lomiafrica
+```
+
 ## GitHub Action
 
 `hygiene.yml` (workflow_dispatch + Monday 04:00 UTC cron) runs install +
