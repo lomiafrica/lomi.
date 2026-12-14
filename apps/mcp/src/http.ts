@@ -813,7 +813,11 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
       const requestId =
         (isString(headerRequestId) && headerRequestId.trim()) || randomUUID();
 
-      const store: McpRequestStore = { requestId, clientIp: clientIp(req) };
+      const store: McpRequestStore = {
+        requestId,
+        clientIp: clientIp(req),
+        guest,
+      };
 
       await mcpRequestAls.run(store, async () => {
         try {

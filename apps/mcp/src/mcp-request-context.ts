@@ -6,6 +6,7 @@ export type McpRequestStore = {
   requestId: string;
   sessionId?: string;
   clientIp?: string;
+  guest?: boolean;
 };
 
 export const mcpRequestAls = new AsyncLocalStorage<McpRequestStore>();

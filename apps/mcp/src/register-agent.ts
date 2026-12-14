@@ -45,9 +45,9 @@ export function registerLomiRegisterAgent(
       },
     },
     async (args) => {
-      const callerIp = getMcpRequestStore()?.clientIp;
-      if (callerIp) {
-        const quota = consumeGuestBootstrapQuota(callerIp);
+      const store = getMcpRequestStore();
+      if (store?.guest && store.clientIp) {
+        const quota = consumeGuestBootstrapQuota(store.clientIp);
         if (!quota.ok) {
           const text = JSON.stringify(
             {
