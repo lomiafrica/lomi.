@@ -4332,6 +4332,246 @@
         ]
       }
     },
+    "/payout-methods": {
+      "get": {
+        "operationId": "PayoutMethodsController_list",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List payout methods",
+        "tags": [
+          "Payout methods"
+        ]
+      },
+      "post": {
+        "description": "Adds a bank account, SPI account, or mobile money wallet. For mobile money send mobile_provider wave or mtn (MTN MoMo payouts run in live only). The first method on the account becomes the default.",
+        "operationId": "PayoutMethodsController_create",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayoutMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "409": {
+            "description": "Already on file"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Add a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      }
+    },
+    "/payout-methods/{id}": {
+      "get": {
+        "operationId": "PayoutMethodsController_retrieve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "404": {
+            "description": "Payout method not found"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Retrieve a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      },
+      "patch": {
+        "description": "Renames the account holder or makes the method the default. Account numbers cannot change: add a new method and delete the old one.",
+        "operationId": "PayoutMethodsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePayoutMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Update a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      },
+      "delete": {
+        "description": "Deletes the method. When it was the default, the newest remaining method becomes the default. A method already used by payouts returns 409.",
+        "operationId": "PayoutMethodsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "409": {
+            "description": "Used by existing payouts"
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Delete a payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      }
+    },
+    "/payout-methods/{id}/default": {
+      "post": {
+        "operationId": "PayoutMethodsController_setDefault",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "payout_method_id",
+            "schema": {}
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Set the default payout method",
+        "tags": [
+          "Payout methods"
+        ]
+      }
+    },
     "/products": {
       "get": {
         "description": "Renvoie tous les produits de l'organisation du marchand authentifié, avec prix et frais intégrés. Utile pour afficher le catalogue ou intégrer des systèmes externes.",
@@ -7993,6 +8233,86 @@
         ]
       }
     },
+    "/company-formation-partner/application/prefill": {
+      "get": {
+        "description": "Returns firm details and previously discussed quotes when the signed-in email matches a pending owner invite. Null otherwise.",
+        "operationId": "getPartnerApplicationPrefill",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pre-filled profile and quotes for an invited firm",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/application/logo": {
+      "post": {
+        "description": "Stores the firm logo in public storage and attaches logo_url to the draft application.",
+        "operationId": "uploadPartnerLogo",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload the firm logo (PNG, JPEG or WebP, max 2 MB)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
     "/company-formation-partner/application/proofs": {
       "post": {
         "description": "Bar or notary registration, or the firm registration. PDF, JPEG or PNG. Stored encrypted; staff open it with a reason and each read is logged.",
@@ -8236,6 +8556,72 @@
         ]
       }
     },
+    "/company-formation-support/partner-prospects": {
+      "get": {
+        "description": "Every firm in the outreach CRM that replied, showed interest, has a call booked, is negotiating or is a partner, registries included. One row per firm: org, type, status, countries (ISO codes of the 54, plus pan_african), last reply, contact email and the lowest priced quote it gave (compared in one currency). Filter with country, status and type. For staff and for agents holding a support key. Scope: network.read. The public version is GET /company-formations/network/map: counts only.",
+        "operationId": "supportListPartnerProspects",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "law_firm"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "replied",
+                "interested",
+                "call_scheduled",
+                "negotiating",
+                "partner"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "NG"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Interested and engaged partners (roster)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
     "/company-formation-support/partner-applications/{id}": {
       "get": {
         "description": "Profile, coverage and prices, payout holder and last 4, proof list, what is missing, and metrics from recorded files. Scope: network.read.",
@@ -8390,6 +8776,49 @@
         ]
       }
     },
+    "/company-formation-support/partners/{partnerId}/provision-lomi": {
+      "post": {
+        "description": "Creates (or links) the firm’s lomi. Network connected account (acct_...), registers its own-name payout method, syncs its services into lomi. products/prices, mirrors its proof to KYC, and invites its team. Idempotent: existing links or synced products are kept. Scope: network.review.",
+        "operationId": "supportProvisionPartnerLomi",
+        "parameters": [
+          {
+            "name": "partnerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "6f1c2a9e-3b4d-4c5e-8f70-1a2b3c4d5e6f"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Provision the firm’s lomi. connected account",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
     "/company-formation-support/partners/{partnerId}/metrics": {
       "get": {
         "description": "From recorded files only. Scope: network.read.",
@@ -8483,6 +8912,2132 @@
         "summary": "Reassign a file",
         "tags": [
           "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-partner/org": {
+      "get": {
+        "operationId": "getPartnerOrg",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your firm: members, pending invites, onboarding state and checklist",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/org/invites": {
+      "post": {
+        "operationId": "invitePartnerMember",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Invite a colleague (stays pending; no email is sent yet)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/org/invites/{inviteId}/revoke": {
+      "post": {
+        "operationId": "revokePartnerInvite",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Revoke a pending invite",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/org/members/{memberId}": {
+      "patch": {
+        "operationId": "updatePartnerMember",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Change a member role or disable a member",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/onboarding": {
+      "get": {
+        "operationId": "getPartnerOnboarding",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Onboarding checklist",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/keys": {
+      "get": {
+        "operationId": "listPartnerKeys",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your API keys (prefix only)",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "post": {
+        "description": "partner.read lists files and opens documents; partner.write also accepts, asks the founder, files, uploads outputs and completes. Test keys any time; live keys once onboarding is complete.",
+        "operationId": "createPartnerKey",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Create a scoped API key (shown once)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/keys/{keyId}/revoke": {
+      "post": {
+        "operationId": "revokePartnerKey",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Revoke a key",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/services": {
+      "get": {
+        "description": "One row per country, company type and service: your fee, official fees, turnaround, documents, e-signature, remote founders, API.",
+        "operationId": "listPartnerServices",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your service catalogue",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "put": {
+        "operationId": "savePartnerService",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Add or edit a catalogue row (goes to pending_review)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/services/{serviceId}/retire": {
+      "post": {
+        "operationId": "retirePartnerService",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Stop offering a catalogue row",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/payout-account": {
+      "get": {
+        "operationId": "getPartnerPayoutAccount",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Payout account (own name only) and KYC status",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "put": {
+        "description": "Hard rule: the holder must be the firm's legal or trade name, or it is refused (payout_holder_mismatch). Details are sealed; only holder, method, country, currency and the last 4 are returned. A change after approval pays out once Incorporate has verified it. Every read and change is logged.",
+        "operationId": "savePartnerPayoutAccount",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Add or change the payout account (owner)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/profile": {
+      "patch": {
+        "operationId": "updatePartnerProfile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Update contact details (owner). Legal and trade names change through Incorporate.",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/requirements": {
+      "get": {
+        "operationId": "listPartnerRequirementLists",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your services and whether each uses your own requirements list or our default",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/requirements/{country}/{legalForm}": {
+      "get": {
+        "description": "source engine means our default list (version 0); edit and save it to make it yours. changes lists what differs from our list.",
+        "operationId": "getPartnerRequirementList",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Documents and fields you need from founders for one service",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "put": {
+        "description": "Send the whole list and the version you read. A stale version returns 409 requirements_changed_reload. Founders routed to you get exactly this list.",
+        "operationId": "savePartnerRequirementList",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Save your list for one service (add, edit, remove items)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/requirements/{country}/{legalForm}/reset": {
+      "post": {
+        "operationId": "resetPartnerRequirementList",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Go back to our default list for one service",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/requirements": {
+      "get": {
+        "operationId": "getPartnerFileRequirements",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your list for this file, with which documents the founder already provided",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/outputs": {
+      "get": {
+        "operationId": "listPartnerOutputVersions",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Documents you uploaded on a file, by kind, every version (founder and Incorporate see them too)",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "post": {
+        "operationId": "uploadPartnerRegistryOutput",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Upload a registry output or record the registration number",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/listing": {
+      "get": {
+        "operationId": "getPartnerListing",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Public map listing consent (off unless you opt in)",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "put": {
+        "operationId": "setPartnerListing",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Opt in or out of the public partner map (owner; who, when and IP recorded)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/agreement": {
+      "get": {
+        "description": "contract_version, terms (submission_pct, completion_pct, extra_milestones, official_fees_mode, on_time_bonus_pct, late_penalty and holdback (not applicable), pre_submission_cancel_pct, payout_timing_working_days, fee_advance_working_days, acceptance_review_working_days, query_clock_pause), per-country/service overrides, plain-language summary and the acceptance record.",
+        "operationId": "getPartnerAgreement",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Agreement and payout schedule",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/agreement/accept": {
+      "post": {
+        "operationId": "acceptPartnerAgreement",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Accept the offered agreement (owner; who, when and IP are recorded)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/ledger": {
+      "get": {
+        "operationId": "listPartnerLedger",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Payout ledger (pending, requested, due, paid, held, cancelled), with pay_by per line",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/terms": {
+      "get": {
+        "operationId": "getPartnerFileTerms",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Agreed due date, payout schedule and ledger for one file",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/fee-advance": {
+      "post": {
+        "operationId": "requestPartnerFeeAdvance",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Request the official-fees advance (file ready to file; paid within 2 working days)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/clock-pauses": {
+      "post": {
+        "operationId": "recordPartnerClockPause",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Record a registry delay or portal downtime (pauses the due-date clock)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/clock-pauses/{pauseId}/end": {
+      "post": {
+        "operationId": "endPartnerClockPause",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "End a clock pause",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/complete": {
+      "post": {
+        "operationId": "completePartnerFile",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Mark the file complete (outputs delivered)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/webhooks": {
+      "get": {
+        "operationId": "listPartnerWebhooks",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Your webhook endpoints",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "post": {
+        "description": "Events: file.assigned, file.updated, file.info_answered, file.message, file.reassigned, file.closed. Each POST carries Incorporate-Signature: t=<unix>,v1=<HMAC-SHA256 of \"t.body\">.",
+        "operationId": "createPartnerWebhook",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Add a signed webhook endpoint (secret shown once)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/webhooks/{endpointId}/disable": {
+      "post": {
+        "operationId": "disablePartnerWebhook",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Disable an endpoint",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/webhooks/{endpointId}/ping": {
+      "post": {
+        "operationId": "pingPartnerWebhook",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Queue a test event",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/webhook-deliveries": {
+      "get": {
+        "operationId": "listPartnerWebhookDeliveries",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Recent deliveries and their status",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/mcp": {
+      "post": {
+        "description": "initialize, tools/list, tools/call. Tools mirror this API: list_files, get_file, read_document, accept_file, decline_file, ask_founder, post_message, mark_filed, record_milestone, upload_output, complete_file, get_file_terms, get_payout_schedule, list_payouts, list_services, save_service, onboarding_checklist. Authenticate with your partner API key.",
+        "operationId": "partnerMcp",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "MCP endpoint (JSON-RPC 2.0, streamable HTTP with JSON responses)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-support/coverage": {
+      "get": {
+        "description": "Firms per cell, under-3 flag, target 15, cheapest and fastest option. Staff only (names and founder prices).",
+        "operationId": "getIncorporateCoverage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Coverage per country and company type",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/catalogue": {
+      "get": {
+        "operationId": "listIncorporateCatalogue",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Every catalogue row with margin and founder price",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/catalogue/{serviceId}/state": {
+      "post": {
+        "operationId": "setIncorporateServiceState",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Confirm, pause or retire a catalogue row",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/margins": {
+      "put": {
+        "operationId": "setIncorporateMargin",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Set the markup for a country and/or service (default 45%)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/onboarding": {
+      "get": {
+        "operationId": "listIncorporateOnboarding",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Pending and onboarding firms with their checklist",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partners/{partnerId}/invites": {
+      "post": {
+        "operationId": "staffInvitePartnerMember",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Create a pending invite for a firm",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partners/{partnerId}/invites/{inviteId}/release": {
+      "post": {
+        "operationId": "releasePartnerInvite",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Release a pending invite (off until INCORPORATE_PARTNER_INVITES=send)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partners/{partnerId}/agreement": {
+      "put": {
+        "operationId": "offerPartnerAgreement",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Offer an agreement with its payout schedule",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partners/{partnerId}/requirements/{country}/{legalForm}": {
+      "get": {
+        "operationId": "getStaffPartnerRequirementList",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "A firm's requirements list for one service, with its changes from ours",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partners/{partnerId}/payout-account/verify": {
+      "post": {
+        "operationId": "verifyPartnerPayoutAccount",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Verify a firm's changed payout account (own name re-checked); payouts resume",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partners/{partnerId}/payout-account/details": {
+      "post": {
+        "operationId": "readPartnerPayoutDetails",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Read the sealed account details to pay (reason required, logged)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/terms": {
+      "get": {
+        "operationId": "getStaffFileTerms",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Payout terms, due date, pauses and ledger for one file",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/outputs/review": {
+      "post": {
+        "operationId": "reviewPartnerOutputs",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Accept or reject delivered outputs (deemed accepted after 2 working days)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/clock-pauses": {
+      "post": {
+        "operationId": "recordStaffClockPause",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Record a registry delay or portal downtime on a file",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/clock-pauses/{pauseId}/end": {
+      "post": {
+        "operationId": "endStaffClockPause",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "End a clock pause",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/agreed-due-date": {
+      "post": {
+        "operationId": "agreePartnerDueDate",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Record a new due date both sides agreed (no penalty; only the bonus is affected)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/cancellation": {
+      "post": {
+        "operationId": "recordFileCancellation",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Founder cancelled, or failed not caused by the firm (0 / 20% / keeps the 60%)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/partner-failure": {
+      "post": {
+        "operationId": "recordPartnerFailure",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Partner-caused failure: free re-filing first; unfixed refunds the Submission payment",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/payouts/{formationId}/{key}/paid": {
+      "post": {
+        "operationId": "markPartnerPayoutPaid",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Record a payout or fee advance as paid (due or requested lines, own-name account only)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formations/countries/{country}/offer": {
+      "get": {
+        "description": "available when at least one active partner firm takes that company type now. coming_soon means no firm takes it yet; it implies no date.",
+        "operationId": "getCompanyFormationOffer",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Company types in a country: available or coming_soon",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/network/map": {
+      "get": {
+        "description": "Public, no key. For each of the 54 countries with at least one: partners (distinct firms that replied, showed interest, are in talks or are partners), split into interested, in_talks and partner, plus pan_african_partners and totals. definition lists the statuses counted and the types left out (registries). Counts only; nobody is named. A count is interest, not an agreement. Agents and scripts can call it as is. Staff and agents with a support key can list the firms behind it with GET /company-formation-support/partner-prospects.",
+        "operationId": "getCompanyFormationNetworkMap",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "503": {
+            "description": "service_unavailable: the partner database is not reachable. Callers keep their last copy."
+          }
+        },
+        "summary": "How many partner firms engage per country",
+        "tags": [
+          "Company formation"
         ]
       }
     },
@@ -11936,246 +14491,6 @@
         "summary": "Reconcile settlements vs transactions vs payouts",
         "tags": [
           "Finance"
-        ]
-      }
-    },
-    "/payout-methods": {
-      "get": {
-        "operationId": "PayoutMethodsController_list",
-        "parameters": [
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "List payout methods",
-        "tags": [
-          "Payout methods"
-        ]
-      },
-      "post": {
-        "description": "Adds a bank account, SPI account, or mobile money wallet. For mobile money send mobile_provider wave or mtn (MTN MoMo payouts run in live only). The first method on the account becomes the default.",
-        "operationId": "PayoutMethodsController_create",
-        "parameters": [
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePayoutMethodDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          },
-          "409": {
-            "description": "Already on file"
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Add a payout method",
-        "tags": [
-          "Payout methods"
-        ]
-      }
-    },
-    "/payout-methods/{id}": {
-      "get": {
-        "operationId": "PayoutMethodsController_retrieve",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "payout_method_id",
-            "schema": {}
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "404": {
-            "description": "Payout method not found"
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Retrieve a payout method",
-        "tags": [
-          "Payout methods"
-        ]
-      },
-      "patch": {
-        "description": "Renames the account holder or makes the method the default. Account numbers cannot change: add a new method and delete the old one.",
-        "operationId": "PayoutMethodsController_update",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "payout_method_id",
-            "schema": {}
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePayoutMethodDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Update a payout method",
-        "tags": [
-          "Payout methods"
-        ]
-      },
-      "delete": {
-        "description": "Deletes the method. When it was the default, the newest remaining method becomes the default. A method already used by payouts returns 409.",
-        "operationId": "PayoutMethodsController_remove",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "payout_method_id",
-            "schema": {}
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "409": {
-            "description": "Used by existing payouts"
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Delete a payout method",
-        "tags": [
-          "Payout methods"
-        ]
-      }
-    },
-    "/payout-methods/{id}/default": {
-      "post": {
-        "operationId": "PayoutMethodsController_setDefault",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "payout_method_id",
-            "schema": {}
-          },
-          {
-            "name": "Lomi-Version",
-            "in": "header",
-            "required": false,
-            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
-            "schema": {
-              "type": "string",
-              "example": "1.2.0"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Set the default payout method",
-        "tags": [
-          "Payout methods"
         ]
       }
     },
@@ -15738,6 +18053,80 @@
           "capability"
         ]
       },
+      "CreatePayoutMethodDto": {
+        "type": "object",
+        "properties": {
+          "account_name": {
+            "type": "string",
+            "example": "Wave"
+          },
+          "account_number": {
+            "type": "string",
+            "example": "+221771234567"
+          },
+          "bank_name": {
+            "type": "string",
+            "example": "wave"
+          },
+          "country": {
+            "type": "string",
+            "example": "SN"
+          },
+          "bank_code": {
+            "type": "string",
+            "example": "BNPAFRPP"
+          },
+          "branch_code": {
+            "type": "string",
+            "example": "021000021"
+          },
+          "payout_method_type": {
+            "type": "string",
+            "enum": [
+              "spi",
+              "bank",
+              "mobile_money"
+            ]
+          },
+          "mobile_provider": {
+            "type": "string",
+            "enum": [
+              "wave",
+              "mtn"
+            ],
+            "description": "Mobile money only: wave or mtn (MTN MoMo). When omitted, lomi. reads it from bank_name."
+          },
+          "is_default": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "account_name",
+          "account_number"
+        ]
+      },
+      "SendNetworkEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Send to this address instead of the invite email."
+          }
+        }
+      },
+      "UpdatePayoutMethodDto": {
+        "type": "object",
+        "properties": {
+          "account_name": {
+            "type": "string",
+            "description": "Name of the account holder shown on payouts."
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "true makes this the default payout method. A bank account still being verified cannot be the default."
+          }
+        }
+      },
       "PriceResponseDto": {
         "type": "object",
         "properties": {
@@ -17473,6 +19862,17 @@
                 "$ref": "#/components/schemas/NigerianAddressDto"
               }
             ]
+          },
+          "country_fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true,
+            "example": {
+              "regime_matrimonial": "separation"
+            },
+            "description": "Answers to the country's own form fields, keyed by field key (see /company-formations/countries/:country/requirements form.fields with origin country). Keys the country does not define are dropped."
           }
         }
       },
@@ -17978,6 +20378,32 @@
           }
         }
       },
+      "LogoUploadDto": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "example": "logo.png"
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Image content as base64 or data URL (max 2 MB)."
+          }
+        },
+        "required": [
+          "filename",
+          "mime",
+          "text"
+        ]
+      },
       "FirmProfileDto": {
         "type": "object",
         "properties": {
@@ -18037,6 +20463,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "logo_url": {
+            "type": "string",
+            "description": "Public HTTPS URL of the firm logo."
           }
         },
         "required": [
@@ -18071,6 +20501,23 @@
           "includes_official_fees"
         ]
       },
+      "VolumeTierDto": {
+        "type": "object",
+        "properties": {
+          "min_monthly_files": {
+            "type": "number",
+            "example": 5
+          },
+          "fee": {
+            "type": "number",
+            "example": 400
+          }
+        },
+        "required": [
+          "min_monthly_files",
+          "fee"
+        ]
+      },
       "CoverageEntryDto": {
         "type": "object",
         "properties": {
@@ -18082,8 +20529,65 @@
             "type": "string",
             "example": "SARL"
           },
+          "service_type": {
+            "type": "string",
+            "enum": [
+              "incorporation",
+              "name_reservation",
+              "domiciliation",
+              "tax_registration",
+              "bank_account_opening",
+              "social_security_registration",
+              "trade_licence",
+              "annual_returns",
+              "accounting",
+              "company_secretary",
+              "amendments",
+              "dissolution",
+              "work_permit",
+              "trademark",
+              "e_signature"
+            ],
+            "default": "incorporation"
+          },
           "price": {
             "$ref": "#/components/schemas/CoveragePriceDto"
+          },
+          "official_fees": {
+            "type": "number",
+            "description": "Official government/registry fees at cost, when known."
+          },
+          "turnaround_min": {
+            "type": "number",
+            "example": 3
+          },
+          "turnaround_max": {
+            "type": "number",
+            "example": 7
+          },
+          "turnaround_unit": {
+            "type": "string",
+            "enum": [
+              "working_days",
+              "days"
+            ],
+            "default": "working_days"
+          },
+          "e_sign_accepted": {
+            "type": "boolean"
+          },
+          "remote_ok": {
+            "type": "boolean"
+          },
+          "documents_note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "volume_tiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VolumeTierDto"
+            }
           }
         },
         "required": [
@@ -18132,6 +20636,28 @@
           "details"
         ]
       },
+      "ApplicationTeamInviteDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "juriste@cabinet.example"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "operator",
+              "viewer"
+            ],
+            "default": "operator"
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
+      },
       "SaveApplicationDto": {
         "type": "object",
         "properties": {
@@ -18147,6 +20673,25 @@
           },
           "payout": {
             "$ref": "#/components/schemas/PayoutAccountDto"
+          },
+          "team": {
+            "description": "Colleagues to invite when the firm is approved.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationTeamInviteDto"
+            }
+          },
+          "public_listing": {
+            "type": "boolean",
+            "description": "Opt in to appear in the public partner map counts. Defaults to false."
+          },
+          "agreement_accepted": {
+            "type": "boolean",
+            "description": "True when the owner accepted the partner agreement terms."
+          },
+          "agreement_version": {
+            "type": "string",
+            "example": "v0.2"
           }
         }
       },
@@ -19768,6 +22313,21 @@
               "never"
             ],
             "description": "Optional Payment Element billing address collection mode. Use `never` to hide country/address selector in Payment Element UI."
+          },
+          "adaptive_pricing": {
+            "type": "boolean",
+            "example": true,
+            "description": "Enable Adaptive Pricing for this direct card charge so buyers can pay in their local currency while you settle in your base currency."
+          },
+          "customer_country": {
+            "type": "string",
+            "example": "GB",
+            "description": "Optional ISO 3166-1 alpha-2 customer country code used to resolve the initial Adaptive Pricing presentment currency."
+          },
+          "presentment_currency": {
+            "type": "string",
+            "example": "GBP",
+            "description": "Optional explicit ISO 4217 presentment currency for Adaptive Pricing (for example GBP, EUR, USD, CAD)."
           }
         },
         "required": [
@@ -19790,6 +22350,58 @@
             "example": "never"
           }
         }
+      },
+      "CardChargeAdaptivePricingDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "base_currency": {
+            "type": "string",
+            "example": "XOF"
+          },
+          "base_amount": {
+            "type": "number",
+            "example": 50000
+          },
+          "presentment_currency": {
+            "type": "string",
+            "example": "GBP"
+          },
+          "presentment_amount": {
+            "type": "number",
+            "example": 65.4
+          },
+          "presentment_amount_minor": {
+            "type": "number",
+            "example": 6540
+          },
+          "exchange_rate": {
+            "type": "number",
+            "example": 0.001308
+          },
+          "spread_bps": {
+            "type": "number",
+            "example": 400
+          },
+          "switch_token": {
+            "type": "string",
+            "example": "aps_..."
+          }
+        },
+        "required": [
+          "enabled",
+          "base_currency",
+          "base_amount",
+          "presentment_currency",
+          "presentment_amount",
+          "presentment_amount_minor",
+          "exchange_rate",
+          "spread_bps",
+          "switch_token"
+        ]
       },
       "CardChargeDataDto": {
         "type": "object",
@@ -19844,6 +22456,12 @@
           },
           "appearance": {
             "$ref": "#/components/schemas/CardChargeAppearanceDto"
+          },
+          "publishable_key": {
+            "type": "string"
+          },
+          "adaptive_pricing": {
+            "$ref": "#/components/schemas/CardChargeAdaptivePricingDto"
           }
         },
         "required": [
@@ -20241,80 +22859,6 @@
         "properties": {
           "confirmation_token": {
             "type": "string"
-          }
-        }
-      },
-      "CreatePayoutMethodDto": {
-        "type": "object",
-        "properties": {
-          "account_name": {
-            "type": "string",
-            "example": "Wave"
-          },
-          "account_number": {
-            "type": "string",
-            "example": "+221771234567"
-          },
-          "bank_name": {
-            "type": "string",
-            "example": "wave"
-          },
-          "country": {
-            "type": "string",
-            "example": "SN"
-          },
-          "bank_code": {
-            "type": "string",
-            "example": "BNPAFRPP"
-          },
-          "branch_code": {
-            "type": "string",
-            "example": "021000021"
-          },
-          "payout_method_type": {
-            "type": "string",
-            "enum": [
-              "spi",
-              "bank",
-              "mobile_money"
-            ]
-          },
-          "mobile_provider": {
-            "type": "string",
-            "enum": [
-              "wave",
-              "mtn"
-            ],
-            "description": "Mobile money only: wave or mtn (MTN MoMo). When omitted, lomi. reads it from bank_name."
-          },
-          "is_default": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "account_name",
-          "account_number"
-        ]
-      },
-      "SendNetworkEnrollmentDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "Send to this address instead of the invite email."
-          }
-        }
-      },
-      "UpdatePayoutMethodDto": {
-        "type": "object",
-        "properties": {
-          "account_name": {
-            "type": "string",
-            "description": "Name of the account holder shown on payouts."
-          },
-          "is_default": {
-            "type": "boolean",
-            "description": "true makes this the default payout method. A bank account still being verified cannot be the default."
           }
         }
       },
