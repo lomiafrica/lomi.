@@ -13,7 +13,7 @@ WORKDIR /app
 # ARG). The key is read from a script so it does not land in the RUN
 # instruction or image history command.
 COPY apps/sdks/scripts ./apps/sdks/scripts
-COPY apps/mcp/package.json apps/mcp/pnpm-lock.yaml ./apps/mcp/
+COPY apps/mcp/package.json apps/mcp/pnpm-lock.yaml apps/mcp/pnpm-workspace.yaml ./apps/mcp/
 COPY apps/mcp/scripts/build/clone-packages-shared.sh /tmp/clone-packages-shared.sh
 
 # Railway's Metal builder only accepts --mount=type=cache. The script reads
