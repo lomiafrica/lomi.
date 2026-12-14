@@ -5,6 +5,8 @@ import {
   extractBootstrapProvisioningKey,
   registerBootstrapAgent,
 } from "./register-bootstrap.js";
+import { consumeGuestBootstrapQuota } from "./blocked-ips.js";
+import { getMcpRequestStore } from "./mcp-request-context.js";
 import { isJsonObject, isString } from "@lomi./shared";
 
 export type RegisterAgentContext = {
@@ -43,6 +45,34 @@ export function registerLomiRegisterAgent(
       },
     },
     async (args) => {
+      const store = getMcpRequestStore();
+      if (store?.guest && store.clientIp) {
+        const quota = consumeGuestBootstrapQuota(store.clientIp);
+        if (!quota.ok) {
+          const text = JSON.stringify(
+            {
+              ok: false,
+              status: 429,
+              body: {
+                error: {
+                  code: "rate_limited",
+                  message:
+                    "Daily guest agent bootstrap limit reached for this IP",
+                },
+              },
+              next_steps: [
+                "Connect https://mcp.lomi.africa/mcp with OAuth or an API key. See https://docs.lomi.africa/build/mcp",
+              ],
+            },
+            null,
+            2,
+          );
+          return {
+            content: [{ type: "text", text }],
+            isError: true,
+          };
+        }
+      }
       const label =
         isJsonObject(args) && isString(args.label) ? args.label : "agent";
       const result = await registerBootstrapAgent(label);

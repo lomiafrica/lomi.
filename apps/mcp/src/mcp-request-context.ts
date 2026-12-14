@@ -5,6 +5,8 @@ import type { JsonObject } from "@lomi./shared";
 export type McpRequestStore = {
   requestId: string;
   sessionId?: string;
+  clientIp?: string;
+  guest?: boolean;
 };
 
 export const mcpRequestAls = new AsyncLocalStorage<McpRequestStore>();
