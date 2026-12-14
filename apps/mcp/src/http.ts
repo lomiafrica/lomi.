@@ -18,6 +18,7 @@ import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import manifestJson from "./generated/tools-manifest.json" with { type: "json" };
 import type { ToolsManifest } from "./manifest.js";
 import { parseManifest } from "./manifest-parse.js";
+import { createMcpBlockedIpsMiddleware } from "./blocked-ips.js";
 import { validateJsonValue } from "@lomi./shared";
 import {
   getLomiApiBaseUrl,
@@ -339,6 +340,7 @@ function createLomiMcpExpressApp(
 ): Express {
   const app = express();
   app.disable("x-powered-by");
+  app.use(createMcpBlockedIpsMiddleware(clientIp));
   const limit = mcpMaxBodyBytes();
   app.use(express.json({ limit: limit }));
   app.use((req, res, next) => {
@@ -811,7 +813,7 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
       const requestId =
         (isString(headerRequestId) && headerRequestId.trim()) || randomUUID();
 
-      const store: McpRequestStore = { requestId };
+      const store: McpRequestStore = { requestId, clientIp: clientIp(req) };
 
       await mcpRequestAls.run(store, async () => {
         try {
