@@ -1,0 +1,80 @@
+---
+title: 'Pour les fondateurs et plateformes'
+description: "Le déroulement du dossier guidé : choix du pays, pièces d'identité chiffrées, signature, paiement unique, suivi des étapes et coffre-fort documentaire."
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Les fondateurs peuvent démarrer un dossier directement sur `incorporate.africa` (avant même de créer un compte), suivre leurs dossiers actifs sur `web.incorporate.africa` ou déposer depuis le tableau de bord lomi. Les plateformes peuvent piloter exactement le même cycle via l'API REST, le SDK TypeScript ou le MCP.
+
+## 1. Choix du pays et de la forme juridique
+
+Chaque dossier commence par un pays africain (code ISO 3166-1 alpha-2 parmi les 54 pays) et une forme juridique locale telle que `SARL`, `SUARL`, `SARLU`, `SAS`, `SA`, `LTD`, `BUSINESS_NAME` ou `BRANCH`.
+
+- **Pays ouverts :** affichent la liste des pièces attendues, les règles locales (fondateurs à distance, signature électronique, capital minimum) et un tarif unique dans la devise proposée.
+- **Pays sur devis :** affichent les pièces exigées lorsque les frais officiels dépendent de paramètres variables comme le capital ou une activité réglementée.
+- **Pays non encore ouverts :** permettent aux visiteurs sur `incorporate.africa` de déposer une demande afin d'ouvrir les corridors les plus demandés.
+
+Lorsqu'un visiteur commence sur `incorporate.africa`, le choix d'un pays ouvre immédiatement la fiche guidée, enregistre son e-mail dès le premier champ et crée le compte lomi. au moment du paiement.
+
+## 2. Dossier guidé : société et dirigeants
+
+Tant que le dossier est au statut `draft` ou `documents_ready`, le fondateur ou la plateforme complète quatre blocs structurés :
+
+- **Informations de la société :** jusqu'à trois dénominations sociales par ordre de préférence, description de l'activité, adresse du siège (`seat_line`, `seat_city`), type de justificatif de siège (`lease` ou `domiciliation`), capital social (`capital_amount`), valeur nominale des parts (`nominal_value`) et durée.
+- **Personnes :** chaque fondateur, associé et gérant (`role` : `founder`, `shareholder` ou `manager`) avec prénoms, nom, nationalité, e-mail, téléphone, date de naissance, adresse personnelle, type de pièce d'identité (`passport` ou `national_id`), nombre de parts et apport.
+- **Détails propres au pays :** champs réglementaires exigés par la juridiction choisie (situation matrimoniale, ressortissant étranger, associé personne morale ou activité réglementée).
+- **Déclaration et mandataire :** déclaration sur l'honneur (`honour_declared`) et nom du mandataire lorsqu'un cabinet dépose sous procuration.
+
+## 3. Pièces d'identité chiffrées et journal d'accès
+
+Les pièces d'identité et justificatifs personnels transmis dans un dossier bénéficient d'un chiffrement applicatif et d'un suivi d'accès strict :
+
+- **Chiffrement dès la réception :** passeports, cartes nationales d'identité, attestations NIN, photos d'identité, justificatifs de domicile et casiers judiciaires sont chiffrés avant stockage.
+- **Métadonnées uniquement dans l'API :** la lecture d'un dossier renvoie uniquement les métadonnées (`public_id`, `kind`, `filename`, `mime`, `sha256`, `encrypted: true`), jamais les octets bruts du fichier.
+- **Journal d'accès complet :** chaque consultation d'une pièce chiffrée par le cabinet partenaire assigné ou par un vérificateur habilité enregistre l'identifiant du document, l'acteur, l'action, le motif et l'horodatage.
+- **Vérification marchande partagée :** le passeport et le justificatif de domicile déposés pour la création servent de pièces d'identité pour le compte lomi. Le KYC reste en attente jusqu'à la revue habituelle, sans créer un statut KYC distinct dédié à l'incorporation.
+
+<Callout type="info">
+  Lorsqu'un pays demande un numéro national d'identification (comme un NIN à 11 chiffres) dans le cadre d'une demande de complément, Incorporate l'enregistre en tant que pièce scellée et jamais en clair dans les messages ou le fil de suivi.
+</Callout>
+
+## 4. Statuts générés, procuration et signature électronique
+
+Une fois les informations et pièces validées, Incorporate prépare le projet de **statuts** et la **procuration** correspondant au pays et à la forme juridique choisis.
+
+- **Signature électronique :** les fondateurs relisent les actes préparés et enregistrent le nom du signataire ainsi que l'empreinte cryptographique (`documentHash` et `signedHash`). Sur `web.incorporate.africa` et le tableau de bord lomi., cette action passe par l'étape de signature ; sur l'API marchande, `POST /company-formations/:id/submit` prépare les actes, enregistre la preuve de signature et fait passer le dossier à `awaiting_payment`.
+- **Registres sur papier uniquement :** lorsqu'un registre national n'accepte pas la signature électronique ou impose une procuration légalisée pour les fondateurs résidant à l'étranger, la réponse des exigences pays l'indique clairement avant tout paiement.
+
+## 5. Tarif unique au checkout
+
+Après signature, le dossier passe à `awaiting_payment` et ouvre une seule session de checkout hébergé lomi. pour le montant total du devis (`quote.total`), réunissant les frais officiels du registre et les frais de formalités.
+
+- Les fondateurs règlent avec les moyens de paiement actifs sur le checkout (Mobile Money, cartes bancaires, Apple Pay, Google Pay ou π-SPI selon la devise et le pays).
+- La création du checkout est idempotente (en-tête `Idempotency-Key` obligatoire) : un nouvel appel avec la même clé renvoie la même `checkout_url` sans double facturation.
+- Si `payout_account_name` est envoyé lors du checkout, ce nom doit correspondre à un fondateur, un associé ou au mandataire indiqué au dossier, faute de quoi la requête échoue avec `payout_name_mismatch`.
+
+## 6. Suivi des étapes et demandes de complément du cabinet
+
+Dès la confirmation du paiement, le dossier passe par `paid` puis `ready_for_filing` avant de basculer en `in_progress` auprès d'un cabinet partenaire local actif.
+
+La vue de suivi en direct (`web.incorporate.africa`, tableau de bord ou `GET /company-formations/:id/progress`) fournit :
+
+- **Étape côté cabinet :** `submitted`, `assigned`, `info_requested`, `filed`, `registered` ou `delivered`, accompagnée d'un résumé clair en français ou en anglais (`locale=fr` ou `locale=en`).
+- **Référence du registre :** le numéro officiel de dépôt dès que le cabinet dépose le dossier au greffe ou au guichet unique.
+- **Jalons officiels :** chaque justificatif suivi comme `pending` ou `issued` (par exemple RCCM ou certificat d'immatriculation, identifiant fiscal IFU/TIN, immatriculation sociale CNSS, annonce légale et accompagnement bancaire selon le pays).
+- **Historique et messagerie directe :** la chronologie complète des statuts et les échanges directs avec le cabinet chargé du dépôt.
+
+### Répondre à une demande du cabinet
+
+Si le cabinet local ou le registre a besoin d'un scan plus net, d'un justificatif supplémentaire ou d'une précision, le cabinet ouvre une demande structurée (`field`, `document` ou texte libre) et le dossier passe au statut `needs_founder` (`info_requested`).
+
+1. Le fondateur retrouve la demande exacte dans `web.incorporate.africa`, dans le tableau de bord lomi. ou via le webhook `company_formation.status_changed`.
+2. Si une pièce est attendue, le fondateur importe le nouveau document sur le dossier.
+3. Le fondateur envoie sa réponse (texte, `document_public_id` importé, ou les deux). Dès qu'il ne reste plus de demande ouverte, le dossier repasse automatiquement en `in_progress` et prévient le cabinet.
+
+## 7. Coffre-fort documentaire et évaluation
+
+Chaque pièce officielle délivrée par le registre et téléversée par le cabinet partenaire (`rccm`, `ifu`, `cnss`, `legal_notice`, `registration_certificate`, `tax_id`, `statutes` et pièces propres à chaque pays) est conservée dans le coffre-fort du dossier avec son historique de versions (`version: 1, 2, ...` et `uploaded_at`).
+
+Lorsque tous les jalons attendus sont marqués `issued`, le dossier atteint le statut `completed` (`delivered`). Les fondateurs gardent un accès durable à toutes les versions de leurs documents officiels et peuvent attribuer une note de 1 à 5 sur la prestation (`POST /company-formations/:id/rating`), ce qui alimente les indicateurs de qualité et de délai des cabinets.

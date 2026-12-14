@@ -1,0 +1,6 @@
+{
+  "title": "Incorporate",
+  "description": "Register companies across Africa from one guided file, partner portal, API, SDK, or MCP.",
+  "icon": "Landmark",
+  "pages": ["index", "founders", "partners", "api-webhooks"]
+}

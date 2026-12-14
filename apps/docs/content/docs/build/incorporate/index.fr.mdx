@@ -1,0 +1,56 @@
+---
+title: 'Incorporate'
+description: "Créez une entreprise en Afrique depuis un seul dossier guidé, payé à un tarif unique via le checkout lomi. et suivi en direct jusqu'à la livraison."
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+**Incorporate** est le service de création d'entreprise de lomi. pour l'Afrique. Les fondateurs, opérateurs et plateformes peuvent immatriculer une société dans le pays africain de leur choix à partir d'un seul dossier guidé, régler un prix unique via le checkout lomi. et suivre chaque étape en direct jusqu'à la délivrance des certificats officiels.
+
+Les formalités sont réalisées sur place par des cabinets partenaires locaux agréés (avocats, notaires et agents de création habilités) dans 54 pays africains. Incorporate rassemble dans un seul parcours les exigences par pays, la collecte chiffrée des pièces d'identité, la préparation des actes, le paiement, l'orientation vers un cabinet et le suivi en direct.
+
+<Callout type="info">
+  Incorporate est accessible sur le web, dans le tableau de bord lomi., via l'API REST, le SDK TypeScript et le MCP. Le tarif et le paiement s'ouvrent pour chaque pays et forme juridique dès que les frais officiels du registre et un cabinet partenaire actif sont confirmés.
+</Callout>
+
+## Où utiliser Incorporate
+
+| Surface | URL ou interface | Public concerné |
+| --- | --- | --- |
+| Site public | `https://incorporate.africa` | Fondateurs qui consultent la couverture par pays, les tarifs et démarrent un dossier avant de créer un compte. |
+| Espace fondateur | `https://web.incorporate.africa` | Fondateurs qui complètent leur dossier, envoient leurs pièces chiffrées, répondent au cabinet et téléchargent leurs certificats. |
+| Portail partenaire | `https://partners.incorporate.africa` | Cabinets d'avocats, études notariales et agences agréées qui rejoignent le réseau, configurent leurs services et tarifs, et traitent les dossiers assignés. |
+| Tableau de bord lomi. | `https://dashboard.lomi.africa` | Marchands lomi. qui lancent et suivent la création d'une société directement depuis leur organisation. |
+| API REST, SDK et MCP | `https://api.lomi.africa` et `https://mcp.lomi.africa` | Plateformes, fintechs et agents IA qui intègrent la création d'entreprise par code. |
+
+## Déroulement d'un dossier
+
+1. **Choisir un pays et une forme juridique.** Sélectionnez l'un des 54 pays africains et une forme juridique disponible (par exemple SARL, SUARL/SARLU, SAS, SA, Private Ltd, Business Name ou succursale). Pour les pays encore fermés, un formulaire permet d'envoyer une demande d'ouverture.
+2. **Remplir un seul dossier guidé.** Renseignez les noms proposés, l'activité, le siège social, le capital et l'identité des associés ou dirigeants, puis importez les pièces demandées. Les pièces sensibles sont chiffrées avant l'enregistrement.
+3. **Relire et signer.** Incorporate prépare le projet de statuts et la procuration à partir du dossier. Lorsque le registre local accepte la signature électronique, la signature se fait en ligne ; lorsque des originaux papier ou une légalisation sont exigés, le dossier affiche les consignes locales.
+4. **Régler un seul montant transparent.** Une seule session de checkout lomi. couvre les frais officiels du registre et les frais de dossier, sans coûts cachés.
+5. **Suivre chaque étape jusqu'à la livraison.** Le dossier est confié à un cabinet local vérifié. Fondateurs et plateformes suivent les étapes clés en direct (dépôt au registre, RCCM ou certificat d'immatriculation, numéro fiscal, sécurité sociale, annonce légale et accompagnement bancaire selon le pays) puis téléchargent les certificats officiels versionnés dans le coffre-fort du dossier.
+
+## Cycle de vie d'un dossier
+
+Chaque dossier suit une machine à états stricte du brouillon à la livraison :
+
+| Statut | Signification |
+| --- | --- |
+| `draft` | Dossier créé et encore modifiable par le fondateur ou la plateforme. |
+| `documents_ready` | Les informations et pièces obligatoires sont complètes ; les projets de statuts et la procuration peuvent être générés. |
+| `awaiting_signature` | Les actes préparés attendent la signature du fondateur. |
+| `signed` | La preuve de signature est enregistrée sur le dossier. |
+| `awaiting_payment` | Le dossier est prêt pour le paiement ; une URL de checkout hébergé lomi. peut être créée pour le montant total du devis. |
+| `paid` | Le paiement au checkout a réussi. |
+| `ready_for_filing` | Le dossier est en file d'attente pour être assigné à un cabinet local et déposé. |
+| `in_progress` | Le dossier est pris en charge par un cabinet partenaire et avance auprès du registre. |
+| `needs_founder` | Le cabinet demande une précision ou un nouveau document ; la réponse fait repasser automatiquement le dossier en `in_progress`. |
+| `completed` | Toutes les étapes et pièces officielles attendues ont été délivrées. |
+| `rejected` | Le dossier a été refusé et peut revenir en `draft` s'il est rouvert pour correction. |
+
+## Choisir votre guide
+
+- Vous créez une société ou vous intégrez ce parcours dans votre produit ? Consultez [Pour les fondateurs et plateformes](/build/incorporate/founders).
+- Vous représentez un cabinet d'avocats, une étude notariale ou une agence de création en Afrique ? Consultez [Pour les cabinets partenaires](/build/incorporate/partners).
+- Vous intégrez les endpoints, `@lomi./sdk`, le MCP ou les webhooks ? Consultez [API, SDK et webhooks](/build/incorporate/api-webhooks).
