@@ -1,0 +1,117 @@
+---
+title: 'Pour les cabinets partenaires'
+description: 'Rejoignez le réseau Incorporate sur partners.incorporate.africa, configurez vos services et tarifs dans 20 devises, gérez votre équipe et livrez vos dossiers.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Les cabinets d'avocats, études notariales et agences de création d'entreprise agréées en Afrique peuvent rejoindre le réseau Incorporate via le portail partenaire en libre-service sur `https://partners.incorporate.africa`.
+
+## 1. Inscription en libre-service
+
+Démarrez votre candidature sur **`https://partners.incorporate.africa/join`** :
+
+1. **Connexion avec l'e-mail du cabinet.** L'accès se fait par code à usage unique envoyé par e-mail (OTP), sans mot de passe. Si Incorporate a déjà invité votre cabinet, la connexion avec cet e-mail préremplit automatiquement votre fiche et les tarifs déjà évoqués (`GET /company-formation-partner/application/prefill`).
+2. **Profil et logo du cabinet.** Renseignez la raison sociale, le nom commercial éventuel, le type de structure (cabinet d'avocats, étude notariale ou agence agréée), le pays, l'adresse, le numéro d'immatriculation, le numéro de barreau ou de notariat, l'e-mail de contact, le téléphone, les langues de travail, et importez le logo du cabinet (PNG, JPEG ou WebP, 2 Mo maximum).
+3. **Justificatifs professionnels.** Importez vos preuves d'inscription au barreau, au notariat ou d'agrément du cabinet (PDF, JPEG ou PNG). Ces justificatifs sont stockés chiffrés et chaque consultation lors de la vérification est journalisée avec son motif.
+4. **Services, pays couverts et tarifs.** Ajoutez chaque pays, forme juridique et service traité par votre cabinet avec vos honoraires, les frais officiels et vos délais.
+5. **Compte de reversement et convention partenaire.** Enregistrez votre compte bancaire ou mobile money au nom du cabinet, acceptez la convention et envoyez la candidature. Après validation, votre cabinet passe actif et ses services confirmés reçoivent des dossiers.
+
+<Callout type="info">
+  L'affichage public sur la carte des partenaires Incorporate fonctionne uniquement sur choix volontaire (`PUT /company-formation-partner/listing`) et reste **désactivé par défaut**. Sans accord explicite d'un propriétaire du compte, le nom de votre cabinet n'apparaît jamais sur les pages publiques ; seuls des compteurs anonymisés par pays sont publiés.
+</Callout>
+
+## 2. Services et formes juridiques dans 54 pays
+
+Les cabinets peuvent configurer leur couverture dans les **54 pays africains** à partir de **15 types de services** standardisés et d'une liste normalisée de formes juridiques reliées aux dénominations locales.
+
+### Types de services pris en charge (15)
+
+Le service `incorporation` est ouvert au paiement fondateur aujourd'hui. Les cabinets peuvent déjà référencer et tarifer les 14 autres services dans leur catalogue pour les besoins complémentaires et post-création :
+
+| Type de service | Description |
+| --- | --- |
+| `incorporation` | Création complète de société et dépôt au registre (ouvert au paiement). |
+| `name_reservation` | Recherche d'antériorité et réservation de dénomination. |
+| `domiciliation` | Siège social et contrat de domiciliation. |
+| `tax_registration` | Immatriculation fiscale et numéro d'identifiant fiscal. |
+| `bank_account_opening` | Mise en relation et accompagnement d'ouverture de compte bancaire professionnel. |
+| `social_security_registration` | Immatriculation employeur auprès de la caisse sociale. |
+| `trade_licence` | Patente ou licence commerciale locale. |
+| `annual_returns` | Déclarations annuelles légales. |
+| `accounting` | Tenue comptable et accompagnement comptable. |
+| `company_secretary` | Secrétariat juridique annuel. |
+| `amendments` | Modifications statutaires (capital, gérance, objet, siège). |
+| `dissolution` | Radiation ou dissolution amiable. |
+| `work_permit` | Permis de travail ou titre de séjour dirigeant. |
+| `trademark` | Dépôt de marque national ou régional. |
+| `e_signature` | Accompagnement à la signature électronique lorsque le registre l'accepte. |
+
+### Formes juridiques normalisées
+
+Incorporate relie chaque forme locale à un code normalisé tout en conservant le libellé du pays : `ei`, `business_name`, `sarl`, `sarlu`, `sa`, `sas`, `sasu`, `snc`, `scs`, `gie`, `sci`, `scp`, `private_ltd`, `single_member_ltd`, `public_ltd`, `llp`, `llc`, `branch`, `representative_office`, `cooperative` et `ngo_association`.
+
+## 3. Tarifs dans 20 devises, délais et remises sur volume
+
+Les cabinets fixent leurs tarifs dans l'une des **20 devises lomi.** :
+
+| Zone | Devises prises en charge |
+| --- | --- |
+| Grandes devises internationales | `USD`, `EUR`, `GBP`, `CAD`, `BRL` |
+| Afrique de l'Ouest et centrale | `XOF` (F CFA), `XAF`, `NGN`, `GHS`, `GMD` |
+| Afrique du Nord, de l'Est et australe | `MAD`, `KES`, `RWF`, `ZAR`, `BWP`, `LSL`, `MGA`, `MWK`, `NAD`, `ZMW` |
+
+Pour chaque ligne (pays, forme juridique et service), le cabinet précise :
+
+- **Honoraires du cabinet (`partner_fee`) et devise :** votre tarif dans l'une des 20 devises ci-dessus.
+- **Frais officiels du registre (`official_fees`) :** montant des frais légaux et mention indiquant si votre prix les inclut (`price_includes_official_fees`).
+- **Délais de traitement :** fourchette minimale et maximale (`turnaround_min`, `turnaround_max`) en jours ouvrés (`working_days`) ou calendaires (`days`), avec une note facultative.
+- **Conditions de dépôt :** acceptation de la signature électronique (`e_sign_accepted`), prise en charge des fondateurs à distance (`remote_ok`) et disponibilité d'une intégration API (`api_available`).
+- **Remises sur volume (`volume_tiers`) :** paliers mensuels facultatifs (`min_monthly_files` et `fee` dégressif) qui réduisent automatiquement le tarif unitaire à mesure que le nombre mensuel de dossiers augmente.
+
+Toute ligne ajoutée ou modifiée passe au statut `pending_review` jusqu'à confirmation. Seules les lignes actives reçoivent des dossiers ; retirer un service (`POST /company-formation-partner/services/:serviceId/retire`) arrête les nouvelles affectations sans toucher aux dossiers en cours.
+
+## 4. Règle du compte de reversement au nom propre
+
+Incorporate applique une règle stricte de conformité sur les paiements aux cabinets :
+
+- **Nom propre obligatoire :** le titulaire du compte de reversement (`holder_name`) doit correspondre exactement à la raison sociale ou au nom commercial du cabinet. Tout compte au nom d'un tiers ou d'une autre personne est refusé avec le code `payout_holder_mismatch`.
+- **Stockage chiffré :** les coordonnées bancaires ou mobile money sont scellées dès l'enregistrement. Les lectures renvoient uniquement le nom du titulaire, la méthode, le pays, la devise et les 4 derniers caractères.
+- **Modifications journalisées :** chaque lecture ou modification des coordonnées de paiement est tracée. Un changement de compte après validation suspend les versements le temps que le nouveau compte soit revérifié.
+
+Les cabinets peuvent consulter leur calendrier de versement (`GET /company-formation-partner/agreement`), demander une avance de frais officiels dès qu'un dossier est prêt à être déposé (`POST /company-formation-partner/files/:id/fee-advance`) et suivre chaque écriture (`pending`, `requested`, `due`, `paid`, `held`, `cancelled`) dans leur registre de reversements (`GET /company-formation-partner/ledger`).
+
+## 5. Comptes d'équipe et alertes e-mail de soumission
+
+Un espace cabinet accueille plusieurs collaborateurs, chacun doté d'un rôle et connecté par code e-mail (OTP) sur `partners.incorporate.africa` :
+
+| Rôle | Droits dans l'espace |
+| --- | --- |
+| `owner` | Administration complète : inviter ou désactiver des membres, modifier les rôles, créer ou révoquer des clés API, configurer les webhooks, modifier le profil et le compte de reversement, gérer l'inscription sur la carte publique et accepter la convention. |
+| `operator` | Traitement quotidien des dossiers : consulter les dossiers assignés, ouvrir les pièces chiffrées (journalisé), accepter ou refuser un dossier, demander un complément au fondateur, enregistrer une pause de délai, déclarer le dépôt, valider les jalons, importer les documents officiels et écrire aux fondateurs. |
+| `viewer` | Lecture seule sur les dossiers assignés, les indicateurs de délai et l'historique des paiements. |
+
+### Alertes e-mail de soumission (`ops_email`)
+
+L'adresse opérationnelle du cabinet (`ops_email`, synchronisée avec l'e-mail de contact du profil) reçoit les notifications à chaque nouveau dossier payé assigné au cabinet ainsi que lorsqu'un fondateur répond à une demande de complément. Indiquez une boîte d'équipe suivie quotidiennement afin de ne manquer aucune nouvelle soumission.
+
+## 6. Liste personnalisée des pièces demandées aux fondateurs
+
+Chaque service démarre avec la liste par défaut d'Incorporate pour le pays concerné (`source: "engine"`, version `0`). Si votre cabinet a besoin d'un formulaire local supplémentaire, d'une pièce légalisée ou d'un champ particulier pour un pays et une forme juridique, vous pouvez adapter cette liste :
+
+- Lire la liste active : `GET /company-formation-partner/requirements/:country/:legalForm`.
+- Enregistrer votre liste : `PUT /company-formation-partner/requirements/:country/:legalForm` en envoyant toute la liste et la `version` lue. Si une autre personne a modifié la liste entre-temps, l'API renvoie `409 requirements_changed_reload`.
+- Revenir à la liste par défaut d'Incorporate à tout moment : `POST /company-formation-partner/requirements/:country/:legalForm/reset`.
+
+Les fondateurs orientés vers votre cabinet reçoivent exactement cette liste, et chaque dossier indique quelles pièces ont déjà été transmises (`GET /company-formation-partner/files/:id/requirements`).
+
+## 7. Traitement des dossiers et dépôt versionné des pièces officielles
+
+Depuis le portail partenaire (ou par API et MCP), votre équipe conduit chaque dossier jusqu'à la livraison :
+
+1. **Accepter ou refuser :** consultez le dossier et acceptez-le (`POST /company-formation-partner/files/:id/accept`) ou refusez-le avec un motif afin qu'il soit réorienté vers un autre cabinet.
+2. **Consulter les pièces chiffrées :** ouvrez chaque pièce d'identité séparément (`GET /company-formation-partner/files/:id/documents/:documentId`). Le déchiffrement a lieu côté serveur pour cet affichage uniquement et alimente le journal d'accès.
+3. **Demander un complément ou mettre le délai en pause :** si le fondateur doit corriger un champ ou renvoyer une pièce plus lisible, créez une demande (`POST /company-formation-partner/files/:id/info-requests`). En cas de panne ou de retard du registre public, enregistrez une pause de délai (`POST /company-formation-partner/files/:id/clock-pauses`) pour préserver vos indicateurs.
+4. **Déclarer le dépôt et valider les jalons :** dès le dépôt au registre, enregistrez la référence officielle (`POST /company-formation-partner/files/:id/filed`), puis validez chaque jalon au fur et à mesure (`POST /company-formation-partner/files/:id/milestones`).
+5. **Importer les certificats officiels versionnés :** déposez chaque document délivré par le registre (`rccm`, `ifu`, `cnss`, `legal_notice`, `bank`, `registration_certificate`, `tax_id`, `statutes`, `cac`, `idu`, `dfe` ou `registration`) au format PDF ou image (`POST /company-formation-partner/files/:id/documents` ou `POST /company-formation-partner/files/:id/outputs`). Chaque nouvel import pour un même type de pièce incrémente son numéro de `version` (`1`, `2`, `3`, ...) et enregistre `uploaded_at`, tout en conservant les versions précédentes dans l'historique.
+6. **Clôturer la livraison :** lorsque tous les jalons et documents sont remis, marquez le dossier terminé (`POST /company-formation-partner/files/:id/complete`).

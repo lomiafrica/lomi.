@@ -1,0 +1,80 @@
+---
+title: 'For founders and platforms'
+description: 'How the guided company formation flow works from country selection and encrypted KYC uploads to checkout, milestone tracking, and the document vault.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Founders can start a filing directly on `incorporate.africa` (before creating an account), manage active files on `web.incorporate.africa`, or file from their lomi. dashboard. Platforms can drive the exact same lifecycle through the REST API, TypeScript SDK, or MCP.
+
+## 1. Country and legal form selection
+
+Every file starts with an African country (ISO 3166-1 alpha-2 across all 54 countries) and a local legal form such as `SARL`, `SUARL`, `SARLU`, `SAS`, `SA`, `LTD`, `BUSINESS_NAME`, or `BRANCH`.
+
+- **Open routes** show the required documents, local rules (remote founders, e-signature rules, minimum capital), and one upfront price in the quoted currency.
+- **Quote-only routes** return document requirements while official fees depend on variables such as capital size or regulated activities.
+- **Unopened countries** allow visitors on `incorporate.africa` to submit a country request so coverage expands where demand is highest.
+
+When a visitor starts a filing on `incorporate.africa`, choosing a country opens the guided sheet immediately, saves their email on the first step, and creates the lomi. account at payment.
+
+## 2. Guided company details and people
+
+While a file is in `draft` or `documents_ready`, founders or platforms fill four structured sections:
+
+- **Company details:** up to three proposed company names (in order of preference), business activity description, registered office address (`seat_line`, `seat_city`), proof of address type (`lease` or `domiciliation`), share capital (`capital_amount`), nominal share value (`nominal_value`), and duration.
+- **People:** each founder, shareholder, and manager (`role`: `founder`, `shareholder`, or `manager`) with legal names, nationality, email, phone, date of birth, residential address, identity document type (`passport` or `national_id`), share count, and contribution amount.
+- **Country-specific details:** local registry fields required by the selected jurisdiction (such as marital status, foreign national flags, corporate shareholders, or regulated activity indicators).
+- **Declaration and attorney:** honour declaration (`honour_declared`) and filing attorney details when filing through a power of attorney.
+
+## 3. Encrypted identity and KYC documents
+
+Identity and personal documents uploaded to a company file are protected with application-level encryption and strict access controls:
+
+- **Encrypted at intake:** passports, national IDs, NIN slips, passport photos, proof of address, and criminal records are encrypted before storage.
+- **Metadata-only API reads:** retrieving a file returns document metadata (`public_id`, `kind`, `filename`, `mime`, `sha256`, `encrypted: true`), never raw document bytes.
+- **Full access logging:** whenever an assigned partner firm or authorized reviewer opens an encrypted document to process the filing, Incorporate logs the document ID, actor, action, purpose, and timestamp in the document access audit trail.
+- **Shared merchant verification:** passport and proof of address documents uploaded for incorporation serve as the organization's identity verification documents in lomi. KYC remains pending until standard review completes; there is no separate incorporation KYC status.
+
+<Callout type="info">
+  If a country requires a national identification number (such as an 11-digit NIN) during a follow-up request, Incorporate stores that number as a sealed document rather than plain text in messages or progress feeds.
+</Callout>
+
+## 4. Generated articles, power of attorney, and e-signature
+
+Once company details, people, and required documents pass readiness checks, Incorporate prepares the draft **articles of association** and **power of attorney** for the selected country and legal form.
+
+- **Electronic signature:** founders review the generated documents and record their signer name and cryptographic hash (`documentHash` and `signedHash`). On `web.incorporate.africa` and the lomi. dashboard, this runs through the signature step; on the merchant API, `POST /company-formations/:id/submit` prepares the documents, records signature evidence, and advances the file to `awaiting_payment`.
+- **Paper-only registries:** where a national registry does not accept electronic signatures or requires a legalised power of attorney for founders signing abroad, the country requirements response flags this upfront so founders know before paying.
+
+## 5. Single checkout price
+
+After signature, the file moves to `awaiting_payment` and generates one hosted lomi. checkout session for the full quoted amount (`quote.total`), combining official registry fees and the filing service fee.
+
+- Founders pay with the payment methods enabled on checkout (Mobile Money, cards, Apple Pay, Google Pay, or π-SPI depending on currency and country).
+- Checkout creation is idempotent (`Idempotency-Key` required): calling it again returns the same `checkout_url` without creating a duplicate charge.
+- When `payout_account_name` is supplied at checkout, it must match a founder, shareholder, or the named filing attorney on the file, otherwise the request is refused with `payout_name_mismatch`.
+
+## 6. Milestone tracking and firm information requests
+
+As soon as payment succeeds, the file moves through `paid` and `ready_for_filing` into `in_progress` and routes to an active local partner firm.
+
+The live progress view (`web.incorporate.africa`, dashboard, or `GET /company-formations/:id/progress`) exposes:
+
+- **Partner-facing stage:** `submitted`, `assigned`, `info_requested`, `filed`, `registered`, or `delivered`, paired with a plain-language English or French headline (`locale=en` or `locale=fr`).
+- **Registry reference:** the official filing number once the partner submits the dossier to the local registry.
+- **Milestones:** individual registry outputs tracked as `pending` or `issued` (for example RCCM or certificate of incorporation, tax ID such as IFU/TIN, social security registration such as CNSS, legal notice, and bank account step where applicable).
+- **Timeline and direct messaging:** a chronological record of status changes and messages between the founder and the filing firm.
+
+### Responding to firm info requests
+
+If the local partner firm or registry needs a clearer scan, an extra proof, or a spelling correction, the firm opens a typed information request (`field`, `document`, or free text) and the file moves to `needs_founder` (`info_requested`).
+
+1. The founder sees the exact task in `web.incorporate.africa`, the lomi. dashboard, or via the `company_formation.status_changed` webhook.
+2. If a document is requested, the founder uploads the replacement file to the dossier.
+3. The founder submits their reply (text, newly uploaded `document_public_id`, or both). Once no open requests remain, the file automatically returns to `in_progress` and notifies the partner firm.
+
+## 7. Document vault and partner rating
+
+Every official document issued by the registry and uploaded by the partner firm (`rccm`, `ifu`, `cnss`, `legal_notice`, `registration_certificate`, `tax_id`, `statutes`, and country-specific outputs) is stored in the file's document vault with version history (`version: 1, 2, ...` and `uploaded_at`).
+
+When all required milestones are marked `issued`, the file reaches `completed` (`delivered`). Founders keep permanent access to all versioned registry documents in their vault and can submit a 1 to 5 rating for the filing experience (`POST /company-formations/:id/rating`), which feeds partner turnaround and quality metrics.

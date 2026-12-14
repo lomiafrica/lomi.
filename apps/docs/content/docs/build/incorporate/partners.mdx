@@ -1,0 +1,117 @@
+---
+title: 'For partner firms'
+description: 'Join the Incorporate network on partners.incorporate.africa, configure services and pricing in 20 currencies, manage your team, and deliver filings.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Licensed law firms, notary offices, and accredited company formation agencies across Africa can join the Incorporate network through the self-serve partner portal at `https://partners.incorporate.africa`.
+
+## 1. Self-serve onboarding
+
+Start an application at **`https://partners.incorporate.africa/join`**:
+
+1. **Sign in with your firm email.** Authentication uses passwordless email OTP sign-in. If Incorporate previously invited your firm, signing in with the invited email automatically pre-fills your profile and discussed quotes (`GET /company-formation-partner/application/prefill`).
+2. **Set your firm profile and logo.** Provide your legal name, optional trade name, firm type (law firm, notary office, or formation agency), home country, office address, business registration number, bar or notary registration number, contact email, contact phone, working languages, and upload your firm logo (PNG, JPEG, or WebP, max 2 MB).
+3. **Upload professional proof.** Submit bar admission, notary registration, or firm accreditation documents (PDF, JPEG, or PNG). Proofs are stored encrypted and every review read is logged with a reason.
+4. **Configure your services, coverage, and pricing.** Add each country, entity type, and service your firm handles along with your fees, official fees, and turnaround windows.
+5. **Register your payout account and review the partner agreement.** Submit the application for review. Once approved, your firm status becomes active and eligible coverage rows open to live file routing.
+
+<Callout type="info">
+  Public listing on the Incorporate partner map is strictly opt-in (`PUT /company-formation-partner/listing`) and starts **off**. Unless an owner explicitly opts in, your firm name never appears on public pages; only anonymized per-country counts are shown on the public network map.
+</Callout>
+
+## 2. Services and entity types across 54 countries
+
+Partner firms can configure coverage across any of the **54 African countries** using **15 standardized service types** and normalized entity types mapped to local legal forms.
+
+### Supported service types (15)
+
+`incorporation` is live for founder checkout today. Firms can also configure and price the remaining 14 corporate services in their catalogue for add-on and post-incorporation workflows:
+
+| Service type | Description |
+| --- | --- |
+| `incorporation` | Full company formation and registry filing (live for checkout). |
+| `name_reservation` | Trade name availability search and reservation. |
+| `domiciliation` | Registered office address and domiciliation contract. |
+| `tax_registration` | Tax identification and fiscal registration. |
+| `bank_account_opening` | Business bank account introduction and opening support. |
+| `social_security_registration` | Employer social security fund registration. |
+| `trade_licence` | Municipal or sector-specific trade licence. |
+| `annual_returns` | Statutory annual return filings. |
+| `accounting` | Bookkeeping and accounting support. |
+| `company_secretary` | Statutory company secretarial services. |
+| `amendments` | Capital changes, manager changes, or articles amendments. |
+| `dissolution` | Company strike-off or voluntary dissolution. |
+| `work_permit` | Founder or executive work and residency permits. |
+| `trademark` | Regional or national trademark filing. |
+| `e_signature` | Electronic signature facilitation where supported. |
+
+### Normalized entity types
+
+Incorporate maps local legal forms to a clean set of entity types while keeping each country's local label alongside it: `ei`, `business_name`, `sarl`, `sarlu`, `sa`, `sas`, `sasu`, `snc`, `scs`, `gie`, `sci`, `scp`, `private_ltd`, `single_member_ltd`, `public_ltd`, `llp`, `llc`, `branch`, `representative_office`, `cooperative`, and `ngo_association`.
+
+## 3. Pricing in 20 currencies, turnaround, and volume discounts
+
+Firms quote their fees in any of the **20 lomi. currencies**:
+
+| Region | Supported currencies |
+| --- | --- |
+| Major global currencies | `USD`, `EUR`, `GBP`, `CAD`, `BRL` |
+| West and Central Africa | `XOF` (F CFA), `XAF`, `NGN`, `GHS`, `GMD` |
+| North, East, and Southern Africa | `MAD`, `KES`, `RWF`, `ZAR`, `BWP`, `LSL`, `MGA`, `MWK`, `NAD`, `ZMW` |
+
+For every country, entity type, and service row, firms configure:
+
+- **Partner fee (`partner_fee`) and currency:** your firm's service fee in one of the 20 currencies above.
+- **Official registry fees (`official_fees`):** statutory registry disbursements and whether your quoted price includes official fees (`price_includes_official_fees`).
+- **Turnaround times:** minimum and maximum expected delivery window (`turnaround_min`, `turnaround_max`) in `working_days` or calendar `days`, plus an optional note.
+- **Filing capabilities:** whether electronic signatures are accepted (`e_sign_accepted`), whether remote founders abroad are supported (`remote_ok`), and whether your firm integrates via API (`api_available`).
+- **Volume discounts (`volume_tiers`):** optional monthly volume tiers (`min_monthly_files` and reduced `fee`) that lower your fee automatically as monthly file volume grows.
+
+New or edited catalogue entries enter `pending_review` until confirmed. Active entries receive founder filings; retiring an entry (`POST /company-formation-partner/services/:serviceId/retire`) stops new assignments while leaving in-flight files unaffected.
+
+## 4. Own-name payout account rule
+
+Incorporate enforces a strict compliance rule on partner payouts:
+
+- **Own name only:** the payout account holder name (`holder_name`) must match the firm's registered legal name or trade name. Accounts held in a third party's or unrelated personal name are refused with `payout_holder_mismatch`.
+- **Encrypted storage:** bank or mobile-money account details are sealed on write. Reads return only the holder name, method, country, currency, and the last 4 characters.
+- **Audited changes:** every read and update to payout details is logged. Updating the payout account after approval pauses disbursement until Incorporate re-verifies the updated account.
+
+Partners can inspect their agreement payout schedule (`GET /company-formation-partner/agreement`), request an official-fees advance once a file is ready to submit (`POST /company-formation-partner/files/:id/fee-advance`), and track every line (`pending`, `requested`, `due`, `paid`, `held`, `cancelled`) in their payout ledger (`GET /company-formation-partner/ledger`).
+
+## 5. Team accounts and submission alert emails
+
+Partner workspaces support multiple team members with role-based permissions and passwordless email OTP sign-in on `partners.incorporate.africa`:
+
+| Role | Capabilities |
+| --- | --- |
+| `owner` | Full workspace control: invite or disable team members, update roles, create or revoke scoped API keys, configure webhooks, update the firm profile and payout account, manage public map listing, and accept the partner agreement. |
+| `operator` | Operational execution: view assigned files, open encrypted founder documents (logged), accept or decline files, send info requests, record clock pauses, mark files as filed, record milestones, upload registry outputs, and message founders. |
+| `viewer` | Read-only access to assigned files, metrics, and payout history. |
+
+### Submission alert emails (`ops_email`)
+
+Your firm's operational alert email (`ops_email`, supporting up to five comma-separated addresses and defaulting to `contact_email`) receives submission and assignment alert emails whenever a paid founder file is assigned to your firm or a founder answers an open information request. Keep `ops_email` pointed at a monitored team inbox so SLA clocks start smoothly.
+
+## 6. Custom founder requirements
+
+Every service starts with Incorporate's default country checklist (`source: "engine"`, version `0`). If your firm requires an additional local form, notarized document, or specific founder field for a country and legal form, you can customize the checklist directly:
+
+- Read your active checklist with `GET /company-formation-partner/requirements/:country/:legalForm`.
+- Save your firm's customized list with `PUT /company-formation-partner/requirements/:country/:legalForm`, passing the full item list and the current `version` number. Stale versions are rejected with `409 requirements_changed_reload` to prevent overwriting a colleague's edits.
+- Reset back to Incorporate's default checklist at any time with `POST /company-formation-partner/requirements/:country/:legalForm/reset`.
+
+Founders routed to your firm see your customized checklist automatically, and each assigned file shows which required items the founder has already supplied (`GET /company-formation-partner/files/:id/requirements`).
+
+## 7. Delivering files and versioned registry uploads
+
+Inside the partner portal (or via API and MCP), your team runs each filing from assignment to delivery:
+
+1. **Accept or decline:** review the file summary and accept (`POST /company-formation-partner/files/:id/accept`) or decline with a reason so the router assigns another firm.
+2. **Inspect encrypted documents:** open identity documents one at a time (`GET /company-formation-partner/files/:id/documents/:documentId`). Documents decrypt on the server for that view only and write an entry to the access audit log.
+3. **Request missing info or pause the clock:** if the founder must fix a field or re-upload a clearer ID, open an info request (`POST /company-formation-partner/files/:id/info-requests`). If a public registry or portal is experiencing downtime, record a clock pause (`POST /company-formation-partner/files/:id/clock-pauses`) so turnaround metrics stay accurate.
+4. **Mark filed and update milestones:** once submitted to the registry, record the official registry reference (`POST /company-formation-partner/files/:id/filed`), then mark each milestone issued (`POST /company-formation-partner/files/:id/milestones`) as numbers arrive.
+5. **Upload versioned registry documents:** upload official deliverables (`rccm`, `ifu`, `cnss`, `legal_notice`, `bank`, `registration_certificate`, `tax_id`, `statutes`, `cac`, `idu`, `dfe`, or `registration`) as PDF or image files (`POST /company-formation-partner/files/:id/documents` or `POST /company-formation-partner/files/:id/outputs`). Each upload for the same document kind increments its `version` (`1`, `2`, `3`, ...) and records `uploaded_at`, preserving earlier versions in the audit trail while surfacing the latest version to the founder.
+6. **Complete delivery:** once all milestones and outputs are delivered, mark the file complete (`POST /company-formation-partner/files/:id/complete`).
