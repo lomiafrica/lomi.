@@ -798,5 +798,13 @@
   "POST /company-formations/{id}/rating": {
     "title": "Rate the filing firm",
     "description": "Rate the firm that handled a delivered company file. Body: score 1 to 5 and an optional comment. One rating per file. Ratings feed the firm's metrics."
+  },
+  "GET /company-formations/countries/{country}/offer": {
+    "title": "List company types available in a country",
+    "description": "Return the company types for one country by its two-letter code, each marked available (at least one active partner firm takes it now) or coming_soon (no firm takes it yet; this implies no date)."
+  },
+  "GET /company-formations/network/map": {
+    "title": "Count partner firms per country",
+    "description": "Return, for each of the 54 countries with at least one firm, how many distinct partner firms are interested, in talks or partners, plus pan_african_partners and totals. Counts only; no firm is named, and a count is interest, not an agreement. Public, no key needed. Returns 503 service_unavailable when the partner database is not reachable."
   }
 }

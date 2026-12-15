@@ -1397,6 +1397,26 @@ export const EN_OPERATION_COPY = {
     related:
       '[Get one country](/api/company-formations/getCompanyFormationCountry) · [Create a company file](/api/company-formations/createCompanyFormation)',
   },
+  getCompanyFormationOffer: {
+    summary: 'Company types in a country: available or coming_soon',
+    body: 'Lists the company types for one country and marks each one available or coming_soon. available means at least one active partner firm takes that company type now.',
+    whenToUse:
+      'Use to show a founder which company types they can order today in a country, before asking for requirements or a quote.',
+    caveats:
+      'Pass the ISO 3166-1 alpha-2 code. coming_soon means no firm takes that company type yet; it does not promise a date.',
+    related:
+      '[Get one country](/api/company-formations/getCompanyFormationCountry) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)',
+  },
+  getCompanyFormationNetworkMap: {
+    summary: 'How many partner firms engage per country',
+    body: 'For each of the 54 countries with at least one firm: the number of distinct partner firms that replied, showed interest, are in talks or are partners, split into interested, in_talks and partner, plus pan_african_partners and totals. definition lists the statuses counted and the types left out (registries).',
+    whenToUse:
+      'Use to draw a partner coverage map. It is public and needs no API key, so agents and scripts can call it as is.',
+    caveats:
+      'Counts only; no firm is named. A count is interest, not an agreement. Returns 503 service_unavailable when the partner database is not reachable, so keep your last copy.',
+    related:
+      '[All countries](/api/company-formations/listCompanyFormationCountries) · [Company types in a country](/api/company-formations/getCompanyFormationOffer)',
+  },
   rateCompanyFormationPartner: {
     summary: 'Rate the firm that delivered',
     body: 'Records a score from 1 to 5 and an optional comment for the firm that handled the company file.',

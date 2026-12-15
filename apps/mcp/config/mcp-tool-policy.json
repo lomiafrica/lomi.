@@ -442,7 +442,9 @@
         "list_countries": "GET /company-formations/countries",
         "get_country": "GET /company-formations/countries/{country}",
         "get_country_requirements": "GET /company-formations/countries/{country}/requirements",
-        "rate_partner": "POST /company-formations/{id}/rating"
+        "rate_partner": "POST /company-formations/{id}/rating",
+        "get_country_offer": "GET /company-formations/countries/{country}/offer",
+        "get_network_map": "GET /company-formations/network/map"
       }
     }
   ],
