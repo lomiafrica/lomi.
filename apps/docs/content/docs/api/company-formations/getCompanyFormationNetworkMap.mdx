@@ -1,6 +1,6 @@
 ---
-title: "How many partner firms engage per country"
-description: "How many partner firms engage per country"
+title: "Partner firm coverage counts across Africa"
+description: "Partner firm coverage counts across Africa"
 full: true
 method: get
 path: /company-formations/network/map
@@ -9,14 +9,22 @@ operationId: getCompanyFormationNetworkMap
 
 ## Overview
 
-How many partner firms engage per country
+Partner firm coverage counts across Africa
 
-Public, no key. For each of the 54 countries with at least one: partners (distinct firms that replied, showed interest, are in talks or are partners), split into interested, in_talks and partner, plus pan_african_partners and totals. definition lists the statuses counted and the types left out (registries). Counts only; nobody is named. A count is interest, not an agreement. Agents and scripts can call it as is. Staff and agents with a support key can list the firms behind it with GET /company-formation-support/partner-prospects.
+Public aggregate count per African country of distinct partner firms that replied, showed interest, are in talks, or are active partners, plus pan-African totals.
 
 
 ### When to use this
 
-Use this endpoint when your flow needs `GET /company-formations/network/map` (How many partner firms engage per country).
+Use to render a continent-wide partner coverage map without authenticating or exposing firm names.
+
+### Good to know
+
+Counts only; no firm names are returned and interest is not a signed agreement. Returns 503 if the partner directory is temporarily unreachable.
+
+### See also
+
+[All countries](/api/company-formations/listCompanyFormationCountries) · [Country offer](/api/company-formations/getCompanyFormationOffer)
 
 
 ## Authentication

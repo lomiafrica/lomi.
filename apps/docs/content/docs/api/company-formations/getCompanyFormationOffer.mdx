@@ -1,6 +1,6 @@
 ---
-title: "Company types in a country: available or coming_soon"
-description: "Company types in a country: available or coming_soon"
+title: "Live entity availability for one country"
+description: "Live entity availability for one country"
 full: true
 method: get
 path: /company-formations/countries/{country}/offer
@@ -9,14 +9,22 @@ operationId: getCompanyFormationOffer
 
 ## Overview
 
-Company types in a country: available or coming_soon
+Live entity availability for one country
 
-available when at least one active partner firm takes that company type now. coming_soon means no firm takes it yet; it implies no date.
+Lists every entity type known for the country and marks each as `available` when an active partner firm covers it today or `coming_soon` when no firm covers it yet.
 
 
 ### When to use this
 
-Use this endpoint when your flow needs `GET /company-formations/countries/&#123;country&#125;/offer` (Company types in a country: available or coming_soon).
+Use before starting a company file to show which legal forms can check out immediately in a country.
+
+### Good to know
+
+`coming_soon` implies no guaranteed launch date. Pass the ISO 3166-1 alpha-2 country code.
+
+### See also
+
+[All countries](/api/company-formations/listCompanyFormationCountries) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)
 
 
 ## Authentication
