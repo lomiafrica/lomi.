@@ -22,7 +22,7 @@ Use the endpoint pages for the exact request and response contract. Use this pag
 
 A customer represents the payer or buyer attached to payments, subscriptions, and portal sessions.
 
-Returned by [Customers](/api/customers) endpoints and embedded in some payment/subscription responses.
+Returned by [Customers](/api/customers/CustomersController_create) endpoints and embedded in some payment/subscription responses.
 
 ```json filename="Customer"
 {
@@ -44,7 +44,7 @@ Returned by [Customers](/api/customers) endpoints and embedded in some payment/s
 
 A product is what you sell. A price is the amount and billing behavior attached to that product.
 
-Returned by [Products](/api/products), checkout, and subscription flows.
+Returned by [Products](/api/products/ProductsController_create), checkout, and subscription flows.
 
 ```json filename="Product with prices"
 {
@@ -76,7 +76,7 @@ A checkout session creates a hosted payment page. Your application redirects the
 
 Status is `open`, `completed`, or `expired`.
 
-Returned by [Checkout sessions](/api/checkout-sessions).
+Returned by [Checkout sessions](/api/checkout-sessions/CheckoutSessionsController_create).
 
 ```json filename="Checkout session"
 {
@@ -98,7 +98,7 @@ Returned by [Checkout sessions](/api/checkout-sessions).
 
 A payment link is a durable hosted URL you can share. The `url` is on `pay.lomi.africa`. Opening it creates a checkout session.
 
-Returned by [Payment links](/api/payment-links).
+Returned by [Payment links](/api/payment-links/PaymentLinksController_create).
 
 ```json filename="Payment link"
 {
@@ -164,7 +164,7 @@ A transaction is the ledger-style record of money movement. Use it for reconcili
 
 Status is `pending`, `completed`, `failed`, `refunded`, `expired`, or `held`. See [Payment and payout lifecycle](/build/reliability/payment-lifecycle).
 
-Returned by [Transactions](/api/transactions).
+Returned by [Transactions](/api/transactions/TransactionsController_findAll).
 
 ```json filename="Transaction"
 {
@@ -188,7 +188,7 @@ Returned by [Transactions](/api/transactions).
 
 A refund returns money against a completed transaction.
 
-Returned by [Refunds](/api/refunds).
+Returned by [Refunds](/api/refunds/RefundsController_create).
 
 ```json filename="Refund"
 {
@@ -203,7 +203,7 @@ Returned by [Refunds](/api/refunds).
 
 A payout moves funds from your lomi. balance. `kind` is `withdrawal` (to you) or `beneficiary` (to a third party). Status typically moves `pending` → `processing` → `completed` or `failed`.
 
-Returned by [Payouts](/api/payouts).
+Returned by [Payouts](/api/payouts/PayoutsUnifiedController_create).
 
 ```json filename="Payout"
 {

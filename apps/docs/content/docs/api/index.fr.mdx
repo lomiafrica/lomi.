@@ -21,28 +21,28 @@ Envoyez la clé secrète dans l’en-tête `X-API-Key` depuis votre serveur.
 
 | Objectif | API |
 | --- | --- |
-| Checkout hébergé | [Sessions de checkout](/api/checkout-sessions) |
-| URLs de paiement partageables | [Liens de paiement](/api/payment-links) |
-| Demandes de paiement créées par le backend | [Demandes de paiement](/api/payment-requests) |
+| Checkout hébergé | [Sessions de checkout](/api/checkout-sessions/CheckoutSessionsController_create) |
+| URLs de paiement partageables | [Liens de paiement](/api/payment-links/PaymentLinksController_create) |
+| Demandes de paiement créées par le backend | [Demandes de paiement](/api/payment-requests/PaymentRequestsController_create) |
 | Flux Wave, MTN et carte plus bas niveau | [Encaissements directs avancés](/api/charge) |
 
 ## Gérer votre commerce
 
 | Objectif | API |
 | --- | --- |
-| Clients et sessions de portail client | [Clients](/api/customers) |
-| Produits, prix et catalogues | [Produits](/api/products) |
+| Clients et sessions de portail client | [Clients](/api/customers/CustomersController_create) |
+| Produits, prix et catalogues | [Produits](/api/products/ProductsController_create) |
 | Facturation récurrente et abonnements clients | [Abonnements](/api/subscriptions) |
-| Codes promo et performance des coupons | [Coupons](/api/coupons) |
+| Codes promo et performance des coupons | [Coupons](/api/coupons/DiscountCouponsController_create) |
 
 ## Déplacer et réconcilier l’argent
 
 | Objectif | API |
 | --- | --- |
 | Lire les soldes disponibles et en attente | [Soldes](/api/balances) |
-| Inspecter les enregistrements de paiement | [Transactions](/api/transactions) |
-| Créer et inspecter des remboursements | [Remboursements](/api/refunds) |
-| Créer et inspecter des reversements | [Reversements](/api/payouts) |
+| Inspecter les enregistrements de paiement | [Transactions](/api/transactions/TransactionsController_findAll) |
+| Créer et inspecter des remboursements | [Remboursements](/api/refunds/RefundsController_create) |
+| Créer et inspecter des reversements | [Reversements](/api/payouts/PayoutsUnifiedController_create) |
 
 ## Opérer de façon fiable
 
