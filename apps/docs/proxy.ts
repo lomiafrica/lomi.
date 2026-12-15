@@ -136,8 +136,10 @@ export default function proxy(request: NextRequest) {
   return withDiscoveryHeaders(request, response);
 }
 
+// Static files in public/ (the WooCommerce zip, fonts) must skip the locale
+// rewrite, or /downloads/woo-lomi.zip becomes /l/en/downloads/... and 404s.
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|l/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp3|ico|json|txt|xml)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|l/|downloads/|fonts/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp3|ico|json|txt|xml|zip|pdf|ttf|otf|woff|woff2)$).*)',
   ],
 };
