@@ -20087,6 +20087,15 @@
             "type": "boolean",
             "example": false
           },
+          "signing_mode": {
+            "type": "string",
+            "enum": [
+              "electronic",
+              "wet_ink"
+            ],
+            "example": "electronic",
+            "description": "Whether this jurisdiction accepts electronic signatures or requires a printable wet-ink signing kit."
+          },
           "local_details": {
             "nullable": true,
             "description": "Country-specific fields. Set for Nigeria Business Name, null otherwise.",
@@ -20130,6 +20139,7 @@
           "checkout",
           "attorney_name",
           "honour_declared",
+          "signing_mode",
           "local_details",
           "created_at",
           "updated_at"
@@ -20250,6 +20260,21 @@
         "type": "object",
         "properties": {
           "signer_name": {
+            "type": "string"
+          },
+          "signature_mode": {
+            "type": "string",
+            "enum": [
+              "drawn",
+              "typed",
+              "wet_ink"
+            ]
+          },
+          "signature_image": {
+            "type": "string",
+            "description": "Optional base64 PNG data URL (data:image/png;base64,...) of the drawn signature, max 150 KB."
+          },
+          "consent_text": {
             "type": "string"
           }
         }
