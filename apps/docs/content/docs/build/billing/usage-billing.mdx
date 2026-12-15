@@ -44,7 +44,7 @@ curl -X POST "https://sandbox.api.lomi.africa/usage/events" \
 
 Returns **202 Accepted**. Processing spends the balance when the event fits.
 
-→ [Record usage event](/api/usage/events/UsageEventsController_ingest)
+→ [Record usage event](/api/usage/UsageEventsController_ingest)
 
 ### 4. Read remaining units
 
@@ -67,7 +67,7 @@ A successful event that leaves the balance under 20% of the last pack opens one 
 
 ## Reconciliation
 
-- **List or get usage events** when you need the processing status: [List usage events](/api/usage/events/UsageEventsController_findAll), [Get usage event](/api/usage/events/UsageEventsController_findOne).
+- **List or get usage events** when you need the processing status: [List usage events](/api/usage/UsageEventsController_findAll), [Get usage event](/api/usage/UsageEventsController_findOne).
 - **Revenue reporting** across MRR, packs, and one-time payments: [Combined revenue metrics](/api/usage/UsageBillingController_getRevenue).
 
 ## Related

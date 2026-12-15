@@ -22,7 +22,7 @@ Les pages d’endpoint restent la source de vérité pour les requêtes et répo
 
 Un client représente l’acheteur ou le payeur lié aux paiements, abonnements et sessions de portail.
 
-Renvoyé par les endpoints [Clients](/api/customers) et parfois inclus dans les réponses de paiement ou d’abonnement.
+Renvoyé par les endpoints [Clients](/api/customers/CustomersController_create) et parfois inclus dans les réponses de paiement ou d’abonnement.
 
 ```json filename="Client"
 {
@@ -44,7 +44,7 @@ Renvoyé par les endpoints [Clients](/api/customers) et parfois inclus dans les 
 
 Un produit correspond à ce que vous vendez. Un prix définit le montant et le comportement de facturation associé.
 
-Renvoyé par les endpoints [Produits](/api/products), checkout et abonnements.
+Renvoyé par les endpoints [Produits](/api/products/ProductsController_create), checkout et abonnements.
 
 ```json filename="Produit avec prix"
 {
@@ -76,7 +76,7 @@ Une session checkout crée une page de paiement hébergée. Votre application re
 
 Le statut est `open`, `completed` ou `expired`.
 
-Renvoyée par [Sessions checkout](/api/checkout-sessions).
+Renvoyée par [Sessions checkout](/api/checkout-sessions/CheckoutSessionsController_create).
 
 ```json filename="Session checkout"
 {
@@ -98,7 +98,7 @@ Renvoyée par [Sessions checkout](/api/checkout-sessions).
 
 Un lien de paiement est une URL hébergée durable que vous pouvez partager. Le champ `url` est sur `pay.lomi.africa`. L’ouvrir crée une session checkout.
 
-Renvoyé par [Liens de paiement](/api/payment-links).
+Renvoyé par [Liens de paiement](/api/payment-links/PaymentLinksController_create).
 
 ```json filename="Lien de paiement"
 {
@@ -164,7 +164,7 @@ Une transaction est l’enregistrement comptable d’un mouvement d’argent. Ut
 
 Le statut est `pending`, `completed`, `failed`, `refunded`, `expired` ou `held`. Voir [Cycle de vie des paiements](/build/reliability/payment-lifecycle).
 
-Renvoyée par [Transactions](/api/transactions).
+Renvoyée par [Transactions](/api/transactions/TransactionsController_findAll).
 
 ```json filename="Transaction"
 {
@@ -188,7 +188,7 @@ Renvoyée par [Transactions](/api/transactions).
 
 Un remboursement restitue de l’argent sur une transaction `completed`.
 
-Renvoyé par [Remboursements](/api/refunds).
+Renvoyé par [Remboursements](/api/refunds/RefundsController_create).
 
 ```json filename="Remboursement"
 {
@@ -203,7 +203,7 @@ Renvoyé par [Remboursements](/api/refunds).
 
 Un virement sort des fonds de votre solde lomi. `kind` vaut `withdrawal` (vers vous) ou `beneficiary` (vers un tiers). Le statut passe en général par `pending` → `processing` → `completed` ou `failed`.
 
-Renvoyé par [Virements](/api/payouts).
+Renvoyé par [Virements](/api/payouts/PayoutsUnifiedController_create).
 
 ```json filename="Virement"
 {

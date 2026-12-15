@@ -21,28 +21,28 @@ Send your secret key in the `X-API-Key` header from your server.
 
 | Goal | API |
 | --- | --- |
-| Hosted checkout | [Checkout sessions](/api/checkout-sessions) |
-| Shareable payment URLs | [Payment links](/api/payment-links) |
-| Backend-created payment requests | [Payment requests](/api/payment-requests) |
+| Hosted checkout | [Checkout sessions](/api/checkout-sessions/CheckoutSessionsController_create) |
+| Shareable payment URLs | [Payment links](/api/payment-links/PaymentLinksController_create) |
+| Backend-created payment requests | [Payment requests](/api/payment-requests/PaymentRequestsController_create) |
 | Lower-level Wave, MTN, and card flows | [Advanced direct charges](/api/charge) |
 
 ## Manage commerce
 
 | Goal | API |
 | --- | --- |
-| Customer records and portal launch sessions | [Customers](/api/customers) |
-| Products, prices, and catalogs | [Products](/api/products) |
+| Customer records and portal launch sessions | [Customers](/api/customers/CustomersController_create) |
+| Products, prices, and catalogs | [Products](/api/products/ProductsController_create) |
 | Recurring billing and customer subscriptions | [Subscriptions](/api/subscriptions) |
-| Discount codes and coupon performance | [Coupons](/api/coupons) |
+| Discount codes and coupon performance | [Coupons](/api/coupons/DiscountCouponsController_create) |
 
 ## Move and reconcile money
 
 | Goal | API |
 | --- | --- |
 | Read available and pending balances | [Balances](/api/balances) |
-| Inspect payment records | [Transactions](/api/transactions) |
-| Create and inspect refunds | [Refunds](/api/refunds) |
-| Create and inspect payouts | [Payouts](/api/payouts) |
+| Inspect payment records | [Transactions](/api/transactions/TransactionsController_findAll) |
+| Create and inspect refunds | [Refunds](/api/refunds/RefundsController_create) |
+| Create and inspect payouts | [Payouts](/api/payouts/PayoutsUnifiedController_create) |
 
 ## Operate reliably
 
