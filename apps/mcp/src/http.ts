@@ -1257,10 +1257,48 @@ export function createHttpApplication(manifest: ToolsManifest): Express {
     mcpDeleteHandler,
   );
 
+  // Hard kill-switch for the anonymous guest bootstrap transport. When
+  // LOMI_MCP_GUEST_DISABLED is set, the /mcp/guest routes refuse before any
+  // session is created, closing the unauthenticated agent sign-up door during
+  // an incident without removing the endpoints. OPTIONS stays open so CORS
+  // preflight still resolves.
+  const guestDisabledMiddleware = (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): void => {
+    const disabled =
+      process.env.LOMI_MCP_GUEST_DISABLED === '1' ||
+      process.env.LOMI_MCP_GUEST_DISABLED?.toLowerCase() === 'true';
+    if (disabled) {
+      res.status(503).json({
+        error: 'Agent sign-up is currently disabled',
+        error_code: 'agent_sign_up_disabled',
+      });
+      return;
+    }
+    next();
+  };
+
   app.options(`${basePath}/guest`, rateLimitMiddleware, oauthCorsPreflight);
-  app.post(`${basePath}/guest`, rateLimitMiddleware, mcpPostHandler(true));
-  app.get(`${basePath}/guest`, rateLimitMiddleware, mcpGetHandler);
-  app.delete(`${basePath}/guest`, rateLimitMiddleware, mcpDeleteHandler);
+  app.post(
+    `${basePath}/guest`,
+    rateLimitMiddleware,
+    guestDisabledMiddleware,
+    mcpPostHandler(true),
+  );
+  app.get(
+    `${basePath}/guest`,
+    rateLimitMiddleware,
+    guestDisabledMiddleware,
+    mcpGetHandler,
+  );
+  app.delete(
+    `${basePath}/guest`,
+    rateLimitMiddleware,
+    guestDisabledMiddleware,
+    mcpDeleteHandler,
+  );
 
   app.use((req, res) => {
     const accept = isString(req.headers.accept)
