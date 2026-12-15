@@ -261,7 +261,7 @@
     {
       "name": "lomi_card_holds",
       "title": "Card holds",
-      "description": "Card holds. Pass required `action` to choose the REST call.\n\nActions:\n- `create` — Create card charge or hold (POST /charge/card). Required: body, header_Idempotency-Key. Body: amount, appearance_billing_address, appearance_border_radius, appearance_theme, application_fee_amount, currency, currency_code, customer_email, customer_id, customer_name, customer_phone, description, ….\n- `get` — Get card hold (GET /charge/card/{id}). Required: id.\n- `increment` — Raise card hold (POST /charge/card/{id}/increment). Required: body, header_Idempotency-Key, id. Body: amount.\n- `capture` — Capture card hold (POST /charge/card/{id}/capture). Required: body, header_Idempotency-Key, id. Body: amount.\n- `cancel` — Release card hold (POST /charge/card/{id}/cancel). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Card holds. Pass required `action` to choose the REST call.\n\nActions:\n- `create` — Create card charge or hold (POST /charge/card). Required: body, header_Idempotency-Key. Body: amount, adaptive_pricing, appearance_billing_address, appearance_border_radius, appearance_theme, application_fee_amount, currency, currency_code, customer_country, customer_email, customer_id, customer_name, ….\n- `get` — Get card hold (GET /charge/card/{id}). Required: id.\n- `increment` — Raise card hold (POST /charge/card/{id}/increment). Required: body, header_Idempotency-Key, id. Body: amount.\n- `capture` — Capture card hold (POST /charge/card/{id}/capture). Required: body, header_Idempotency-Key, id. Body: amount.\n- `cancel` — Release card hold (POST /charge/card/{id}/cancel). Required: id.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Advanced Direct Charges"
       ],
@@ -561,7 +561,7 @@
     {
       "name": "lomi_company_formations",
       "title": "Create a company",
-      "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, local_details, names, nominal_value, people, seat_city, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n- `get_pricing` — List company formation prices (GET /company-formations/pricing). No extra required fields.\n- `get_progress` — Get the founder's file status (GET /company-formations/{id}/progress). Required: id.\n- `answer_info_request` — Answer a request from the filing firm (POST /company-formations/{id}/info-requests/{requestId}/answer). Required: body, id, requestId. Body: document_public_id, text.\n- `message_partner` — Message the filing firm (POST /company-formations/{id}/messages). Required: body, id. Body: body.\n- `list_countries` — List countries for company formation (GET /company-formations/countries). No extra required fields.\n- `get_country` — Get one country's formation summary (GET /company-formations/countries/{country}). Required: country.\n- `get_country_requirements` — Get a country's checklist for one legal form (GET /company-formations/countries/{country}/requirements). Required: country, legal_form.\n- `rate_partner` — Rate the filing firm (POST /company-formations/{id}/rating). Required: body, id. Body: score, comment.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
+      "description": "Create a company. Pass required `action` to choose the REST call.\n\nActions:\n- `get_requirements` — Get company formation requirements (GET /company-formations/requirements). Required: country, legal_form.\n- `create_company_formation` — Create a company file (POST /company-formations). Required: body, header_Idempotency-Key. Body: country, legal_form, prefill.\n- `update_company_formation` — Update a company file (PATCH /company-formations/{id}). Required: body, id. Body: activity, attorney_name, capital_amount, country, draft_step, honour_declared, legal_form, local_details, names, nominal_value, people, seat_city, ….\n- `upload_document` — Upload a company document (POST /company-formations/{id}/documents). Required: body, id. Body: filename, kind, mime, text.\n- `get_quote` — Get the company file quote (GET /company-formations/{id}/quote). Required: id.\n- `submit` — Submit a company file (POST /company-formations/{id}/submit). Required: body, header_Idempotency-Key, id. Body: signer_name.\n- `create_checkout` — Create company formation checkout (POST /company-formations/{id}/checkout). Required: body, header_Idempotency-Key, id. Body: payout_account_name.\n- `get_company_formation` — Get a company file (GET /company-formations/{id}). Required: id.\n- `list_company_formations` — List company files (GET /company-formations). No extra required fields.\n- `get_pricing` — List company formation prices (GET /company-formations/pricing). No extra required fields.\n- `get_progress` — Get the founder's file status (GET /company-formations/{id}/progress). Required: id.\n- `answer_info_request` — Answer a request from the filing firm (POST /company-formations/{id}/info-requests/{requestId}/answer). Required: body, id, requestId. Body: document_public_id, text.\n- `message_partner` — Message the filing firm (POST /company-formations/{id}/messages). Required: body, id. Body: body.\n- `list_countries` — List countries for company formation (GET /company-formations/countries). No extra required fields.\n- `get_country` — Get one country's formation summary (GET /company-formations/countries/{country}). Required: country.\n- `get_country_offer` — Get a country's live entity availability (GET /company-formations/countries/{country}/offer). Required: country.\n- `get_country_requirements` — Get a country's checklist for one legal form (GET /company-formations/countries/{country}/requirements). Required: country, legal_form.\n- `get_network_map` — Get Africa partner network coverage counts (GET /company-formations/network/map). No extra required fields.\n- `rate_partner` — Rate the filing firm (POST /company-formations/{id}/rating). Required: body, id. Body: score, comment.\n\nPass idempotency_key on write actions. Omit fields that do not apply to the chosen action.",
       "tags": [
         "Company formation"
       ],
@@ -591,10 +591,12 @@
               "message_partner",
               "list_countries",
               "get_country",
+              "get_country_offer",
               "get_country_requirements",
+              "get_network_map",
               "rate_partner"
             ],
-            "description": "Which REST operation to run. One of: get_requirements, create_company_formation, update_company_formation, upload_document, get_quote, submit, create_checkout, get_company_formation, list_company_formations, get_pricing, get_progress, answer_info_request, message_partner, list_countries, get_country, get_country_requirements, rate_partner."
+            "description": "Which REST operation to run. One of: get_requirements, create_company_formation, update_company_formation, upload_document, get_quote, submit, create_checkout, get_company_formation, list_company_formations, get_pricing, get_progress, answer_info_request, message_partner, list_countries, get_country, get_country_offer, get_country_requirements, get_network_map, rate_partner."
           },
           "body": {
             "type": "object",
@@ -706,7 +708,7 @@
       "readOnly": false,
       "destructive": false,
       "alwaysLoad": false,
-      "searchHint": "answer answer_info_request checkout company countries create_checkout create_company_formation documents formation formations get get_company_formation get_country get_country_requirements get_pricing get_progress get_quote get_requirements info list_company_formations list_countries message_partner messages patch post pricing progress quote rate_partner rating requests requirements submit update_company_formation upload_document",
+      "searchHint": "answer answer_info_request checkout company countries create_checkout create_company_formation documents formation formations get get_company_formation get_country get_country_offer get_country_requirements get_network_map get_pricing get_progress get_quote get_requirements info list_company_formations list_countries map message_partner messages network offer patch post pricing progress quote rate_partner rating requests requirements submit update_company_formation upload_document",
       "actions": {
         "get_requirements": {
           "operationKey": "GET /company-formations/requirements",
@@ -1012,6 +1014,26 @@
             "country"
           ]
         },
+        "get_country_offer": {
+          "operationKey": "GET /company-formations/countries/{country}/offer",
+          "method": "get",
+          "pathTemplate": "/company-formations/countries/{country}/offer",
+          "pathParamNames": [
+            "country"
+          ],
+          "queryParamNames": [],
+          "operationId": "getCompanyFormationOffer",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get a country's live entity availability",
+          "description": "Return every entity type known for the country marked available (at least one active partner firm covers it today) or coming_soon (no firm covers it yet).",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": [
+            "country"
+          ]
+        },
         "get_country_requirements": {
           "operationKey": "GET /company-formations/countries/{country}/requirements",
           "method": "get",
@@ -1042,6 +1064,22 @@
             "country",
             "legal_form"
           ]
+        },
+        "get_network_map": {
+          "operationKey": "GET /company-formations/network/map",
+          "method": "get",
+          "pathTemplate": "/company-formations/network/map",
+          "pathParamNames": [],
+          "queryParamNames": [],
+          "operationId": "getCompanyFormationNetworkMap",
+          "write": false,
+          "wantsBody": false,
+          "title": "Get Africa partner network coverage counts",
+          "description": "Return aggregate partner firm counts per African country (interested, in_talks, partner) plus pan-African totals. Counts only; no firm names are exposed.",
+          "tags": [
+            "Company formation"
+          ],
+          "requiredInput": []
         },
         "rate_partner": {
           "operationKey": "POST /company-formations/{id}/rating",

@@ -1397,6 +1397,26 @@ export const EN_OPERATION_COPY = {
     related:
       '[Get one country](/api/company-formations/getCompanyFormationCountry) · [Create a company file](/api/company-formations/createCompanyFormation)',
   },
+  getCompanyFormationOffer: {
+    summary: 'Live entity availability for one country',
+    body: 'Lists every entity type known for the country and marks each as `available` when an active partner firm covers it today or `coming_soon` when no firm covers it yet.',
+    whenToUse:
+      'Use before starting a company file to show which legal forms can check out immediately in a country.',
+    caveats:
+      '`coming_soon` implies no guaranteed launch date. Pass the ISO 3166-1 alpha-2 country code.',
+    related:
+      '[All countries](/api/company-formations/listCompanyFormationCountries) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)',
+  },
+  getCompanyFormationNetworkMap: {
+    summary: 'Partner firm coverage counts across Africa',
+    body: 'Public aggregate count per African country of distinct partner firms that replied, showed interest, are in talks, or are active partners, plus pan-African totals.',
+    whenToUse:
+      'Use to render a continent-wide partner coverage map without authenticating or exposing firm names.',
+    caveats:
+      'Counts only; no firm names are returned and interest is not a signed agreement. Returns 503 if the partner directory is temporarily unreachable.',
+    related:
+      '[All countries](/api/company-formations/listCompanyFormationCountries) · [Country offer](/api/company-formations/getCompanyFormationOffer)',
+  },
   rateCompanyFormationPartner: {
     summary: 'Rate the firm that delivered',
     body: 'Records a score from 1 to 5 and an optional comment for the firm that handled the company file.',
