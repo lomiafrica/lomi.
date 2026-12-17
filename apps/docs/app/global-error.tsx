@@ -105,13 +105,19 @@ export default function GlobalError({
               href="/start/overview"
               style={{
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                height: 36,
                 border: 0,
-                background: 'transparent',
-                color: '#78716c',
-                borderRadius: 4,
-                padding: '8px 14px',
-                fontSize: 13,
+                background: '#171717',
+                color: '#fafafa',
+                borderRadius: 6,
+                padding: '0 16px',
+                fontSize: 14,
                 fontWeight: 500,
+                lineHeight: 1,
                 textDecoration: 'none',
               }}
             >
@@ -122,13 +128,19 @@ export default function GlobalError({
               onClick={() => reset()}
               style={{
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                height: 36,
                 border: 0,
-                background: 'transparent',
-                color: '#78716c',
-                borderRadius: 4,
-                padding: '8px 14px',
-                fontSize: 13,
+                background: '#171717',
+                color: '#fafafa',
+                borderRadius: 6,
+                padding: '0 16px',
+                fontSize: 14,
                 fontWeight: 500,
+                lineHeight: 1,
               }}
             >
               Try again
