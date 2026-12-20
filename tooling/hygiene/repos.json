@@ -14,7 +14,7 @@
         { "name": "nomad", "path": "apps/nomad", "manager": "pnpm", "checks": ["typecheck", "lint", "format"] },
         { "name": "network", "path": "apps/network", "manager": "pnpm", "checks": [] },
         { "name": "packages", "path": "packages", "manager": "pnpm", "checks": ["typecheck"] },
-        { "name": "incorporate", "path": "apps/tools/incorporate", "manager": "pnpm", "checks": [] }
+        { "name": "incorporate", "path": "apps/incorporate", "manager": "pnpm", "checks": [] }
       ]
     },
     {

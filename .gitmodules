@@ -109,11 +109,11 @@
 	url = https://github.com/lomiafrica/core.git
 	branch = main
 [submodule "buzz"]
-	path = apps/buzz/relay
+	path = apps/tools/buzz/relay
 	url = https://github.com/lomiafrica/buzz.git
 	branch = main
 [submodule "buzz-app"]
-	path = apps/buzz/app
+	path = apps/tools/buzz/app
 	url = https://github.com/lomiafrica/buzz-app.git
 	branch = main
 [submodule "apps/tools/code"]
