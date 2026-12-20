@@ -467,21 +467,28 @@ async function handleMcpTransport(
   // so keys adopted mid-session via provisioning flows persist).
   if (request.method === "POST" && !sessionId) {
     const req = headerSource(request.headers);
-    const [merchantGrant, provisioningKey] = await Promise.all([
+    const [merchantGrant, provisioningKey, oauthDecision] = await Promise.all([
       resolveMerchantGrant(req),
       resolveProvisioningKey(req),
+      decideOAuthTransport(req),
     ]);
     const partnerKey = extractSessionPartnerKey(req);
     const oauthToken = extractOAuthAccessToken(req);
-    const oauthDecision = await decideOAuthTransport(req);
 
-    if (
-      !guest &&
-      !merchantGrant &&
-      !provisioningKey &&
-      !partnerKey &&
-      oauthDecision !== "accept"
-    ) {
+    const sessionAuthMode: "guest" | "oauth" | "merchant" | "provisioning" | "partner" | null =
+      guest
+        ? "guest"
+        : oauthDecision === "accept"
+          ? "oauth"
+          : merchantGrant
+            ? "merchant"
+            : provisioningKey !== null
+              ? "provisioning"
+              : partnerKey !== null
+                ? "partner"
+                : null;
+
+    if (sessionAuthMode === null) {
       return jsonResponse(
         {
           jsonrpc: "2.0",

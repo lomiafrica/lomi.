@@ -14,10 +14,9 @@
       "fflate@>=0.7.0 <0.7.5": "0.7.5",
       "katex@>=0.11.0 <0.18.2": "0.18.2",
       "zod@<4.6.6": "4.6.6",
-      "minimatch@>=7.0.0 <11.0.1": "11.0.1",
       "glob@>=13.0.5 <=14.0.5": "14.0.6",
-      "minimatch@>=7.4.0 <=11.0.7": "11.0.8",
-      "glob@<=14.0.5": "14.0.6"
+      "glob@<=14.0.5": "14.0.6",
+      "minimatch@>=7.0.0 <11.0.10": "11.0.10"
     }
   },
   "overrides": {
@@ -31,7 +30,8 @@
     "vite": "8.4.0",
     "undici": "6.29.1",
     "@fastify/busboy": "3.2.2",
-    "fflate": "0.8.3"
+    "fflate": "0.8.3",
+    "minimatch@>=7.0.0 <11.0.10": "11.0.10"
   },
   "scripts": {
     "build": "pnpm build:pre && NODE_OPTIONS='--max-old-space-size=5120' next build && pnpm build:post",

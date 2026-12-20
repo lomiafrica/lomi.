@@ -47,7 +47,6 @@ const MANIFEST = JSON.parse(readFileSync(path.join(HERE, "repos.json"), "utf8"))
 function managerOf(dir) {
   const walk = [dir];
   for (let depth = 0; depth < 4 && walk.length; depth++) {
-    const next = [];
     for (const d of walk) {
       if (existsSync(path.join(d, "pnpm-lock.yaml"))) return "pnpm";
       if (existsSync(path.join(d, "package-lock.json"))) return "npm";
@@ -99,14 +98,6 @@ const CHECK_TO_SCRIPT = {
   antislop: { pnpm: "anti-slop", npm: "anti-slop" },
   test:     { pnpm: "test", npm: "test" },
 };
-
-function scriptFor(check, manager) {
-  const entry = CHECK_TO_SCRIPT[check];
-  if (!entry) return [check, null];
-  const primary = entry[manager];
-  if (primary) return [check, primary];
-  return [check, null];
-}
 
 function resolveScriptName(check, manager) {
   const entry = CHECK_TO_SCRIPT[check];
