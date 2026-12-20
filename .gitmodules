@@ -144,10 +144,6 @@
 	path = apps/terminal
 	url = https://github.com/lomiafrica/terminal.git
 	branch = main
-[submodule "apps/lomi-app"]
-	path = apps/lomi-app
-	url = https://github.com/lomiafrica/lomi-app.git
-	branch = main
 [submodule "apps/focus"]
 	path = apps/focus
 	url = https://github.com/princemuichkine/focus.git
