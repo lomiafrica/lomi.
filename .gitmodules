@@ -140,3 +140,11 @@
 	path = apps/incorporate
 	url = https://github.com/lomiafrica/incorporate.git
 	branch = main
+[submodule "apps/terminal"]
+	path = apps/terminal
+	url = https://github.com/lomiafrica/terminal.git
+	branch = main
+[submodule "apps/focus"]
+	path = apps/focus
+	url = https://github.com/princemuichkine/focus.git
+	branch = main
