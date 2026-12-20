@@ -58,7 +58,7 @@ We are progressively open-sourcing the monorepo toward **eventual self-hosting**
 - **Proprietary**:
   - API service: **[apps/api](./apps/api)** (`lomiafrica/api`)
   - Admin dashboard: **[apps/admin](./apps/admin)**
-  - Merchant phone app: Nomad. The old POS repo `lomiafrica/pos` is archived and private.
+  - Personal agent app: **[Nomad](https://saynomad.com)** (`lomiafrica/nomad`) — a separate product for personal AI agents on phone, desktop, and web (not a merchant payment till; the legacy `lomiafrica/pos` repo is archived and private).
 
 All open-source repositories will be merged into the monorepo in the coming months.
 
