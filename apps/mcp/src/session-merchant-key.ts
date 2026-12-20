@@ -37,11 +37,13 @@ export function looksLikeLomiApiCredential(token: string): boolean {
 }
 
 export function looksLikeProvisioningCredential(token: string): boolean {
-  return token.trim().startsWith("lomi_prov_");
+  const t = token.trim();
+  return t.startsWith("lomi_prov_") && t.length >= 16;
 }
 
 export function looksLikePartnerCredential(token: string): boolean {
-  return token.trim().startsWith("lomi_partner_");
+  const t = token.trim();
+  return t.startsWith("lomi_partner_") && t.length >= 16;
 }
 
 export function extractSessionProvisioningKey(

@@ -37,7 +37,8 @@
   },
   "pnpm": {
     "overrides": {
-      "image-size": "2.0.3"
+      "image-size": "2.0.3",
+      "semver@>=6.0.0 <6.3.2": ">=6.3.2"
     },
     "auditConfig": {
       "ignoreGhsas": [

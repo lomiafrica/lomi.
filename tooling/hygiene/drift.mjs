@@ -21,11 +21,7 @@
  * A missing `sha` (platform does not expose it) is reported as UNKNOWN, not drift.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+import { readFileSync } from "node:fs";
 const [mode, expectedFile, actualFile] = process.argv.slice(2);
 
 function readJson(file) {

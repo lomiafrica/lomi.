@@ -666,7 +666,11 @@ function resolveElementsApiBase(
   publishableKey: string,
   override?: string,
 ): string {
-  if (override?.trim()) return override.trim().replace(/\/+$/, "");
+  if (override?.trim()) {
+    let base = override.trim();
+    while (base.endsWith("/")) base = base.slice(0, -1);
+    return base;
+  }
   return publishableKey.startsWith("lomi_pk_test_")
     ? "https://sandbox.api.lomi.africa"
     : "https://api.lomi.africa";
