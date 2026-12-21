@@ -6542,6 +6542,110 @@
         ]
       }
     },
+    "/company-formations/countries/{country}/recommend": {
+      "get": {
+        "description": "Recommends the most appropriate compliant legal form for a founder’s goal (solo, co_founders, investors, branch, lightweight) and computes 4-bucket statutory/notary/variable fees from optional capital and annual rent inputs.",
+        "operationId": "recommendCompanyFormationLegalForm",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "fr"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "annual_rent",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "capital_amount",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "foreign_owned",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "goal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "solo",
+                "co_founders",
+                "investors",
+                "branch",
+                "lightweight"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "BJ"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Smart legal-form recommendation and 4-bucket fee estimate",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
     "/company-formations": {
       "get": {
         "description": "Company files for the organization on this API key. Cursor pagination: object list, data, has_more, next_cursor, limit. Pass next_cursor as cursor. limit is 1 to 100 and defaults to 20. Invalid cursors return code invalid_cursor.",
@@ -9362,6 +9466,61 @@
           }
         ],
         "summary": "Pre-filled profile and quotes for an invited firm",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/application/country-template/{country}": {
+      "get": {
+        "description": "Returns verified valid legal forms, mandatory notary requirements, default registry/notary fees, and standard services for one African country so partners never build a catalog from scratch.",
+        "operationId": "getPartnerCountryTemplate",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "fr"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "BJ"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pre-loaded country legal forms, statutory/notary fees and services",
         "tags": [
           "Company formation partners"
         ]
@@ -22146,6 +22305,54 @@
           "text"
         ]
       },
+      "ChannelConfigDto": {
+        "type": "object",
+        "properties": {
+          "modes": {
+            "type": "array",
+            "example": [
+              "refer_founders",
+              "source_partners"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "refer_founders",
+                "source_partners"
+              ]
+            }
+          },
+          "target_countries": {
+            "example": [
+              "BJ",
+              "TG"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "referral_code": {
+            "type": "string",
+            "example": "RAHIZI-TG"
+          },
+          "founder_referral_share_pct": {
+            "type": "number",
+            "example": 20
+          },
+          "partner_sourcing_share_pct": {
+            "type": "number",
+            "example": 15
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "modes"
+        ]
+      },
       "FirmProfileDto": {
         "type": "object",
         "properties": {
@@ -22164,7 +22371,8 @@
               "lawyer",
               "notary",
               "formation_agent",
-              "accountant"
+              "accountant",
+              "channel_partner"
             ]
           },
           "country": {
@@ -22214,6 +22422,13 @@
           "logo_url": {
             "type": "string",
             "description": "Public HTTPS URL of the firm logo."
+          },
+          "channel_config": {
+            "$ref": "#/components/schemas/ChannelConfigDto"
+          },
+          "sourced_by_partner_id": {
+            "type": "string",
+            "description": "Optional partner ID or referral code of the channel partner that sourced this firm."
           }
         },
         "required": [
@@ -22303,6 +22518,34 @@
           "official_fees": {
             "type": "number",
             "description": "Official government/registry fees at cost, when known."
+          },
+          "notary_fees": {
+            "type": "number",
+            "description": "Mandatory notary / legalization fee or provision at cost, when applicable."
+          },
+          "disbursement_provision": {
+            "type": "number",
+            "description": "Refundable disbursement provision for variable taxes (% of capital / lease)."
+          },
+          "official_fee_mode": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable_by_capital",
+              "provision",
+              "included",
+              "unknown"
+            ]
+          },
+          "capital_deposit_mode": {
+            "type": "string",
+            "enum": [
+              "notary_escrow",
+              "partner_notary",
+              "bank_blocked_account",
+              "no_upfront_deposit"
+            ],
+            "description": "How founder share capital (capital social) is deposited (never collected via lomi. checkout)."
           },
           "turnaround_min": {
             "type": "number",
