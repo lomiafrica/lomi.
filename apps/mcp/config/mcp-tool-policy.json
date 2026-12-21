@@ -449,6 +449,7 @@
         "get_country": "GET /company-formations/countries/{country}",
         "get_country_offer": "GET /company-formations/countries/{country}/offer",
         "get_country_requirements": "GET /company-formations/countries/{country}/requirements",
+        "recommend_country_legal_form": "GET /company-formations/countries/{country}/recommend",
         "get_network_map": "GET /company-formations/network/map",
         "rate_partner": "POST /company-formations/{id}/rating"
       }

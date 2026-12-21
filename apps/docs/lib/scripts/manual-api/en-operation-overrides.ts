@@ -1453,6 +1453,16 @@ export const EN_OPERATION_COPY = {
     related:
       '[Get one country](/api/company-formations/getCompanyFormationCountry) · [Create a company file](/api/company-formations/createCompanyFormation)',
   },
+  recommendCompanyFormationLegalForm: {
+    summary: 'Legal-form recommendation and 4-bucket fee estimate',
+    body: 'Recommends the most suitable compliant legal form for a founder’s goal (`solo`, `co_founders`, `investors`, `branch`, or `lightweight`) and computes statutory, notary, and variable fee estimates from optional share capital and annual rent inputs.',
+    whenToUse:
+      'Use during country and structure selection when the founder has not yet chosen a specific legal form.',
+    caveats:
+      'Pass the ISO 3166-1 alpha-2 country code. Variable fee buckets depend on supplied `capital_amount` and `annual_rent` values.',
+    related:
+      '[Country requirements](/api/company-formations/getCompanyFormationCountryRequirements) · [Country offer](/api/company-formations/getCompanyFormationOffer)',
+  },
   getCompanyFormationOffer: {
     summary: 'Live entity availability for one country',
     body: 'Lists every entity type known for the country and marks each as `available` when an active partner firm covers it today or `coming_soon` when no firm covers it yet.',
