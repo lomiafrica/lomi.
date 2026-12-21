@@ -44,3 +44,11 @@ pnpm test       # vitest run
 pnpm build      # production build
 pnpm export --brand incorporate --preset dashboard-blue --png 512
 ```
+
+## Deploy
+
+The studio is served at **https://studio.lomihq.com** by the Cloudflare Worker
+`studio` (static assets, `wrangler.jsonc`). Every push to `main` that touches
+`apps/tools/studio/**` redeploys it through `.github/workflows/app-deploy-studio.yml`;
+the workflow can also be run by hand (workflow_dispatch). `public/_headers` sets
+long-lived caching for hashed assets and `no-cache` for the HTML shell.
