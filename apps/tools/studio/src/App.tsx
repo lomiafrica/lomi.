@@ -4,6 +4,8 @@ import type { Artwork, BrandId, Colors, PresetGroup, SlotKey } from "./brands/ty
 import { colorsFor, invertHex, isHexColor, normalizeHex, renderSvg } from "./engine/renderSvg";
 import { PNG_SIZES, copyText, downloadPng, downloadSvg } from "./engine/export";
 import { AnimationLab } from "./ui/AnimationLab";
+import { ElanLab } from "./ui/ElanLab";
+import { SouffleLab } from "./ui/SouffleLab";
 
 type View = "logos" | "motion";
 
@@ -11,6 +13,7 @@ type EditorState = {
   presetId: string;
   colors: Colors;
   gradient: boolean;
+  iconTile: boolean;
   padding: number;
   scale: number;
   transparent: boolean;
@@ -19,11 +22,13 @@ type EditorState = {
 
 function initialState(artwork: Artwork): EditorState {
   const preset = getPreset(artwork, artwork.defaultPreset);
+  const resolved = colorsFor(artwork, preset);
   return {
     presetId: preset.id,
-    colors: { ...preset.colors },
+    colors: { ...resolved },
     gradient: preset.gradient ?? preset.colors.backgroundEnd != null,
-    padding: artwork.kind === "wordmark" ? 0.06 : 0,
+    iconTile: artwork.lockup?.iconTile ?? true,
+    padding: artwork.defaultPadding ?? (artwork.kind === "wordmark" ? 0.06 : 0),
     scale: 1,
     transparent: false,
     rounded: false,
@@ -50,7 +55,7 @@ function SvgImage({ svg, size, className, alt }: { svg: string; size?: number | 
 export function App() {
   const [brandId, setBrandId] = useState<BrandId>(() => {
     const b = new URLSearchParams(location.search).get("brand");
-    return b === "nomad" || b === "alize" ? b : "lomi";
+    return b === "nomad" || b === "alize" || b === "incorporate" ? b : "lomi";
   });
   const brand = BRANDS.find((b) => b.id === brandId)!;
   const [artworkId, setArtworkId] = useState(() => {
@@ -59,7 +64,7 @@ export function App() {
   });
   const artwork = getArtwork(artworkId);
   const [view, setView] = useState<View>(() =>
-    brandId === "nomad" && new URLSearchParams(location.search).get("view") === "motion" ? "motion" : "logos",
+    brand.animationName && new URLSearchParams(location.search).get("view") === "motion" ? "motion" : "logos",
   );
   const [state, setState] = useState<EditorState>(() => initialState(artwork));
   const [overlay, setOverlay] = useState(false);
@@ -70,7 +75,7 @@ export function App() {
     setBrandId(id);
     setArtworkId(b.artworks[0]!.id);
     setState(initialState(b.artworks[0]!));
-    if (id !== "nomad") setView("logos");
+    if (!b.animationName) setView("logos");
   };
   const selectArtwork = (id: string) => {
     setArtworkId(id);
@@ -78,7 +83,13 @@ export function App() {
   };
   const loadPreset = (presetId: string) => {
     const preset = getPreset(artwork, presetId);
-    setState((s) => ({ ...s, presetId, colors: { ...preset.colors }, gradient: preset.gradient ?? preset.colors.backgroundEnd != null }));
+    const resolved = colorsFor(artwork, preset);
+    setState((s) => ({
+      ...s,
+      presetId,
+      colors: { ...resolved },
+      gradient: preset.gradient ?? preset.colors.backgroundEnd != null,
+    }));
   };
 
   const renderOpts = useMemo(
@@ -87,6 +98,7 @@ export function App() {
       scale: state.scale,
       transparent: state.transparent,
       gradient: state.gradient,
+      iconTile: state.iconTile,
       cornerRadius: state.rounded ? 0.2237 : 0,
     }),
     [state],
@@ -97,11 +109,24 @@ export function App() {
     [artwork, state.colors, renderOpts],
   );
   const squareSvg = useMemo(
-    () => renderSvg(artwork, state.colors, { ...renderOpts, square: true, padding: artwork.kind === "wordmark" ? Math.max(state.padding, 0.1) : state.padding, idPrefix: "sq" }),
+    () =>
+      renderSvg(artwork, state.colors, {
+        ...renderOpts,
+        square: true,
+        padding: artwork.kind === "wordmark" ? Math.max(state.padding, 0.1) : state.padding,
+        idPrefix: "sq",
+      }),
     [artwork, state.colors, renderOpts, state.padding],
   );
   const iconSvg = useMemo(
-    () => renderSvg(artwork, state.colors, { ...renderOpts, square: true, cornerRadius: 0, padding: artwork.kind === "wordmark" ? Math.max(state.padding, 0.1) : state.padding, idPrefix: "icon" }),
+    () =>
+      renderSvg(artwork, state.colors, {
+        ...renderOpts,
+        square: true,
+        cornerRadius: 0,
+        padding: artwork.kind === "wordmark" ? Math.max(state.padding, 0.1) : state.padding,
+        idPrefix: "icon",
+      }),
     [artwork, state.colors, renderOpts, state.padding],
   );
 
@@ -125,14 +150,18 @@ export function App() {
         backgroundMid: s.colors.backgroundMid ? rnd() : undefined,
         backgroundEnd: s.gradient ? rnd() : s.colors.backgroundEnd,
         mark: rnd(),
-        accent: s.colors.accent ? rnd() : undefined,
+        accent: rnd(),
+        text: rnd(),
+        iconBg: rnd(),
       },
     }));
   };
   const invert = () =>
     setState((s) => ({
       ...s,
-      colors: Object.fromEntries(Object.entries(s.colors).map(([k, v]) => [k, v ? invertHex(v) : v])) as Colors,
+      colors: Object.fromEntries(
+        Object.entries(s.colors).map(([k, v]) => [k, v && isHexColor(v) ? invertHex(v) : v]),
+      ) as Colors,
     }));
 
   const groups = GROUP_ORDER.map((g) => ({ g, items: artwork.presets.filter((p) => p.group === g) })).filter((x) => x.items.length);
@@ -145,27 +174,43 @@ export function App() {
         </div>
         <nav className="segmented">
           {BRANDS.map((b) => (
-            <button key={b.id} className={b.id === brandId ? "on" : ""} onClick={() => selectBrand(b.id)}>{b.name}</button>
+            <button key={b.id} className={b.id === brandId ? "on" : ""} onClick={() => selectBrand(b.id)}>
+              {b.name}
+            </button>
           ))}
         </nav>
-        {brandId === "nomad" && (
+        {brand.animationName && (
           <nav className="segmented">
             <button className={view === "logos" ? "on" : ""} onClick={() => setView("logos")}>Logos</button>
-            <button className={view === "motion" ? "on" : ""} onClick={() => setView("motion")}>Animation Lab</button>
+            <button className={view === "motion" ? "on" : ""} onClick={() => setView("motion")}>
+              {brand.animationName} Lab
+            </button>
           </nav>
         )}
       </header>
 
       {view === "motion" && brandId === "nomad" ? (
         <AnimationLab />
+      ) : view === "motion" && brandId === "lomi" ? (
+        <ElanLab />
+      ) : view === "motion" && brandId === "alize" ? (
+        <SouffleLab />
       ) : (
         <main className="layout">
           <aside className="panel left">
-            <h3>Artwork</h3>
+            <h3>Artwork ({brand.artworks.length})</h3>
             <div className="artwork-list">
               {brand.artworks.map((a) => (
                 <button key={a.id} className={"artwork-item" + (a.id === artwork.id ? " on" : "")} onClick={() => selectArtwork(a.id)}>
-                  <SvgImage svg={renderSvg(a, colorsFor(a, getPreset(a, a.defaultPreset)), { gradient: getPreset(a, a.defaultPreset).gradient, idPrefix: "thumb-" + a.id, square: true })} size={40} alt="" />
+                  <SvgImage
+                    svg={renderSvg(a, colorsFor(a, getPreset(a, a.defaultPreset)), {
+                      gradient: getPreset(a, a.defaultPreset).gradient,
+                      idPrefix: "thumb-" + a.id,
+                      square: true,
+                    })}
+                    size={40}
+                    alt=""
+                  />
                   <span>{a.name}</span>
                 </button>
               ))}
@@ -180,7 +225,15 @@ export function App() {
                 <div className="preset-grid">
                   {items.map((p) => (
                     <button key={p.id} className={"preset" + (p.id === state.presetId ? " on" : "")} onClick={() => loadPreset(p.id)} title={p.name}>
-                      <SvgImage svg={renderSvg(artwork, colorsFor(artwork, p), { gradient: p.gradient, idPrefix: "p-" + artwork.id + "-" + p.id, square: artwork.kind !== "wordmark", cornerRadius: 0.18 })} alt={p.name} />
+                      <SvgImage
+                        svg={renderSvg(artwork, colorsFor(artwork, p), {
+                          gradient: p.gradient,
+                          idPrefix: "p-" + artwork.id + "-" + p.id,
+                          square: artwork.kind !== "wordmark",
+                          cornerRadius: 0.18,
+                        })}
+                        alt={p.name}
+                      />
                       <span>{p.name}</span>
                     </button>
                   ))}
@@ -208,10 +261,10 @@ export function App() {
               <h3>Surfaces</h3>
               <div className="surface-grid">
                 <Surface title="iOS · Light">
-                  <div className="wallpaper light"><div className="ios-icon"><SvgImage svg={iconSvg} alt="" /></div><span>App</span></div>
+                  <div className="wallpaper light"><div className="ios-icon"><SvgImage svg={iconSvg} alt="" /></div><span>{brand.name}</span></div>
                 </Surface>
                 <Surface title="iOS · Dark">
-                  <div className="wallpaper dark"><div className="ios-icon"><SvgImage svg={iconSvg} alt="" /></div><span>App</span></div>
+                  <div className="wallpaper dark"><div className="ios-icon"><SvgImage svg={iconSvg} alt="" /></div><span>{brand.name}</span></div>
                 </Surface>
                 <Surface title="macOS Dock">
                   <div className="dock">
@@ -222,7 +275,7 @@ export function App() {
                 </Surface>
                 <Surface title="Favicon · browser tab">
                   <div className="tabs">
-                    <div className="tab light"><SvgImage svg={iconSvg} size={16} alt="" /><span>lomi.</span></div>
+                    <div className="tab light"><SvgImage svg={iconSvg} size={16} alt="" /><span>{brand.name}</span></div>
                     <div className="tab dark"><SvgImage svg={iconSvg} size={32} alt="" /><span>Dashboard</span></div>
                   </div>
                 </Surface>
@@ -245,7 +298,9 @@ export function App() {
               <button className="primary" onClick={async () => flash((await copyText(svg)) ? "SVG copied" : "Copy failed")}>Copy SVG</button>
               <button onClick={() => downloadSvg(svg, fileBase + ".svg")}>Download SVG</button>
               {PNG_SIZES.map(({ size, label }) => (
-                <button key={size} onClick={() => downloadPng(artwork.kind === "wordmark" && size !== 32 ? svg : squareSvg, size, fileBase + "-" + size + ".png")}>PNG {label}</button>
+                <button key={size} onClick={() => downloadPng(artwork.kind === "wordmark" && size !== 32 ? svg : squareSvg, size, fileBase + "-" + size + ".png")}>
+                  PNG {label}
+                </button>
               ))}
             </div>
             <details className="panel code">
@@ -260,10 +315,53 @@ export function App() {
               <p className="muted small">This artwork is a fixed illustration; export it as shipped.</p>
             ) : (
               <>
-                {artwork.slots.includes("background") && <ColorField label="Background" value={state.colors.background} onChange={(v) => setColor("background", v)} />}
+                {artwork.slots.includes("mark") && (
+                  <ColorField label="Logo / Icon" value={state.colors.mark} onChange={(v) => setColor("mark", v)} />
+                )}
+                {artwork.slots.includes("text") && (
+                  <ColorField label="Text / Wordmark" value={state.colors.text ?? state.colors.mark} onChange={(v) => setColor("text", v)} />
+                )}
+                {artwork.slots.includes("accent") && (
+                  <ColorField
+                    label={artwork.kind === "wordmark" ? "Period / Accent" : "Accent / Orb"}
+                    value={state.colors.accent ?? state.colors.mark}
+                    onChange={(v) => setColor("accent", v)}
+                  />
+                )}
+                {artwork.slots.includes("iconBg") && (
+                  <>
+                    <label className="check">
+                      <input type="checkbox" checked={state.iconTile} onChange={(e) => setState((s) => ({ ...s, iconTile: e.target.checked }))} />
+                      Show icon tile background
+                    </label>
+                    {state.iconTile && (
+                      <ColorField label="Icon Tile Bg" value={state.colors.iconBg ?? state.colors.background} onChange={(v) => setColor("iconBg", v)} />
+                    )}
+                  </>
+                )}
+                {artwork.slots.includes("background") && (
+                  <ColorField
+                    label={artwork.kind === "lockup" ? "Text / Lockup Bg" : artwork.kind === "wordmark" ? "Text Canvas Bg" : "Icon Background"}
+                    value={state.colors.background}
+                    onChange={(v) => setColor("background", v)}
+                  />
+                )}
                 {artwork.slots.some((s) => s === "backgroundEnd" || s === "backgroundMid") && (
                   <>
-                    <label className="check"><input type="checkbox" checked={state.gradient} onChange={(e) => setState((s) => ({ ...s, gradient: e.target.checked, colors: e.target.checked && !s.colors.backgroundEnd ? { ...s.colors, backgroundEnd: s.colors.background } : s.colors }))} /> Gradient background</label>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={state.gradient}
+                        onChange={(e) =>
+                          setState((s) => ({
+                            ...s,
+                            gradient: e.target.checked,
+                            colors: e.target.checked && !s.colors.backgroundEnd ? { ...s.colors, backgroundEnd: s.colors.background } : s.colors,
+                          }))
+                        }
+                      />
+                      Gradient background
+                    </label>
                     {state.gradient && artwork.slots.includes("backgroundMid") && (
                       <ColorField label="Gradient middle" value={state.colors.backgroundMid ?? state.colors.background} onChange={(v) => setColor("backgroundMid", v)} />
                     )}
@@ -272,9 +370,10 @@ export function App() {
                     )}
                   </>
                 )}
-                {artwork.slots.includes("mark") && <ColorField label={artwork.kind === "wordmark" ? "Text" : "Mark"} value={state.colors.mark} onChange={(v) => setColor("mark", v)} />}
-                {artwork.slots.includes("accent") && <ColorField label="Accent" value={state.colors.accent ?? state.colors.mark} onChange={(v) => setColor("accent", v)} />}
-                <label className="check"><input type="checkbox" checked={state.transparent} onChange={(e) => setState((s) => ({ ...s, transparent: e.target.checked }))} /> Transparent background</label>
+                <label className="check">
+                  <input type="checkbox" checked={state.transparent} onChange={(e) => setState((s) => ({ ...s, transparent: e.target.checked }))} />
+                  Transparent background
+                </label>
               </>
             )}
 
@@ -287,16 +386,25 @@ export function App() {
             </label>
 
             <div className="row wrap">
-              <button onClick={() => setState(initialState(artwork))}>Reset to Production Original</button>
+              <button onClick={() => setState(initialState(artwork))}>Reset to Default</button>
               <button onClick={randomize}>Randomize</button>
               <button onClick={invert}>Invert</button>
             </div>
 
-            <h3>All brands</h3>
+            <h3>All brands ({ARTWORKS.length})</h3>
             <div className="all-brands">
               {ARTWORKS.map((a) => (
                 <button key={a.id} title={a.name} onClick={() => { setBrandId(a.brand); selectArtwork(a.id); setView("logos"); }}>
-                  <SvgImage svg={renderSvg(a, colorsFor(a, getPreset(a, a.defaultPreset)), { gradient: getPreset(a, a.defaultPreset).gradient, idPrefix: "all-" + a.id, square: true, cornerRadius: 0.18 })} size={48} alt={a.name} />
+                  <SvgImage
+                    svg={renderSvg(a, colorsFor(a, getPreset(a, a.defaultPreset)), {
+                      gradient: getPreset(a, a.defaultPreset).gradient,
+                      idPrefix: "all-" + a.id,
+                      square: true,
+                      cornerRadius: 0.18,
+                    })}
+                    size={42}
+                    alt={a.name}
+                  />
                 </button>
               ))}
             </div>

@@ -2,12 +2,10 @@
 /**
  * CLI export for studio.
  *
- *   pnpm export --brand lomi --preset night --out ./exports
- *   pnpm export --artwork lomi-wordmark --preset ocean --png 1024,512,180,32
+ *   pnpm export --brand lomi --preset dashboard-blue --out ./exports
+ *   pnpm export --artwork lomi-lockup --bg "#0F0F12" --icon-bg "#2563EB" --mark "#FFFFFF" --text "#FFFFFF" --accent "#4A7FE0"
+ *   pnpm export --brand incorporate --preset dashboard-blue --png 1024,512,180,32
  *   pnpm export --list
- *
- * Bundles the TypeScript engine with Vite (already installed) and renders SVG,
- * plus PNG through @resvg/resvg-js when it is installed.
  */
 import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -18,10 +16,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function parseArgs(argv) {
   const args = { png: "1024,512,180,32", out: "./exports" };
+  const flags = new Set(["--list", "--help", "-h", "--no-png", "--transparent", "--no-gradient", "--no-icon-tile"]);
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === "--") continue;
-    if (a === "--list" || a === "--help" || a === "-h") args[a.replace(/^-+/, "")] = true;
+    if (flags.has(a)) args[a.replace(/^-+/, "")] = true;
     else if (a.startsWith("--")) args[a.slice(2)] = argv[++i];
   }
   return args;
@@ -48,14 +47,18 @@ async function loadEngine() {
 
 const args = parseArgs(process.argv.slice(2));
 if (args.help || args.h) {
-  console.log("Usage: pnpm export [--brand lomi|nomad|alize] [--artwork <id>] [--preset <id>] [--out dir] [--png 1024,512] [--no-png] [--padding 0.1] [--transparent]");
+  console.log(
+    "Usage: pnpm export [--brand lomi|nomad|alize|incorporate] [--artwork <id>] [--preset <id>] " +
+      "[--bg #hex] [--bg-mid #hex] [--bg-end #hex] [--mark #hex] [--accent #hex] [--text #hex] [--icon-bg #hex] " +
+      "[--no-gradient] [--no-icon-tile] [--transparent] [--padding 0.1] [--scale 1] [--out dir] [--png 1024,512] [--no-png]",
+  );
   process.exit(0);
 }
 const engine = await loadEngine();
 
 if (args.list) {
   for (const art of engine.ARTWORKS) {
-    console.log(art.id.padEnd(20), art.brand.padEnd(6), art.presets.map((p) => p.id).join(", "));
+    console.log(art.id.padEnd(22), art.brand.padEnd(12), art.presets.map((p) => p.id).join(", "));
   }
   process.exit(0);
 }
@@ -77,20 +80,37 @@ if (pngSizes.length) {
   try {
     ({ Resvg } = await import("@resvg/resvg-js"));
   } catch {
-    console.warn("PNG skipped: @resvg/resvg-js is not installed (pnpm install). SVG files are still written.");
+    console.warn("PNG skipped: @resvg/resvg-js is not installed. SVG files are still written.");
   }
 }
+
+const overrides = {};
+if (args.bg) overrides.background = args.bg;
+if (args["bg-mid"]) overrides.backgroundMid = args["bg-mid"];
+if (args["bg-end"]) overrides.backgroundEnd = args["bg-end"];
+if (args.mark) overrides.mark = args.mark;
+if (args.accent) overrides.accent = args.accent;
+if (args.text) overrides.text = args.text;
+if (args["icon-bg"]) overrides.iconBg = args["icon-bg"];
 
 for (const artwork of targets) {
   const presetId = args.preset && artwork.presets.some((p) => p.id === args.preset) ? args.preset : artwork.defaultPreset;
   if (args.preset && presetId !== args.preset) {
     console.warn(artwork.id + ": no preset '" + args.preset + "', using " + presetId);
   }
-  const svg = engine.renderArtwork(artwork.id, presetId, {
-    padding: args.padding != null ? Number(args.padding) : undefined,
-    transparent: Boolean(args.transparent),
-    idPrefix: "export",
-  });
+  const svg = engine.renderArtwork(
+    artwork.id,
+    presetId,
+    {
+      padding: args.padding != null ? Number(args.padding) : undefined,
+      scale: args.scale != null ? Number(args.scale) : undefined,
+      transparent: Boolean(args.transparent),
+      gradient: args["no-gradient"] ? false : undefined,
+      iconTile: args["no-icon-tile"] ? false : undefined,
+      idPrefix: "export",
+    },
+    overrides,
+  );
   const base = artwork.id + "-" + presetId;
   writeFileSync(path.join(outDir, base + ".svg"), svg);
   const written = [base + ".svg"];

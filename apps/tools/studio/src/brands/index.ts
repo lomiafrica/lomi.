@@ -1,12 +1,14 @@
 import { alize } from "./alize";
+import { incorporate } from "./incorporate";
 import { lomi } from "./lomi";
 import { nomad } from "./nomad";
 import type { Artwork, Brand, BrandId, Preset } from "./types";
 
 export * from "./types";
-export { alize, lomi, nomad };
+export { alize, incorporate, lomi, nomad };
+export { LOMI_DASHBOARD_BLUE } from "./lomi";
 
-export const BRANDS: readonly Brand[] = [lomi, nomad, alize];
+export const BRANDS: readonly Brand[] = [lomi, nomad, alize, incorporate];
 
 export const ARTWORKS: readonly Artwork[] = BRANDS.flatMap((b) => b.artworks);
 

@@ -114,3 +114,7 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: 
   .layout, .lab { grid-template-columns: 1fr; }
   .surface-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+.lab-badge { display: grid; justify-items: center; gap: 4px; text-align: center; margin-bottom: 12px; }
+.lab-badge strong { font-size: 22px; letter-spacing: -0.02em; }
+.lab-badge span { font-size: 12px; opacity: 0.78; }

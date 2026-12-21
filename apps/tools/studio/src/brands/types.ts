@@ -1,16 +1,25 @@
 /** Shared types for every brand and artwork in studio. */
 
-export type BrandId = "lomi" | "nomad" | "alize";
+export type BrandId = "lomi" | "nomad" | "alize" | "incorporate";
 
 /** Color slots an artwork can expose to the live tweaker. */
-export type SlotKey = "background" | "backgroundMid" | "backgroundEnd" | "mark" | "accent";
+export type SlotKey =
+  | "background"
+  | "backgroundMid"
+  | "backgroundEnd"
+  | "mark"
+  | "accent"
+  | "text"
+  | "iconBg";
 
 export const SLOT_LABELS: Record<SlotKey, string> = {
   background: "Background",
   backgroundMid: "Gradient middle",
   backgroundEnd: "Gradient end",
-  mark: "Mark",
-  accent: "Accent",
+  mark: "Logo / Icon",
+  accent: "Accent / Dot",
+  text: "Text / Wordmark",
+  iconBg: "Icon Tile Bg",
 };
 
 export type Colors = {
@@ -19,6 +28,8 @@ export type Colors = {
   backgroundEnd?: string;
   mark: string;
   accent?: string;
+  text?: string;
+  iconBg?: string;
 };
 
 export type PresetGroup = "Core" | "Light / Dark" | "Colorways" | "Places" | "Monochrome";
@@ -49,15 +60,25 @@ export type Artwork = {
   slots: SlotKey[];
   presets: Preset[];
   defaultPreset: string;
+  defaultPadding?: number;
+  defaultSquare?: boolean;
   /** Artwork whose background is a fixed illustration (desert, photo scenes). */
   fixedArt?: boolean;
   /** Lockups are composed from other artworks at render time. */
-  lockup?: { icon: string; wordmark: string };
+  lockup?: {
+    icon: string;
+    wordmark: string;
+    layout?: "horizontal" | "stacked";
+    /** Show a rounded tile behind the icon using colors.iconBg (default true). */
+    iconTile?: boolean;
+  };
   note?: string;
 };
 
 export type Brand = {
   id: BrandId;
   name: string;
+  /** Optional interactive animation lab name for this brand. */
+  animationName?: string;
   artworks: Artwork[];
 };

@@ -12,10 +12,12 @@ export type RenderOptions = {
   scale?: number;
   /** Corner radius as a fraction of the shorter side (preview only; iOS masks icons itself). */
   cornerRadius?: number;
-  /** Drop the background entirely (transparent PNG / inline SVG). */
+  /** Drop the canvas background entirely (transparent PNG / inline SVG). */
   transparent?: boolean;
   /** false flattens gradient backgrounds to the background color. */
   gradient?: boolean;
+  /** Show rounded icon tile in lockups using colors.iconBg (default true). */
+  iconTile?: boolean;
   /** Unique prefix for ids, so several renders can share one page. */
   idPrefix?: string;
   /** Pretty-print with newlines. */
@@ -45,9 +47,18 @@ export function colorsFor(artwork: Artwork, preset: Preset, overrides: Partial<C
   for (const [k, v] of Object.entries(overrides)) {
     if (v != null) (base as Record<string, string>)[k] = v;
   }
+  if (base.text == null) base.text = base.mark;
+  if (base.accent == null) base.accent = base.text ?? base.mark;
+  if (base.iconBg == null) base.iconBg = base.background;
   for (const slot of artwork.slots) {
-    if (base[slot] == null && slot !== "accent" && slot !== "backgroundMid") {
-      if (slot === "backgroundEnd") continue;
+    if (
+      base[slot] == null &&
+      slot !== "accent" &&
+      slot !== "backgroundMid" &&
+      slot !== "backgroundEnd" &&
+      slot !== "text" &&
+      slot !== "iconBg"
+    ) {
       throw new Error(artwork.id + " needs color " + slot);
     }
   }
@@ -90,12 +101,17 @@ function fillTokens(markup: string, artwork: Artwork, colors: Colors, gradient: 
   const bg = colors.background;
   const end = colors.backgroundEnd ?? bg;
   const mid = colors.backgroundMid ?? mix(bg, end, 0.5);
+  const text = colors.text ?? colors.mark;
+  const accent = colors.accent ?? (artwork.kind === "wordmark" ? text : colors.mark);
+  const iconBg = colors.iconBg ?? bg;
   const values: Record<SlotKey, string> = {
-    background: gradient ? bg : bg,
+    background: bg,
     backgroundMid: gradient ? mid : bg,
     backgroundEnd: gradient ? end : bg,
     mark: colors.mark,
-    accent: colors.accent ?? colors.mark,
+    accent,
+    text,
+    iconBg,
   };
   let out = markup.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => {
     const v = values[key as SlotKey];
@@ -103,8 +119,10 @@ function fillTokens(markup: string, artwork: Artwork, colors: Colors, gradient: 
     return escapeAttr(v);
   });
   if (!gradient) {
-    // Flat background: point the background rect at a solid color instead of its gradient.
-    out = out.replace(/(<rect\b[^>]*\bfill=")url\(#([^)"]*(?:sky|field|o|bg)[^)"]*)\)(")/g, (_m, a: string, _id: string, c: string) => a + escapeAttr(bg) + c);
+    out = out.replace(
+      /(<rect\b[^>]*\bfill=")url\(#([^)"]*(?:sky|field|o|bg|well)[^)"]*)\)(")/g,
+      (_m, a: string, _id: string, c: string) => a + escapeAttr(bg) + c,
+    );
   }
   return out;
 }
@@ -133,7 +151,6 @@ function pieceFor(artwork: Artwork, colors: Colors, gradient: boolean, prefix: s
   return { inner: prefixIds(fillTokens(inner, artwork, colors, gradient), prefix), viewBox };
 }
 
-/** Bounding box of the drawn content, used to place wordmarks and lockups. */
 function contentBox(artwork: Artwork): [number, number, number, number] {
   if (artwork.id === "lomi-wordmark") return [0, 0, 2421, 902];
   return splitSvg(artwork.svg).viewBox;
@@ -149,8 +166,9 @@ function fmt(n: number): string {
 export function renderSvg(artwork: Artwork, colors: Colors, options: RenderOptions = {}): string {
   const gradient = options.gradient ?? colors.backgroundEnd != null;
   const prefix = (options.idPrefix ?? nextPrefix()) + "-";
-  const square = options.square ?? artwork.kind !== "wordmark";
-  const padding = Math.min(0.45, Math.max(0, options.padding ?? (artwork.kind === "wordmark" && !square ? 0.06 : 0)));
+  const square = options.square ?? artwork.defaultSquare ?? artwork.kind !== "wordmark";
+  const defaultPad = artwork.defaultPadding ?? (artwork.kind === "wordmark" && !square ? 0.06 : 0);
+  const padding = Math.min(0.45, Math.max(0, options.padding ?? defaultPad));
   const scale = options.scale ?? 1;
 
   let canvasW: number;
@@ -161,28 +179,73 @@ export function renderSvg(artwork: Artwork, colors: Colors, options: RenderOptio
   let bgFill: string;
   const defs: string[] = [];
 
-  const useGradientBg = gradient && !artwork.fixedArt && colors.backgroundEnd != null && colors.backgroundEnd !== colors.background;
+  const useGradientBg =
+    gradient && !artwork.fixedArt && colors.backgroundEnd != null && colors.backgroundEnd !== colors.background;
 
   if (artwork.lockup) {
     const icon = getArtwork(artwork.lockup.icon);
     const word = getArtwork(artwork.lockup.wordmark);
-    const iconPiece = pieceFor(icon, colors, gradient, prefix + "i-");
-    const wordPiece = pieceFor(word, { ...colors }, gradient, prefix + "w-");
-    canvasH = 512;
-    canvasW = 1600;
-    const iconSize = 512;
+    const iconTileFill = colors.iconBg ?? colors.background;
+    const showTile = (options.iconTile ?? artwork.lockup.iconTile ?? true) && iconTileFill !== "transparent";
+    const iconColors: Colors = {
+      background: iconTileFill,
+      backgroundMid: iconTileFill,
+      backgroundEnd: iconTileFill,
+      mark: colors.mark,
+      accent: colors.accent ?? colors.mark,
+    };
+    const wordColors: Colors = {
+      background: colors.background,
+      mark: colors.text ?? colors.mark,
+      text: colors.text ?? colors.mark,
+      accent: colors.accent ?? colors.text ?? colors.mark,
+    };
+    const iconPiece = pieceFor(icon, iconColors, false, prefix + "i-");
+    const wordPiece = pieceFor(word, wordColors, false, prefix + "w-");
     const [, , iw, ih] = iconPiece.viewBox;
     const wordBox = contentBox(word);
-    const wordH = 250;
-    const wordW = (wordBox[2] / wordBox[3]) * wordH;
-    const gap = 70;
-    const total = iconSize + gap + wordW;
-    const x0 = (canvasW - total) / 2;
-    // Icon artwork paints its own background; make it transparent inside a lockup.
     const iconInner = stripBackgroundRect(iconPiece.inner);
-    content =
-      '<g transform="translate(' + fmt(x0) + ' 0) scale(' + fmt(iconSize / iw) + " " + fmt(iconSize / ih) + ')">' + iconInner + "</g>" +
-      '<g transform="translate(' + fmt(x0 + iconSize + gap) + " " + fmt((canvasH - wordH) / 2) + ") scale(" + fmt(wordW / wordBox[2]) + " " + fmt(wordH / wordBox[3]) + ')">' + wordPiece.inner + "</g>";
+
+    const isStacked = artwork.lockup.layout === "stacked";
+    if (isStacked) {
+      canvasW = 1024;
+      canvasH = 1024;
+      const tileSize = 460;
+      const tileX = (canvasW - tileSize) / 2;
+      const tileY = 120;
+      const inset = showTile ? tileSize * 0.16 : 0;
+      const innerSize = tileSize - inset * 2;
+      const wordH = 190;
+      const wordW = Math.min(760, (wordBox[2] / wordBox[3]) * wordH);
+      const actualWordH = (wordBox[3] / wordBox[2]) * wordW;
+      const tileRect = showTile
+        ? '<rect x="' + fmt(tileX) + '" y="' + fmt(tileY) + '" width="' + fmt(tileSize) + '" height="' + fmt(tileSize) + '" rx="' + fmt(tileSize * 0.22) + '" fill="' + escapeAttr(iconTileFill) + '"/>'
+        : "";
+      content =
+        tileRect +
+        '<g transform="translate(' + fmt(tileX + inset) + " " + fmt(tileY + inset) + ") scale(" + fmt(innerSize / iw) + " " + fmt(innerSize / ih) + ')">' + iconInner + "</g>" +
+        '<g transform="translate(' + fmt((canvasW - wordW) / 2) + " " + fmt(tileY + tileSize + 88) + ") scale(" + fmt(wordW / wordBox[2]) + " " + fmt(actualWordH / wordBox[3]) + ')">' + wordPiece.inner + "</g>";
+    } else {
+      canvasH = 512;
+      canvasW = 1600;
+      const tileSize = 360;
+      const tileY = (canvasH - tileSize) / 2;
+      const inset = showTile ? tileSize * 0.15 : 0;
+      const innerSize = tileSize - inset * 2;
+      const wordH = 220;
+      const wordW = Math.min(920, (wordBox[2] / wordBox[3]) * wordH);
+      const actualWordH = (wordBox[3] / wordBox[2]) * wordW;
+      const gap = 64;
+      const total = tileSize + gap + wordW;
+      const x0 = (canvasW - total) / 2;
+      const tileRect = showTile
+        ? '<rect x="' + fmt(x0) + '" y="' + fmt(tileY) + '" width="' + fmt(tileSize) + '" height="' + fmt(tileSize) + '" rx="' + fmt(tileSize * 0.22) + '" fill="' + escapeAttr(iconTileFill) + '"/>'
+        : "";
+      content =
+        tileRect +
+        '<g transform="translate(' + fmt(x0 + inset) + " " + fmt(tileY + inset) + ") scale(" + fmt(innerSize / iw) + " " + fmt(innerSize / ih) + ')">' + iconInner + "</g>" +
+        '<g transform="translate(' + fmt(x0 + tileSize + gap) + " " + fmt((canvasH - actualWordH) / 2) + ") scale(" + fmt(wordW / wordBox[2]) + " " + fmt(actualWordH / wordBox[3]) + ')">' + wordPiece.inner + "</g>";
+    }
     contentW = canvasW;
     contentH = canvasH;
   } else {
@@ -201,15 +264,17 @@ export function renderSvg(artwork: Artwork, colors: Colors, options: RenderOptio
   }
 
   if (useGradientBg) {
+    const midStop = colors.backgroundMid
+      ? '<stop offset="0.5" stop-color="' + escapeAttr(colors.backgroundMid) + '"/>'
+      : "";
     defs.push(
-      '<linearGradient id="' + prefix + 'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + escapeAttr(colors.background) + '"/><stop offset="1" stop-color="' + escapeAttr(colors.backgroundEnd!) + '"/></linearGradient>',
+      '<linearGradient id="' + prefix + 'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + escapeAttr(colors.background) + '"/>' + midStop + '<stop offset="1" stop-color="' + escapeAttr(colors.backgroundEnd!) + '"/></linearGradient>',
     );
     bgFill = "url(#" + prefix + "bg)";
   } else {
     bgFill = escapeAttr(colors.background);
   }
 
-  // Fit content into the padded canvas, centered.
   const short = Math.min(canvasW, canvasH);
   const pad = padding * short;
   const availW = canvasW - pad * 2;
@@ -221,7 +286,6 @@ export function renderSvg(artwork: Artwork, colors: Colors, options: RenderOptio
     const ty = (canvasH - contentH * k) / 2;
     placed = '<g transform="translate(' + fmt(tx) + " " + fmt(ty) + ") scale(" + fmt(k) + ')">' + content + "</g>";
   } else if (square && Math.abs(contentW / contentH - 1) > 0.001) {
-    // Letterbox a wide artwork (wordmark) on a square canvas, e.g. for app icons.
     const k = Math.min(availW / contentW, availH / contentH) * scale;
     const tx = (canvasW - contentW * k) / 2;
     const ty = (canvasH - contentH * k) / 2;
@@ -250,7 +314,6 @@ export function renderSvg(artwork: Artwork, colors: Colors, options: RenderOptio
   const bg = transparent || artwork.fixedArt
     ? ""
     : '<rect width="' + fmt(canvasW) + '" height="' + fmt(canvasH) + '" fill="' + bgFill + '"/>';
-  // Scene artworks and icons carry their own full-bleed background rect; hide it when transparent.
   if (transparent) placed = stripBackgroundRect(placed);
 
   const size = options.size;
@@ -272,6 +335,9 @@ export function stripBackgroundRect(markup: string): string {
     masks.push(m);
     return "<!--mask" + (masks.length - 1) + "-->";
   });
-  const stripped = guarded.replace(/<rect\b(?=[^>]*\bwidth="(?:100%|1024|350)")(?=[^>]*\bheight="(?:100%|1024|350)")[^>]*\/>/g, "");
+  const stripped = guarded.replace(
+    /<rect\b(?=[^>]*\bwidth="(?:100%|1024|350)")(?=[^>]*\bheight="(?:100%|1024|350)")[^>]*\/>/g,
+    "",
+  );
   return stripped.replace(/<!--mask(\d+)-->/g, (_m, i: string) => masks[Number(i)]!);
 }

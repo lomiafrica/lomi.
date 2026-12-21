@@ -1,55 +1,46 @@
-# studio
+# lomi. Studio
 
-Logo and icon preview studio for LOMI. INC brands: **lomi.** (icon, wordmark, icon + wordmark lockup), **Nomad** (Logo Day / Night plate, Desert Day / Night, and the animated ring mark with all its moods and plays) and **Alizé** (production app icon plus the six logo candidates).
+Brand asset workbench and motion lab for **lomi.**, **Nomad**, **Alizé**, and **Incorporate**.
 
-It is the standalone evolution of the mark / brand / preview system in `lomiafrica/nomad` (`src/mark`, `src/brand`, `src/preview`).
+## Brands & Artworks
 
-## Setup
+- **lomi.** — Full catalog of production marks, app icons, wordmarks, and lockups:
+  - `lomi-icon` (Production 3-path Icon, exact `website/src/app/icon.svg` geometry)
+  - `lomi-app-icon` (iOS / Dashboard / Terminal App Icon at 51.5% safe-zone scale)
+  - `lomi-dashboard-icon` (Dashboard Blue `#2563EB` / `#326FDA` → `#0F3F9A` App Icon)
+  - `lomi-favicon` (Monochrome / Tight-crop Favicon)
+  - `lomi-legacy` (Legacy 3-nested-L geometric mark from `core` Brand sources)
+  - `lomi-wordmark` (Full `lomi.` wordmark with independent letter & period colors)
+  - `lomi-wordmark-tile` (Square `lomi.` wordmark tile matching `website/public/logo.webp`)
+  - `lomi-lockup` (Horizontal icon + wordmark lockup with independent icon tile, icon, text, accent, and canvas colors)
+  - `lomi-stacked` (Vertical icon + wordmark lockup)
+  - **Élan** — Interactive Animation Lab for the `lomi.` icon (10 moods, 5 choreographed plays, live color/background controls, SVG frame export)
+- **Nomad** — Day, Night, Dusk, Monogram, Wordmark, Lockup, plus the **Nomad Animation Lab** (12 moods, 4 choreographed plays)
+- **Alizé** — Icon, Ring, Wordmark, Lockup, Card + Icon, plus **Souffle** (Interactive Animation Lab for the 20-segment Alizé trade-wind circle: 10 moods, 5 choreographed plays, live color/background controls, SVG frame export)
+- **Incorporate** (`Incorporate by lomi.`) — Built around the exact `lomi.` Dashboard Blue (`#2563EB`, `#326FDA` → `#0F3F9A`) for cross-app consistency:
+  - `incorporate-icon` (Portique App Icon)
+  - `incorporate-monogram` (Monogramme I)
+  - `incorporate-charte` (Charte / Document — `incorporate-ios` icon)
+  - `incorporate-seuil` (Seuil / Threshold)
+  - `incorporate-wordmark` (`Incorporate by lomi.` wordmark)
+  - `incorporate-lockup` (Horizontal Icon + Wordmark lockup)
 
-```bash
-cd apps/tools/studio
-pnpm install
-pnpm dev        # http://localhost:5173
-```
+## Color Controls (UI & CLI)
 
-Other scripts: `pnpm typecheck`, `pnpm test`, `pnpm build` (output in `dist/`, static, can be hosted anywhere internal), `pnpm preview`.
+Every brand and artwork supports independent color customization:
+- `--mark <hex>` — primary icon / logo mark
+- `--accent <hex>` — orb, period, crest, or secondary accent
+- `--text <hex>` — wordmark / lockup text
+- `--icon-bg <hex>` — lockup icon tile background (disable tile with `--no-icon-tile`)
+- `--bg <hex>`, `--bg-mid <hex>`, `--bg-end <hex>` — canvas / background solid or gradient
+- `--no-gradient`, `--transparent`
 
-Deep links: `?brand=nomad`, `?brand=nomad&view=motion`, `?brand=lomi&artwork=lomi-wordmark`, `?brand=alize`.
-
-## What you can do
-
-- Pick a brand, then an artwork, then a curated preset (Core, Light / Dark, Colorways, Places, Monochrome).
-- Tweak colors live: background, gradient toggle with middle/end colors, mark/text, accent, transparency, padding, scale.
-- Reset to Production Original, Randomize, Invert.
-- Preview on surfaces: master square with grid / safe-zone overlay, iOS squircle on light and dark wallpapers, macOS Dock, browser-tab favicons (16 and 32 px), light and dark header lockups.
-- Export: Copy SVG, Download SVG, PNG at 1024 (App Store / iOS), 512 (macOS), 180 (iOS @3x), 32 (favicon).
-- **Nomad Animation Lab** (`?brand=nomad&view=motion`): all 22 ring moods, the 6 named plays (greet, wake, curious, happy, proud, celebrate) with looping, play/pause/replay, speed, scrubbing through a mood, ink colors, light/dark canvas, a grid of every mood at once, the 15 studio bot bodies, and SVG export of any frame.
-
-## Sources of the geometry
-
-| Artwork | Source |
-| --- | --- |
-| lomi. icon | `lomiafrica/website` `src/app/icon.svg` (identical bytes in `lomiafrica/lomi.` `apps/docs/app/icon.svg` and `lomiafrica/dashboard` `public/icon.svg`). The three vector paths, their transforms and the 350×350 viewBox are kept verbatim. The faint glass-overlay raster embedded in that file is dropped so the mark can be recolored. Overlay comparison against `lomiafrica/lomi-app` `AppIcon` 1024 px: IoU 0.992 after normalizing the bounding box. |
-| lomi. wordmark | No vector wordmark exists in the repos. Outlined from the production raster `lomiafrica/website` `public/company/lomi_d.webp` with potrace (IoU 0.9986 against the raster). |
-| Nomad | `lomiafrica/nomad` `assets/logo.svg`, `assets/logo-night.svg`, `assets/desert-day.svg`, `assets/desert-night.svg`; ring engine and bodies copied from `src/mark/*` and `src/brand/palette.ts` (nomad `ae840bb`). `NomadMark.tsx` is ported from react-native-svg to web SVG. |
-| Alizé | `lomiafrica/alize` `design/logo/alize-final.svg` (matches the shipped AppIcon) and `design/logo-candidates/*/icon.svg`. |
-
-Color slots are written in the SVG sources as `{{background}}`, `{{backgroundMid}}`, `{{backgroundEnd}}`, `{{mark}}`, `{{accent}}`. Mask whites and blacks are left untouched.
-
-## Add a new brand
-
-1. Put the SVG in `src/brands/art/<name>.svg`. Replace the colors you want to control with tokens such as `fill="{{mark}}"`. Keep mask colors as they are.
-2. Create `src/brands/<brand>.ts` exporting a `Brand` with one `Artwork` per SVG: slots, presets, default preset, source note.
-3. Register it in `BRANDS` in `src/brands/index.ts` and add its id to `BrandId` in `src/brands/types.ts`.
-4. Run `pnpm test`: every artwork and preset is rendered and checked.
-
-## Export from the terminal
+## Scripts
 
 ```bash
-pnpm export --list
-pnpm export --brand lomi --preset night --out ./exports
-pnpm export --artwork lomi-wordmark --preset ocean --png 1024,512 --out ./exports
-pnpm export --brand alize --transparent --no-png
+pnpm dev        # local workbench
+pnpm typecheck  # tsc --noEmit
+pnpm test       # vitest run
+pnpm build      # production build
+pnpm export --brand incorporate --preset dashboard-blue --png 512
 ```
-
-SVG is always written. PNG uses `@resvg/resvg-js` (installed as a dev dependency).
