@@ -22,6 +22,7 @@
     "postCompanyFormationMessage",
     "postFounderCaseMessage",
     "rateCompanyFormationPartner",
+    "recommendCompanyFormationLegalForm",
     "submitCompanyFormation",
     "submitFounderCapitalTransfer",
     "updateCompanyFormation",

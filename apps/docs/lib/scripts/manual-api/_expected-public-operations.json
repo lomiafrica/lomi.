@@ -21,6 +21,7 @@
   "GET /company-formations/countries",
   "GET /company-formations/countries/{country}",
   "GET /company-formations/countries/{country}/offer",
+  "GET /company-formations/countries/{country}/recommend",
   "GET /company-formations/countries/{country}/requirements",
   "GET /company-formations/network/map",
   "GET /company-formations/pricing",
