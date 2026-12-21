@@ -3,3 +3,4 @@ packages:
   - "!packages/pay"
   - "apps/dashboard"
   - "apps/admin"
+  - "apps/tools/studio"
