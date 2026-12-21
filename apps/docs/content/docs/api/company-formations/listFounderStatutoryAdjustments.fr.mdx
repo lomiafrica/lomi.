@@ -1,0 +1,82 @@
+---
+title: "Lister les ajustements de frais statutaires"
+description: "List variable/capital-linked statutory fee balance quotes on this file"
+full: true
+method: get
+path: /company-formations/{id}/statutory-adjustments
+operationId: listFounderStatutoryAdjustments
+---
+
+## Aperçu
+
+Lister les ajustements de frais statutaires
+
+Liste les devis d’ajustement de frais statutaires ouverts sur le dossier, avec le montant et le motif de chacun.
+
+
+### Quand l’utiliser
+
+À utiliser pour montrer les frais statutaires supplémentaires d’un dossier avant que le fondateur en accepte un.
+
+### Voir aussi
+
+[Accepter un ajustement](/api/company-formations/acceptFounderStatutoryAdjustment) · [Obtenir un devis](/api/company-formations/getCompanyFormationQuote)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/{id}/statutory-adjustments`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | Path parameter "id" for `/company-formations/&#123;id&#125;/statutory-adjustments`. |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value/statutory-adjustments" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listFounderStatutoryAdjustments`
+- **Operation**: `GET /company-formations/{id}/statutory-adjustments`
+
+Schémas complets et **Try it** : [référence API](/api).

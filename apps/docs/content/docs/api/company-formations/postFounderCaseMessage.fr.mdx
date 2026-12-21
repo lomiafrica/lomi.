@@ -1,0 +1,91 @@
+---
+title: "Répondre dans le dossier"
+description: "Post a message or document reply in the case thread"
+full: true
+method: post
+path: /company-formations/{id}/case-messages
+operationId: postFounderCaseMessage
+---
+
+## Aperçu
+
+Répondre dans le dossier
+
+Publie un message dans la conversation du dossier, avec des pièces jointes si besoin.
+
+
+### Quand l’utiliser
+
+À utiliser pour répondre à une question de l’équipe, ou envoyer un document qui appartient à l’échange.
+
+### À savoir
+
+Une réponse ne change pas le statut du dossier. Les documents qui doivent figurer sur le dossier passent par la route de téléversement.
+
+### Voir aussi
+
+[Lister les messages](/api/company-formations/listFounderCaseMessages) · [Téléverser un document](/api/company-formations/uploadCompanyFormationDocument)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`POST /company-formations/{id}/case-messages`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | Path parameter "id" for `/company-formations/&#123;id&#125;/case-messages`. |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+### Corps de la requête
+
+_Pas de corps JSON pour cette opération._
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `201` | - |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/case-messages" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `postFounderCaseMessage`
+- **Operation**: `POST /company-formations/{id}/case-messages`
+
+Schémas complets et **Try it** : [référence API](/api).

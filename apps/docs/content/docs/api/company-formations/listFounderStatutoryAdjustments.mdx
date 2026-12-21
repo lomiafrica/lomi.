@@ -1,0 +1,82 @@
+---
+title: "List statutory fee adjustments"
+description: "List statutory fee adjustments"
+full: true
+method: get
+path: /company-formations/{id}/statutory-adjustments
+operationId: listFounderStatutoryAdjustments
+---
+
+## Overview
+
+List statutory fee adjustments
+
+Lists the statutory fee balance quotes raised on the file, with the amount and the reason for each.
+
+
+### When to use this
+
+Use to show what extra statutory fees a file has, before the founder accepts one.
+
+### See also
+
+[Accept an adjustment](/api/company-formations/acceptFounderStatutoryAdjustment) · [Get a quote](/api/company-formations/getCompanyFormationQuote)
+
+
+## Authentication
+
+Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/{id}/statutory-adjustments`
+
+Base URLs:
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | Path parameter "id" for `/company-formations/&#123;id&#125;/statutory-adjustments`. |
+
+### Query parameters
+
+_No query parameters._
+
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value/statutory-adjustments" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listFounderStatutoryAdjustments`
+- **Operation**: `GET /company-formations/{id}/statutory-adjustments`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

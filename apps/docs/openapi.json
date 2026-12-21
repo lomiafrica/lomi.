@@ -31,7 +31,8 @@
                 "MWK",
                 "NAD",
                 "RWF",
-                "ZMW"
+                "ZMW",
+                "BRL"
               ],
               "type": "string"
             }
@@ -113,7 +114,8 @@
                 "MWK",
                 "NAD",
                 "RWF",
-                "ZMW"
+                "ZMW",
+                "BRL"
               ],
               "type": "string"
             }
@@ -168,6 +170,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"currency\" for `/accounts/balance/{currency}`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -326,6 +337,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/top-ups/{id}`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -550,6 +570,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/organizations/{id}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -589,6 +618,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/organizations/{id}`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -640,6 +678,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/organizations/{id}/keys`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -968,7 +1015,8 @@
                 "MWK",
                 "NAD",
                 "RWF",
-                "ZMW"
+                "ZMW",
+                "BRL"
               ],
               "type": "string"
             }
@@ -2347,7 +2395,8 @@
                       "MWK",
                       "NAD",
                       "RWF",
-                      "ZMW"
+                      "ZMW",
+                      "BRL"
                     ]
                   },
                   "description": {
@@ -5793,7 +5842,8 @@
                       "MWK",
                       "NAD",
                       "RWF",
-                      "ZMW"
+                      "ZMW",
+                      "BRL"
                     ],
                     "example": "XOF",
                     "description": "Optional. Falls back to organization default_currency when omitted."
@@ -7032,6 +7082,24 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/info-requests/{requestId}/answer`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"requestId\" for `/company-formations/{id}/info-requests/{requestId}/answer`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -7081,6 +7149,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/messages`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7352,6 +7429,24 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/documents/{documentId}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"documentId\" for `/company-formation-partner/files/{id}/documents/{documentId}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7394,6 +7489,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/accept`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7439,6 +7543,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/decline`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7483,6 +7596,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/info-requests`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7525,6 +7647,24 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/info-requests/{requestId}/accept`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"requestId\" for `/company-formation-partner/files/{id}/info-requests/{requestId}/accept`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7570,6 +7710,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/filed`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7613,6 +7762,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/documents`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7658,6 +7816,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/milestones`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7700,6 +7867,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/messages`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7827,6 +8003,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7864,6 +8049,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/reveal`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7903,6 +8097,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/notes`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7940,6 +8143,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/escalate`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7979,6 +8191,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/resend-request`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -8016,6 +8237,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/threads`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -8150,6 +8380,875 @@
           }
         ],
         "summary": "Event feed",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formations/{id}/case-messages": {
+      "get": {
+        "operationId": "listFounderCaseMessages",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/case-messages`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List case thread messages for a company formation file",
+        "tags": [
+          "Company formation"
+        ]
+      },
+      "post": {
+        "operationId": "postFounderCaseMessage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/case-messages`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Post a message or document reply in the case thread",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/capital-deposit": {
+      "get": {
+        "operationId": "getFounderCapitalDeposit",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/capital-deposit`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get share-capital deposit wire instructions and DNSV status",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/capital-deposit/transfer": {
+      "post": {
+        "operationId": "submitFounderCapitalTransfer",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/capital-deposit/transfer`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Upload wire transfer proof (avis de virement) and mark share capital wired",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/statutory-adjustments": {
+      "get": {
+        "operationId": "listFounderStatutoryAdjustments",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/statutory-adjustments`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List variable/capital-linked statutory fee balance quotes on this file",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formations/{id}/statutory-adjustments/{adjustmentId}/accept": {
+      "post": {
+        "operationId": "acceptFounderStatutoryAdjustment",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/statutory-adjustments/{adjustmentId}/accept`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "adjustmentId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"adjustmentId\" for `/company-formations/{id}/statutory-adjustments/{adjustmentId}/accept`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Accept a quoted statutory fee balance adjustment",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/case-messages": {
+      "get": {
+        "operationId": "listPartnerCaseMessages",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/case-messages`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "List case thread messages on an assigned file",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "post": {
+        "operationId": "postPartnerCaseMessage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/case-messages`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Post a message or document request to the founder on an assigned file",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/capital-deposit": {
+      "get": {
+        "operationId": "getPartnerCapitalDeposit",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/capital-deposit`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Get share-capital deposit milestone for an assigned file",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/capital-deposit/instructions": {
+      "post": {
+        "operationId": "postPartnerCapitalInstructions",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/capital-deposit/instructions`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Post notary/escrow wire instructions for direct share-capital deposit (never lomi.)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/capital-deposit/confirm": {
+      "post": {
+        "operationId": "confirmPartnerCapitalDeposit",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/capital-deposit/confirm`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Confirm share-capital receipt and DNSV issuance to unlock filing",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/files/{id}/statutory-adjustments": {
+      "get": {
+        "operationId": "listPartnerStatutoryAdjustments",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/statutory-adjustments`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "List statutory fee balance adjustments on an assigned file",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "post": {
+        "operationId": "quotePartnerStatutoryAdjustment",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/statutory-adjustments`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Quote a variable/capital-linked statutory fee balance adjustment",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/case-messages": {
+      "get": {
+        "operationId": "staffListCaseMessages",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/case-messages`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "List case thread messages for any file (staff)",
+        "tags": [
+          "Company formation support"
+        ]
+      },
+      "post": {
+        "operationId": "staffPostCaseMessage",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/case-messages`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Post a staff message or document request in the case thread",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/capital-deposit": {
+      "get": {
+        "operationId": "staffGetCapitalDeposit",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/capital-deposit`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Get share-capital deposit milestone for a file (staff)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/capital-deposit/instructions": {
+      "post": {
+        "operationId": "staffPostCapitalInstructions",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/capital-deposit/instructions`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Post notary/escrow share-capital wire instructions (staff)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/capital-deposit/confirm": {
+      "post": {
+        "operationId": "staffConfirmCapitalDeposit",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/capital-deposit/confirm`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Confirm share-capital deposit and DNSV issuance (staff)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/statutory-adjustments": {
+      "get": {
+        "operationId": "staffListStatutoryAdjustments",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/statutory-adjustments`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "List statutory fee balance adjustments for a file (staff)",
+        "tags": [
+          "Company formation support"
+        ]
+      },
+      "post": {
+        "operationId": "staffQuoteStatutoryAdjustment",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/statutory-adjustments`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Quote a variable/capital-linked statutory fee adjustment (staff)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/files/{id}/statutory-adjustments/{adjustmentId}": {
+      "patch": {
+        "operationId": "staffUpdateStatutoryAdjustmentStatus",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/statutory-adjustments/{adjustmentId}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "adjustmentId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"adjustmentId\" for `/company-formation-support/files/{id}/statutory-adjustments/{adjustmentId}`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Mark a statutory fee balance adjustment paid, waived, or cancelled (staff)",
         "tags": [
           "Company formation support"
         ]
@@ -8393,6 +9492,46 @@
         ]
       }
     },
+    "/company-formation-partner/auth/send-link": {
+      "post": {
+        "description": "Generates a single-use Supabase Auth magic link + 6-digit OTP server-side and emails it directly without requiring a browser CAPTCHA.",
+        "operationId": "sendIncorporateAuthLink",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendPartnerAuthLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sign-in email sent."
+          },
+          "429": {
+            "description": "rate_limited: too many requests."
+          }
+        },
+        "summary": "Send a passwordless sign-in link and 6-digit code for incorporate.africa",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
     "/company-formation-partner/coverage": {
       "get": {
         "description": "active entries receive files; pending entries wait for staff review. Scope: partner.read.",
@@ -8617,6 +9756,41 @@
           }
         ],
         "summary": "Interested and engaged partners (roster)",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/partner-applications-save-failures": {
+      "get": {
+        "description": "Applicants with repeated refused saves, with the error codes and field/reason codes (no personal data beyond the sign-in email) and whether an application was ever saved. Scope: network.read.",
+        "operationId": "supportListPartnerSaveFailures",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Partners whose application saves were refused 3 or more times",
         "tags": [
           "Company formation support"
         ]
@@ -9008,6 +10182,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "inviteId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"inviteId\" for `/company-formation-partner/org/invites/{inviteId}/revoke`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9047,6 +10230,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"memberId\" for `/company-formation-partner/org/members/{memberId}`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -9207,6 +10399,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "keyId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"keyId\" for `/company-formation-partner/keys/{keyId}/revoke`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9325,6 +10526,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"serviceId\" for `/company-formation-partner/services/{serviceId}/retire`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -9566,6 +10776,24 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"country\" for `/company-formation-partner/requirements/{country}/{legalForm}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "legalForm",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"legalForm\" for `/company-formation-partner/requirements/{country}/{legalForm}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9604,6 +10832,24 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"country\" for `/company-formation-partner/requirements/{country}/{legalForm}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "legalForm",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"legalForm\" for `/company-formation-partner/requirements/{country}/{legalForm}`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -9645,6 +10891,24 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"country\" for `/company-formation-partner/requirements/{country}/{legalForm}/reset`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "legalForm",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"legalForm\" for `/company-formation-partner/requirements/{country}/{legalForm}/reset`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9684,6 +10948,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/requirements`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -9725,6 +10998,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/outputs`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9762,6 +11044,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/outputs`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10002,6 +11293,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/terms`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10041,6 +11341,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/fee-advance`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10082,6 +11391,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/clock-pauses`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10122,6 +11440,24 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/clock-pauses/{pauseId}/end`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pauseId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"pauseId\" for `/company-formation-partner/files/{id}/clock-pauses/{pauseId}/end`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10161,6 +11497,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-partner/files/{id}/complete`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10281,6 +11626,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "endpointId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"endpointId\" for `/company-formation-partner/webhooks/{endpointId}/disable`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10320,6 +11674,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "endpointId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"endpointId\" for `/company-formation-partner/webhooks/{endpointId}/ping`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10505,6 +11868,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"serviceId\" for `/company-formation-support/catalogue/{serviceId}/state`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10566,6 +11938,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"partnerId\" for `/company-formation-support/partners/{partnerId}/margin`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10629,6 +12010,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"partnerId\" for `/company-formation-support/partners/{partnerId}/invites`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10659,6 +12049,24 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"partnerId\" for `/company-formation-support/partners/{partnerId}/invites/{inviteId}/release`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inviteId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"inviteId\" for `/company-formation-support/partners/{partnerId}/invites/{inviteId}/release`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10691,6 +12099,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"partnerId\" for `/company-formation-support/partners/{partnerId}/agreement`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10721,6 +12138,33 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"partnerId\" for `/company-formation-support/partners/{partnerId}/requirements/{country}/{legalForm}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"country\" for `/company-formation-support/partners/{partnerId}/requirements/{country}/{legalForm}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "legalForm",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"legalForm\" for `/company-formation-support/partners/{partnerId}/requirements/{country}/{legalForm}`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10753,6 +12197,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"partnerId\" for `/company-formation-support/partners/{partnerId}/payout-account/verify`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10783,6 +12236,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"partnerId\" for `/company-formation-support/partners/{partnerId}/payout-account/details`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10815,6 +12277,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/terms`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10845,6 +12316,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/outputs/review`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10877,6 +12357,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/clock-pauses`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10907,6 +12396,24 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/clock-pauses/{pauseId}/end`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pauseId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"pauseId\" for `/company-formation-support/files/{id}/clock-pauses/{pauseId}/end`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10939,6 +12446,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/agreed-due-date`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10969,6 +12485,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/cancellation`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11001,6 +12526,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formation-support/files/{id}/partner-failure`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11031,6 +12565,24 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "formationId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"formationId\" for `/company-formation-support/payouts/{formationId}/{key}/paid`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"key\" for `/company-formation-support/payouts/{formationId}/{key}/paid`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11063,6 +12615,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"country\" for `/company-formations/countries/{country}/offer`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11249,6 +12810,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/events/{id}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11280,6 +12850,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/events/{id}/types`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11323,6 +12902,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/events/{id}/invites`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -11365,6 +12953,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/events/{id}/publish`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -11406,6 +13003,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/events/{id}/scan`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11494,7 +13100,8 @@
                       "MWK",
                       "NAD",
                       "RWF",
-                      "ZMW"
+                      "ZMW",
+                      "BRL"
                     ]
                   },
                   "description": {
@@ -13118,6 +14725,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/webhooks/{id}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -13153,6 +14769,15 @@
             "schema": {
               "type": "string",
               "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/webhooks/{id}`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -14779,6 +16404,24 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/meters/{id}/balances/{customerId}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"customerId\" for `/meters/{id}/balances/{customerId}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -16069,7 +17712,8 @@
               "MWK",
               "NAD",
               "RWF",
-              "ZMW"
+              "ZMW",
+              "BRL"
             ],
             "description": "Default currency"
           },
@@ -17561,7 +19205,8 @@
               "MWK",
               "NAD",
               "RWF",
-              "ZMW"
+              "ZMW",
+              "BRL"
             ]
           },
           "payout_method_id": {
@@ -18234,7 +19879,8 @@
               "MWK",
               "NAD",
               "RWF",
-              "ZMW"
+              "ZMW",
+              "BRL"
             ]
           },
           "billing_interval": {
@@ -20834,6 +22480,33 @@
           "text"
         ]
       },
+      "SendPartnerAuthLinkDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "info@firm.africa"
+          },
+          "redirect_to": {
+            "type": "string",
+            "example": "https://partners.incorporate.africa/auth/callback?next=%2Fjoin"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en",
+              "es",
+              "zh",
+              "pt"
+            ],
+            "default": "fr"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
       "UpdateCoverageDto": {
         "type": "object",
         "properties": {
@@ -21292,7 +22965,8 @@
               "MWK",
               "NAD",
               "RWF",
-              "ZMW"
+              "ZMW",
+              "BRL"
             ]
           },
           "title": {
@@ -22308,7 +23982,8 @@
               "MWK",
               "NAD",
               "RWF",
-              "ZMW"
+              "ZMW",
+              "BRL"
             ]
           },
           "currency": {
@@ -22334,7 +24009,8 @@
               "MWK",
               "NAD",
               "RWF",
-              "ZMW"
+              "ZMW",
+              "BRL"
             ]
           },
           "customer_id": {
@@ -22695,7 +24371,8 @@
               "MWK",
               "NAD",
               "RWF",
-              "ZMW"
+              "ZMW",
+              "BRL"
             ],
             "default": "XOF"
           },
