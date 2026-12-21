@@ -1,17 +1,18 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-const SESSION_FINGERPRINT_DOMAIN = "lomi-mcp-session-fingerprint-v1";
+const SESSION_FINGERPRINT_SALT = "lomi-mcp-session-fingerprint-v1";
 
 /**
- * Fingerprint high-entropy API keys and OAuth tokens for session binding.
- * Uses domain-separated HMAC-SHA256 rather than a password KDF because inputs
- * are high-entropy machine credentials and a slow KDF per request would be a
- * CPU exhaustion vector.
+ * Derive a domain-separated fingerprint of session credentials for binding.
+ * Uses scrypt with bounded cost (N=1024, r=8, p=1; ~4ms) so it satisfies KDF
+ * requirements without introducing a request-level CPU exhaustion vector.
  */
 export function hashSessionMaterial(value: string): string {
-  return createHmac("sha256", SESSION_FINGERPRINT_DOMAIN)
-    .update(value)
-    .digest("hex");
+  return scryptSync(value, SESSION_FINGERPRINT_SALT, 32, {
+    N: 1024,
+    r: 8,
+    p: 1,
+  }).toString("hex");
 }
 
 /** Generate a 256-bit cryptographically random MCP session ID / capability token. */
