@@ -1,0 +1,115 @@
+---
+title: Disputas
+description: Leia disputas de pagamento com cartão (`GET /disputes`) e reaja aos webhooks `DISPUTE_*`.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Disputas são criadas automaticamente quando a rede de cartões envia eventos `charge.dispute.*` para pagamentos com **cartão**. Use a API de leitura para listar e inspecionar disputas da sua organização, inscreva-se nos webhooks do comerciante ou abra **Configurações → Suporte → Disputas** no [dashboard](https://dashboard.lomi.africa).
+
+Taxas altas de chargeback podem pausar os pagamentos. Consulte [Preços](/start/merchant-of-record/pricing) para as taxas de disputa publicadas.
+
+<Callout type="info">
+  v1 cobre **acesso de leitura** e webhooks do comerciante (`DISPUTE_CREATED`, `DISPUTE_UPDATED`, `DISPUTE_CLOSED`). Envio de evidências e disputas MoMo ainda não são suportados. Envie evidências de disputa no dashboard do seu processador de cartões até que um fluxo no produto seja lançado.
+</Callout>
+
+<Callout type="warn">
+  O Sandbox não pode abrir uma disputa. Não existe token de teste. Disputas aparecem a partir de eventos da rede de cartões em tempo real em pagamentos com cartão.
+</Callout>
+
+## Quando usar esta API
+
+- **Ops / suporte**: liste disputas abertas e vincule-as a clientes e transações.
+- **Automação**: ao receber `DISPUTE_CREATED`, pause o cumprimento, notifique o Slack ou abra um ticket.
+- **Reconciliação**: associe `stripe_dispute_id` e `transaction_id` aos seus pedidos internos.
+
+## Listar disputas
+
+```bash
+curl "https://api.lomi.africa/disputes?page=1&pageSize=50" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+### Parâmetros de consulta
+
+| Parâmetro | Tipo | Descrição |
+| --- | --- | --- |
+| `page` | `number` | Número da página (padrão `1`) |
+| `pageSize` | `number` | Tamanho da página (padrão `50`) |
+| `status` | `pending` \| `resolved` \| `closed` | Filtrar por status de disputa do lomi. |
+| `startDate` | ISO 8601 | Disputas criadas a partir deste horário |
+| `endDate` | ISO 8601 | Disputas criadas até este horário |
+
+<Callout type="warn">
+  lomi. armazena um status simplificado (`pending`, `resolved`, `closed`). Resultados da rede de cartões como `won` ou `lost` são refletidos em `resolution_details` enquanto o status geralmente é `resolved`. Webhooks `DISPUTE_CLOSED` podem ser disparados quando a rede fecha uma disputa mesmo que o status armazenado seja `resolved`, não `closed`.
+</Callout>
+
+### Campos da resposta (item da lista)
+
+| Campo | Descrição |
+| --- | --- |
+| `dispute_id` | ID da disputa do lomi. |
+| `transaction_id` | Transação de pagamento vinculada |
+| `customer_id` | Cliente que pagou |
+| `amount`, `currency_code` | Valor disputado |
+| `fee_amount` | Taxa de disputa cobrada da sua conta, se houver |
+| `reason` | Motivo da disputa da rede de cartões (ex.: `fraudulent`, `duplicate`) |
+| `status` | `pending`, `resolved` ou `closed` |
+| `stripe_dispute_id`, `stripe_charge_id` | Referências do processador |
+| `resolution_date`, `resolution_details` | Resultado quando resolvido (`won`, `lost`, etc.) |
+| `customer_name`, `customer_email` | Snapshot do cliente |
+
+## Obter uma disputa
+
+```bash
+curl "https://api.lomi.africa/disputes/{dispute_id}" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+A resposta de disputa única inclui os mesmos campos mais `evidence_details`, `transaction_gross_amount` e `transaction_status`.
+
+## Webhooks
+
+Inscreva-se nos eventos de disputa ao [criar um webhook](/build/reliability). Padrão de manipulador recomendado:
+
+1. Verifique `X-Lomi-Signature` no corpo bruto.
+2. Em `DISPUTE_CREATED`, busque o estado autoritativo com `GET /disputes/{id}` se necessário.
+3. Trate os eventos como idempotentes (a rede de cartões pode tentar novamente; lomi. deduplica a criação de disputa).
+
+| Evento | Quando é disparado |
+| --- | --- |
+| `DISPUTE_CREATED` | Titular do cartão abriu uma disputa |
+| `DISPUTE_UPDATED` | Status ou evidência alterada no processador |
+| `DISPUTE_CLOSED` | Processador enviou `charge.dispute.closed` |
+
+Formato de exemplo do payload (os campos podem incluir metadados adicionais):
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "event": "DISPUTE_CREATED",
+  "timestamp": "2026-06-19T12:00:00.000Z",
+  "data": {
+    "dispute_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "transaction_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "customer_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+    "amount": 15000,
+    "currency_code": "XOF",
+    "reason": "fraudulent",
+    "status": "pending",
+    "stripe_dispute_id": "dp_123",
+    "stripe_charge_id": "ch_456",
+    "organization_id": "org_789"
+  }
+}
+```
+
+## Dashboard
+
+No dashboard do comerciante, vá para **Configurações → Suporte → Disputas** para navegar por chargebacks, abrir uma folha de detalhes da disputa e acessar a transação vinculada. Requer `transaction.read` na função da sua organização.
+
+## Relacionado
+
+- [Reembolsos](/build/money/refunds): reembolsos voluntários antes ou depois de uma disputa
+- [Webhooks](/build/reliability): tipos de evento e verificação
+- [Cartões](/build/payment-methods/cards): pagamentos com cartão que podem receber disputas

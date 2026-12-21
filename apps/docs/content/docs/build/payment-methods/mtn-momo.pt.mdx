@@ -1,0 +1,61 @@
+---
+title: 'Como aceitar MTN?'
+description: "Aceite MTN na Costa do Marfim e mercados regionais, checkout hospedado, POST /charge/mtn e códigos de país."
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+MTN suporta vários países além da UEMOA. Use [checkout hospedado](/build/accept/checkout) a menos que precise de `POST /charge/mtn`.
+
+## Visão geral
+
+| | |
+| --- | --- |
+| Aprovação | Push / PIN no telefone do cliente (`next_action: await_webhook`) |
+| Liquidação | Teste: frequentemente `completed` imediato. Produção: permanece `PENDING` até aprovação, depois `available_at` |
+| Direto vs hospedado | Hospedado e `POST /charge/mtn` |
+| Reembolso | Transações MTN concluídas (reembolsos em produção são assíncronos) |
+| Mín / máx | - |
+
+Mesmas colunas que [Métodos de pagamento](/build/payment-channels#channel-capabilities).
+
+## Essenciais da cobrança direta
+
+- Passe `phone_number` no formato E.164 (ex: `+2250700000000`).
+- Passe `countryCode` (ISO 3166-1 alpha-2) quando o pagador estiver fora da CI—o padrão é `CI`.
+- **Produção:** o status da resposta é `PENDING` até o cliente aprovar no telefone.
+- **Teste:** com uma chave de API de teste, o status pode ser `completed` imediatamente.
+
+Veja [API de Cobranças: MTN](/api/charge/ChargesController_createMtnCharge).
+
+## Países suportados
+
+Tabela completa de prefixos de discagem e ambiente MTN: [Métodos de pagamento](/build/payment-channels#mtn-momo-supported-countries).
+
+Padrões de MSISDN do sandbox e comportamento de teste: [Pagamentos no sandbox: MTN](/start/sandbox-payments).
+
+## Verifique antes de cumprir
+
+<Callout type="warn">
+  Fluxos MTN em produção são **assíncronos**. Consulte `GET /transactions/{id}` ou use webhooks; veja [Verificar pagamentos](/build/reliability/verify-payments).
+</Callout>
+
+## Reembolsos
+
+Reembolsos MTN em produção exigem a referência do provedor do pagamento original e podem usar a API de Disbursement de forma assíncrona. Reembolsos de teste são apenas contábeis. Veja [Reembolsos](/build/money/refunds).
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/mobile-money" hint="Wave, MTN e SPI">
+    Mobile money
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/direct-charges" hint="Cobrar do seu servidor">
+    Cobranças diretas
+  </DocsNextStep>
+  <DocsNextStep href="https://momodeveloper.mtn.com/" hint="Documentação do operador">
+    Portal do desenvolvedor MTN
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,28 @@
+---
+title: 'WhatsApp 如何运作？'
+description: '在仪表板中连接 WhatsApp，在聊天中分享支付链接，并在配置后发送交易通知。'
+---
+
+lomi. 上的 WhatsApp Commerce 结合了**支付链接**、**托管结账**和仪表板中可选的**WhatsApp 渠道**设置。它专为已在非洲通过 WhatsApp、Instagram 和短信销售的商家打造。
+
+## 在仪表板中连接 WhatsApp
+
+1. 在 [仪表板](https://dashboard.lomi.africa) 中打开 **设置 → 渠道 → WhatsApp**。
+2. 完成嵌入式注册，通过 Kapso 连接您的业务号码。
+3. 在您的账户启用后，使用 WhatsApp 进行**交易模板通知**（付款收据、续费提醒）。lomi. 不通过商家 API 提供自由格式的 WhatsApp 消息。
+
+## 在聊天中收款
+
+- 从仪表板或 API 创建[支付链接](/build/accept/payment-links)并将 URL 粘贴到 WhatsApp 中。
+- 客户在 **lomi. Checkout** 上使用 Wave、MTN、卡片以及您组织启用的其他方式付款。
+- 在 [customers](/api/customers/CustomersController_create) 上存储 `whatsapp_number`，以便结账预填和运营跟进。
+
+## 相关集成
+
+- [Connectors](https://lomi.africa/relay) on lomi.africa 将商店插件和社交销售整合在一个故事中。
+- [Payment links](/build/accept/payment-links) 用于无需网站的无代码销售。
+- [Hosted checkout](/build/accept/checkout) 用于您的后端为每个订单创建结账会话。
+
+## Webhooks 和履约
+
+在发货或授予访问权限前，通过 webhooks 和 `GET /transactions/{id}` 确认付款。参见 [Verify payments](/build/reliability/verify-payments)。

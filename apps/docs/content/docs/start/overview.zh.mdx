@@ -1,0 +1,106 @@
+---
+title: 'lomi. 是什么？'
+description: 'lomi. 是非洲的支付基础设施。只需一次集成即可接受付款、发送支出并自动化财务工作流。'
+---
+
+lomi. 是非洲的支付基础设施。它为您提供一个地方来接受信用卡和移动支付、发送支付链接、运行托管结账、管理客户和订阅、接收 webhook，以及对账交易和支出。
+
+<DocsStartHere title="从这里开始">
+  <DocsStartColumn heading="接受付款" lead="将客户引导至结账页面或支付链接。">
+    <a href="/start/create-account">创建账户</a>
+    <a href="/start/first-payment">进行测试付款</a>
+    <a href="/build/accept/checkout">托管结账</a>
+    <a href="/build/accept/payment-links">支付链接</a>
+  </DocsStartColumn>
+  <DocsStartColumn heading="构建集成" lead="从您的应用、终端或代理调用 lomi.。">
+    <a href="/start/integration-journey">集成之旅</a>
+    <a href="/build/cli">CLI 快速入门</a>
+    <a href="/build/sdks">SDK 快速入门</a>
+    <a href="/build/mcp">MCP</a>
+  </DocsStartColumn>
+</DocsStartHere>
+
+## 何时应该使用 lomi.？
+
+当您想要以下功能时，请使用 lomi.：
+
+- 通过一次集成接受 Wave、Apple Pay、Google Pay、SPI、信用卡和其他本地支付方式。
+- 将客户引导至托管结账页面，而不是从头构建支付收款。
+- 为发票、服务、活动、捐赠或产品销售创建支付链接。
+- 运行定期付款和客户订阅。
+- 接收可靠的 webhook 事件，用于付款、退款、订阅和结账状态。
+- 从一个仪表板跟踪余额、交易、退款和支出。
+
+## 支付复杂性
+
+非洲支付格局分散在众多提供商之间。这通常迫使商家维护多个集成或依赖闭源处理器，从而增加开发时间、交易成本和维护开销。
+
+lomi. 通过以下方式解决这个问题：
+
+- **API**：一次集成支持多种支付方式。
+- **仪表板**：用于销售商品、服务、订阅等的网络后台。
+- **lomi. POS**：商家手机应用，用于随时随地销售并提取收益。
+- **控制**：对账、退款、支出、托管结账、支付链接、可嵌入元素、直接扣款 API 和报告。
+
+> **通过[创建账户](https://dashboard.lomi.africa)开始使用。**
+
+## 透明度和合规性
+
+lomi. 旨在提供费用、交易流程和支出处理的可见性：
+
+- **生产环境**：付款在 lomi. 上运行，[创建账户](https://dashboard.lomi.africa)。该堆栈目前**不可自托管**。
+- **开源**：集成工具和文档逐步发布，请参阅[开源](/resources/open-source)。
+- **社区治理**：通过 GitHub 问题和拉取请求进行路线图和产品输入。
+- **合规性**：BCEAO 许可（进行中）、PCI DSS 4 级、认证的卡合作伙伴、GDPR 和 MACP，数据流经开普敦和都柏林。
+
+有关完整的产品愿景，请参阅[宣言](/resources/manifesto)。
+
+## 我可以先构建什么？
+
+大多数团队应该从以下路径之一开始：
+
+| 目标 | 最佳起点 |
+| --- | --- |
+| 遵循完整的沙盒到生产路径 | [集成之旅](/start/integration-journey) |
+| 比较 API、SDK、CLI 和 MCP | [如何使用 lomi.](/start/integration-journey#how-you-call-lomi) |
+| 从终端开始运行 | [CLI 快速入门](/build/cli) |
+| 从您的应用调用 API | [SDK 快速入门](/build/sdks) |
+| 让 AI 助手调用 lomi. | [MCP](/build/mcp) |
+| 查看哪些支付方式已上线 | [支付方式](/build/payment-channels) |
+| 接受首次在线付款 | [进行测试付款](/start/first-payment) |
+| 向应用或商店添加结账功能 | [托管结账](/build/accept/checkout) |
+| 无需编写结账代码即可销售 | [支付链接](/build/accept/payment-links) |
+| 销售门票或预约 | [活动预订](/build/accept/events) |
+| 在结账前定义您的目录 | [产品](/build/billing/products) |
+| 比较所有集成选项 | [选择集成](/build/choose-integration) |
+| 将您的后端连接到事件 | [Webhook](/build/reliability) |
+| 让客户管理账单 | [客户门户](/build/billing/customer-portal) |
+| WooCommerce 或 Shopify 商店 | [电子商务扩展](/build/ecommerce-extensions) |
+
+## 平台如何组合在一起？
+
+典型流程是：
+
+1. 创建账户并完成入职。
+2. 从仪表板获取测试 API 密钥（或运行 `lomi login` 获取 CLI 访问权限）。
+3. 使用 `lomi checkout create`、支付链接或付款请求创建结账会话。
+4. 让客户使用支持的方式付款。
+5. 从 API、仪表板或 webhook 确认结果。
+6. 集成准备就绪后切换到生产密钥。
+
+API 参考包含确切的请求和响应详情。产品指南解释了要使用哪个产品以及如何交付流程。
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/create-account" hint="打开仪表板">
+    创建账户
+  </DocsNextStep>
+  <DocsNextStep href="/start/integration-journey" hint="沙盒到生产">
+    集成之旅
+  </DocsNextStep>
+  <DocsNextStep href="/start/first-payment" hint="沙盒中的第一笔资金">
+    进行测试付款
+  </DocsNextStep>
+  <DocsNextStep href="/build/choose-integration" hint="选择产品">
+    选择集成
+  </DocsNextStep>
+</DocsNextSteps>

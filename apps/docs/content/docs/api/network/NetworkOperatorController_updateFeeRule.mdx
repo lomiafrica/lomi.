@@ -13,7 +13,6 @@ Update fee rule
 
 Changes only the fields you send. Set `status` to `archived` to retire a rule, or `is_default: true` to make it the Network default.
 
-
 ### When to use this
 
 Use when the platform changes a price without creating a new rule.
@@ -26,19 +25,9 @@ Changes apply to new payments only. Operator secret key **without** `Lomi-Accoun
 
 [List fee rules](/api/network/NetworkOperatorController_listFeeRules) · [Fee rules](/build/platform/network#fee-rules)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /network/fee-rules/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Fee rule id |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -87,7 +71,6 @@ Example body:
   "fixed_amount": 0
 }
 ```
-
 
 ## Responses
 

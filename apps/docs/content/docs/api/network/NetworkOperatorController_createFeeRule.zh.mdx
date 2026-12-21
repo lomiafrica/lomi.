@@ -1,0 +1,91 @@
+---
+title: "创建费用规则"
+description: "创建费用规则"
+full: true
+method: post
+path: /network/fee-rules
+operationId: NetworkOperatorController_createFeeRule
+---
+
+## Overview
+
+创建费用规则
+
+创建运营商费用规则。`fixed` 使用 `fixed_amount`，`percentage` 使用 `percent_bps`（250 = 2.5%），`blended` 同时使用两者，可选 `min_amount` 和 `max_amount`。
+
+### When to use this
+
+当平台设置或更改其抽成比例时使用。发送 `is_default: true` 以将其应用于所有没有自己规则的成员。
+
+### Good to know
+
+规则仅适用于新支付。使用不带 `Lomi-Account` 的运营商密钥。
+
+### See also
+
+[设置成员费用规则](/api/network/NetworkOperatorController_setMemberFeeRule) · [费用规则](/build/platform/network#fee-rules)
+
+## Endpoint
+
+`POST /network/fee-rules`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CreateNetworkFeeRuleDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | No | `string` | - |
+| `fee_type` | Yes | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | No | `number` | 固定部分，以货币单位计。 |
+| `percent_bps` | No | `number` | 百分比部分，以基点计（250 = 2.5%）。 |
+| `currency_code` | No | `string` | - |
+| `min_amount` | No | `number` | - |
+| `max_amount` | No | `number` | - |
+| `status` | No | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | No | `object` | - |
+| `is_default` | No | `boolean` | 将此规则设为没有自己规则的成员的默认规则。 |
+
+Example body:
+
+```json
+{
+  "fee_type": "fixed"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 费用规则（对象：network_fee_rule） |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/fee-rules" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_type":"fixed"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_createFeeRule`
+- **Operation**: `POST /network/fee-rules`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读合约：仓库 `apps/docs/openapi.json`。

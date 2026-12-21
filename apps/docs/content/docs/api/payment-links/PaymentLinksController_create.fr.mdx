@@ -13,7 +13,6 @@ Créer un lien de paiement
 
 Crée un lien de paiement partageable : produit (lien produit) ou montant fixe (lien instantané). Les liens produit référencent un produit et un prix optionnel ; les liens instantanés ont un montant fixe. Passez single_use à true pour éteindre le lien après le premier paiement terminé.
 
-
 ### Quand l’utiliser
 
 Utilisez pour factures, vente sociale ou pages de paiement légères sans checkout complet.
@@ -22,31 +21,11 @@ Utilisez pour factures, vente sociale ou pages de paiement légères sans checko
 
 [Lister les liens de paiement](/api/payment-links/PaymentLinksController_findAll) · [Sessions checkout](/api/checkout-sessions/CheckoutSessionsController_create)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /payment-links`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### Corps de la requête
 
@@ -85,7 +64,6 @@ Exemple de corps :
   "currency_code": "XOF"
 }
 ```
-
 
 ## Réponses
 

@@ -13,7 +13,6 @@ Activer le compte membre
 
 Operator API key, no Lomi-Account header. Sets the membership to active when KYC is approved or starter_business, or the organization verification is verified or starter. Activation grants the capabilities requested on the invite (for invites from this API, transfer.receive and payout.request) in test and live. Already-active memberships return their grants.
 
-
 ### Quand l’utiliser
 
 Utilisez quand le KYC est approuvé et que le membre peut recevoir de l’argent, ou pour réactiver un membre restreint.
@@ -26,19 +25,9 @@ Refusé (400) tant que le KYC n’est pas `approved` ou `starter_business`, ou l
 
 [Lire le statut KYC](/api/network/NetworkAccountsController_getKyc)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/activate`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `account` | Oui | - | Member Account id (acct_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -76,7 +60,6 @@ Exemple de corps :
   "metadata": {}
 }
 ```
-
 
 ## Réponses
 

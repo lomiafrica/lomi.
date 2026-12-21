@@ -1,0 +1,60 @@
+---
+title: "邀请嘉宾"
+description: "邀请嘉宾"
+full: true
+method: post
+path: /events/&#123;id&#125;/invites
+operationId: EventsApiController_invite
+---
+
+## Overview
+
+发送免费电子票。嘉宾将保存为客户。需要启用票务功能。count 的取值范围为 1 到 20。
+
+## Endpoint
+
+`POST /events/{id}/invites`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | `string` | 活动 ID |
+
+### Request body
+
+`count` 的取值范围为 1 到 20。
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Yes | `string` | - |
+| `email` | Yes | `string` | - |
+| `count` | No | `integer` | - |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `403` | 票务功能已关闭 |
+
+## Errors
+
+**403** 表示票务功能已关闭。**401** 表示 API 密钥缺失或无效。**404** 表示此活动不属于该组织。**429** 表示请求过多。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/invites" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Awa","email":"awa@example.com","count":1}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_invite`
+- **Operation**: `POST /events/{id}/invites`
+```

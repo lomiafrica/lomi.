@@ -1,0 +1,124 @@
+---
+title: '如何测试付款？'
+description: '创建沙盒结账会话，打开托管结账 URL，使用测试方式付款并验证结果。'
+---
+
+这是验证您的 lomi. 账户、API 密钥、结账和 webhook 假设是否正常工作的最快方法。
+
+## 开始之前
+
+您需要：
+
+- 一个 lomi. 账户。
+- 通过 `lomi login` 的 CLI 访问权限，或测试密钥如 `lomi_sk_test_...`。
+- 本地或托管的成功 URL 和取消 URL。
+
+## 选项 A：CLI（推荐）
+
+### 1. 安装并登录
+
+```bash filename="Terminal"
+npm install -g lomi.cli
+lomi login
+lomi quickstart
+```
+
+### 2. 创建结账会话
+
+交互式：
+
+```bash filename="Terminal"
+lomi checkout create
+```
+
+无头模式（用于脚本和代理）：
+
+```bash filename="Terminal"
+lomi checkout create \
+  --amount 10000 \
+  --currency XOF \
+  --success-url https://example.com/success \
+  --cancel-url https://example.com/cancel \
+  --json
+```
+
+在浏览器中打开输出中的 `checkout_url`。
+
+### 3. 转发 webhook（可选）
+
+```bash filename="Terminal"
+lomi listen http://localhost:3000/webhooks
+```
+
+完整终端工作流程请参阅 [CLI 快速入门](/build/cli)。
+
+## 选项 B：cURL
+
+### 1. 创建结账会话
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Test order",
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+响应中包含托管结账 URL。在浏览器中打开它。
+
+<DocsScreenshot name="start/hosted-checkout" alt="lomi. 沙盒中的托管结账付款页面" />
+
+## 选项 C：SDK
+
+使用 `@lomi./sdk` 从应用代码创建相同的沙盒结账。完整的安装、首次调用、结账和 webhook 验证步骤请参阅 [SDK 入门指南](/build/sdks)。其他语言：[Python](/build/sdks/python)、[Go](/build/sdks/go)、[PHP](/build/sdks/php)。
+
+## 选项 D：MCP
+
+要求 Cursor、Claude Desktop 或其他 MCP 客户端创建结账会话（`lomi_checkout`，`action=create`）。使用 OAuth 或 API 密钥连接。参阅 [AI 客户端的 MCP](/build/mcp)。
+
+## 2. 使用测试方式付款
+
+对于简单的成功卡支付，请使用：
+
+| 字段 | 值 |
+| --- | --- |
+| 卡号 | `4242 4242 4242 4242` |
+| 有效期 | 任意未来日期，例如 `12/34` |
+| CVC | 任意三位数字 |
+
+您也可以在沙盒中测试移动支付方式。完整行为请参阅 [沙盒付款](/start/sandbox-payments)。
+
+## 3. 验证结果
+
+付款后，请确认：
+
+- 结账重定向到您的成功 URL。
+- 交易出现在仪表板的测试视图中。
+- 您的测试余额发生变化（如果该方式创建了已完成的测试交易）。
+- 您的 webhook 端点收到事件（如果已配置 webhook）。
+
+通过 CLI 验证：
+
+```bash filename="Terminal"
+lomi transactions list --json
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout" hint="应用或商店结账">
+    托管结账
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/payment-links" hint="可分享的 URL">
+    付款链接
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="在您的服务器上对账">
+    Webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="确切的端点详情">
+    API 参考
+  </DocsNextStep>
+</DocsNextSteps>

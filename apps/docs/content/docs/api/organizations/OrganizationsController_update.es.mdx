@@ -1,0 +1,81 @@
+---
+title: "Establecer el correo de soporte"
+description: "Establecer el correo de soporte"
+full: true
+method: patch
+path: /organizations/&#123;id&#125;
+operationId: OrganizationsController_update
+---
+
+## Overview
+
+Establecer el correo de soporte
+
+Establece el correo de soporte visible para el cliente en facturas y recibos. Escribe inmediatamente. No cambia el correo de inicio de sesión y no envía un enlace de confirmación.
+
+### When to use this
+
+Úselo cuando un comerciante solicita cambiar el correo de soporte y no debe esperar el enlace de confirmación del panel.
+
+### Caveats
+
+Requiere permiso para escribir configuraciones de la organización. El id es un identificador público `org_` o el UUID de la organización. No es el correo de inicio de sesión.
+
+### See also
+
+[Recuperar organización](/api/organizations/OrganizationsController_findOne)
+
+## Endpoint
+
+`PATCH /organizations/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | `string` | Identificador público de la organización (`org_...`) o UUID |
+
+### Request body
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `email` | Yes | `string` | Correo de soporte visible para el cliente. Máximo 320 caracteres. |
+
+Example body:
+
+```json
+{
+  "email": "support@example.com"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Correo de soporte guardado |
+| `400` | Correo electrónico inválido |
+| `403` | La organización no está disponible para este comerciante |
+| `404` | Organización no encontrada |
+
+## Errors
+
+Los errores siguen el formato JSON estándar. **400** indica un correo electrónico inválido. **403** significa que este comerciante no puede escribir en esa organización. **404** significa que la organización no fue encontrada.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/organizations/org_23456789ABCDEF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"support@example.com"}'
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_update`
+- **Operation**: `PATCH /organizations/{id}`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

@@ -1,0 +1,92 @@
+---
+title: "Calificar a la firma que entregó"
+description: "Calificar a la firma que entregó"
+full: true
+method: post
+path: /company-formations/&#123;id&#125;/rating
+operationId: rateCompanyFormationPartner
+---
+
+## Overview
+
+Calificar a la firma que entregó
+
+Registra una puntuación del 1 al 5 y un comentario opcional para la firma que gestionó el expediente de la empresa.
+
+### Cuándo usar este endpoint
+
+Úselo una vez que el expediente de la empresa esté completado.
+
+### Información útil
+
+Una calificación por expediente de empresa. Las calificaciones alimentan las métricas de la firma.
+
+### Ver también
+
+[Estado en vivo](/api/company-formations/getCompanyFormationProgress) · [Obtener un expediente de empresa](/api/company-formations/getCompanyFormation)
+
+## Endpoint
+
+`POST /company-formations/{id}/rating`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - |  |
+
+### Encabezados
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `RatingDto`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `score` | Sí | `number` | - |
+| `comment` | No | `string` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "score": 5
+}
+```
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Creado correctamente |
+| `400` | Validación fallida, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch o unknown_route. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Falta la clave API o es inválida. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (formación de empresas) no está habilitado para esta organización y entorno. El código es forbidden. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/rating" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"score":5}'
+```
+
+## OpenAPI
+
+- **operationId**: `rateCompanyFormationPartner`
+- **Operación**: `POST /company-formations/{id}/rating`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

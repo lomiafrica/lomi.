@@ -13,7 +13,6 @@ Create MTN charge
 
 Starts a payer-facing MTN RequestToPay charge. With a **test** API key the transaction completes in the ledger without calling the MTN sandbox. Responses include **`next_action`** (`await_webhook` with `status`) alongside `data.status`. Use a checkout session unless your app must lock this rail.
 
-
 ### When to use this
 
 Use for server-initiated MTN collection when you are **not** using a hosted checkout session.
@@ -26,31 +25,11 @@ Live charges require MTN connected for your organization and a valid MSISDN. Ref
 
 [Mobile money](/build/mobile-money) · [Direct charges](/build/accept/direct-charges) · [Create Wave charge](/api/charge/ChargesController_createWaveCharge) · [Create refund](/api/refunds/RefundsController_create) · [Transactions](/api/transactions/TransactionsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/mtn`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -89,7 +68,6 @@ Example body:
   }
 }
 ```
-
 
 ## Responses
 

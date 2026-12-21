@@ -1,0 +1,51 @@
+---
+title: "更新 WhatsApp 回复"
+description: "选择何时为收到的 WhatsApp 消息发送支付链接。"
+full: true
+method: patch
+path: /whatsapp
+operationId: WhatsAppMerchantController_updateSettings
+---
+
+## 概览
+
+将 `inbound_payment_link` 设置为 `off`、`keyword` 或 `any`。需先连接 WhatsApp。
+
+## 端点
+
+`PATCH /whatsapp`
+
+## 请求
+
+### 请求体
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `inbound_payment_link` | 是 | `off` \| `keyword` \| `any` | 何时为收到的文本消息发送支付链接。 |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 已更新回复设置 |
+| `401` | API 密钥无效或缺失 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式。**401** 表示密钥缺失或无效。**400** 表示 `inbound_payment_link` 缺失或不是 `off`、`keyword`、`any` 之一。
+
+## 示例
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/whatsapp" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"inbound_payment_link":"keyword"}'
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_updateSettings`
+- **操作**: `PATCH /whatsapp`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

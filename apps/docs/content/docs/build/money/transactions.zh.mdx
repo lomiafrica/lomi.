@@ -1,0 +1,189 @@
+---
+title: 交易
+description: 使用高级筛选功能检索交易历史和详情。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+Transactions API 提供对您组织的交易历史的只读访问。当通过 Checkout 会话或 Payment links 处理付款时，交易会自动创建。
+
+<Callout type="info">
+  **行为：** 状态如何转换、何时余额入账以及过期如何工作，请参阅 **[Payment and payout lifecycle](/build/reliability/payment-lifecycle)** 和 **[Balance and settlement](/build/money/balance-and-settlement)**。
+</Callout>
+
+## 列出交易
+
+使用高级筛选选项检索所有交易。
+
+### 查询参数
+
+| 参数 | 类型 | 描述 |
+|-----------|------|-------------|
+| `provider` | `string` | 按支付提供商代码筛选（例如：`WAVE`，卡通道代码） |
+| `status` | `string` | 按状态筛选。多个状态用逗号分隔（例如：`completed,pending`） |
+| `type` | `string` | 按交易类型筛选。逗号分隔（例如：`payment,refund`） |
+| `currency` | `string` | 按货币代码筛选。逗号分隔（例如：`XOF,USD`） |
+| `paymentMethod` | `string` | 按支付方式筛选。逗号分隔（例如：`MOBILE_MONEY,CARDS`） |
+| `startDate` | `string` | 从此日期开始筛选（ISO 8601 格式） |
+| `endDate` | `string` | 筛选至此日期（ISO 8601 格式） |
+| `isPos` | `boolean` | 仅筛选 POS 交易 |
+| `page` | `number` | 页码（默认：`1`） |
+| `pageSize` | `number` | 每页项目数（默认：`50`） |
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// 使用筛选条件列出
+const transactions = await lomi.transactions.list({
+  status: 'completed',
+  provider: 'WAVE',
+  startDate: '2024-01-01T00:00:00Z',
+  endDate: '2024-12-31T23:59:59Z',
+  page: 1,
+  pageSize: 50,
+});
+
+console.log(`Found ${transactions.length} transactions`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+# 使用筛选条件列出
+transactions = client.transactions.list(
+    status="completed",
+    provider="WAVE",
+    startDate="2024-01-01T00:00:00Z",
+    endDate="2024-12-31T23:59:59Z",
+    page=1,
+    pageSize=50
+)
+
+print(f"Found {len(transactions)} transactions")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/transactions?status=completed&provider=WAVE&startDate=2024-01-01T00:00:00Z&page=1&pageSize=50" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+网络交易读取：
+
+```bash
+curl -X GET "https://api.lomi.africa/transactions?status=completed" \
+  -H "X-API-KEY: $LOMI_OPERATOR_API_KEY" \
+  -H "Lomi-Account: acct_1234567890"
+```
+
+### 响应
+
+```json
+[
+  {
+    "transaction_id": "tx_abc123...",
+    "organization_id": "org_xyz789...",
+    "customer_id": "cus_def456...",
+    "gross_amount": 10000,
+    "net_amount": 9700,
+    "fee_amount": 300,
+    "currency_code": "XOF",
+    "status": "completed",
+    "type": "payment",
+    "provider_code": "WAVE",
+    "payment_method_code": "MOBILE_MONEY",
+    "description": "Payment for Order #12345",
+    "metadata": {
+      "order_id": "ORD-12345"
+    },
+    "created_at": "2024-01-15T10:30:00Z",
+    "updated_at": "2024-01-15T10:31:00Z"
+  }
+]
+```
+
+---
+
+## 获取单个交易
+
+通过 ID 检索特定交易的详情。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const tx = await lomi.transactions.get('tx_abc123...');
+console.log(`Amount: ${tx.gross_amount} ${tx.currency_code}`);
+console.log(`Status: ${tx.status}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+tx = client.transactions.get('tx_abc123...')
+print(f"Amount: {tx['gross_amount']} {tx['currency_code']}")
+print(f"Status: {tx['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/transactions/tx_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 交易对象
+
+| 字段 | 类型 | 描述 |
+|-------|------|-------------|
+| `transaction_id` | `string` | 唯一交易标识符 |
+| `organization_id` | `string` | 拥有此交易的组织 |
+| `customer_id` | `string` | 关联的客户（如有） |
+| `gross_amount` | `number` | 收取的总金额 |
+| `net_amount` | `number` | 扣除费用后的金额 |
+| `fee_amount` | `number` | 扣除的总费用 |
+| `currency_code` | `string` | 货币（例如：`XOF`，`USD`） |
+| `status` | `string` | `pending`，`completed`，`held`，`failed`，`refunded`，`expired`。`held` 是平台风险冻结：扣款成功但资金不可提现。商户会看到此状态为审核中。 |
+| `type` | `string` | `payment`，`refund`，`payout` |
+| `provider_code` | `string` | 支付提供商（例如：`WAVE`） |
+| `payment_method_code` | `string` | 支付方式（例如：`MOBILE_MONEY`，`CARDS`） |
+| `description` | `string` | 交易描述 |
+| `metadata` | `object` | 支付时传递的自定义元数据 |
+| `created_at` | `string` | ISO 8601 时间戳 |
+| `updated_at` | `string` | ISO 8601 时间戳 |
+
+---
+
+## 错误响应
+
+| 状态 | 描述 |
+|--------|-------------|
+| `401` | API 密钥无效或缺失 |
+| `404` | 交易未找到或访问被拒绝 |
+| `429` | 超出速率限制 |

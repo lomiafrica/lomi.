@@ -1,0 +1,131 @@
+---
+title: Shopify
+description:
+  Instale o app lomi. Shopify (instalação personalizada), ative o pagamento no carrinho e aceite dinheiro móvel e cartões via sessões de checkout hospedadas e webhooks assinados.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+O app lomi. Shopify permite que os comerciantes aceitem **Wave, dinheiro móvel, cartões e mais** diretamente da **página do carrinho** usando o checkout hospedado da lomi. Os clientes pagam na lomi.; os pedidos do Shopify são criados como **rascunhos de pedidos antes do redirecionamento** e concluídos quando o pagamento é bem-sucedido.
+
+<Callout type="info">
+  Esta é uma integração de **bypass do carrinho** distribuída como um **app de instalação personalizada**. Não é um método de pagamento nativo do Shopify no checkout e não está listado na Shopify App Store para pagamentos.
+</Callout>
+
+## Requisitos
+
+- Loja Shopify com o app lomi. instalado (link de instalação personalizada da lomi.)
+- Conta de comerciante lomi. com **chave secreta da API** e **segredo de assinatura de webhook**
+- Moeda da loja entre XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL
+- HTTPS no host do app. O host de produção ainda não está ativo, então o dashboard mantém o Shopify desativado.
+
+A distribuição é feita via **instalação personalizada** a partir do [dashboard da lomi.](https://dashboard.lomi.africa) (não é um lançamento público no GitHub).
+
+## Etapa 1, Instale o app
+
+### A partir do dashboard da lomi. (recomendado)
+
+A linha do Shopify no dashboard está como **Em breve**. O interruptor permanece desativado e não há botão de Instalar.
+
+`connect.lomi.africa` não resolve, então abrir esse host exibe um erro de nome. O link de instalação volta quando o app estiver hospedado e esse nome apontar para ele. Até lá, não envie um comerciante para `https://connect.lomi.africa/install`.
+
+## Etapa 2, Conecte as chaves da API
+
+1. Abra o app incorporado → **Configurações**.
+2. Cole sua **chave secreta de teste** (`lomi_sk_test_…`) e **segredo de webhook de teste** (`whsec_…`).
+3. Clique em **Conectar à lomi.**
+
+O app usa o prefixo da chave para selecionar a API sandbox vs live (chaves de teste → sandbox).
+
+## Etapa 3, Verifique a saúde da configuração
+
+O painel **Saúde da configuração** deve exibir:
+
+- **Chave secreta da API**: Configurada
+- **Conexão da API**: `GET /me` bem-sucedido
+- **Modo de teste**: API Sandbox (chave de teste)
+
+Ao alternar para produção, cole uma **chave secreta de produção** e o **segredo de webhook de produção** correspondente juntos.
+
+## Etapa 4, Conecte os webhooks
+
+1. Copie a **URL do webhook** das Configurações (`{app_host}/api/webhooks/lomi/payment-success`).
+2. No dashboard → **Webhooks**, crie o endpoint.
+3. Ative **`PAYMENT_SUCCEEDED`** e **`REFUND_COMPLETED`**.
+4. Cole o segredo de assinatura nas Configurações do app.
+
+## Etapa 5, Adicione o bloco do carrinho
+
+**Loja online → Temas → Personalizar → Carrinho** → adicione o bloco do app **Pagar com lomi.** → salve.
+
+## Etapa 6, Execute um pagamento de teste
+
+1. Adicione itens ao carrinho e clique em **Pagar com lomi.**
+2. Conclua o pagamento sandbox no checkout hospedado.
+3. Confirme que o rascunho de pedido do Shopify foi concluído.
+
+## Colocar em produção
+
+Substitua a chave de teste + segredo de webhook pelas credenciais de produção (mesma tela de Configurações) e execute um pequeno pagamento real.
+
+## Resumo da configuração
+
+1. Nas **Configurações** do app, cole sua **chave secreta** e **segredo de webhook** da lomi.
+2. Em [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Webhooks**, crie um endpoint:
+   - URL: `{app_host}/api/webhooks/lomi/payment-success` (exibida nas Configurações)
+   - Evento: **`PAYMENT_SUCCEEDED`**
+   - Segredo de assinatura: mesmo valor das Configurações do app Shopify
+3. Escolha o **modo de envio**:
+   - **Apenas subtotal**: cobrar apenas os itens do carrinho
+   - **Subtotal + taxa fixa de envio**: adicionar uma taxa fixa de envio ao rascunho de pedido
+4. Em **Loja online → Temas → Personalizar → Carrinho**, adicione o bloco do app **Pagar com lomi.** e salve.
+5. Teste com um carrinho contendo um ou mais itens.
+
+## Fluxo de pagamento
+
+1. O cliente adiciona itens ao carrinho e clica em **Pagar com lomi.** na página do carrinho.
+2. O bloco do tema lê `/cart.js` e chama **`POST /apps/lomi/cart-pay`** (proxy do app, assinado pelo Shopify).
+3. O app cria um **rascunho de pedido** no Shopify com todos os itens do carrinho (e envio fixo opcional).
+4. O app chama **`POST /checkout-sessions`** na lomi. com amount = total do rascunho de pedido e metadados (`shopify_draft_order_id`, `shopify_shop`, etc.).
+5. O cliente conclui o pagamento no Checkout da lomi.
+6. A lomi. envia o webhook **`PAYMENT_SUCCEEDED`** → o app conclui o **rascunho de pedido existente** no Shopify.
+7. O cliente é redirecionado para **`/shopify/order-complete`**; o carrinho é limpo e a referência do pedido é exibida.
+
+## Webhooks
+
+| Cabeçalho | Função |
+| --- | --- |
+| `X-Lomi-Event` | Deve ser `PAYMENT_SUCCEEDED` para concluir o rascunho de pedido |
+| `X-Lomi-Signature` | HMAC-SHA256 hex do **corpo bruto**, secret = segredo de webhook do dashboard |
+
+Metadados usados para reconciliação:
+
+- `shopify_shop`
+- `shopify_draft_order_id`
+- `shopify_draft_order_name`
+- `shopify_checkout_session_id`
+
+## Limitações
+
+- Não é um **Parceiro de Pagamentos** / método de pagamento nativo do checkout (sem Shop Pay, sem gateway na UI do checkout).
+- **Envio e impostos** do checkout do Shopify não estão disponíveis na página do carrinho, use apenas subtotal ou uma **taxa fixa de envio** nas configurações do app.
+- **Reembolsos** são tratados no dashboard da lomi., não automaticamente pelo Admin do Shopify.
+- **Não** envie este fluxo de bypass do carrinho para a Shopify App Store pública (política do Shopify sobre bypass do checkout).
+
+## QA para produção
+
+| Cenário | Esperado |
+| --- | --- |
+| Carrinho com item único | Uma linha no rascunho de pedido; valor da lomi. corresponde ao total do rascunho |
+| Múltiplos itens / qtd &gt; 1 | Todas as variantes e quantidades no rascunho de pedido |
+| Modo apenas subtotal | Sem linha de envio no rascunho de pedido |
+| Modo envio fixo | Total do rascunho = subtotal + taxa configurada |
+| Pagamento bem-sucedido | Rascunho de pedido concluído; carrinho limpo na página de sucesso |
+| Nova tentativa de webhook | Sem pedidos duplicados no Shopify |
+| Cancelamento na lomi. | Cliente retorna para `/cart`; rascunho permanece aberto |
+
+## Relacionado
+
+- [Central de e-commerce](/build/ecommerce-extensions)
+- [WooCommerce](/build/ecommerce-extensions/woocommerce): referência para checkout hospedado + contrato de webhook
+- [Webhooks](/build/reliability)

@@ -13,7 +13,6 @@ Lire le statut KYC
 
 Operator API key, no Lomi-Account header. Returns KYC status, organization verification, which documents are on file, and activation_block when activation would be refused.
 
-
 ### Quand l’utiliser
 
 Utilisez pour savoir ce que le membre doit encore fournir avant activation.
@@ -26,19 +25,9 @@ Utilisez pour savoir ce que le membre doit encore fournir avant activation.
 
 [Envoyer un document KYC](/api/network/NetworkAccountsController_uploadDocument) · [Activer le compte membre](/api/network/NetworkAccountsController_activate)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /network/accounts/{account}/kyc`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -48,18 +37,11 @@ URLs de base :
 | --- | --- | --- | --- |
 | `account` | Oui | - | Member Account id (acct_...) |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

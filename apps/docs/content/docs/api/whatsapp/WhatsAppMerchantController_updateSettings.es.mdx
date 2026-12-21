@@ -1,0 +1,51 @@
+---
+title: "Actualizar respuestas de WhatsApp"
+description: "Elige cuándo un mensaje entrante de WhatsApp recibe un enlace de pago."
+full: true
+method: patch
+path: /whatsapp
+operationId: WhatsAppMerchantController_updateSettings
+---
+
+## Overview
+
+Establece `inbound_payment_link` en `off`, `keyword` o `any`. Conecta WhatsApp primero.
+
+## Endpoint
+
+`PATCH /whatsapp`
+
+## Request
+
+### Body
+
+| Nombre | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `inbound_payment_link` | Sí | `off` \| `keyword` \| `any` | Cuándo un texto entrante recibe un enlace de pago. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Configuración de respuesta actualizada |
+| `401` | Clave API inválida o ausente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar. **401** significa que la clave falta o es inválida. **400** significa que `inbound_payment_link` falta o no es `off`, `keyword` o `any`.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/whatsapp" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"inbound_payment_link":"keyword"}'
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_updateSettings`
+- **Operation**: `PATCH /whatsapp`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

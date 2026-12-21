@@ -13,7 +13,6 @@ Get payout
 
 Returns a single payout by ID scoped to your organization.
 
-
 ### When to use this
 
 Use after create or from webhooks.
@@ -22,19 +21,9 @@ Use after create or from webhooks.
 
 [Create payout](/api/payouts/PayoutsUnifiedController_create)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /payouts/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,13 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Payout ID |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

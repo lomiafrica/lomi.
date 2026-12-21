@@ -1,0 +1,14 @@
+{
+  "title": "Movimentação de dinheiro",
+  "description": "Transações, reembolsos, contestações, Radar, pagamentos e liquidação.",
+  "icon": "Banknote",
+  "pages": [
+    "transactions",
+    "refunds",
+    "disputes",
+    "radar",
+    "payouts",
+    "bank-payouts",
+    "balance-and-settlement"
+  ]
+}

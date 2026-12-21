@@ -1,0 +1,72 @@
+---
+title: "Listar o buscar inscripciones"
+description: "Listar o buscar inscripciones"
+full: true
+method: get
+path: /network/enrollments
+operationId: NetworkAccountsController_lookupEnrollment
+---
+
+## Overview
+
+Listar o buscar inscripciones
+
+Con `email`, devuelve la última invitación para esa dirección con el estado de la invitación, `membership_status`, `public_account_id`, KYC y si hay un método de pago registrado. Sin `email`, devuelve una página de invitaciones (`object: list`) que puedes filtrar por `status`.
+
+### Cuándo usar esto
+
+Úsalo para seguir a un miembro desde la invitación hasta que esté activo, o para encontrar invitaciones abiertas para cancelar o reenviar.
+
+### Información útil
+
+Una invitación faltante para un email es 404. `url` solo se devuelve mientras la invitación esté abierta. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Crear inscripción](/api/network/NetworkAccountsController_createEnrollment) · [Cancelar inscripción](/api/network/NetworkOperatorController_cancelEnrollment) · [Reenviar inscripción](/api/network/NetworkOperatorController_sendEnrollment)
+
+## Endpoint
+
+`GET /network/enrollments`
+
+## Request
+
+### Parámetros de consulta
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `limit` | query | No | - |  |
+| `cursor` | query | No | - |  |
+| `status` | query | No | - | Listar solo: creado, abierto, enviado, aprobado, completado, expirado, cancelado separados por comas |
+| `email` | query | No | - | Buscar la última invitación para este email |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Con email: inscripción (object: network_enrollment): &#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status &#125;. Sin email: &#123; object: list, data: [&#123; id, email, status, url, public_account_id, created_at, expires_at, completed_at &#125;], has_more, next_cursor &#125; |
+| `404` | No hay inscripción para ese email |
+
+## Errors
+
+Los errores siguen el formato JSON estándar de errores (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/enrollments?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_lookupEnrollment`
+- **Operation**: `GET /network/enrollments`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

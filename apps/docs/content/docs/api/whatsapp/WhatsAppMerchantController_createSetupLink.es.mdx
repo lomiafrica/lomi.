@@ -1,0 +1,56 @@
+---
+title: "Crear enlace de configuración de WhatsApp"
+description: "Abre este enlace en el teléfono del comerciante para conectar WhatsApp."
+full: true
+method: post
+path: /whatsapp/setup-links
+operationId: WhatsAppMerchantController_createSetupLink
+---
+
+## Overview
+
+Devuelve una `url` de configuración. El comerciante la abre en su teléfono y completa el registro de Meta.
+
+`connection_type` tiene como valor predeterminado `coexistence`, por lo que la aplicación WhatsApp Business permanece en el teléfono. `dedicated` es un número solo para API.
+
+La primera conexión requiere un volumen mensual aproximado de 150 000 F CFA. Un número ya conectado puede solicitar un nuevo enlace por debajo de ese umbral.
+
+## Endpoint
+
+`POST /whatsapp/setup-links`
+
+## Request
+
+### Body
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `connection_type` | No | `coexistence` \| `dedicated` | Valor predeterminado: `coexistence`. |
+| `language` | No | string | Idioma para el flujo de configuración. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | `url` de configuración para el teléfono del comerciante |
+| `401` | Clave API inválida o ausente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar. **401** indica que la clave falta o no es válida. La primera conexión puede rechazarse hasta que el volumen mensual alcance aproximadamente 150 000 F CFA.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/whatsapp/setup-links" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"connection_type":"coexistence"}'
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_createSetupLink`
+- **Operation**: `POST /whatsapp/setup-links`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

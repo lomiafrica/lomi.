@@ -27,10 +27,6 @@ Create a product with one or more prices. At least one price is required.
   **Optional metadata** for recurring products (via `metadata` on create/update): `subscription_length` (`"automatic"` by default) and `fixed_charges` (integer number of billing cycles before expiry). These are not top-level API fields; store them in `metadata`.
 </Callout>
 
-<Callout type="info">
-  **Pay what you want** (`pricing_model: pay_what_you_want`, one-time only): `minimum_amount` is required; `amount` is the suggested unit price. The server enforces `amount >= minimum_amount` and optional `maximum_amount`. Full price fields: [Create product](/api/products/ProductsController_create).
-</Callout>
-
 <Tabs items={["TypeScript", "Python", "cURL"]}>
 
 <Tab value="TypeScript">

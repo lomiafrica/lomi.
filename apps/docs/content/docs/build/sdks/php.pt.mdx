@@ -1,0 +1,231 @@
+---
+title: 'SDK PHP'
+description: 'SDK PHP oficial para a API de pagamentos da lomi.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+SDK PHP oficial para a API de pagamentos da lomi. Funciona com Laravel, Symfony, WordPress e qualquer aplicação PHP 8.1+.
+
+<Callout type="warn">
+  O SDK PHP não está no Packagist. Instale-o pelo GitHub com o Composer.
+</Callout>
+
+## Instalação
+
+Adicione isto ao `composer.json`:
+
+```json
+{
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/lomiafrica/lomi-php-sdk"
+    }
+  ],
+  "require": {
+    "lomi/lomi-sdk": "dev-main"
+  }
+}
+```
+
+Em seguida execute:
+
+```bash
+composer install
+```
+
+## Início rápido
+
+```php
+<?php
+require_once 'vendor/autoload.php';
+
+$lomi = new \Lomi\LomiClient(getenv('LOMI_SECRET_KEY'), [
+    'environment' => 'test', // omita, ou defina 'live', para produção
+]);
+
+$session = $lomi->checkoutSessions->create([
+    'amount' => 5000,
+    'currency_code' => 'XOF',
+    'success_url' => 'https://yoursite.com/success',
+    'cancel_url' => 'https://yoursite.com/cancel',
+    'metadata' => ['order_id' => 'order_123'],
+]);
+
+header('Location: ' . $session['checkout_url']);
+exit;
+```
+
+As chamadas retornam arrays. Uma requisição com falha lança `\Lomi\LomiException` com o status HTTP e o corpo da resposta.
+
+```php
+<?php
+use Lomi\LomiException;
+
+try {
+    $customer = $lomi->customers->create([
+        'name' => 'Aminata Touré',
+        'email' => 'aminata@example.com',
+        'phone_number' => '+221771234567',
+    ]);
+    echo $customer['id'];
+} catch (LomiException $e) {
+    echo $e->getCode() . ' ' . $e->getMessage();
+}
+```
+
+Use `currency_code`. A API rejeita `currency` em sessões de checkout.
+
+## Webhooks
+
+O campo do payload é `event`, não `type`. Verifique o cabeçalho legado `X-Lomi-Signature` (HMAC-SHA256 do corpo bruto). Converta um cabeçalho ausente para string antes de `hash_equals`. Descarte eventos com mais de 300 segundos usando `X-Lomi-Timestamp` (uma string ISO-8601). Ignore um `id` de evento que você já tenha processado. Antes de cumprir, busque novamente a transação e continue apenas quando `transaction_status` for `completed`.
+
+```php
+<?php
+$payload = file_get_contents('php://input');
+$signature = (string) ($_SERVER['HTTP_X_LOMI_SIGNATURE'] ?? '');
+$timestamp = (string) ($_SERVER['HTTP_X_LOMI_TIMESTAMP'] ?? '');
+$secret = getenv('LOMI_WEBHOOK_SECRET');
+
+$expected = hash_hmac('sha256', $payload, $secret);
+if ($signature === '' || !hash_equals($expected, $signature)) {
+    http_response_code(400);
+    exit;
+}
+
+if ($timestamp === '' || abs(time() - strtotime($timestamp)) > 300) {
+    http_response_code(400);
+    exit;
+}
+
+$event = json_decode($payload, true);
+$eventId = (string) ($event['id'] ?? '');
+// Armazene $eventId e retorne cedo quando já tiver processado.
+
+if (($event['event'] ?? '') === 'PAYMENT_SUCCEEDED') {
+    $transactionId = $event['data']['id'] ?? '';
+    $transaction = $lomi->transactions->get($transactionId);
+    if (($transaction['transaction_status'] ?? '') === 'completed') {
+        // Cumpra o pedido uma única vez.
+    }
+}
+
+http_response_code(200);
+echo json_encode(['received' => true]);
+```
+
+`\Lomi\WebhookVerify::verify($payload, $signature, $secret)` verifica a mesma assinatura do corpo. Também aceita o prefixo `sha256=` no cabeçalho e rejeita uma assinatura ou segredo vazios.
+
+## Laravel
+
+Coloque a rota em `routes/api.php` para que os middlewares `web` e CSRF não sejam executados.
+
+```php
+<?php
+// routes/api.php
+
+use App\Http\Controllers\LomiWebhookController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/webhook/lomi', [LomiWebhookController::class, 'handle']);
+```
+
+```php
+<?php
+// app/Http/Controllers/LomiWebhookController.php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Lomi\LomiClient;
+
+class LomiWebhookController extends Controller
+{
+    public function handle(Request $request)
+    {
+        $payload = $request->getContent();
+        $signature = (string) $request->header('x-lomi-signature', '');
+        $timestamp = (string) $request->header('x-lomi-timestamp', '');
+        $secret = (string) config('services.lomi.webhook_secret');
+
+        $expected = hash_hmac('sha256', $payload, $secret);
+        if ($signature === '' || !hash_equals($expected, $signature)) {
+            return response()->json(['error' => 'Assinatura inválida'], 400);
+        }
+
+        if ($timestamp === '' || abs(time() - strtotime($timestamp)) > 300) {
+            return response()->json(['error' => 'Evento expirado'], 400);
+        }
+
+        $event = $request->json()->all();
+        if (($event['event'] ?? '') !== 'PAYMENT_SUCCEEDED') {
+            return response()->json(['received' => true]);
+        }
+
+        $lomi = new LomiClient((string) config('services.lomi.api_key'));
+        $transaction = $lomi->transactions->get((string) ($event['data']['id'] ?? ''));
+        if (($transaction['transaction_status'] ?? '') === 'completed') {
+            // Cumpra uma única vez, chaveado por $event['id'].
+        }
+
+        return response()->json(['received' => true]);
+    }
+}
+```
+
+## WordPress
+
+```php
+<?php
+add_action('rest_api_init', function () {
+    register_rest_route('lomi/v1', '/webhook', [
+        'methods' => 'POST',
+        'callback' => 'handle_lomi_webhook',
+        'permission_callback' => '__return_true',
+    ]);
+});
+
+function handle_lomi_webhook(WP_REST_Request $request) {
+    $payload = $request->get_body();
+    $signature = (string) $request->get_header('x-lomi-signature');
+    $timestamp = (string) $request->get_header('x-lomi-timestamp');
+    $secret = (string) get_option('lomi_webhook_secret');
+
+    $expected = hash_hmac('sha256', $payload, $secret);
+    if ($signature === '' || !hash_equals($expected, $signature)) {
+        return new WP_Error('invalid_signature', 'Assinatura inválida', ['status' => 400]);
+    }
+
+    if ($timestamp === '' || abs(time() - strtotime($timestamp)) > 300) {
+        return new WP_Error('stale_event', 'Evento expirado', ['status' => 400]);
+    }
+
+    $event = $request->get_json_params();
+    if (($event['event'] ?? '') === 'PAYMENT_SUCCEEDED') {
+        // Busque novamente a transação e cumpra apenas quando transaction_status for completed.
+    }
+
+    return ['received' => true];
+}
+```
+
+## Cliente
+
+Construa `\Lomi\LomiClient`. Estas propriedades cobrem a API do comerciante. Cada método retorna um array.
+
+| Property | Exemplos |
+| --- | --- |
+| `checkoutSessions` | `create`, `get`, `list` |
+| `customers` | `create`, `get`, `list` |
+| `transactions` | `get`, `list` |
+| `paymentLinks` | `create`, `get`, `list` |
+| `products` | `create`, `get`, `list` |
+| `refunds` | `create`, `get`, `list` |
+| `webhooks` | `create`, `get`, `list` |
+
+## Precisa de ajuda?
+
+- [Referência da API](/api)
+- [Tratamento de webhooks](/build/reliability/handling-webhooks)
+- [Como verifico um pagamento?](/build/reliability/verify-payments)

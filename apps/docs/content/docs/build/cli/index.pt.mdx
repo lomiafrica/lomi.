@@ -1,0 +1,282 @@
+---
+title: lomi. CLI
+description: Instale e use a ferramenta de linha de comando lomi. para autenticação, scaffolding de projetos, desenvolvimento local de webhooks, pagamentos e regras de agentes de IA.
+---
+
+<Callout type="info">
+Comece aqui com a CLI. Este hub cobre instalação, autenticação e comandos comuns.
+</Callout>
+<Callout type="info">
+O conteúdo do quickstart da CLI está neste hub (mesclado de quickstart-command).
+</Callout>
+import { Callout } from '@/components/docs/docs-callout';
+
+A **lomi. CLI** é distribuída via **npm** como `lomi.cli`. Ela ajuda você a autenticar com lomi., criar projetos SDK, testar webhooks localmente, criar sessões de checkout e links de pagamento, e instalar regras de agentes de IA.
+
+<Callout type="info" title="Para quem é isso">
+  A lomi. CLI é para **desenvolvedores que integram** a API de merchant hospedada a partir do seu terminal: autenticar, criar projetos SDK, testar webhooks e criar checkouts sandbox.
+
+  A primeira execução (npm install, login, primeiro checkout) está no [CLI quickstart](/build/cli). Esta página é a referência completa de instalação (Homebrew, fonte, plataformas) e o restante do conjunto de comandos.
+
+  Ela **não** é para operar a plataforma interna da lomi., o painel de administração ou auto-hospedagem de processamento de pagamentos. Comerciantes que usam apenas o painel web não precisam da CLI.
+</Callout>
+
+Tanto `lomi` quanto `lomi.` funcionam como nomes de comando após a instalação.
+
+## Instalação
+
+<Steps>
+
+### npm (recomendado)
+
+Requer **Node.js 18+** (usado apenas para baixar o binário nativo na instalação).
+
+```bash filename="Terminal"
+npm install -g lomi.cli
+```
+
+Ou com pnpm:
+
+```bash filename="Terminal"
+pnpm add -g lomi.cli
+```
+
+No `npm install`, o pacote baixa o binário nativo correto para sua plataforma de [GitHub Releases](https://github.com/lomiafrica/lomi./releases).
+
+### Homebrew
+
+O suporte ao Homebrew está disponível via a fórmula do projeto. Após uma release ser publicada:
+
+```bash filename="Terminal"
+brew tap lomiafrica/tap
+brew install lomi
+```
+
+Você também pode instalar a partir da fórmula do repositório ao desenvolver localmente (atualize os checksums SHA256 após cada release).
+
+### A partir do código-fonte
+
+```bash filename="Terminal"
+git clone https://github.com/lomiafrica/lomi.
+cd lomi./apps/cli
+cargo install --path .
+```
+
+</Steps>
+
+### Verificar instalação
+
+```bash filename="Terminal"
+lomi --version
+lomi --help
+```
+
+### Solução de problemas de instalação
+
+| Sintoma | Causa provável | O que fazer |
+| --- | --- | --- |
+| `lomi: command not found` após `npm install -g` | binário global do npm não está no `PATH` | Execute `npm prefix -g` e adicione esse diretório `bin` ao `PATH` do seu shell, ou use `npx lomi.cli --version` |
+| Instalado mas `lomi --version` falha com **glibc** / **version `GLIBC_X.XX' not found** | Binário pré-compilado requer glibc mais recente que sua distro Linux | Instale via [Homebrew](#homebrew), baixe um binário [GitHub Release](https://github.com/lomiafrica/lomi./releases) compatível, ou [construa a partir do código-fonte](#from-source) com Rust na mesma máquina |
+| Binário funciona no macOS mas não em imagens CI Linux antigas | Executores CI frequentemente usam glibc mais antigo | Use a compilação do código-fonte na CI, ou uma imagem de executor mais recente (glibc ≥ 2.39 para binários Linux publicados via npm no momento da escrita) |
+
+<Callout type="info">
+  npm precisa apenas de **Node.js 18+** para baixar o binário nativo; a CLI em si não roda no Node. Se `npm install -g lomi.cli` for bem-sucedido mas o binário não puder executar, trate como um problema de **compatibilidade de plataforma**, não de versão do Node.
+</Callout>
+
+### Plataformas suportadas
+
+| Plataforma | Método de instalação |
+| --- | --- |
+| macOS (Apple Silicon) | npm, Homebrew, GitHub Release |
+| macOS (Intel) | npm, Homebrew, GitHub Release |
+| Linux (x64) | npm, Homebrew, GitHub Release |
+| Windows (x64) | Em breve |
+
+## Início rápido
+
+<Steps>
+
+### Fazer login
+
+```bash filename="Terminal"
+lomi login
+```
+
+Abre um fluxo de autorização de dispositivo no navegador e salva um token CLI globalmente. Veja [Autenticar](/build/cli/auth).
+
+### Verificar status
+
+```bash filename="Terminal"
+lomi status
+```
+
+Verifica seu token armazenado e conectividade com a API lomi..
+
+### Criar um projeto
+
+```bash filename="Terminal"
+cd my-app
+lomi init
+```
+
+Cria configuração do cliente SDK, exemplos de checkout e webhook, e um arquivo `.env`. Veja [Inicializar um projeto](/build/cli/init).
+
+### Instalar regras de agente de IA (opcional)
+
+```bash filename="Terminal"
+lomi install-rules
+```
+
+Instala regras do Cursor, `CLAUDE.md`, `AGENTS.md`, instruções do VS Code e `llms.txt`. Veja [Instalar regras de agente](/build/cli/install-rules).
+
+### Escutar webhooks (recomendado)
+
+```bash filename="Terminal"
+lomi listen http://localhost:3000/webhooks
+```
+
+Recebe webhooks sandbox reais via relay em nuvem, sem ngrok. Veja [Escutar webhooks](/build/cli/listen).
+
+### Executar servidor de webhook local
+
+```bash filename="Terminal"
+lomi dev
+```
+
+Inicia um receptor de webhook em `http://localhost:4242/webhook`. Veja [Servidor de desenvolvimento local](/build/cli/dev).
+
+</Steps>
+
+## Visão geral dos comandos
+
+| Comando | Descrição |
+| --- | --- |
+| `lomi login` | Autenticação via navegador |
+| `lomi logout` | Limpar credenciais de um perfil |
+| `lomi whoami` | Mostrar perfil atual |
+| `lomi status` | Verificar login e conectividade da API |
+| `lomi init` | Criar arquivos de projeto SDK |
+| `lomi quickstart` | Verificações do caminho dourado e próximos passos |
+| `lomi listen` | Relay de webhook em nuvem (sandbox-first) |
+| `lomi dev` | Servidor de desenvolvimento de webhook local |
+| `lomi probe` | Verificações de saúde da integração |
+| `lomi webhooks list` | Listar endpoints de webhook |
+| `lomi webhooks test` | Enviar um evento de webhook de teste |
+| `lomi products list` | Listar produtos e preços |
+| `lomi transactions list` | Listar transações recentes |
+| `lomi transactions get` | Obter uma transação por ID |
+| `lomi charges hold` / `get` / `raise` / `capture` / `release` | Depósito em cartão: bloquear, aumentar, capturar ou liberar |
+| `lomi refunds create` | Reembolsar uma transação concluída |
+| `lomi refunds list` / `refunds get` | Listar ou recuperar reembolsos |
+| `lomi checkout create` | Criar uma sessão de checkout hospedada |
+| `lomi payments create` | Criar um link de pagamento |
+| `lomi install-rules` | Instalar documentação de agente de IA |
+| `lomi update` | Atualizar `@lomi./sdk` no projeto atual |
+| `lomi list-profiles` | Listar perfis de autenticação salvos |
+| `lomi switch` | Alterar perfil ativo |
+
+Referência completa: [Referência de comandos](/build/cli/commands).
+
+## Opções globais
+
+Estas flags funcionam com qualquer comando:
+
+| Flag | Descrição |
+| --- | --- |
+| `--profile <name>` | Perfil a usar (padrão: `default`) |
+| `-a, --api-url <url>` | Sobrescrever URL base da API (`https` obrigatório exceto localhost) |
+| `-l, --log-level <level>` | `debug`, `info`, `warn`, `error` |
+| `--skip-telemetry` | Optar por não participar da telemetria |
+| `--json` | Emitir JSON legível por máquina (também padrão quando stdout não é um TTY) |
+| `-h, --help` | Ajuda para a CLI ou um subcomando |
+| `--version` | Imprimir versão |
+
+## Dois tipos de credenciais
+
+<Callout type="info" title="Token CLI vs chave API">
+  **`lomi login`** armazena um **token CLI** na sua configuração global, usado por comandos CLI como `status`, `checkout create` e `dev`.
+
+  **`lomi init`** escreve sua **chave API secreta** (`LOMI_SECRET_KEY`) no arquivo `.env` do projeto, usada pelo **SDK dentro do código da sua aplicação**.
+
+  Estas são credenciais diferentes servindo propósitos diferentes.
+</Callout>
+
+## Mais páginas da CLI
+
+<div className="not-prose my-8">
+
+<Cards className="gap-4">
+  <Card title="Comando quickstart" href="/build/cli/quickstart-command" description="Execute lomi quickstart para verificações de conectividade e próximos passos." />
+  <Card title="Autenticar" href="/build/cli/auth" description="Fluxo de dispositivo no navegador, perfis e tokens CI." />
+  <Card title="Inicializar um projeto" href="/build/cli/init" description="Cliente SDK, exemplos e scaffolding do .env." />
+  <Card title="Referência de comandos" href="/build/cli/commands" description="Todo comando, flag e fluxo de trabalho típico." />
+</Cards>
+
+</div>
+
+
+## Uso
+
+```bash filename="Terminal"
+lomi quickstart
+```
+
+Saída legível por máquina para scripts e agentes:
+
+```bash filename="Terminal"
+lomi quickstart --json
+```
+
+Pular verificações da API (offline ou apenas docs):
+
+```bash filename="Terminal"
+lomi quickstart --skip-probe
+```
+
+## O que verifica
+
+A menos que `--skip-probe` esteja definido, o quickstart executa:
+
+1. `GET /`, conectividade da API
+2. `GET /me`, identidade e ambiente
+3. `GET /accounts/balance`, leitura autenticada do saldo
+
+## Formato da resposta JSON
+
+```json
+{
+  "status": "ready",
+  "profile": "default",
+  "organization": "Sua Org",
+  "environment": "sandbox",
+  "probe": { "passed": 3, "failed": 0 },
+  "next_steps": [
+    {
+      "command": "lomi checkout create --amount 10000 ...",
+      "description": "Criar uma sessão de checkout de teste sandbox"
+    }
+  ]
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli" hint="Instalar para webhook">
+    CLI quickstart
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/commands" hint="Todo comando">
+    Referência de comandos
+  </DocsNextStep>
+</DocsNextSteps>
+
+
+## O que executar em seguida
+
+| Objetivo | Comando |
+| --- | --- |
+| Verificação completa de integração | `lomi probe` |
+| Listar transações recentes | `lomi transactions list --json` |
+| Reembolsar uma transação | `lomi refunds create --transaction-id <id> --amount 5000 --json` |
+| Criar um projeto | `lomi init` |
+| Servidor de webhook local | `lomi dev` |
+
+Referência completa: [Referência de comandos](/build/cli/commands).

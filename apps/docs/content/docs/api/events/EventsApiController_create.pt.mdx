@@ -1,0 +1,58 @@
+---
+title: "Criar um evento"
+description: "Criar um evento"
+full: true
+method: post
+path: /events
+operationId: EventsApiController_create
+---
+
+## Visão geral
+
+Publica um evento e retorna o balcão. Requer Ticketing e Idempotency-Key.
+
+## Endpoint
+
+`POST /events`
+
+## Requisição
+
+Envie `Idempotency-Key`. Uma nova tentativa com a mesma chave não cria um segundo evento.
+
+### Corpo da requisição
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `title` | Sim | `string` | - |
+| `price_amount` | Sim | `integer` | - |
+| `capacity` | Sim | `integer` | - |
+| `starts_at` | Não | `string` | - |
+| `venue` | Não | `string` | - |
+| `ticket_name` | Não | `string` | - |
+| `currency` | Não | `string` | - |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `403` | Ticketing está desativado |
+
+## Erros
+
+**403** significa que o Ticketing está desativado. **401** significa que a chave de API está ausente ou inválida. **429** significa muitas requisições.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-1" \
+  -d '{"title":"Night market","price_amount":5000,"capacity":200}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_create`
+- **Operation**: `POST /events`

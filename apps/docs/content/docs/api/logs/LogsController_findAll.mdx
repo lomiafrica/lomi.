@@ -13,7 +13,6 @@ List logs
 
 Returns paginated logs for the organization. The `type` query parameter selects which log stream to read: `api_request`, `api_error`, `webhook_delivery`, or `activity`.
 
-
 ### When to use this
 
 Use when debugging API errors, auditing webhook deliveries, or building support dashboards.
@@ -22,26 +21,11 @@ Use when debugging API errors, auditing webhook deliveries, or building support 
 
 [Retrieve log entry](/api/logs/LogsController_findOne) · [Webhook delivery logs](/api/webhooks/WebhookDeliveryLogsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /logs`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -58,8 +42,6 @@ _No path parameters beyond the URL pattern._
 | `offset` | query | No | - |  |
 | `limit` | query | No | - |  |
 | `type` | query | Yes | - | Log stream to query |
-
-
 
 ## Responses
 

@@ -13,7 +13,6 @@ Get an instant settlement (Nitro request)
 
 Returns one Nitro instant-settlement request by UUID, scoped to this API key organization.
 
-
 ### When to use this
 
 Use after `POST /settlements/instant` or from a webhook to confirm status, fee, and net amount.
@@ -22,19 +21,9 @@ Use after `POST /settlements/instant` or from a webhook to confirm status, fee, 
 
 [Request instant settlement](/api/settlements/SettlementsController_createInstant) · [List settlement periods](/api/settlements/SettlementsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /settlements/instant/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,18 +33,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | Nitro request UUID |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | No | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Responses
 

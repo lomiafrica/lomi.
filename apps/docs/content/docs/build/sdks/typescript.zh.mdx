@@ -1,0 +1,468 @@
+---
+title: TypeScript SDK
+description: lomi. 支付 API 的官方 TypeScript/JavaScript SDK。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 支付 API 的官方 Node.js/TypeScript SDK。兼容 Node.js、Deno、Bun 和浏览器环境。
+
+## 安装
+
+<Tabs items={['npm', 'pnpm', 'yarn', 'bun']}>
+  <Tab value="npm">```bash npm install @lomi./sdk ```</Tab>
+  <Tab value="pnpm">```bash pnpm add @lomi./sdk ```</Tab>
+  <Tab value="yarn">```bash yarn add @lomi./sdk ```</Tab>
+  <Tab value="bun">```bash bun add @lomi./sdk ```</Tab>
+</Tabs>
+
+## 开始之前
+
+1. [创建 lomi. 账户](https://dashboard.lomi.africa) 并完成入驻流程。
+2. 从 **设置 → 访问令牌** 复制 **测试密钥**（`lomi_sk_test_…`）。详见 [访问令牌](/start/api-keys)。
+3. 将密钥添加到 `.env` 文件（参见 [环境变量](/start/api-keys)）。
+4. 安装 SDK（如下），设置 `environment: 'test'`，然后运行 [首次 API 调用](#首次-api-调用-沙箱) 示例。
+
+## 环境与基础 URL
+
+构建时使用 **`test`**。SDK 会自动将 `environment` 映射到 API 主机：
+
+| `environment` | API 基础 URL | 密钥前缀 |
+| --- | --- | --- |
+| `'test'` | `https://sandbox.api.lomi.africa` | `lomi_sk_test_…` |
+| `'live'` | `https://api.lomi.africa` | `lomi_sk_live_…` |
+
+如有需要，可用 `baseUrl` 覆盖主机，但匹配 **密钥前缀** 和 **`environment`** 即可满足大多数集成需求。
+
+## 快速开始
+
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'test', // 沙箱环境：生产环境请使用 'live'
+});
+```
+
+## 首次 API 调用（沙箱）
+
+可直接运行的示例：安装 SDK，在 `.env` 中设置 `LOMI_SECRET_KEY`，然后获取沙箱余额。
+
+```typescript
+import { LomiSDK, LomiAuthError, LomiNotFoundError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'test',
+});
+
+async function main() {
+  try {
+    const balance = await lomi.accounts.getBalance();
+    console.log('Balance:', balance);
+  } catch (error) {
+    if (error instanceof LomiAuthError) {
+      console.error(`Auth failed [${error.statusCode}]: ${error.message}`);
+      if (error.requestId) console.error('request_id:', error.requestId);
+      process.exit(1);
+    }
+    throw error;
+  }
+}
+
+main();
+```
+
+```bash filename=".env"
+LOMI_SECRET_KEY=lomi_sk_test_xxxxxxxxxxxxxxxxxxxxxx
+```
+
+```bash filename="Terminal"
+npm install @lomi./sdk
+# 使用你的工具加载 .env（dotenv、Next.js 等）
+npx tsx first-call.ts
+```
+
+预期结果：从 `GET https://sandbox.api.lomi.africa/accounts/balance` 返回余额负载。如需不使用 SDK 的原始 HTTP 调用，请参阅 [API 集成](/start/first-payment)。
+
+---
+
+## 支付示例
+
+### 创建结账会话
+
+```typescript
+const session = await lomi.checkoutSessions.create({
+  amount: 10000,
+  currency_code: 'XOF',
+  title: 'Premium Subscription',
+  description: 'Monthly access to premium features',
+  customer_email: 'customer@example.com',
+  success_url: 'https://yoursite.com/success',
+  cancel_url: 'https://yoursite.com/cancel',
+  metadata: { order_id: 'ORD-123' },
+});
+
+console.log('Redirect to:', session.checkout_url);
+```
+
+### 创建支付链接
+
+```typescript
+const link = await lomi.paymentLinks.create({
+  link_type: 'product',
+  title: 'Pro Plan',
+  currency_code: 'XOF',
+  product_id: 'prod_abc123...',
+  allow_coupon_code: true,
+});
+
+console.log('Share this link:', link.url);
+```
+
+### 按筛选条件列出交易
+
+```typescript
+const transactions = await lomi.transactions.list({
+  status: 'completed',
+  provider: 'WAVE',
+  startDate: '2024-01-01T00:00:00Z',
+  pageSize: 50,
+});
+
+for (const tx of transactions) {
+  console.log(`${tx.id}: ${tx.gross_amount} ${tx.currency_code}`);
+}
+```
+
+---
+
+## 客户管理
+
+### 创建客户
+
+```typescript
+const customer = await lomi.customers.create({
+  name: 'Amadou Ba',
+  email: 'amadou@example.com',
+  phone_number: '+221771234567',
+  country: 'Senegal',
+  city: 'Dakar',
+  metadata: { source: 'website' },
+});
+
+console.log('Customer ID:', customer.id);
+```
+
+### 获取客户交易
+
+```typescript
+const transactions = await lomi.customers.getTransactions('cus_abc123...');
+```
+
+---
+
+## 产品与订阅
+
+### 创建产品
+
+```typescript
+const product = await lomi.products.create({
+  name: 'Premium Plan',
+  description: 'Full access to all features',
+  product_type: 'recurring',
+  prices: [
+    {
+      amount: 15000,
+      currency_code: 'XOF',
+      billing_interval: 'month',
+      is_default: true,
+    },
+  ],
+  trial_enabled: true,
+  trial_period_days: 7,
+});
+```
+
+### 添加新价格
+
+```typescript
+const price = await lomi.products.addPrice('prod_abc123...', {
+  amount: 150000,
+  currency_code: 'XOF',
+  billing_interval: 'year',
+});
+```
+
+### 取消订阅
+
+```typescript
+const cancelled = await lomi.subscriptions.cancel('sub_abc123...', {
+  cancellation_reason: 'Customer request',
+});
+```
+
+---
+
+## 提现与特定支付通道调用
+
+### 提现（`POST /payouts`）
+
+```typescript
+await lomi.payouts.create({
+  destination: 'beneficiary',
+  rail: 'wave',
+  amount: 10000,
+  currency_code: 'XOF',
+  recipient: { name: 'Aicha Diallo', phone: '+221771234567' },
+});
+```
+
+### 直接移动支付扣款（`POST /charge/wave`）
+
+```typescript
+await lomi.charges.createWaveCharge({
+  amount: 5000,
+  currency: 'XOF',
+  customer: {
+    name: 'Moussa Ndiaye',
+    phoneNumber: '+221771234567',
+    email: 'moussa@example.com',
+  },
+});
+```
+
+### 嵌入式卡支付（`POST /charge/card`）
+
+```typescript
+const charge = await lomi.charges.createCardCharge({
+  amount: 2500,
+  currency_code: 'XOF',
+  customer_email: 'buyer@example.com',
+  customer_name: 'Buyer Name',
+});
+
+// 在前端使用 charge.data.client_secret 与 Payment Elements 配合
+console.log(charge.data?.client_secret);
+```
+
+### 切换支付，服务端卡授权（`POST /charge/switch`）
+
+适用于 PCI 合规的金融科技集成，在服务端授权卡（非托管结账）：
+
+```typescript
+const result = await lomi.charges.createSwitchCharge(
+  {
+    amount: 10000,
+    currency_code: 'XOF',
+    pan: '4221941234569109',
+    expiry: '06/30',
+    cvv: '123',
+    card_holder_name: 'Amadou Ba',
+  },
+  { idempotencyKey: 'switch-attempt-001' },
+);
+
+if (result.status === 'redirect_3ds') {
+  console.log('Complete 3DS at:', result.three_ds_url);
+}
+```
+
+<Callout type="warning">
+  Switch 需要 PCI-DSS 合规集成。对于大多数商户，请使用 [Payment Elements](/build/sdks/typescript#payment-elements) 或 [结账会话](/api/checkout-sessions/CheckoutSessionsController_create)。
+</Callout>
+
+---
+
+## 账户与组织
+
+### 获取账户余额
+
+```typescript
+const balances = await lomi.accounts.getBalance();
+const xofBalance = await lomi.accounts.getBalance({ currency: 'XOF' });
+
+console.log('Available:', xofBalance.available);
+```
+
+### 获取组织指标
+
+```typescript
+const metrics = await lomi.organizations.getMetrics();
+
+console.log('MRR:', metrics.mrr);
+console.log('Total Customers:', metrics.total_customers);
+```
+
+---
+
+## 错误处理
+
+SDK 会抛出带 API 消息、HTTP 状态、错误码和 `request_id` 的类型化 `LomiError` 子类：
+
+```typescript
+import {
+  LomiSDK,
+  LomiAuthError,
+  LomiNotFoundError,
+  LomiValidationError,
+  LomiRateLimitError,
+} from '@lomi./sdk';
+
+try {
+  const customer = await lomi.customers.get('invalid_id');
+} catch (error) {
+  if (error instanceof LomiNotFoundError) {
+    console.error('Customer not found:', error.message);
+  } else if (error instanceof LomiValidationError) {
+    console.error('Invalid request:', error.details);
+  } else if (error instanceof LomiRateLimitError) {
+    console.error('Rate limited, retry later');
+  } else if (error instanceof LomiAuthError) {
+    console.error(`Auth error [${error.statusCode}]: ${error.message}`);
+  }
+  console.error('request_id:', error.requestId);
+}
+```
+
+---
+
+## 配置选项
+
+每个 `LomiSDK` 实例都是隔离的，适用于多租户 worker 和测试：
+
+```typescript
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'test',           // 生产环境使用 'live'
+  account: 'acct_connected_…',   // 默认 Lomi-Account 头（运营商模式）
+  timeout: 30_000,               // 请求超时（毫秒，默认：30000）
+  retries: 2,                    // 对幂等 GET 和 429 使用退避重试
+  headers: { 'X-Custom': '1' },
+});
+```
+
+### 每次请求选项
+
+在任何 create 风格调用中传递：
+
+```typescript
+await lomi.checkoutSessions.create(body, {
+  idempotencyKey: 'checkout-001',  // Idempotency-Key 头
+  account: 'acct_other_…',         // 为本次调用覆盖 Lomi-Account
+  signal: abortController.signal,  // AbortSignal
+});
+```
+
+---
+
+## Webhooks
+
+无需手动实现 HMAC 即可验证传入的 webhook 签名：
+
+```typescript
+const valid = lomi.webhooks.verifySignature(
+  rawBody,                          // 字符串或 Buffer（使用原始 body，不要解析后的 JSON）
+  req.headers['x-lomi-signature'],
+  process.env.LOMI_WEBHOOK_SECRET!,
+);
+
+if (!valid) return res.status(401).send('Invalid signature');
+```
+
+---
+
+## 自动分页
+
+列表端点通过 `listAll` 暴露异步迭代器：
+
+```typescript
+for await (const tx of lomi.transactions.listAll({ status: 'completed' })) {
+  console.log(tx.id, tx.gross_amount);
+}
+```
+
+---
+
+## Payment Elements
+
+```typescript
+import { loadLomi } from '@lomi./sdk';
+
+// 你的 lomi_pk_… 已验证；Elements 在 lomi. 的 PCI 平台基础设施上运行。
+const elements = await loadLomi('lomi_pk_test_…');
+```
+
+<Callout type="info">
+  Payment Elements 在 lomi. 的平台账户上初始化。你的可发布密钥标识商户上下文；你永远不会处理原始卡号。
+</Callout>
+
+---
+
+## 可用服务
+
+| 服务 | 方法 |
+|---------|---------|
+| `accounts` | `getBalance`, `getBalanceBreakdown`, `checkBalance` |
+| `charges` | `createWaveCharge`, `createMtnCharge`, `createCardCharge`, `createSwitchCharge`, `getCardCharge`, `cancelCardCharge` |
+| `checkoutSessions` | `list`, `listAll`, `get`, `create` |
+| `customers` | `list`, `listAll`, `get`, `create`, `update`, `delete`, `getTransactions`, `getSubscriptions`, `createPortalSession`, `getPortalAudit` |
+| `coupons` | `list`, `listAll`, `get`, `create`, `getPerformance` |
+| `disputes` | `list`, `listAll`, `get` |
+| `logs` | `list`, `listAll`, `get` |
+| `merchants` | `get`, `getArr`, `getBalance`, `getMrr` |
+| `meters` | `list`, `listAll`, `get`, `create`, `update`, `getCustomerBalance` |
+| `organizations` | `list`, `listAll`, `get`, `getMetrics`, `getRadarSettings`, `updateRadarSettings` |
+| `paymentLinks` | `list`, `listAll`, `get`, `create` |
+| `paymentRequests` | `list`, `listAll`, `get`, `create` |
+| `payouts` | `create`, `list`, `listAll`, `get` |
+| `products` | `list`, `listAll`, `get`, `create`, `addPrice`, `setDefaultPrice` |
+| `providers` | `list`, `listAll` |
+| `refunds` | `create`, `list`, `listAll`, `get` |
+| `riskAssessments` | `list`, `listAll`, `get` |
+| `settlements` | `findAll`, `findAllAll`, `findTransactions` |
+| `subscriptions` | `list`, `listAll`, `get`, `getUsage`, `cancel`, `resume`, `changePlan`, `update` |
+| `transactions` | `list`, `listAll`, `get` |
+| `usage` | `list`, `listAll`, `get`, `create`, `createSubscription`, `listPeriods`, `getRevenue`, `createEntitlement`, `checkEntitlement` |
+| `webhooks` | `list`, `listAll`, `get`, `create`, `update`, `delete`, `test`, `retryDelivery`, `listDeliveries`, `getDelivery`, `verifySignature` |
+
+---
+
+## TypeScript 类型
+
+请求和响应体完全来自 OpenAPI 模式的类型：
+
+```typescript
+import type {
+  CreateSwitchCharge,
+  SwitchChargeResponse,
+  components,
+  paths,
+} from '@lomi./sdk';
+
+// DTO 别名（从 components.schemas 生成）
+type SwitchBody = CreateSwitchCharge;
+
+// 或直接引用 paths
+type CheckoutCreate =
+  paths['/checkout-sessions']['post']['requestBody']['content']['application/json'];
+```
+
+高级集成还提供数据库行类型：
+
+```typescript
+import type { Database } from '@lomi./sdk';
+
+type Customer = Database['public']['Tables']['customers']['Row'];
+```
+
+---
+
+## 资源
+
+- [入门指南](/start/create-account)
+- [API 参考](/api)
+- [GitHub](https://github.com/lomiafrica/lomi.)
+- [Discord 社区](https://discord.gg/yb4FnBmh)

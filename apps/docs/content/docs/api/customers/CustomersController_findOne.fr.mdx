@@ -13,7 +13,6 @@ Obtenir un client par ID
 
 Renvoie un client. Réponse 404 si le client n'existe pas ou n'est pas accessible avec cette clé API.
 
-
 ### Quand l’utiliser
 
 Utilisez pour afficher un profil client ou valider un ID avant checkout ou abonnement.
@@ -22,19 +21,9 @@ Utilisez pour afficher un profil client ou valider un ID avant checkout ou abonn
 
 [Lister les clients](/api/customers/CustomersController_findAll) · [Transactions client](/api/customers/CustomersController_getTransactions)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /customers/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -44,18 +33,11 @@ URLs de base :
 | --- | --- | --- | --- |
 | `id` | Oui | - | UUID du client |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | Non | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Réponses
 

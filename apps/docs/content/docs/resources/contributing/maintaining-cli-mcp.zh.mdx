@@ -1,0 +1,60 @@
+---
+title: '维护 CLI 和 MCP'
+description: '面向 lomi. 贡献者和运维人员开发或部署 apps/cli 和 apps/mcp 的指南，不适用于商户集成商。'
+---
+
+**lomi. CLI** 和 **MCP 服务器** 是 **集成工具**：它们帮助开发者基于托管商户 API 进行构建。本页面面向在单体仓库中**维护这些包**或部署托管 MCP 服务器的人员。
+
+如果您正在将 lomi. 集成到您的产品中，请使用 [CLI](/build/cli) 和 [MCP](/build/mcp)。
+
+## 谁应该阅读本页面
+
+| 角色 | 使用 CLI/MCP 来… | 使用本页面的目的… |
+| --- | --- | --- |
+| **商户开发者** | 集成结账、Webhook、SDK | 否，请使用构建文档 |
+| **贡献者** | 在构建功能时自测集成流程 | 是，当修改 `apps/cli` 或 `apps/mcp` 时 |
+| **运维人员** | - | 是，部署 MCP、重新生成工具、发布 CLI |
+
+CLI/MCP **不适用于**操作 `apps/admin`、自托管支付处理或一般单体仓库维护（迁移、API 部署等）。
+
+## CLI (`apps/cli`)
+
+维护者文档：[`apps/cli/CONTRIBUTING.md`](https://github.com/lomiafrica/lomi./blob/master/apps/cli/CONTRIBUTING.md)
+
+| 任务 | 命令 / 位置 |
+| --- | --- |
+| 本地开发 | `cd apps/cli && cargo build && cargo test` |
+| 本地 API URL | `http://localhost:3000` 允许。远程 URL 必须使用 `https`。 |
+| 文档检查 | `cd apps/docs && pnpm lint && pnpm docs:drift && pnpm screenshots:verify` |
+| Agent 规则 | `./apps/cli/scripts/generate/generate-rules.sh` |
+| 发布 | 打标签 `cli-v*`，参见 CONTRIBUTING.md |
+
+## MCP (`apps/mcp`)
+
+维护者文档：[`apps/mcp/CONTRIBUTING.md`](https://github.com/lomiafrica/lomi./blob/master/apps/mcp/CONTRIBUTING.md)
+
+| 任务 | 命令 / 位置 |
+| --- | --- |
+| 本地 HTTP 服务器 | `cd apps/mcp && pnpm run start:http` |
+| 重新生成工具 | `pnpm run generate` → 提交 `src/generated/tools-manifest.json` |
+| 漂移 CI | `pnpm docs:drift`（OpenAPI ↔ MDX、MCP 清单、agent 契约） |
+| Agent OpenAPI | `cd apps/api && pnpm run openapi:export:agent` → `apps/docs/agent-openapi.json`（agent、配置、合作伙伴） |
+| OAuth / agent 连接环境变量 | API: `LOMI_OAUTH_ISSUER`、`LOMI_DASHBOARD_BASE_URL`。MCP: `LOMI_OAUTH_ISSUER`、`LOMI_MCP_RESOURCE_URL` |
+| OAuth 内省 | 托管 MCP：设置 `INTERNAL_API_KEY` 为在 `POST /oauth/introspect/mcp` 使用的 API 内部密钥。不接受 `CRON_SECRET`。本地主机可省略（`/ready` 仍将 `oauth_introspection` 报告为可选）。 |
+| 部署 | `railway.json`。当 OAuth URL 为非本地主机且缺少 `INTERNAL_API_KEY` 时，托管 `/ready` 会失败。 |
+| 测试 | `pnpm test` |
+| Agent 插件 | `node apps/tools/agent-plugin/scripts/validate.mjs` |
+
+集成商应使用 `https://mcp.lomi.africa` 或 `npx @lomi./mcp`，除非从事 lomi. 工程工作，否则不要使用自部署实例。[agent 插件](https://github.com/lomiafrica/agent-plugin) 仅用于市场打包。
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/overview" hint="如何打开 PR">
+    如何贡献
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/writing-for-lomi-docs" hint="语调和结构">
+    为 lomi. 文档撰写
+  </DocsNextStep>
+  <DocsNextStep href="/resources/open-source" hint="什么是公开的">
+    开源
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,83 @@
+---
+title: "Criar produto"
+description: "Criar produto"
+full: true
+method: post
+path: /products
+operationId: ProductsController_create
+---
+
+## Visão geral
+
+Criar produto
+
+Cria um produto de catálogo com pelo menos um preço em uma única requisição. Suporta pay_what_you_want via pricing_model e minimum_amount/maximum_amount em preços aninhados. Para um produto de uso, o valor do preço é o preço do pacote e included_units é quantas unidades esse pagamento compra.
+
+### Quando usar
+
+Use ao integrar dados de catálogo para checkout, assinaturas ou links de pagamento baseados em SKUs.
+
+### Consulte também
+
+[Listar produtos](/api/products/ProductsController_findAll) · [Links de pagamento](/api/payment-links/PaymentLinksController_create)
+
+## Endpoint
+
+`POST /products`
+
+## Requisição
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Schema: `CreateProductDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `name` | Sim | `string` | Nome do produto |
+| `product_type` | Sim | `string` | `one_time`, `recurring` ou `usage_based` |
+| `prices` | Sim | `array` | Pelo menos um preço. `amount` é o que o cliente paga. Para um produto de uso, `included_units` é quantas unidades esse pagamento compra. |
+| `usage_unit` | Não | `string` | Rótulo da unidade em um produto de uso |
+| `meter_code` | Não | `string` | Nome do medidor. Padrão é um slug do nome do produto. |
+
+Exemplo de corpo:
+
+```json
+{
+  "name": "API calls",
+  "product_type": "usage_based",
+  "usage_unit": "call",
+  "prices": [
+    { "amount": 5000, "currency_code": "XOF", "included_units": 1000 }
+  ]
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+| `400` | Requisição inválida, parâmetros inválidos ou ausentes |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"API calls","product_type":"usage_based","usage_unit":"call","prices":[{"amount":5000,"currency_code":"XOF","included_units":1000}]}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_create`
+- **Operação**: `POST /products`
+
+Schemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

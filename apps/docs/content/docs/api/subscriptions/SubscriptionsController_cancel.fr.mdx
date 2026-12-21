@@ -13,7 +13,6 @@ Résilier un abonnement
 
 Résilie un abonnement actif immédiatement ou en fin de période (`cancel_at_period_end`).
 
-
 ### Quand l’utiliser
 
 Utilisez pour arrêter la facturation récurrente à la fin de période ou immédiatement selon votre flux.
@@ -22,19 +21,9 @@ Utilisez pour arrêter la facturation récurrente à la fin de période ou immé
 
 [Récupérer un abonnement](/api/subscriptions/SubscriptionsController_findOne) · [Abonnements](/build/billing/subscriptions)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /subscriptions/{id}/cancel`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -43,11 +32,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | UUID de l’abonnement |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### Corps de la requête
 
@@ -68,7 +52,6 @@ Exemple de corps :
   "cancellation_reason": "string"
 }
 ```
-
 
 ## Réponses
 

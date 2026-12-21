@@ -13,7 +13,6 @@ Checklist and quote for one country and legal form
 
 Generated from the country config: the document checklist for the founder’s situation, the quote from sourced official fees and the price of the firm that would take the file, filing rules, and deliverables.
 
-
 ### When to use this
 
 Use before creating a company file, to show the founder what to prepare.
@@ -26,19 +25,9 @@ legal_form is required. Optional true/false flags narrow the checklist; via_mand
 
 [Get one country](/api/company-formations/getCompanyFormationCountry) · [Create a company file](/api/company-formations/createCompanyFormation)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/countries/{country}/requirements`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -67,8 +56,6 @@ Base URLs:
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

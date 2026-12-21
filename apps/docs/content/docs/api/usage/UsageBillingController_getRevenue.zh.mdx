@@ -1,0 +1,63 @@
+---
+title: "合并收入指标"
+description: "合并收入指标"
+full: true
+method: get
+path: /usage/revenue
+operationId: UsageBillingController_getRevenue
+---
+
+## Overview
+
+合并收入指标
+
+返回指定日期范围内的 MRR、使用包收入和一次性收入。
+
+### 何时使用
+
+用于合并订阅 MRR、使用包收入和一次性费用的财务报告。
+
+### 注意事项
+
+需要 `start_date` 和 `end_date` 查询参数。
+
+### 另请参阅
+
+[组织指标](/api/organizations/OrganizationsController_getMetrics) · [使用计费指南](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /usage/revenue`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `end_date` | query | Yes | - |  |
+| `start_date` | query | Yes | - |  |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/revenue?end_date=value&start_date=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageBillingController_getRevenue`
+- **Operation**: `GET /usage/revenue`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

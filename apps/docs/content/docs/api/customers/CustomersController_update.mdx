@@ -13,24 +13,13 @@ Update a customer
 
 Partial update; send only fields that change (email, phone, metadata, etc.).
 
-
 ### When to use this
 
 Use when buyers edit their profile or when syncing CRM changes into lomi.
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /customers/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -39,11 +28,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du client |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -79,7 +63,6 @@ Example body:
   "phone_number": "string"
 }
 ```
-
 
 ## Responses
 

@@ -1,0 +1,128 @@
+---
+title: '初始化项目'
+description: '使用 SDK 客户端、结账和 webhook 示例以及环境变量搭建 lomi. 集成。'
+---
+
+`lomi init` 命令在您的项目目录中引导 lomi. 集成。它创建 SDK 客户端设置、示例代码和包含 API 凭证的 `.env` 文件。
+
+需要先执行 [`lomi login`](/build/cli/auth)（或在 CI 中使用 `LOMI_ACCESS_TOKEN`）。
+
+## 用法
+
+```bash filename="Terminal"
+cd my-project
+lomi init
+```
+
+### 选项
+
+| 标志 | 描述 |
+| --- | --- |
+| `-y, --yes` | 无头模式（需要 `--environment`、`--language`、`--api-key`） |
+| `-e, --environment` | `production` 或 `sandbox` |
+| `-L, --language` | `ts` 或 `js` |
+| `--api-key` | 写入 `.env` 的密钥 API 密钥 |
+| `--skip-package-install` | 跳过 SDK 依赖的 `npm install` |
+| `--skip-rules-install` | 跳过代理规则安装（`--yes` 默认安装 Cursor + llms.txt） |
+| `[path]` | 项目目录（默认：当前目录） |
+
+### 无头示例（CI）
+
+```bash filename="Terminal"
+lomi init --yes \
+  --environment sandbox \
+  --language ts \
+  --api-key lomi_sk_test_xxx \
+  --skip-package-install \
+  --skip-rules-install
+```
+
+## 交互式流程
+
+交互式运行时，`lomi init` 会提示：
+
+1. **环境**：Production 或 Sandbox（设置 `LOMI_API_URL`）
+2. **语言**：为生成的示例选择 TypeScript 或 JavaScript
+3. **API 密钥**：从 [Merchant Portal](https://lomi.africa/portal/settings/api-keys) 获取的密钥
+
+如果尚未安装代理规则，它还可能提供运行 [`lomi install-rules`](/build/cli/install-rules) 的选项。
+
+## 创建的文件
+
+| 文件 | 用途 |
+| --- | --- |
+| `.env` | `LOMI_SECRET_KEY`、`LOMI_WEBHOOK_SECRET` 占位符、`LOMI_API_URL` |
+| `lib/lomi./client.{ts\|js}` | 从 `.env` 加载的已初始化 SDK 客户端 |
+| `examples/create-checkout-session.{ts\|js}` | 结账会话创建示例 |
+| `examples/webhook-handler.{ts\|js}` | 基础 webhook 处理程序示例 |
+| `examples/embed-checkout.html` | 模态嵌入示例，在 `lomi checkout create` 后替换 `CHECKOUT_URL` |
+| `lomi.config.ts` | 项目级 lomi. 配置 |
+
+`.env` 示例：
+
+```dotenv filename=".env"
+LOMI_SECRET_KEY=lomi_sk_test_xxx
+LOMI_WEBHOOK_SECRET=whsec_your_webhook_secret_here
+LOMI_API_URL=https://sandbox.api.lomi.africa
+```
+
+<Callout type="warning" title="将密钥排除在 git 之外">
+  将 `.env` 添加到 `.gitignore`。切勿提交密钥 API 密钥或 webhook 密钥。
+</Callout>
+
+## 依赖项
+
+如果存在 `package.json`（或已创建），`lomi init` 会安装：
+
+- `@lomi./sdk`
+- `dotenv`
+
+在 CI 中使用 `--skip-package-install` 跳过此步骤并手动安装。
+
+## 初始化后
+
+<Steps>
+
+### 查看生成的示例
+
+打开 `lib/lomi./client.ts` 和 `examples/` 中的文件。
+
+### 添加 webhook 密钥
+
+将 `.env` 中的 `LOMI_WEBHOOK_SECRET` 占位符替换为 Merchant Portal 中的签名密钥。
+
+### 本地测试 webhook
+
+```bash filename="Terminal"
+lomi dev
+```
+
+将仪表板 webhook URL 指向隧道（例如 ngrok）或在开发期间使用本地服务器。参见 [本地开发服务器](/build/cli/dev)。
+
+### 验证 CLI 身份验证
+
+```bash filename="Terminal"
+lomi status
+```
+
+</Steps>
+
+## 前置要求
+
+- 已完成 [`lomi login`](/build/cli/auth)（或已设置 `LOMI_ACCESS_TOKEN`）
+- 来自 Merchant Portal 的**密钥 API 密钥**（`lomi_sk_test_…` 或 `lomi_sk_live_…`）
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/dev" hint="本地接收器">
+    本地开发服务器
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="解析前验证">
+    处理 webhook
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/checkout" hint="托管结账会话">
+    结账会话
+  </DocsNextStep>
+  <DocsNextStep href="/build/sdks/typescript" hint="类型化客户端">
+    TypeScript SDK
+  </DocsNextStep>
+</DocsNextSteps>

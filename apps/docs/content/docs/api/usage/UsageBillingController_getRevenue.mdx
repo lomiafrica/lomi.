@@ -13,7 +13,6 @@ Combined revenue metrics
 
 Returns MRR, usage pack revenue, and one-time revenue for a date range.
 
-
 ### When to use this
 
 Use for finance reporting that combines subscription MRR, usage pack revenue, and one-time charges.
@@ -26,26 +25,11 @@ Requires `start_date` and `end_date` query parameters.
 
 [Organization metrics](/api/organizations/OrganizationsController_getMetrics) · [Usage billing guide](/build/billing/usage-billing)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /usage/revenue`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -53,8 +37,6 @@ _No path parameters beyond the URL pattern._
 | --- | --- | --- | --- | --- |
 | `end_date` | query | Yes | - |  |
 | `start_date` | query | Yes | - |  |
-
-
 
 ## Responses
 

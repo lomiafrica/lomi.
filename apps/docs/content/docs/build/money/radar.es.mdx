@@ -1,0 +1,103 @@
+---
+title: lomi. Radar
+description: Evalúa los cargos entrantes con tarjeta y dinero móvil mediante evaluaciones de riesgo, activación/desactivación por regla y webhooks.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+**lomi. Radar** evalúa los cargos **entrantes** (tarjeta, MTN, Wave) antes de que se completen. Radar está **activado en modo Monitor por defecto** sin costo: los cargos de riesgo muestran una etiqueta **Risky** sin bloquear ventas legítimas, mientras que los cargos normales muestran **Normal**. Es independiente de [Disputas](/build/money/disputes) (contracargos de tarjeta posteriores) y de los controles de pago de la plataforma descritos en [Pagos](/build/money/payouts).
+
+<Callout type="info">
+  El modo Monitor es gratuito y está activado por defecto para cada organización. Puedes activar o desactivar reglas individuales de comerciante en cualquier momento sin bloquear ventas. Las reglas de la plataforma (incluidas las cuentas no verificadas que aceptan tarjetas USD o EUR) permanecen siempre activas.
+</Callout>
+
+## Modo
+
+```bash
+curl -X PATCH "https://api.lomi.africa/organizations/radar-settings" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "enabled": true, "mode": "monitor", "rule_overrides": { "high_value_charge": false } }'
+```
+
+| Campo | Valores | Significado |
+| --- | --- | --- |
+| `enabled` | `true` (predeterminado) / `false` | Mostrar etiquetas de riesgo, enviar webhooks y aplicar el modo seleccionado |
+| `mode` | `monitor` (predeterminado) | Marcar cargos de riesgo y permitir el pago |
+| `mode` | `review` | Retener pagos con tarjeta marcados durante 24 horas (dinero móvil permanece en Monitor) |
+| `mode` | `block` | Rechazar cargos que activan reglas de bloqueo |
+| `stripe_radar_passthrough` | `true` (predeterminado) | Fusionar señales de riesgo de la red de tarjetas después de la captura |
+| `rule_overrides` | `{ "<rule_name>": boolean }` | Activar o desactivar reglas individuales de comerciante |
+
+Configuración del Panel → Radar muestra los mismos controles de activación/desactivación, modo, alerta por correo y por regla.
+
+## Bloquear un cliente
+
+Escribe su teléfono, correo y tarjetas guardadas en la lista de bloqueo de la organización. Los cargos coincidentes siempre se rechazan, incluso cuando las alertas heurísticas de Radar están desactivadas. Desbloquear elimina esos identificadores.
+
+Panel: hoja del cliente, o **Esto fue fraude** en una transacción marcada (que también los bloquea).
+
+```bash
+curl -X POST "https://api.lomi.africa/customers/$CUSTOMER_ID/block" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+
+curl -X POST "https://api.lomi.africa/customers/$CUSTOMER_ID/unblock" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+MCP: `lomi_customers` con `action=block` o `action=unblock`.
+
+## Reglas integradas
+
+| Regla | Canales | Acción predeterminada |
+| --- | --- | --- |
+| `high_value_charge` | card, MTN, Wave | Marcar ≥ 500,000 XOF equivalente |
+| `velocity_charges_1h` | all | Bloquear > 20 cargos / cliente / hora |
+| `repeat_phone_24h` | MTN, Wave | Marcar el mismo teléfono en varios clientes |
+| `card_country_mismatch` | card | Marcar cuando el país de facturación de la tarjeta difiere del país del comerciante/negocio |
+| `unverified_card_foreign_currency` | card | Marcar tarjetas USD/EUR en cuentas no verificadas (plataforma) |
+
+## Listar evaluaciones de riesgo
+
+```bash
+curl "https://api.lomi.africa/risk-assessments?decision=flag&page=1&pageSize=50" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+Filtros opcionales: `decision` (`allow`, `flag`, `block`), `rail` (`card`, `mtn`, `wave`), `startDate`, `endDate`. Las evaluaciones solo se devuelven mientras Radar está activado para la organización.
+
+Fila de ejemplo:
+
+```json
+{
+  "assessment_id": "…",
+  "transaction_id": "…",
+  "rail": "mtn",
+  "decision": "flag",
+  "risk_score": 45,
+  "signals": [{ "rule": "repeat_phone_24h", "action": "flag", "detail": "…" }],
+  "amount": 10000,
+  "currency_code": "XOF"
+}
+```
+
+## Webhooks
+
+Suscríbete a:
+
+- `PAYMENT_RISK_FLAGGED`, cargo permitido pero marcado para revisión
+- `PAYMENT_RISK_BLOCKED`, cargo bloqueado cuando `mode` es `block`
+
+Estos eventos se disparan solo mientras Radar está activado. El payload incluye `assessment_id`, `transaction_id`, `rail`, `decision`, `risk_score`, `signals`, `amount` y `currency_code`.
+
+## Disputas vs Radar vs controles de pago
+
+| | **Disputas** | **Radar** | **Controles de pago** |
+| --- | --- | --- | --- |
+| Momento | Después del contracargo | Antes/durante el cargo | Al retirar |
+| API | `GET /disputes` | `GET /risk-assessments` | Ninguno (interno) |
+| Panel | Configuración → Soporte → Disputas | Hoja de transacción: Normal / Risky / Blocked | Mensaje de error de retiro |
+
+## Tarifas de factores
+
+Radar no añade tarifa cuando se activa una regla. Las reglas de la plataforma son gratuitas y siempre están activas. Monitor es gratuito. Block y Review no tienen precio hasta que se mida la precisión de las reglas. Un precio posterior, si lo hay, es una cantidad fija por cargo evaluado o inclusión en un plan. Nunca está vinculado a un factor activado.

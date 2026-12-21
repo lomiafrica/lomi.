@@ -1,0 +1,143 @@
+---
+title: 'SDK 概览'
+description: '官方 lomi. SDK，支持在您偏好的语言中集成支付功能。'
+---
+
+<Callout type="info">
+从这里开始使用 SDK。本中心按语言涵盖安装和首次 API 调用。
+</Callout>
+import { Cards, Card } from 'fumadocs-ui/components/card';
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 支付 API 的官方 SDK。选择与您的技术栈匹配的 SDK，几分钟内即可开始接受付款。
+
+首个 TypeScript 调用：[SDK 快速入门](/build/sdks)。本页为语言矩阵和服务映射。
+
+## 快速安装
+
+| 语言           | 包                | 安装命令                                   |
+| -------------- | ----------------- | ------------------------------------------ |
+| **TypeScript** | `@lomi./sdk`      | `npm install @lomi./sdk`                   |
+| **Embed**      | `@lomi./embed`    | `npm install @lomi./embed`                 |
+| **Python**     | `lomi-sdk`        | `pip install lomi-sdk`                     |
+| **Go**         | `lomi-go`         | `go get github.com/lomiafrica/lomi-go` |
+| **PHP**        | `lomi/lomi-sdk`   | 通过 Composer（见下文）                    |
+| **React Native** | `@lomi./react-native` | `npm install @lomi./react-native`      |
+
+<Callout type="info">
+  精选的 TypeScript 客户端由**公开商户 OpenAPI** 契约加上严格的 `_expected-public-operations.json` 白名单生成。其他 SDK 镜像相同端点，但可能在风格上有所差异，始终以 **`openapi.json`** 为准。
+</Callout>
+
+---
+
+## 可用服务
+
+所有 SDK 均提供对以下 API 服务的访问：
+
+| 服务                  | 描述                                |
+| --------------------- | ----------------------------------- |
+| `customers`           | 创建和管理客户                      |
+| `checkoutSessions`    | 创建托管结账页面                    |
+| `transactions`        | 查看交易历史                        |
+| `paymentLinks`        | 生成可分享的支付链接                |
+| `paymentRequests`     | 向客户请求付款                      |
+| `products`            | 管理您的产品目录                    |
+| `prices`              | 配置产品定价                        |
+| `subscriptions`       | 管理周期性账单                      |
+| `refunds`             | 处理退款                            |
+| `coupons`             | 创建和管理优惠券                    |
+| `payouts`             | 提现（自提）或向受益人付款          |
+| `charges`             | Wave、MTN 和嵌入式卡支付            |
+| `webhooks`            | 配置 webhook 端点并检查投递情况     |
+| `organizations`       | 组织详情和指标                      |
+| `merchants`         | 商户资料和收入读取                  |
+| `providers`         | 已启用的支付提供商                  |
+
+---
+
+## 选择您的 SDK
+
+<Cards>
+  <Card
+    title="TypeScript"
+    description="适用于 Node.js、Deno 和浏览器应用"
+    href="/build/sdks/typescript"
+  />
+  <Card
+    title="Embed 结账"
+    description="在您的网站上使用 iframe 模态框和内联结账"
+    href="/build/accept/embed-widget"
+  />
+  <Card
+    title="Python"
+    description="适用于 Django、Flask、FastAPI 和脚本"
+    href="/build/sdks/python"
+  />
+  <Card
+    title="Go"
+    description="适用于 Go Web 服务和微服务"
+    href="/build/sdks/go"
+  />
+  <Card
+    title="PHP"
+    description="适用于 Laravel、Symfony 和 WordPress"
+    href="/build/sdks/php"
+  />
+  <Card
+    title="React Native"
+    description="移动商户应用"
+    href="/build/sdks/typescript"
+  />
+</Cards>
+
+---
+
+## 要求
+
+| SDK        | 最低版本                    |
+| ---------- | --------------------------- |
+| TypeScript | Node.js 18+                 |
+| Python     | Python 3.9+                 |
+| Go         | Go 1.18+                    |
+| PHP        | PHP 8.0+                    |
+
+---
+
+## 需要帮助？
+
+- **邮箱**：[hello@lomi.africa](mailto:hello@lomi.africa)
+- **Discord**：[加入我们的社区](https://discord.gg/yb4FnBmh)
+- **GitHub**：[lomiafrica/lomi.](https://github.com/lomiafrica/lomi.)
+
+
+## 接下来要构建什么
+
+| 目标 | 参考 |
+| --- | --- |
+| 完整的 TypeScript SDK API | [TypeScript SDK](/build/sdks/typescript) |
+| 其他语言 | [Python](/build/sdks/python) · [Go](/build/sdks/go) · [PHP](/build/sdks/php) |
+| 托管结账 | [结账](/build/accept/checkout) |
+| 周期性账单 | [订阅](/build/billing/subscriptions) |
+| 错误处理 | [错误处理](/build/reliability/error-handling) |
+
+## 两种凭证
+
+<Callout type="info" title="API 密钥 vs CLI 令牌">
+  **SDK** 在应用代码中使用您的**密钥 API 密钥**（`LOMI_SECRET_KEY`）。
+
+  **CLI** 使用来自 `lomi login` 的单独**CLI 令牌**，用于终端命令如 `checkout create` 和 `listen`。
+
+  这些是用于不同目的的不同凭证。
+</Callout>
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="CLI 和 cURL 路径">
+    进行测试支付
+  </DocsNextStep>
+  <DocsNextStep href="/build/choose-integration" hint="结账、链接、订阅">
+    选择集成方式
+  </DocsNextStep>
+  <DocsNextStep href="/start/go-live" hint="测试密钥到生产密钥">
+    上线
+  </DocsNextStep>
+</DocsNextSteps>

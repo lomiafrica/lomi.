@@ -1,0 +1,13 @@
+{
+  "title": "Eventos",
+  "pages": [
+    "EventsApiController_addType",
+    "EventsApiController_create",
+    "EventsApiController_doorPin",
+    "EventsApiController_get",
+    "EventsApiController_invite",
+    "EventsApiController_list",
+    "EventsApiController_publish",
+    "EventsApiController_scan"
+  ]
+}

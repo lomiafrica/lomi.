@@ -1,0 +1,107 @@
+---
+title: Comportamiento del checkout
+description: Sesiones, enlaces de pago, importes, cupones y reglas de caducidad para el checkout alojado.
+---
+
+Checkout combina **sesiones de checkout**, **enlaces de pago**, **productos/precios**, **cupones** y flujos de **proveedor**. Esta página explica las reglas transversales; los detalles de los endpoints permanecen en cada página de recurso.
+
+## Sesiones de checkout
+
+- Las sesiones suelen estar **limitadas en el tiempo** (la ventana de caducidad predeterminada se documenta en [Sesiones de checkout](/build/accept/checkout)).
+- El estado avanza (por ejemplo, abierto → completado/caducado) a medida que el cliente paga o se agota el tiempo.
+- **`price_id`** en la sesión selecciona qué precio de producto se aplica; el importe puede derivarse o validarse con los precios del producto.
+
+## Enlaces de pago
+
+- Los enlaces de **producto** resuelven el importe a partir de los precios del catálogo. Cuando se establece **`price_id`**, la sesión de checkout inicial utiliza el `amount` sugerido de esa fila de precio (no solo el precio predeterminado del producto).
+- Los enlaces **instantáneos** usan un importe fijo que usted proporciona.
+- Los flujos multilínea pueden establecer **`has_line_items`** en los metadatos de la sesión; los totales agregan los elementos de línea, el envío/impuesto opcional y las comisiones vinculadas al producto cuando están configuradas.
+- Los productos **pague-lo-que-quiera** deben usar un enlace o sesión de **producto único**. Los carritos con varios artículos rechazan elementos de línea PWYW (`line_items_pwyw_not_supported`).
+
+## Pague lo que quiera
+
+El precio flexible está disponible solo para productos de **pago único** (`pricing_model: pay_what_you_want` en una fila de precio):
+
+- **Precio por unidad**: el cliente elige un precio unitario; total = unidad × `quantity`.
+- **`amount` en el precio**: precio unitario sugerido precargado en el checkout (por defecto `minimum_amount` si se omite al crear el producto).
+- **Límites**: `minimum_amount` (obligatorio) y `maximum_amount` opcional limitan lo que el cliente puede pagar por unidad. La API y la base de datos **rechazan** precios cuyo `amount` sugerido esté fuera de `[minimum_amount, maximum_amount]`.
+- **Enlaces de pago**: los enlaces de producto precargan el importe sugerido del `price_id` vinculado (o precio predeterminado); la página de checkout alojada permite al comprador ajustar dentro de los límites antes de pagar.
+- **Sesiones API**: al crear una sesión de checkout con `product_id`/`price_id`, pase `amount` como subtotal del producto o omítalo para usar el precio sugerido × cantidad. Consulte [Sesiones de checkout](/build/accept/checkout) y [Productos](/build/billing/products).
+
+<Callout type="warning">
+  **No incluya precios pague-lo-que-quiera en un checkout de varios artículos.** Use un enlace de pago o sesión de checkout de producto único para donaciones y precios flexibles. Las APIs de carrito devuelven `line_items_pwyw_not_supported`.
+</Callout>
+
+## Checkout de suscripciones
+
+Los productos recurrentes (`product_type: recurring`) crean una **instancia de suscripción** cuando se completa el registro. Esto aplica al checkout alojado, enlaces de pago, flujos de suscripción en la tienda y sesiones creadas por API con un `product_id` recurrente.
+
+### Primer pago y pruebas
+
+Los campos del producto controlan el **primer cargo del checkout** (consulte [Productos](/build/billing/products)):
+
+| Configuración | Cargo al registrarse |
+|---------------|----------------------|
+| `first_payment_type: initial` | Cobra el precio recurrente (o la porción prorrateada). |
+| `first_payment_type: non_initial` | **$0** al registrarse; primer cargo en `next_billing_date`. |
+| `first_payment_type: prorated` | Cargo parcial por el resto del período de facturación actual. |
+| `trial_enabled: true` | **$0** durante `trial_period_days`; la facturación comienza después de la prueba. |
+
+El checkout alojado y la tienda resuelven el total mostrado a partir de los términos de registro del servidor. El **`amount` de la sesión de checkout** puede seguir reflejando el **precio del catálogo** para que la creación de la sesión pase la validación (`amount` debe ser > 0), mientras que al cliente se le cobra **$0** o solo se recoge una configuración de tarjeta para pruebas con tarjeta.
+
+### Métodos de pago al registrarse
+
+| Proveedor | Prueba / registro $0 |
+|-----------|----------------------|
+| **Tarjetas** | SetupIntent guarda la tarjeta; no se cobra hasta que finalice la prueba o llegue la primera fecha de facturación. |
+| **Wave / MTN** | El registro se completa sin cargo inmediato cuando `requires_payment` es falso. |
+| **Registro de pago** | Flujo de pago normal; el primer tipo de transacción es `instalment` y se vincula a la nueva suscripción. |
+
+### Renovaciones y fallos
+
+lomi. utiliza diferentes mecánicas de renovación según el canal de pago:
+
+| Canal | Comportamiento de renovación |
+| --- | --- |
+| **Tarjetas** | Cargo fuera de sesión en el método de pago de la tarjeta guardada en `next_billing_date`. |
+| **Wave / MTN** | No hay token guardado fuera de sesión. Antes de cada ciclo, lomi. envía un **enlace de checkout de renovación manual** (correo electrónico/WhatsApp). El cliente debe aprobar el pago en su teléfono. |
+
+**Por qué el dinero móvil es manual:** Wave y MTN requieren aprobación del cliente por cada pago. lomi. no debita automáticamente las billeteras para ciclos de suscripción sin una tarjeta registrada.
+
+- Las renovaciones fallidas pueden establecer el estado de la suscripción en `past_due` o `paused` según `failed_payment_action` en el producto (`continue`, `pause`, `cancel`).
+- Las suscripciones vencidas que nunca reciben pago pueden fallar por dunning programado después de la ventana de gracia.
+- Escuche **`SUBSCRIPTION_RENEWED`** y **`PAYMENT_FAILED`** (transacciones de renovación), no un evento `subscription.payment_failed` separado.
+
+Consulte [Suscripciones: Renovaciones y pagos fallidos](/build/billing/subscriptions#renewals-and-failed-payments) para el modelo completo.
+
+### Suscripciones de plazo fijo
+
+Claves de **metadatos** opcionales del producto (establecidas mediante `metadata` de la API o el panel):
+
+| Clave | Descripción |
+|-------|-------------|
+| `subscription_length` | `"automatic"` (predeterminado) o una estrategia de plazo fijo. |
+| `fixed_charges` | Número de ciclos de facturación antes de que expire la suscripción. |
+
+Consulte [Suscripciones](/build/billing/subscriptions) para el ciclo de vida y detalles de webhooks.
+
+## Cupones
+
+- La validación aplica **fechas**, **límites de uso**, **tipo de cliente** (nuevo vs recurrente), **alcance** (toda la organización vs productos específicos) y **límites de cantidad**.
+- Varios cupones (cuando se admiten) se aplican **secuencialmente** a un importe en curso; consulte [Cupones de descuento](/build/billing/discount-coupons) y [Ejemplos de lógica de cupones](/build/billing/discount-coupons).
+
+## Multi-divisa
+
+Cuando la divisa de la sesión difiere de la divisa del precio del producto, la lógica del servidor puede **convertir** para validación de modo que el importe pagado coincida con el precio configurado en otra divisa.
+
+## Identidad del cliente
+
+El checkout puede **crear o fusionar automáticamente** registros de cliente cuando se proporcionan campos de contacto, para que los webhooks y transacciones posteriores siempre se asocien a un `customer_id` estable cuando sea posible.
+
+## Páginas relacionadas
+
+- [Sesiones de checkout](/build/accept/checkout)
+- [Enlaces de pago](/build/accept/payment-links)
+- [Productos](/build/billing/products)
+- [Suscripciones](/build/billing/subscriptions)
+- [Ciclo de vida de pagos y desembolsos](/build/reliability/payment-lifecycle)

@@ -13,7 +13,6 @@ Delete member payout method
 
 Deletes a payout method of a Member Account your enrollment created. When it was the default, the newest remaining method becomes the default.
 
-
 ### When to use this
 
 Use when the member closes the account or wallet you were paying.
@@ -26,19 +25,9 @@ A method already used by payouts returns 409. Operator secret key **without** `L
 
 [Add member payout method](/api/network/NetworkOperatorController_createMemberPayoutMethod)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `DELETE /network/accounts/{account}/payout-methods/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -49,18 +38,11 @@ Base URLs:
 | `id` | Yes | - | payout_method_id |
 | `account` | Yes | - | Member Account id (acct_...) |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

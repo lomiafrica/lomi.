@@ -13,20 +13,13 @@ Connect your **Bubble.io** app to **lomi. hosted checkout**. Shoppers pay on a s
   **No-code makers**: you only need a Bubble app, a lomi. account, and this page. Server actions pick the correct API host from your key, so there is no base URL to configure.
 </Callout>
 
-<Callout type="info" title="Related products">
-  - **API keys**: [Dashboard → Developers → API keys](/start/api-keys)
-  - **Webhooks**: [Dashboard webhooks](/build/reliability) — subscribe to **`PAYMENT_SUCCEEDED`** and **`REFUND_COMPLETED`**
-  - **Hosted checkout**: [Checkout](/build/accept/checkout), where shoppers pay after redirect
-  - **Embed widget**: [Embed widget](/build/accept/embed-widget), alternative when you want a button on a Bubble page
-</Callout>
-
 ## Before you start
 
 | Requirement | Details |
 | --- | --- |
 | Bubble app | Any paid plan that supports installed plugins |
 | Plugin API version | **4** (set in the plugin **Shared** tab) |
-| Store currency | Public API enum (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL) |
+| Store currency | XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL |
 | lomi. account | [Create one free](https://dashboard.lomi.africa) |
 | HTTPS | Bubble apps are HTTPS by default (required for webhooks and return URLs) |
 

@@ -1,0 +1,82 @@
+---
+title: "Cancelar suscripción"
+description: "Cancelar suscripción"
+full: true
+method: post
+path: /subscriptions/&#123;id&#125;/cancel
+operationId: SubscriptionsController_cancel
+---
+
+## Overview
+
+Cancelar suscripción
+
+Cancela una suscripción activa; el motivo opcional se almacena para análisis y contexto de contracargos.
+
+### When to use this
+
+Úselo cuando el cliente finaliza el servicio o usted aplica cancelaciones por política.
+
+### See also
+
+[Recuperar suscripción](/api/subscriptions/SubscriptionsController_findOne)
+
+## Endpoint
+
+`POST /subscriptions/{id}/cancel`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID de l’abonnement |
+
+### Request body
+
+JSON request payload.
+
+Schema: `object`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `cancel_at_period_end` | No | `boolean` | - |
+| `cancellation_reason` | No | `string` | - |
+
+Example body:
+
+```json
+{
+  "cancel_at_period_end": true,
+  "cancellation_reason": "string"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `401` | Invalid or missing API key |
+| `404` | Resource not found |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/subscriptions/value/cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"cancel_at_period_end":true,"cancellation_reason":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_cancel`
+- **Operation**: `POST /subscriptions/{id}/cancel`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

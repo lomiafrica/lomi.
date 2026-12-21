@@ -1,0 +1,58 @@
+---
+title: "创建事件"
+description: "创建事件"
+full: true
+method: post
+path: /events
+operationId: EventsApiController_create
+---
+
+## 概览
+
+发布事件并返回台面。需要 Ticketing 和 Idempotency-Key。
+
+## 端点
+
+`POST /events`
+
+## 请求
+
+发送 `Idempotency-Key`。使用相同键的重试不会创建第二个事件。
+
+### 请求正文
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `title` | 是 | `string` | - |
+| `price_amount` | 是 | `integer` | - |
+| `capacity` | 是 | `integer` | - |
+| `starts_at` | 否 | `string` | - |
+| `venue` | 否 | `string` | - |
+| `ticket_name` | 否 | `string` | - |
+| `currency` | 否 | `string` | - |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+| `403` | Ticketing 已关闭 |
+
+## 错误
+
+**403** 表示 Ticketing 已关闭。**401** 表示 API 密钥缺失或无效。**429** 表示请求过多。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-1" \
+  -d '{"title":"Night market","price_amount":5000,"capacity":200}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_create`
+- **Operation**: `POST /events`

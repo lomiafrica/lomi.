@@ -1,0 +1,58 @@
+---
+title: "创建计量表"
+description: "创建计量表"
+full: true
+method: post
+path: /meters
+operationId: MetersController_create
+---
+
+## 概览
+
+创建计量表
+
+创建用量产品时已自动生成一个计量表。事件会消耗 `quantity` 的总和。当该产品需要额外计量表时使用此端点。存储聚合不会改变余额。
+
+### 使用场景
+
+用量产品已存在，但需要第二个计量表时使用。普通套餐无需调用此接口。
+
+### 另请参阅
+
+[用量计费指南](/build/billing/usage-billing) · [记录用量事件](/api/usage/UsageEventsController_ingest) · [列出计量表](/api/meters/MetersController_findAll)
+
+## 端点
+
+`POST /meters`
+
+## 请求
+
+### 请求体
+
+_此操作无需 application/json 请求体。_
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织缺少资源，**429** 表示速率限制。若创建类调用支持幂等性，发送幂等性密钥可安全重试。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/meters" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `MetersController_create`
+- **Operation**: `POST /meters`
+
+完整模式与 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

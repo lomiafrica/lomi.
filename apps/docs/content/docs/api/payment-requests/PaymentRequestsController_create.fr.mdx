@@ -13,7 +13,6 @@ Créer une demande de paiement
 
 Crée une demande de paiement pour un client. Elle a une date d’expiration et peut être suivie jusqu’à réussite ou expiration.
 
-
 ### Quand l’utiliser
 
 Utilisez pour des demandes « payez cette facture » ou POS où le payeur confirme sur son appareil.
@@ -22,31 +21,11 @@ Utilisez pour des demandes « payez cette facture » ou POS où le payeur confir
 
 [Récupérer une demande de paiement](/api/payment-requests/PaymentRequestsController_findOne) · [Transactions](/api/transactions/TransactionsController_findAll)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /payment-requests`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### Corps de la requête
 
@@ -73,7 +52,6 @@ Exemple de corps :
   "expiry_date": "string"
 }
 ```
-
 
 ## Réponses
 

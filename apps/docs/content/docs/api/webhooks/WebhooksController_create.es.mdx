@@ -1,0 +1,62 @@
+---
+title: "Crear webhook"
+description: "Crear webhook"
+full: true
+method: post
+path: /webhooks
+operationId: WebhooksController_create
+---
+
+## Overview
+
+Crear webhook
+
+Registra un endpoint HTTPS saliente y los tipos de eventos que deseas recibir.
+
+### Cuándo usar esto
+
+Úsalo una vez por entorno al conectar tu servidor a las notificaciones de eventos de lomi.
+
+### Información útil
+
+Almacena el secreto de firma de forma segura; verifica las firmas en cada solicitud entrante.
+
+### Ver también
+
+[Listar webhooks](/api/webhooks/WebhooksController_findAll) · [Probar webhook](/api/webhooks/WebhooksController_test)
+
+## Endpoint
+
+`POST /webhooks`
+
+## Request
+
+### Cuerpo de la solicitud
+
+_No hay cuerpo application/json para esta operación._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Creado correctamente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/webhooks" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_create`
+- **Operation**: `POST /webhooks`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

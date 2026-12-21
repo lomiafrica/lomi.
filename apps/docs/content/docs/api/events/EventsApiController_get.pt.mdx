@@ -1,0 +1,51 @@
+---
+title: "Obter uma mesa de evento"
+description: "Obter uma mesa de evento"
+full: true
+method: get
+path: /events/&#123;id&#125;
+operationId: EventsApiController_get
+---
+
+## Visão geral
+
+Vendidos, restantes, escaneados e os últimos compradores de um evento.
+
+## Endpoint
+
+`GET /events/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | `string` | ID do evento |
+
+### Parâmetros de consulta
+
+Nenhum parâmetro de consulta.
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `403` | Ingressos desativados |
+
+## Erros
+
+**403** significa que os ingressos estão desativados. **401** significa que a chave de API está ausente ou inválida. **404** significa que este evento não pertence à organização. **429** significa muitas requisições.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/events/evt_EXAMPLE" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_get`
+- **Operação**: `GET /events/{id}`

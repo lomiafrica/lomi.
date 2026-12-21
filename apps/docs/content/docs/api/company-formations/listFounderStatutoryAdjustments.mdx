@@ -13,7 +13,6 @@ List statutory fee adjustments
 
 Lists the statutory fee balance quotes raised on the file, with the amount and the reason for each.
 
-
 ### When to use this
 
 Use to show what extra statutory fees a file has, before the founder accepts one.
@@ -22,19 +21,9 @@ Use to show what extra statutory fees a file has, before the founder accepts one
 
 [Accept an adjustment](/api/company-formations/acceptFounderStatutoryAdjustment) · [Get a quote](/api/company-formations/getCompanyFormationQuote)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/{id}/statutory-adjustments`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,18 +33,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | Path parameter "id" for `/company-formations/&#123;id&#125;/statutory-adjustments`. |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

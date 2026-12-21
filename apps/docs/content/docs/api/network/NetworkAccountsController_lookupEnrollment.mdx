@@ -13,7 +13,6 @@ List or look up enrollments
 
 With `email`, returns the latest invite for that address with the invite status, `membership_status`, `public_account_id`, KYC, and whether a payout method is on file. Without `email`, returns a page of invites (`object: list`) you can filter by `status`.
 
-
 ### When to use this
 
 Use to follow a member from invite to active, or to find open invites to cancel or send again.
@@ -26,26 +25,11 @@ A missing invite for an email is 404. `url` is only returned while the invite is
 
 [Create enrollment](/api/network/NetworkAccountsController_createEnrollment) · [Cancel enrollment](/api/network/NetworkOperatorController_cancelEnrollment) · [Send enrollment again](/api/network/NetworkOperatorController_sendEnrollment)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /network/enrollments`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -61,8 +45,6 @@ _No path parameters beyond the URL pattern._
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

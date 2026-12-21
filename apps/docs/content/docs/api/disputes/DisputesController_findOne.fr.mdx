@@ -11,28 +11,13 @@ operationId: DisputesController_findOne
 
 Obtenir un litige
 
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /disputes/&#123;id&#125;` (Obtenir un litige).
-
-
-
 ### Voir aussi
 
 [List disputes](/api/disputes/DisputesController_findAll) · [Disputes guide](/build/money/disputes)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /disputes/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -42,18 +27,11 @@ URLs de base :
 | --- | --- | --- | --- |
 | `id` | Oui | - | Dispute ID |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | Non | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Réponses
 

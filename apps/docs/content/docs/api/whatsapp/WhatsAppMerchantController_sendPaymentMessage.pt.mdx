@@ -1,0 +1,65 @@
+---
+title: "Enviar um link de pagamento via WhatsApp"
+description: "Enviar um link de checkout hospedado no número do WhatsApp conectado."
+full: true
+method: post
+path: /whatsapp/payment-messages
+operationId: WhatsAppMerchantController_sendPaymentMessage
+---
+
+## Visão Geral
+
+Envia um link `pay.lomi.africa` para `to` no número conectado. Isso usa um modelo aprovado, então o cliente não precisa ter escrito primeiro.
+
+Passe `amount` como o que o cliente paga (`5000` XOF é 5000, `10` USD é 10.00), ou `checkout_session_id` (UUID) para um checkout que você já criou. `Idempotency-Key` opcional ao criar um checkout.
+
+Quando o cliente envia uma mensagem para o número, lomi. também pode responder nesse chat com um botão de pagamento. Esse caminho é `inbound_payment_link` em `GET /whatsapp`.
+
+## Endpoint
+
+`POST /whatsapp/payment-messages`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Não | string | Replays retornam a resposta original quando um checkout é criado. |
+
+### Corpo
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `to` | Sim | string | Número do WhatsApp do cliente. |
+| `amount` | Não | number | O que o cliente paga. 10000 é 10000 em XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, e ZAR. |
+| `currency_code` | Não | `XOF` \| `USD` \| `EUR` | Moeda da cobrança. |
+| `title` | Não | string | Rótulo no link de pagamento. |
+| `checkout_session_id` | Não | uuid | Checkout existente para enviar em vez de criar um. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Link de pagamento enviado no número conectado |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão. **401** significa que a chave está ausente ou inválida. **400** significa que `to` está ausente, ou nem `amount` nem `checkout_session_id` podem construir um link.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/whatsapp/payment-messages" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"+2250100000000","amount":1500,"currency_code":"XOF"}'
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_sendPaymentMessage`
+- **Operation**: `POST /whatsapp/payment-messages`
+
+Esquemas completos e **Try it**: [Referência da API](/api). Contrato legível por máquina: repo `apps/docs/openapi.json`.

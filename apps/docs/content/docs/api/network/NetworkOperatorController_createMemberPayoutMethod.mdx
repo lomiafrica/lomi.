@@ -13,7 +13,6 @@ Add member payout method
 
 Adds a bank account, SPI account, or mobile money wallet to a Member Account your enrollment created. For mobile money send `mobile_provider` `wave` or `mtn`. The first method becomes the default.
 
-
 ### When to use this
 
 Use when the member gives your platform a new place to be paid.
@@ -26,19 +25,9 @@ Only for accounts your enrollment created (403 `kyc_not_owned_by_operator` other
 
 [List member payout methods](/api/network/NetworkOperatorController_listMemberPayoutMethods) · [Delete member payout method](/api/network/NetworkOperatorController_deleteMemberPayoutMethod)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/payout-methods`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `account` | Yes | - | Member Account id (acct_...) |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -85,7 +69,6 @@ Example body:
   "account_number": "+221771234567"
 }
 ```
-
 
 ## Responses
 

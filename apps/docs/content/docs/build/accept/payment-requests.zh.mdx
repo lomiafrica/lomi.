@@ -1,0 +1,163 @@
+---
+title: 付款请求
+description: 向客户发送带过期日期的付款请求。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+
+付款请求 API 允许您为客户创建带时效的付款请求。适用于开具发票和 B2B 付款。
+
+## 创建付款请求
+
+**API 参考（完整请求模式）：** [创建付款请求](/api/payment-requests/PaymentRequestsController_create)
+
+**必填项：** `amount`、`currency_code` 和 `expiry_date`（ISO 8601）为必填项。可选传入 `customer_id`、`payment_reference`、`description` 和 `metadata`。响应中包含供客户使用的 `payment_url`。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const request = await lomi.paymentRequests.create({
+  amount: 50000,
+  currency_code: 'XOF',
+  expiry_date: '2024-02-15T23:59:59Z',
+  description: 'Invoice #INV-2024-001',
+  customer_id: 'cus_abc123...',
+  payment_reference: 'INV-2024-001',
+  metadata: {
+    invoice_id: 'INV-2024-001',
+  },
+});
+
+console.log(`Payment request created: ${request.id}`);
+console.log(`Payment URL: ${request.payment_url}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+request = client.payment_requests.create({
+    "amount": 50000,
+    "currency_code": "XOF",
+    "expiry_date": "2024-02-15T23:59:59Z",
+    "description": "Invoice #INV-2024-001",
+    "customer_id": "cus_abc123...",
+    "payment_reference": "INV-2024-001"
+})
+
+print(f"Payment request: {request['id']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/payment-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 50000,
+    "currency_code": "XOF",
+    "expiry_date": "2024-02-15T23:59:59Z",
+    "description": "Invoice #INV-2024-001",
+    "customer_id": "cus_abc123...",
+    "payment_reference": "INV-2024-001"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 列出付款请求
+
+**API 参考：** [列出付款请求](/api/payment-requests/PaymentRequestsController_findAll)，可按 `status`、`customerId`、`limit` 和 `offset` 筛选。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const requests = await lomi.paymentRequests.list({
+  status: 'pending',
+  limit: 20,
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+requests = client.payment_requests.list(status="pending", limit=20)
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/payment-requests?status=pending&limit=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 获取付款请求
+
+**API 参考：** [获取付款请求](/api/payment-requests/PaymentRequestsController_findOne)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const request = await lomi.paymentRequests.get('pr_abc123...');
+console.log(`Status: ${request.status}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+request = client.payment_requests.get('pr_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/payment-requests/pr_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Webhooks
+
+| 事件 | 描述 |
+|-------|-------------|
+| `payment_request.completed` | 已收到付款 |
+| `payment_request.expired` | 请求已过期且未付款 |
+
+---
+
+## 相关 API
+
+- [创建付款请求](/api/payment-requests/PaymentRequestsController_create)
+- [列出付款请求](/api/payment-requests/PaymentRequestsController_findAll)
+- [获取付款请求](/api/payment-requests/PaymentRequestsController_findOne)
+- [Webhooks](/build/reliability)

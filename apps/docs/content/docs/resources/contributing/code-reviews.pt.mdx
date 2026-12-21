@@ -1,0 +1,221 @@
+---
+title: 'Revisões de código'
+description: 'Nosso processo de revisão de código garante qualidade, compartilhamento de conhecimento e manutenibilidade.'
+---
+
+## Diretrizes de pull request
+
+### Formato do título
+
+```bash filename="PR Title Format"
+# Format
+<type>(<scope>): <description>
+
+# Examples
+feat(payments): implement Wave payment provider
+fix(webhooks): handle timeout errors
+docs(api): update authentication guide
+```
+
+### Template de descrição
+
+```markdown filename="PR Description Template"
+## Changes
+
+- Added Wave payment provider integration
+- Implemented webhook signature verification
+- Updated API documentation
+
+## Testing
+
+- Unit tests added for payment processing
+- Integration tests for webhook handling
+- Manual testing with test credentials
+
+## Screenshots
+
+[If applicable]
+
+## Related issues
+
+Closes #123
+```
+
+## Processo de revisão
+
+### Auto-revisão
+
+```bash filename="Terminal - Self Review Checks"
+# Run tests
+npm test
+
+# Check linting
+npm run lint
+
+# Build documentation
+npm run docs:build
+```
+
+### Revisão de código
+
+- Solicite revisões de membros relevantes da equipe
+- Aborde o feedback prontamente
+- Solicite nova revisão após as alterações
+
+### Verificações de CI
+
+- Todos os testes devem passar
+- Requisitos de cobertura de código atendidos
+- Nenhuma vulnerabilidade de segurança
+- Documentação atualizada
+
+## O que revisar
+
+### Qualidade do código
+
+- Segue os padrões de codificação
+- Sem código duplicado
+- Tratamento adequado de erros
+- Implementação eficiente
+
+### Testes
+
+- Testes unitários adicionados/atualizados
+- Testes de integração se necessário
+- Casos de borda cobertos
+- Cobertura de testes mantida
+
+### Segurança
+
+- Validação de entrada
+- Autenticação/Autorização
+- Tratamento de dados sensíveis
+- Melhores práticas de segurança
+
+### Documentação
+
+- Comentários no código
+- Documentação da API
+- Atualizações do README
+- Entrada no changelog
+
+## Melhores práticas
+
+### Como remetente
+
+```typescript filename="Submitter Example (Good vs Bad)"
+// DO: Small, focused changes
+function validatePayment(amount: number): boolean {
+  return amount > 0 && amount <= 1000000;
+}
+
+// DON'T: Multiple unrelated changes
+/*
+function validateAndProcessPayment() {
+  // Mixed concerns
+}
+*/
+```
+
+### Como revisor
+
+```typescript filename="Reviewer Example (Good vs Bad Feedback)"
+// Good feedback
+// Consider using a type guard for better type safety
+function isValidAmount(amount: unknown): amount is number {
+  return typeof amount === 'number' && amount > 0;
+}
+
+// Unhelpful feedback
+// // This is wrong
+```
+
+### Exemplos de código
+
+```typescript filename="Code Example (Before/After)"
+// Before
+/*
+function process(data) {
+  if (data) {
+    return data.value;
+  }
+}
+*/
+
+// After
+function process(data: InputData): OutputData {
+  if (!data) {
+    throw new Error('Data is required');
+  }
+  return data.value;
+}
+```
+
+## Comentários de revisão
+
+### Feedback construtivo
+
+```typescript filename="Constructive Feedback Example"
+// Instead of:
+// // This is messy
+
+// Better:
+// Consider extracting this logic into a separate function
+// for better reusability and testing:
+function validateWebhookSignature(payload: string, signature: string): boolean {
+  // Implementation
+}
+```
+
+### Sugestões
+
+```typescript filename="Suggestion Example"
+// Instead of:
+// // Use better names
+
+// Better:
+// Consider more descriptive names:
+// - `processPayment` -> `validateAndProcessPayment`
+// - `data` -> `paymentData`
+```
+
+## Após a revisão
+
+### Abordando o feedback
+
+```bash filename="Terminal - Addressing Feedback"
+# Update branch
+git fetch origin
+git rebase origin/develop
+
+# Make changes
+git add .
+git commit -m "fix: address review feedback"
+
+# Force push if needed
+git push --force-with-lease
+```
+
+### Mesclagem
+
+```bash filename="Terminal - Merging Strategies"
+# Squash and merge
+git checkout develop
+git merge --squash feature/payment-method
+
+# Or rebase and merge
+git checkout develop
+git rebase feature/payment-method
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/best-practices" hint="How we ship changes">
+    Melhores práticas
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/branching-strategy" hint="Where changes land">
+    Estratégia de ramificação
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/versioning" hint="How versions move">
+    Versionamento
+  </DocsNextStep>
+</DocsNextSteps>

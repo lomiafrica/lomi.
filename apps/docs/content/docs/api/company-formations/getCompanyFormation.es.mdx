@@ -1,0 +1,68 @@
+---
+title: "Obtener un expediente de empresa"
+description: "Obtener un expediente de empresa"
+full: true
+method: get
+path: /company-formations/&#123;id&#125;
+operationId: getCompanyFormation
+---
+
+## Overview
+
+Obtener un expediente de empresa
+
+Devuelve un expediente de formación de empresa, incluyendo su estado y los documentos que ya contiene.
+
+### Cuándo usar este endpoint
+
+Úselo para actualizar un expediente después de una escritura, o para abrirlo de nuevo más tarde.
+
+### Ver también
+
+[Listar expedientes de empresa](/api/company-formations/listCompanyFormations) · [Obtener una cotización](/api/company-formations/getCompanyFormationQuote)
+
+## Endpoint
+
+`GET /company-formations/{id}`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - |  |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+| `400` | Validación fallida, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, o unknown_route. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Falta la clave API o es inválida. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (formación de empresa) no está habilitado para esta organización y entorno. El código es forbidden. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `404` | Expediente de empresa no encontrado. El código es not_found. |
+
+## Errors
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormation`
+- **Operation**: `GET /company-formations/{id}`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

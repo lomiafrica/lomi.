@@ -13,7 +13,6 @@ Update a company file
 
 Updates the draft. While the file status is needs_founder, this call is also the founder’s reply and returns the file to the team.
 
-
 ### When to use this
 
 Use to save draft fields, or to send the founder’s written reply when the team has asked for one.
@@ -26,19 +25,9 @@ A founder reply is accepted only while status is needs_founder. There is no sepa
 
 [Upload a document](/api/company-formations/uploadCompanyFormationDocument) · [Submit a company file](/api/company-formations/submitCompanyFormation)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /company-formations/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - |  |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -93,7 +77,6 @@ Example body:
   "activity": "string"
 }
 ```
-
 
 ## Responses
 

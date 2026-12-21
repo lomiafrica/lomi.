@@ -1,0 +1,301 @@
+---
+title: '数据模型'
+description: '公共 lomi. API 返回的常见对象，包含集成商通常需要首先理解的字段。'
+---
+
+本页介绍商户端 API 中会出现的对象。它不是内部模式的完整转储。如果某个对象仅用于仪表板管理、提供商配置或 lomi. 运营，则有意从公共参考中省略。
+
+使用端点页面获取确切的请求和响应契约。当您需要了解集成中传递的对象形状和含义时，请使用本页。
+
+## 共享约定
+
+| 字段 | 含义 |
+| --- | --- |
+| `id`, `*_id` | 对象的稳定标识符。当需要以后对账或获取对象时，请将其存储在您的系统中。 |
+| `amount`, `gross_amount`, `net_amount`, `fee_amount` | `currency_code` 中的金额。`10000` 表示 10,000 美元、10,000 欧元或 10,000 法郎。USD 和 EUR 可能使用两位小数，例如 `11.99`。XOF 是整数。 |
+| `currency_code` | ISO 货币代码，例如 `XOF`、`USD` 或 `EUR`。 |
+| `metadata` | 您自己的键值数据。用于内部订单 ID、用户 ID 或对账提示。 |
+| `environment` | `test` 或 `live`。切勿在同一对账流程中混合使用两个环境的对象。 |
+| `created_at`, `updated_at` | ISO 8601 时间戳。 |
+
+## 客户
+
+客户表示附加到付款、订阅和门户会话的付款人或买家。
+
+由 [Customers](/api/customers/CustomersController_create) 端点返回，并嵌入在某些付款/订阅响应中。
+
+```json filename="Customer"
+{
+  "customer_id": "cus_123",
+  "name": "Awa Diop",
+  "email": "awa@example.com",
+  "phone_number": "+221771234567",
+  "country": "SN",
+  "metadata": {
+    "crm_id": "lead_981"
+  },
+  "environment": "live",
+  "created_at": "2026-02-14T10:30:00.000Z",
+  "updated_at": "2026-02-14T10:30:00.000Z"
+}
+```
+
+## 产品和价格
+
+产品是您销售的内容。价格是附加到该产品的金额和计费行为。
+
+由 [Products](/api/products/ProductsController_create)、结账和订阅流程返回。
+
+```json filename="Product with prices"
+{
+  "product_id": "prod_123",
+  "name": "Pro plan",
+  "description": "Monthly access to the Pro workspace",
+  "product_type": "recurring",
+  "is_active": true,
+  "metadata": {
+    "plan_code": "pro"
+  },
+  "prices": [
+    {
+      "price_id": "price_123",
+      "amount": 15000,
+      "currency_code": "XOF",
+      "billing_interval": "month",
+      "pricing_model": "standard",
+      "is_default": true
+    }
+  ],
+  "environment": "live"
+}
+```
+
+## 结账会话
+
+结账会话创建托管支付页面。您的应用程序将客户重定向到 `checkout_url`，然后通过重定向和 webhook 监听支付状态。
+
+状态为 `open`、`completed` 或 `expired`。
+
+由 [Checkout sessions](/api/checkout-sessions/CheckoutSessionsController_create) 返回。
+
+```json filename="Checkout session"
+{
+  "checkout_session_id": "123e4567-e89b-12d3-a456-426614174000",
+  "status": "open",
+  "amount": 15000,
+  "currency_code": "XOF",
+  "checkout_url": "https://pay.lomi.africa/cs_TSASLZNKD7TE5F",
+  "success_url": "https://example.com/success",
+  "cancel_url": "https://example.com/cancel",
+  "expires_at": "2026-02-14T11:30:00.000Z",
+  "metadata": {
+    "order_id": "order_481"
+  }
+}
+```
+
+## 支付链接
+
+支付链接是您可以共享的持久托管 URL。`url` 位于 `pay.lomi.africa`。打开它会创建结账会话。
+
+由 [Payment links](/api/payment-links/PaymentLinksController_create) 返回。
+
+```json filename="Payment link"
+{
+  "link_id": "plink_123",
+  "title": "Pro plan",
+  "amount": 15000,
+  "currency_code": "XOF",
+  "url": "https://pay.lomi.africa/ABCDEFGHJKLMNP",
+  "is_active": true,
+  "environment": "live"
+}
+```
+
+## 直接扣款
+
+直接扣款在没有托管结账的情况下启动特定提供商的支付。仅在您需要自己控制支付体验时使用。
+
+`POST /charge/wave`、`POST /charge/mtn` 和 `POST /charge/card` 已上线。`POST /charge/switch` 返回 `503 service_unavailable`。
+
+由 [Advanced direct charges](/api/charge) 返回。
+
+```json filename="Wave or MTN charge"
+{
+  "success": true,
+  "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+  "status": "pending",
+  "next_action": {
+    "type": "redirect",
+    "url": "https://pay.wave.com/c/abc123"
+  }
+}
+```
+
+Wave 还可能返回 `wave_launch_url` 或 `checkout_url`。MTN 将交易包装在 `data` 中（`data.transaction_id`、`data.status`）。存在时始终遵循 `next_action`。
+
+## 订阅
+
+订阅表示客户的定期访问。
+
+状态为 `pending`、`active`、`past_due`、`cancelled`、`trial`、`paused` 或 `expired`。
+
+由 [Subscriptions](/api/subscriptions) 返回。
+
+```json filename="Subscription"
+{
+  "subscription_id": "sub_123",
+  "customer_id": "cus_123",
+  "product_id": "prod_123",
+  "price_id": "price_123",
+  "status": "active",
+  "start_date": "2026-02-01",
+  "end_date": null,
+  "next_billing_date": "2026-03-01",
+  "metadata": {
+    "workspace_id": "wk_42"
+  }
+}
+```
+
+## 交易
+
+交易是资金流动的分类账式记录。用于对账、报告和支持调查。
+
+状态为 `pending`、`completed`、`failed`、`refunded`、`expired` 或 `held`。参见 [Payment and payout lifecycle](/build/reliability/payment-lifecycle)。
+
+由 [Transactions](/api/transactions/TransactionsController_findAll) 返回。
+
+```json filename="Transaction"
+{
+  "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+  "gross_amount": 5000,
+  "fee_amount": 125,
+  "net_amount": 4875,
+  "currency_code": "XOF",
+  "transaction_type": "payment",
+  "status": "completed",
+  "provider_code": "WAVE",
+  "payment_method_code": "MOBILE_MONEY",
+  "metadata": {
+    "order_id": "order_481"
+  },
+  "created_at": "2026-02-14T10:31:04.000Z"
+}
+```
+
+## 退款
+
+退款返回已完成交易的资金。
+
+由 [Refunds](/api/refunds/RefundsController_create) 返回。
+
+```json filename="Refund"
+{
+  "refund_id": "123e4567-e89b-12d3-a456-426614174000",
+  "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+  "refunded_amount": 5000,
+  "status": "completed"
+}
+```
+
+## 支付
+
+支付从您的 lomi. 余额中转移资金。`kind` 为 `withdrawal`（给您）或 `beneficiary`（给第三方）。状态通常从 `pending` → `processing` → `completed` 或 `failed` 移动。
+
+由 [Payouts](/api/payouts/PayoutsUnifiedController_create) 返回。
+
+```json filename="Payout"
+{
+  "success": true,
+  "payout_id": "123e4567-e89b-12d3-a456-426614174000",
+  "kind": "withdrawal",
+  "status": "processing"
+}
+```
+
+## 余额
+
+`GET /accounts/balance` 按货币返回当前金额。
+
+由 [Balances](/api/balances) 返回。
+
+```json filename="Balance"
+{
+  "currency_code": "XOF",
+  "balance": 275000,
+  "last_updated": "2026-02-14T10:45:00.000Z"
+}
+```
+
+可用资金与待处理资金在明细端点上（`available_balance`、`pending_balance`、`total_balance`）。参见 [Balance and settlement](/build/money/balance-and-settlement)。
+
+## Webhook 端点
+
+Webhook 端点告诉 lomi. 在哪里交付事件。签名 `secret` 仅在 **创建** 时返回。列表和获取响应使用 `webhook_id` 且不包含密钥。
+
+由 [Webhooks](/api/webhooks) 返回。
+
+```json filename="Webhook endpoint (create)"
+{
+  "webhook_id": "123e4567-e89b-12d3-a456-426614174000",
+  "url": "https://example.com/webhooks/lomi",
+  "authorized_events": ["PAYMENT_SUCCEEDED", "PAYMENT_FAILED"],
+  "is_active": true,
+  "secret": "whsec_...",
+  "created_at": "2026-02-14T10:30:00.000Z"
+}
+```
+
+## Webhook 交付日志
+
+交付日志是单次 webhook 尝试的操作记录。
+
+在 [Webhooks](/api/webhooks) 下返回。
+
+```json filename="Webhook delivery log"
+{
+  "log_id": "123e4567-e89b-12d3-a456-426614174000",
+  "webhook_id": "123e4567-e89b-12d3-a456-426614174000",
+  "event_type": "PAYMENT_SUCCEEDED",
+  "success": false,
+  "response_status": 500,
+  "attempt_number": 3,
+  "created_at": "2026-02-14T10:45:00.000Z"
+}
+```
+
+## 错误
+
+错误返回机器可读代码、人类可读消息，以及（如果可用）结构化详细信息。
+
+```json filename="Error"
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Invalid API key",
+    "details": "The provided API key is invalid or does not exist"
+  },
+  "request_id": "550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+有关状态代码和常见失败模式，请参见 [Errors](/api/errors)。
+
+## 请求
+
+### 标头
+
+| 名称 | 位置 | 必需 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态代码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。

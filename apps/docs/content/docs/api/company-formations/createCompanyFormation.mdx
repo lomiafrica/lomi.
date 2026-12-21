@@ -13,7 +13,6 @@ Create a company file
 
 Opens a company-formation file. Send Idempotency-Key to make a retry of the same create safe.
 
-
 ### When to use this
 
 Use when a merchant starts forming a company and you need a file id for the later steps.
@@ -22,31 +21,11 @@ Use when a merchant starts forming a company and you need a file id for the late
 
 [Update a company file](/api/company-formations/updateCompanyFormation) · [List company files](/api/company-formations/listCompanyFormations)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -75,7 +54,6 @@ Example body:
   "legal_form": "SARL"
 }
 ```
-
 
 ## Responses
 

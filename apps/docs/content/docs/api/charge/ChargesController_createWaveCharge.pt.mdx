@@ -1,0 +1,96 @@
+---
+title: "Criar cobrança direta por dinheiro móvel"
+description: "Criar cobrança direta por dinheiro móvel"
+full: true
+method: post
+path: /charge/wave
+operationId: ChargesController_createWaveCharge
+---
+
+## Visão geral
+
+Criar cobrança direta por dinheiro móvel
+
+Inicia uma cobrança por dinheiro móvel voltada para o pagador em uma via suportada; a resposta inclui a próxima etapa para o cliente. Verifique **`next_action`** (`redirect` com `url`) além de `wave_launch_url` / `checkout_url`. Use uma sessão de checkout, a menos que seu aplicativo precise bloquear esta via.
+
+### Quando usar
+
+Use para cobrança por dinheiro móvel iniciada pelo servidor quando você **não** estiver usando uma sessão de checkout hospedada.
+
+### Bom saber
+
+Siga as instruções do provedor na resposta; a UX é específica da via (USSD, redirecionamento de aplicativo, etc.).
+
+### Consulte também
+
+[Mobile money](/build/mobile-money) · [Cobranças diretas](/build/accept/direct-charges) · [Criar sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_create) · [Transações](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`POST /charge/wave`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta da rede lomi. (`acct_...`). Quando presente, a chave de API atua como o Operador e a solicitação direciona para a Conta de Membro conectada. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreateWaveChargeDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `amount` | Sim | `number` | Valor em XOF, de 100 até 5.000.000 inclusive |
+| `currency` | Sim | `string` | Deve ser XOF para Wave |
+| `organizationId` | Não | `string` | - |
+| `merchantId` | Não | `string` | - |
+| `customer` | Sim | `CustomerDto` | - |
+| `description` | Não | `string` | - |
+| `successUrl` | Não | `string` | - |
+| `errorUrl` | Não | `string` | - |
+| `environment` | Não | `enum ("live", "test")` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "amount": 1000,
+  "currency": "XOF",
+  "customer": {
+    "name": "...",
+    "phoneNumber": "..."
+  }
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Cobrança Wave iniciada |
+| `400` | Entrada inválida ou erro da API Wave |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer":{"name":"...","phoneNumber":"..."}}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createWaveCharge`
+- **Operação**: `POST /charge/wave`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

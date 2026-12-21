@@ -1,0 +1,36 @@
+---
+title: 'Saldos'
+description: 'Consulta los saldos y verifica si hay fondos disponibles antes de ejecutar flujos de pago o conciliación.'
+index: true
+---
+
+Los saldos exponen la vista del dinero que una integración de comercio puede necesitar para la conciliación y la preparación de pagos. Sustituyen a la antigua API de Cuentas de nivel superior en la documentación pública.
+
+## Cuándo usar saldos
+
+Utiliza estos endpoints cuando tu backend necesite:
+
+- Mostrar saldos disponibles y pendientes.
+- Verificar si un importe de pago está disponible.
+- Conciliar transacciones completadas con el movimiento de saldos.
+- Crear vistas internas de finanzas u operaciones.
+
+Para la creación de pagos, consulta [Pagos](/api/payouts/PayoutsUnifiedController_create).
+
+## Solicitud
+
+### Encabezados
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente o inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.

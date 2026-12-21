@@ -1,0 +1,69 @@
+---
+title: "删除支付方式"
+description: "删除支付方式"
+full: true
+method: delete
+path: /payout-methods/&#123;id&#125;
+operationId: PayoutMethodsController_remove
+---
+
+## Overview
+
+删除支付方式
+
+删除支付方式。如果该方式是默认方式，则最新的剩余方式将成为默认方式。
+
+### 何时使用
+
+当商户关闭账户或钱包时使用。
+
+### 注意事项
+
+已被支付记录使用的支付方式将返回 409；请改用 lomi. 仪表板移除。
+
+### 另请参阅
+
+[添加支付方式](/api/payout-methods/PayoutMethodsController_create)
+
+## Endpoint
+
+`DELETE /payout-methods/{id}`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - | payout_method_id |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+| `409` | 被现有支付记录使用 |
+
+## 错误
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_remove`
+- **操作**: `DELETE /payout-methods/{id}`
+
+完整模式和**试用**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

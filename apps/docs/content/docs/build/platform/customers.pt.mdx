@@ -1,0 +1,349 @@
+---
+title: Clientes
+description: Gerencie perfis de clientes e acompanhe seu histórico de pagamentos.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+
+A API de Clientes permite criar, recuperar, atualizar e gerenciar perfis de clientes associados à sua conta de comerciante.
+
+## Criar um cliente
+
+**Referência da API (esquema completo da requisição):** [Criar cliente](/api/customers/CustomersController_create)
+
+**Essenciais:** `name` é obrigatório. Envie `email`, `phone_number`, `whatsapp_number`, campos de endereço, `is_business` e `metadata` conforme necessário para preenchimento automático no checkout e seu CRM.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const customer = await lomi.customers.create({
+  name: 'Amadou Ba',
+  email: 'amadou.ba@example.com',
+  phone_number: '+221771234567',
+  country: 'Senegal',
+  city: 'Dakar',
+  is_business: false,
+  metadata: {
+    internal_id: 'USER_123',
+  },
+});
+
+console.log(`Customer created: ${customer.id}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+customer = client.customers.create({
+    "name": "Amadou Ba",
+    "email": "amadou.ba@example.com",
+    "phone_number": "+221771234567",
+    "country": "Senegal",
+    "city": "Dakar",
+    "is_business": False,
+    "metadata": {"internal_id": "USER_123"}
+})
+
+print(f"Customer created: {customer['id']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/customers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Amadou Ba",
+    "email": "amadou.ba@example.com",
+    "phone_number": "+221771234567",
+    "country": "Senegal",
+    "city": "Dakar",
+    "is_business": false,
+    "metadata": {"internal_id": "USER_123"}
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Listar clientes
+
+**Referência da API:** [Listar clientes](/api/customers/CustomersController_findAll), `search`, `type`, `status`, `page` e `pageSize`.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const customers = await lomi.customers.list({
+  search: 'amadou',
+  type: 'individual',
+  status: 'active',
+  page: 1,
+  pageSize: 20,
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+customers = client.customers.list(
+    search="amadou",
+    type="individual",
+    status="active",
+    page=1,
+    pageSize=20
+)
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/customers?search=amadou&type=individual&page=1&pageSize=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+### Resposta
+
+```json
+{
+  "customers": [...],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 150,
+    "totalPages": 8
+  }
+}
+```
+
+---
+
+## Obter um cliente
+
+**Referência da API:** [Obter cliente](/api/customers/CustomersController_findOne)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const customer = await lomi.customers.get('cus_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+customer = client.customers.get('cus_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/customers/cus_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Atualizar um cliente
+
+**Referência da API:** [Atualizar cliente](/api/customers/CustomersController_update), todos os campos do corpo são opcionais.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const updated = await lomi.customers.update('cus_abc123...', {
+  email: 'new.email@example.com',
+  metadata: { vip: true },
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+updated = client.customers.update('cus_abc123...', {
+    "email": "new.email@example.com",
+    "metadata": {"vip": True}
+})
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X PATCH "https://api.lomi.africa/customers/cus_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "new.email@example.com"}'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Excluir um cliente
+
+**Referência da API:** [Excluir cliente](/api/customers/CustomersController_remove)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+await lomi.customers.delete('cus_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+client.customers.delete('cus_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X DELETE "https://api.lomi.africa/customers/cus_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obter transações do cliente
+
+**Referência da API:** [Transações do cliente](/api/customers/CustomersController_getTransactions)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const transactions = await lomi.customers.getTransactions('cus_abc123...');
+
+transactions.forEach(tx => {
+  console.log(`${tx.description}: ${tx.gross_amount} ${tx.currency_code}`);
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+transactions = client.customers.get_transactions('cus_abc123...')
+
+for tx in transactions:
+    print(f"{tx['description']}: {tx['gross_amount']} {tx['currency_code']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/customers/cus_abc123.../transactions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+### Resposta
+
+```json
+[
+  {
+    "transaction_id": "tx_def456...",
+    "description": "Payment for Product A",
+    "gross_amount": 10000,
+    "currency_code": "XOF",
+    "status": "completed",
+    "created_at": "2024-01-15T10:30:00Z"
+  }
+]
+```
+
+---
+
+## Criar sessão de lançamento do portal do cliente
+
+**Referência da API:** [Sessão de lançamento do portal](/api/customers/CustomersController_createPortalSession)
+
+Gere uma URL única do portal do cliente hospedado a partir do seu backend. Retorna `launch_url` para redirecionamento. Consulte [Portal do cliente](/build/billing/customer-portal) para fluxos, segurança e configuração em produção.
+
+<Tabs items={["TypeScript", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import axios from 'axios';
+
+const { data: launch } = await axios.post(
+  'https://api.lomi.africa/customers/cus_abc123.../portal',
+  {
+    return_url: 'https://merchant.example.com/account',
+    flow_type: 'subscription_cancel',
+    flow_subscription_id: 'sub_abc123...',
+    flow_after_completion_url:
+      'https://merchant.example.com/account/subscription-cancelled',
+  },
+  {
+    headers: {
+      'X-API-KEY': process.env.LOMI_SECRET_KEY!,
+      'Content-Type': 'application/json',
+    },
+  },
+);
+
+window.location.href = launch.launch_url;
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/customers/cus_abc123.../portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "return_url": "https://merchant.example.com/account",
+    "flow_type": "subscription_cancel",
+    "flow_subscription_id": "sub_abc123...",
+    "flow_after_completion_url": "https://merchant.example.com/account/subscription-cancelled"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## API relacionada
+
+- [Criar cliente](/api/customers/CustomersController_create)
+- [Listar clientes](/api/customers/CustomersController_findAll)
+- [Obter cliente](/api/customers/CustomersController_findOne)
+- [Atualizar cliente](/api/customers/CustomersController_update)
+- [Excluir cliente](/api/customers/CustomersController_remove)
+- [Transações do cliente](/api/customers/CustomersController_getTransactions)
+- [Sessão de lançamento do portal](/api/customers/CustomersController_createPortalSession)
+- [Guia do portal do cliente](/build/billing/customer-portal)

@@ -1,0 +1,256 @@
+---
+title: lomi. 支付元素
+description: 使用 lomi. 的白标支付基础设施，直接在您的应用中接受付款。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 支付元素允许您直接在应用内接受信用卡付款，无需将用户重定向到托管结账页面。这让您完全掌控用户体验，同时由 lomi. 处理支付处理的复杂性。
+
+<Callout type="info">
+  lomi. 支付元素由安全、符合 PCI 标准的设施提供支持。您
+  永远不会接触原始卡片数据。
+</Callout>
+
+## 概述
+
+有三种方式集成 lomi. 支付：
+
+| 方法                                      | 使用场景                                                   |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| **TypeScript SDK (`@lomi./sdk`)**            | Web 应用（原生 JS、React、Vue 等）的支付元素 |
+| **React Native SDK (`@lomi/react-native`)** | iOS 和 Android 原生移动应用                     |
+| **嵌入式结账 (`@lomi./embed`)**       | 基于 iframe 的集成，保留 lomi. 的完整 UI         |
+
+---
+
+## 安装
+
+<Tabs items={['Web (JS)', 'React Native', 'Embedded Checkout']}>
+  <Tab value="Web (JS)">```bash npm install @lomi./sdk ```</Tab>
+  <Tab value="React Native">```bash npm install @lomi/react-native ```</Tab>
+  <Tab value="Embedded Checkout">```bash npm install @lomi./embed ```</Tab>
+</Tabs>
+
+---
+
+## Apple Pay 和 Google Pay
+
+同一页面可以在卡片字段上方显示 Apple Pay 和 Google Pay。这些按钮保持 Apple 和 Google 的样式。`loadLomi` 会为您注册页面的域名。您无需自行添加域名。
+
+```javascript
+import { loadLomi, mountLomiExpressCheckout, createLomiCardElements, mountLomiCardFields } from '@lomi./sdk';
+
+const lomi = await loadLomi('lomi_pk_test_...');
+mountLomiExpressCheckout(lomi, clientSecret, '#wallets');
+
+const elements = createLomiCardElements(lomi);
+mountLomiCardFields(elements, {
+  number: '#card-number',
+  expiry: '#card-expiry',
+  cvc: '#card-cvc',
+});
+```
+
+`clientSecret` 来自使用您的密钥调用 `POST /charge/card`。当域名注册激活时，Apple Pay 会在 Safari 中显示，Google Pay 会在 Chrome 中显示。本地主机会被跳过。
+
+## 快速开始
+
+### 1. 获取您的 API 密钥
+
+您需要从 [lomi. 仪表板](https://lomi.africa/dashboard/settings/api-keys) 获取两个密钥：
+
+- **可发布密钥** (`lomi_pk_...`)：用于客户端初始化 SDK
+- **密钥** (`lomi_sk_...`)：用于服务端创建支付意图
+
+<Callout type="warning">
+  切勿在客户端代码中暴露您的密钥！
+</Callout>
+
+### 2. 创建支付意图（服务端）
+
+在收集付款前，请在您的服务端创建支付意图：
+
+```javascript
+// 您的服务端（Node.js 示例）
+const response = await fetch('https://api.lomi.africa/charge/card', {
+  method: 'POST',
+  headers: {
+    'X-API-KEY': process.env.LOMI_SECRET_KEY,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    amount: 10000, // 10000 XOF。同样的数字表示 10000 EUR 或 10000 USD。请勿转换为分。
+    currency_code: 'XOF',
+    customer_email: 'customer@example.com',
+    customer_name: 'Ada Lovelace',
+  }),
+});
+
+const body = await response.json();
+const clientSecret = body.data.client_secret;
+// 将 clientSecret 传递给您的前端
+```
+
+详细端点文档：[创建卡片扣款](/api/charge/ChargesController_createCardCharge)
+
+### 3. 收集付款（客户端）
+
+<Tabs items={['Web (JS)', 'React Native', 'Embedded Checkout']}>
+  <Tab value="Web (JS)">
+    ```javascript
+    import { loadLomi } from '@lomi./sdk';
+
+    // 初始化 Lomi
+    const lomi = await loadLomi('lomi_pk_your_publishable_key');
+
+    // 创建支付元素
+    const elements = lomi.elements({ clientSecret });
+    const paymentElement = elements.create('payment');
+    paymentElement.mount('#payment-element');
+
+    // 处理表单提交
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const { error } = await lomi.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: 'https://yoursite.com/success',
+        },
+      });
+
+      if (error) {
+        console.error(error.message);
+      }
+    });
+    ```
+
+  </Tab>
+
+  <Tab value="React Native">
+    ```tsx
+    import { LomiProvider, LomiCardField, useLomi } from '@lomi/react-native';
+
+    function App() {
+      return (
+        <LomiProvider publishableKey="lomi_pk_your_publishable_key">
+          <PaymentScreen />
+        </LomiProvider>
+      );
+    }
+
+    function PaymentScreen() {
+      const { confirmPayment } = useLomi();
+
+      const handlePay = async () => {
+        const { error } = await confirmPayment(clientSecret, {
+          paymentMethodType: 'Card',
+        });
+
+        if (error) {
+          console.error(error.message);
+        }
+      };
+
+      return (
+        <>
+          <LomiCardField
+            postalCodeEnabled={false}
+            style={{ width: '100%', height: 50 }}
+          />
+          <Button title="Pay" onPress={handlePay} />
+        </>
+      );
+    }
+    ```
+
+  </Tab>
+
+  <Tab value="Embedded Checkout">
+    查看完整指南：[嵌入结账小部件](/build/accept/embed-widget)。
+
+    ```javascript
+    import { loadLomiCheckout } from '@lomi./embed';
+
+    loadLomiCheckout({
+      checkoutUrl: session.checkout_url,
+      mode: 'modal',
+      onComplete: (payload) => {
+        console.log(payload.transactionId, payload.hasDigitalDeliverables);
+      },
+    });
+    ```
+
+    对于声明式内联嵌入，请在容器元素上使用 `data-lomi-checkout-url`（或 `data-lomi-session-id`），然后加载 IIFE 包（`dist/lomi.js`）或导入 npm 包。
+
+  </Tab>
+</Tabs>
+
+---
+
+## API 参考
+
+### 支付意图端点
+
+```
+POST https://api.lomi.africa/charge/card
+```
+
+| 参数             | 类型   | 必填 | 描述                      |
+| ---------------- | ------ | ---- | -------------------------------- |
+| `amount`         | number | 是   | 客户支付的金额。10000 表示 10000 XOF、USD、EUR、GBP、CAD、XAF、GHS、KES、MAD 或 ZAR。 |
+| `currency_code`  | string | 否   | 货币代码（XOF、EUR、USD）。默认为 `XOF` |
+| `currency`       | string | 否   | `currency_code` 的向后兼容别名 |
+| `customer_email` | string | 否   | 客户邮箱地址         |
+| `customer_name`  | string | 否   | 客户全名             |
+| `description`    | string | 否   | 收据上显示的描述     |
+| `metadata`       | object | 否   | 自定义键值对           |
+
+**响应：**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "pi_abc123",
+    "client_secret": "pi_abc123_secret_xyz",
+    "amount": 152,
+    "currency": "eur",
+    "original_amount": 10000,
+    "original_currency": "XOF",
+    "status": "requires_payment_method"
+  }
+}
+```
+
+---
+
+## Webhooks
+
+付款成功后，lomi. 会向您配置的端点发送 webhook：
+
+```json
+{
+  "event": "PAYMENT_SUCCEEDED",
+  "data": {
+    "transaction_id": "txn_abc123",
+    "amount": 10000,
+    "currency": "XOF",
+    "status": "completed",
+    "metadata": {}
+  }
+}
+```
+
+有关设置详情，请参阅 [Webhooks 文档](/build/reliability)。
+
+---
+
+## 测试
+
+使用您的测试 API 密钥（`lomi_pk_test_...` 和 `lomi_sk_test_...`）访问 `https://sandbox.api.lomi.africa` 来测试支付，而不会处理真实交易。
+
+有关沙盒测试卡号、移动支付（Wave、MTN）、托管结账 QA 和测试余额，请参阅 **[沙盒支付](/start/sandbox-payments)**。
+```

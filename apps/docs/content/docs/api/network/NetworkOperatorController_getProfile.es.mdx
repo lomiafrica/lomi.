@@ -1,0 +1,62 @@
+---
+title: "Obtener perfil de red"
+description: "Obtener perfil de red"
+full: true
+method: get
+path: /network/profile
+operationId: NetworkOperatorController_getProfile
+---
+
+## Overview
+
+Obtener perfil de red
+
+Devuelve cómo está configurada tu red y si está activa: tipo de plataforma, modelo de cobro, quién cobra las comisiones y absorbe las pérdidas, modo del panel de miembros, modo de incorporación, capacidades predeterminadas, regla de comisiones predeterminada y estado en vivo. `configured` es false hasta que configures la red.
+
+### When to use this
+
+Úsalo cuando tu agente o backend se inicie, para saber si debes llamar a Configurar red, Solicitar acceso en vivo o ir directamente a invitaciones.
+
+### Good to know
+
+Clave secreta del operador **sin** `Lomi-Account`.
+
+### See also
+
+[Configurar red](/api/network/NetworkOperatorController_setupProfile) · [Solicitar acceso en vivo](/api/network/NetworkOperatorController_requestLive) · [Guía de lomi. Network](/build/platform/network#design-your-integration)
+
+## Endpoint
+
+`GET /network/profile`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Perfil (objeto: network_profile): &#123; configured, operator_status, live_status, live_requested_at, platform_type, charge_model, fees_collector, losses_collector, member_dashboard, onboarding_mode, default_capabilities, default_fee_rule_id, active_member_count &#125; |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_getProfile`
+- **Operation**: `GET /network/profile`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

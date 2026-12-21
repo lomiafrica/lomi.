@@ -1,0 +1,53 @@
+---
+title: "获取组织"
+description: "获取组织"
+full: true
+method: get
+path: /organizations/&#123;id&#125;
+operationId: OrganizationsController_findOne
+---
+
+## Overview
+
+获取组织
+
+根据 ID 返回一个组织。ID 必须与您的 API 密钥关联的组织匹配。
+
+### When to use this
+
+当您已存储组织 ID 并需要获取最新的组织资料快照时使用。
+
+### See also
+
+[列出组织](/api/organizations/OrganizationsController_findAll)
+
+## Endpoint
+
+`GET /organizations/{id}`
+
+## Request
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | L'organisation |
+| `404` | Resource not found |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示 API 密钥缺失或无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/organizations/id_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_findOne`
+- **Operation**: `GET /organizations/{id}`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

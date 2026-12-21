@@ -1,0 +1,210 @@
+---
+title: 'Jornada de integração'
+description: 'Caminho passo a passo da conta sandbox até pagamentos em produção: chaves, escolha de integração, testes, webhooks e go-live.'
+docType: tutorial
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Checkout hospedado, links de pagamento, assinaturas e os demais produtos abaixo passam todos pela mesma API de comerciante. A escolha do **que construir** é independente de **como você usa lomi.**: API, SDK, CLI ou MCP.
+
+## No sandbox você pode
+
+- Pagar com [cartões de teste](/start/sandbox-payments)
+- Deixar Wave e MTN completarem automaticamente em chaves de teste
+- Enviar `X-Scenario-Key: pending` ou `failed` em cobranças diretas Wave/MTN
+- Encaminhar webhooks com `lomi listen`
+
+## Em produção você não pode
+
+- Auto-completar Mobile Money (o cliente deve aprovar no dispositivo)
+- Usar PANs de teste (funcionam apenas com chaves de teste)
+
+## Como usar lomi.
+
+Escolha a superfície que combina com sua forma de trabalho.
+
+<IntegrationSurfaceGroup id="how-you-call-lomi">
+
+<IntegrationSurface
+  transport="api"
+  title="Chamar o contrato HTTP diretamente"
+  identifier="POST /checkout-sessions"
+  href="/api"
+  hrefLabel="Abrir a referência da API"
+>
+  Use a API quando quiser a requisição e resposta exatas, uma linguagem sem SDK oficial, ou para comparar com a OpenAPI. Envie sua chave secreta como `X-API-Key` (`LOMI_SECRET_KEY`). `Idempotency-Key` é obrigatório em escritas que movimentam dinheiro.
+
+  Criar um checkout no sandbox:
+
+  ```bash
+  curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+    -H "X-API-Key: $LOMI_SECRET_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "amount": 10000,
+      "currency_code": "XOF",
+      "title": "Test order",
+      "success_url": "https://example.com/success",
+      "cancel_url": "https://example.com/cancel"
+    }'
+  ```
+
+  Abra `checkout_url` da resposta e pague com um [método de teste do sandbox](/start/sandbox-payments). Caminho completo do primeiro pagamento: [Fazer um pagamento de teste](/start/first-payment). Detalhes do endpoint: [Criar sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_create).
+</IntegrationSurface>
+
+<IntegrationSurface
+  transport="sdk"
+  title="Chamar lomi. do código da aplicação"
+  identifier="@lomi./sdk"
+  href="/build/sdks"
+  hrefLabel="Abrir o quickstart do SDK"
+>
+  O **SDK lomi.** é a forma mais rápida de chamar a API lomi. do código da sua aplicação, criar sessões de checkout, gerenciar clientes e assinaturas, emitir reembolsos e verificar webhooks, com métodos tipados e tratamento de erros integrado.
+
+  Este guia usa o **SDK TypeScript** (`@lomi./sdk`). O mesmo fluxo se aplica a [Python](/build/sdks/python), [Go](/build/sdks/go) e [PHP](/build/sdks/php). Instale com `npm install @lomi./sdk`, defina `LOMI_SECRET_KEY` no `.env`, então:
+
+  ```typescript
+  const session = await lomi.checkoutSessions.create({
+    amount: 10000,
+    currency_code: 'XOF',
+    title: 'Premium subscription',
+    success_url: 'https://example.com/success',
+    cancel_url: 'https://example.com/cancel',
+  });
+
+  console.log('Redirect to:', session.checkout_url);
+  ```
+
+  `lomi init` pode escrever o cliente SDK, arquivos de exemplo e seu `.env` automaticamente. Passo a passo completo: [Começar com o SDK](/build/sdks). Referências de linguagem: [SDKs](/build/sdks).
+</IntegrationSurface>
+
+<IntegrationSurface
+  transport="cli"
+  title="Trabalhar do terminal"
+  identifier="lomi checkout create"
+  href="/build/cli"
+  hrefLabel="Abrir o quickstart da CLI"
+>
+  A **CLI lomi.** é a forma mais rápida de autenticar, criar checkouts de teste, escutar webhooks sem ngrok e instalar regras de agentes de IA, tudo do seu terminal.
+
+  Requer **Node.js 18+** (usado apenas para baixar o binário nativo):
+
+  ```bash filename="Terminal"
+  npm install -g lomi.cli
+  lomi login
+  lomi quickstart
+  lomi checkout create \
+    --amount 10000 \
+    --currency XOF \
+    --success-url https://example.com/success \
+    --cancel-url https://example.com/cancel \
+    --json
+  ```
+
+  Abra o `checkout_url` da resposta JSON. Encaminhe webhooks com `lomi listen http://localhost:3000/webhooks`. **`lomi login`** armazena um token da CLI. **`lomi init`** escreve sua chave secreta da API (`LOMI_SECRET_KEY`) para o SDK. Estas são credenciais diferentes. Passo a passo completo: [Começar com a CLI](/build/cli). Referência de comandos: [CLI](/build/cli).
+</IntegrationSurface>
+
+<IntegrationSurface
+  transport="mcp"
+  title="Deixar um cliente de IA chamar a API de comerciante"
+  identifier="lomi_checkout"
+  href="/build/mcp"
+  hrefLabel="Abrir o guia MCP"
+>
+  O **Model Context Protocol (MCP)** permite que assistentes de IA (Cursor, Claude Desktop, agentes personalizados) chamem a **API de comerciante lomi.** para você: criar checkouts, listar pagamentos, depurar webhooks, sem escrever cada requisição HTTP manualmente.
+
+  Recomendado para Cursor / Claude / VS Code: adicione a URL MCP hospedada **sem chave de API**. Clientes com suporte a OAuth abrem **Conectar com lomi.** no navegador:
+
+  ```json
+  {
+    "mcpServers": {
+    "lomi.": {
+        "url": "https://mcp.lomi.africa/mcp"
+      }
+    }
+  }
+  ```
+
+  Depois peça ao cliente para criar uma sessão de checkout (`lomi_checkout`, `action=create`). As ferramentas de comerciante seguem `lomi_<resource>` com uma `action` obrigatória. No dashboard: **Configurações → Conectores**, depois **Desenvolvedores → Chaves de API → Conectar MCP**. Guia completo: [MCP para clientes de IA](/build/mcp).
+</IntegrationSurface>
+
+</IntegrationSurfaceGroup>
+
+## Etapa 1: Criar uma conta de desenvolvedor
+
+Cadastre-se em uma conta lomi. para acessar o **ambiente de teste**, onde você pode executar fluxos completos de pagamento sem movimentar dinheiro real.
+
+No modo de teste você pode:
+
+1. Aceitar pagamentos usando números de cartão de teste e mobile money simulado.
+2. Criar sessões de checkout, links de pagamento e cobranças diretas contra a API do sandbox.
+3. Receber webhooks com `"environment": "test"` nos payloads.
+
+Veja [Criar sua conta](/start/create-account) e [Chaves de API](/start/api-keys).
+
+## Etapa 2: Escolher sua integração
+
+lomi. oferece várias opções de integração dependendo do seu stack:
+
+| Se você precisa | Comece com |
+| --- | --- |
+| Uma página de checkout completa | [Checkout hospedado](/build/accept/checkout) |
+| Checkout incorporado no seu site | [Incorporar widget de checkout](/build/accept/embed-widget) |
+| Uma URL compartilhável | [Links de pagamento](/build/accept/payment-links) |
+| Ingressos ou agendamentos | [Reservas de eventos](/build/accept/events) |
+| Uma solicitação de pagamento criada no backend | [Solicitações de pagamento](/build/accept/payment-requests) |
+| Mobile money iniciado pelo servidor ou cartões incorporados | [Cobranças diretas](/build/accept/direct-charges) |
+| Cobrança recorrente | [Assinaturas](/build/billing/subscriptions) via checkout ou links |
+| Plugin de loja (WooCommerce, Shopify, etc.) | [Extensões de e-commerce](/build/ecommerce-extensions) |
+
+Defina o que você vende em [Produtos](/build/billing/products) antes de criar sessões de checkout ou planos de assinatura.
+
+A maioria das equipes deve começar com **checkout hospedado**. Use [Qual integração escolher?](/build/choose-integration) e [Métodos de pagamento](/build/payment-channels) para confirmar cobertura Wave, MTN e cartão para seus mercados.
+
+## Etapa 3: Testar ponta a ponta
+
+Teste sua integração completamente usando credenciais do sandbox:
+
+1. [Fazer um pagamento de teste](/start/first-payment): sessão de checkout via CLI ou API.
+2. Usar [Pagamentos do sandbox](/start/sandbox-payments) para cartões de teste, Wave e comportamento MTN.
+3. Exercitar caminhos de falha com [Simular erros](/build/reliability/simulate-errors).
+4. Corrigir problemas usando [Tratamento de erros](/build/reliability/error-handling) e [Chaves de idempotência](/build/reliability/idempotency-keys).
+5. Para casos de borda de checkout (assinaturas, testes, mobile money pendente), veja [Comportamento do checkout](/build/accept/checkout-behavior) e guias por canal em [Métodos de pagamento](/build/payment-channels#channel-capabilities).
+
+O mesmo primeiro checkout pode ser criado via [REST](#call-api), [SDK](#call-sdk), [CLI](#call-cli) ou [MCP](#call-mcp). Os caminhos CLI e cURL estão detalhados em [Fazer um pagamento de teste](/start/first-payment). Os caminhos SDK e MCP estão em [Começar com o SDK](/build/sdks) e [MCP](/build/mcp).
+
+## Etapa 4: Configurar webhooks
+
+Webhooks são especialmente úteis para métodos de pagamento e eventos que acontecem fora do controle da sua aplicação, como aprovação de mobile money e renovações de assinatura.
+
+1. Registre um endpoint HTTPS no [dashboard](https://lomi.africa/portal).
+2. Siga [Configurar webhooks](/build/reliability) e [Tratar webhooks](/build/reliability/handling-webhooks).
+3. Verifique assinaturas do corpo bruto da requisição antes de analisar o JSON.
+
+**Renovações de assinatura:** Assinaturas de cartão renovam off-session; escute por `SUBSCRIPTION_RENEWED` e `PAYMENT_FAILED` de renovação. **Assinaturas Wave e MTN** usam um **link de checkout de renovação manual** enviado antes de cada data de cobrança, o cliente deve pagar esse link; não há débito silencioso da carteira. Veja [Assinaturas: Renovações](/build/billing/subscriptions#renewals-and-failed-payments).
+
+## Etapa 5: Ir para produção
+
+Quando os fluxos do sandbox funcionarem ponta a ponta:
+
+1. Complete a verificação da conta e configuração de pagamento.
+2. Alterne os servidores para `lomi_sk_live_...` e `https://api.lomi.africa`.
+3. Siga [O que verificar antes de ir para produção?](/start/go-live) e processe um pequeno pagamento em produção com verificação de webhook.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/verify-payments" hint="Confirme antes de cumprir">
+    Verificar pagamentos
+  </DocsNextStep>
+  <DocsNextStep href="/start/go-live" hint="Alternar para chaves de produção">
+    Ir para produção
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/checkout" hint="Enviar o caminho de produção">
+    Checkout hospedado
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="Reconciliar no seu servidor">
+    Webhooks
+  </DocsNextStep>
+</DocsNextSteps>

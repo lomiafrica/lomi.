@@ -13,39 +13,21 @@ Balance breakdown
 
 Returns balance components (available, pending, totals) and may convert amounts into a target currency for reporting.
 
-
 ### When to use this
 
 Use when finance or support teams need a split between pending and available, not just a single number.
-
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
 
 ## Endpoint
 
 `GET /accounts/balance/breakdown`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `target_currency` | query | No | - | Devise cible pour la conversion (XOF, USD, EUR) |
-
-
 
 ## Responses
 

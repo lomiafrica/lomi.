@@ -1,0 +1,128 @@
+---
+title: '如何使用直接扣款？'
+description: '服务器发起的扣款，适用于必须锁定单一支付通道的应用。托管结账为默认方式。'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+直接扣款适用于必须锁定单一支付通道的应用。托管结账为默认方式：创建 [结账会话](/build/accept/checkout)，客户选择支付方式，新的支付通道无需代码变更即可出现。`POST /charge/*` 从您的服务器收取付款，您自行构建面向客户的流程。
+
+<Callout type="warn">
+  切换扣款（`POST /charge/switch`）不可用。返回 `503 service_unavailable`。使用 [托管结账](/build/accept/checkout) 或 [lomi. Elements](/build/accept/payment-elements) 进行卡支付。
+</Callout>
+
+## 何时使用直接扣款
+
+当您希望快速扣款且不会重复使用同一支付方式对象进行重复扣款时，请使用直接扣款，类似于一次性编排支付。
+
+| 支付通道 | 端点 | 客户步骤 |
+| --- | --- | --- |
+| Wave | `POST /charge/wave` | 打开响应中的 `wave_launch_url` 或 `checkout_url` |
+| MTN | `POST /charge/mtn` | 在手机上批准；实时状态初始为 `PENDING` |
+| 卡支付 | `POST /charge/card` | 使用返回的 `client_secret` 挂载 [lomi. Elements](/build/accept/payment-elements) |
+| 切换（服务器端卡支付） | `POST /charge/switch` | **不可用**：使用 [托管结账](/build/accept/checkout) |
+
+## 参考实现
+
+单体仓库包含可运行示例：
+
+- 路径：`apps/plugins/references/direct-charge-integration-reference`
+- 路由：Wave、MTN、卡支付和 webhook 验证
+- cURL 脚本：`curl/create-wave-charge.sh`、`curl/create-mtn-charge.sh`
+
+```bash
+cd apps/plugins/references/direct-charge-integration-reference
+pnpm install && cp .env.example .env
+pnpm run dev
+```
+
+## 卡支付流程（摘要）
+
+1. `POST /charge/card` 提供金额、货币和 `customer_id` 或（`customer_email` + `customer_name`）。
+2. 使用 `lomi_pk_test_…` 或 `lomi_pk_live_…` 以及返回的 `client_secret` 挂载 [lomi. Elements](/build/accept/payment-elements)。
+3. 监听 `PAYMENT_SUCCEEDED` webhook 以进行履约。
+
+卡支付金额最低 1 000 F CFA（0.50 EUR/USD）。卡支付 `currency` / `currency_code` 接受 XOF、USD、EUR、XAF、GHS、KES、MAD、ZAR、GBP、CAD、NGN、BWP、GMD、LSL、MGA、MWK、NAD、RWF、ZMW、BRL。Wave 和 SPI 扣款仅支持 XOF。卡号不会到达您的服务器或 lomi. API。
+
+## 移动支付流程（摘要）
+
+1. `POST /charge/wave` 或 `POST /charge/mtn` 提供金额、货币和 E.164 格式的客户电话号码。
+2. 根据响应重定向或指示客户。
+3. 在提供价值前，通过 webhook 或 `GET /transactions/{id}` 确认交易的最终**状态**和**金额**。
+
+完整指南请参阅 [移动支付](/build/mobile-money)。
+
+### Wave 请求字段
+
+`POST /charge/wave`
+
+| 字段 | 类型 | 必填 | 描述 |
+| --- | --- | --- | --- |
+| `amount` | `number` | 是 | XOF 金额，范围 100 至 5,000,000（含）。 |
+| `currency` | `string` | 是 | 必须为 `XOF`。 |
+| `customer` | `object` | 是 | 客户详情。 |
+| `customer.name` | `string` | 是 | 全名。 |
+| `customer.email` | `string` | 否 | 邮箱。 |
+| `customer.phoneNumber` | `string` | 否 | E.164 电话号码（例如 `+2250102030405`）。 |
+| `description` | `string` | 否 | 扣款描述。 |
+| `successUrl` | `string` | 否 | 成功后重定向。 |
+| `errorUrl` | `string` | 否 | 失败后重定向。 |
+| `environment` | `string` | 否 | `live` 或 `test`（默认为 `live`）。 |
+
+`201` 响应包含 `transactionId`、`checkoutUrl` 和 Wave 会话详情。`POST /charge/mtn` 遵循相同模式；参阅 [创建 MTN 扣款](/api/charge/ChargesController_createMtnCharge)。
+
+卡支付端点（`POST /charge/card`、`GET /charge/card/{id}`、`POST /charge/card/{id}/increment`、`POST /charge/card/{id}/capture`、`POST /charge/card/{id}/cancel`）位于 REST 参考中。如需冻结存款而不收取，请将 `hold` 设为 `true` 并遵循 [卡支付冻结](/build/accept/card-holds)。切换（`POST /charge/switch`）仍返回 `503 service_unavailable`。
+
+## 沙箱场景（仅测试密钥）
+
+使用**测试** API 密钥时，直接 Wave 和 MTN 扣款默认自动完成。要在 CI 中测试异步或失败路径，请发送 `X-Scenario-Key`：
+
+| 值 | 结果 |
+| --- | --- |
+| `pending` | 扣款保持 `PENDING`（不自动完成） |
+| `failed` | `400` 错误 |
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: pending" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+```
+
+托管结账和卡支付直接扣款**尚不支持**此标头。参阅 [模拟错误](/build/reliability/simulate-errors) 和 [沙箱支付](/start/sandbox-payments#testing-mobile-money)。
+
+## lomi. 网络
+
+运营商可代表已连接的成员账户创建直接扣款：
+
+```http
+POST /charge/wave HTTP/1.1
+X-API-KEY: lomi_sk_live_operator_...
+Lomi-Account: acct_1234567890
+```
+
+参阅 [lomi. 网络](/build/platform/network)。
+
+## 故障排除
+
+在调用直接扣款端点前，使用 `GET /providers` 确认组织已连接哪些支付通道。
+
+| 症状 | 可能原因 | 解决方法 |
+| --- | --- | --- |
+| 卡支付返回 `503 service_unavailable` | API 部署未配置卡支付直接扣款 | **运维：** 确保 API 服务在目标环境设置了平台卡支付凭证。**商户无需配置卡支付处理器账户密钥**：卡支付直接扣款在 lomi. 基础设施上运行。 |
+| Wave 扣款返回 `400` 关于缺少聚合商户 ID | Wave 未在仪表板中完全连接 | 在仪表板中连接 Wave 并保存组织的**聚合商户 ID**。 |
+| Wave 扣款返回 `400` 伴随 Wave 边缘错误 | 无效负载或 Wave 端拒绝 | 发送 `currency: "XOF"`、嵌套的 E.164 格式 `customer.phoneNumber`，以及可选的 `successUrl` / `errorUrl`（驼峰命名）。参阅 [Wave](/build/payment-methods/wave)。 |
+| 卡支付返回 `400` 关于客户字段 | 缺少对账字段 | 包含 `customer_id`，或同时包含 `customer_email` 和 `customer_name`。 |
+| 托管结账可用但直接扣款失败 | 各支付通道先决条件不同 | 托管结账使用 lomi. 结账应用；直接扣款调用 `/charge/*` 并需要正确的负载格式及提供商连接。 |
+
+<Callout type="info">
+  商户仅需 `lomi_sk_...`（服务器）和 `lomi_pk_...`（支付元素）。他们无需自行配置平台卡支付密钥。
+</Callout>
+
+## 相关
+
+- [创建 Wave 扣款](/api/charge/ChargesController_createWaveCharge)
+- [创建 MTN 扣款](/api/charge/ChargesController_createMtnCharge)
+- [创建卡支付扣款](/api/charge/ChargesController_createCardCharge)
+- [处理 webhook](/build/reliability/handling-webhooks)

@@ -1,0 +1,65 @@
+---
+title: "按消费金额排名的客户"
+description: "按消费金额排名的客户"
+full: true
+method: get
+path: /customers/top
+operationId: CustomersController_topBySpend
+---
+
+## Overview
+
+按消费金额排名的客户
+
+按已转换为组织货币的已完成支付金额对客户进行排名。包含 EUR 或 USD 的卡片结账。
+
+### When to use this
+
+当您需要了解谁的消费金额最高时使用。不要跨货币累加交易或结账金额。
+
+### See also
+
+[列出交易](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`GET /customers/top`
+
+## Request
+
+### Query parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `limit` | No | number | 要返回的客户数量（最多 50 个） |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥充当 Operator，请求针对连接的 Member Account。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 按转换后消费金额排序的客户 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。**401** 表示密钥缺失或无效。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/customers/top?limit=10" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_topBySpend`
+- **Operation**: `GET /customers/top`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

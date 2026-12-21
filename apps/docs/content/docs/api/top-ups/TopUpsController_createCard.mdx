@@ -13,36 +13,15 @@ Create a card top-up
 
 Create a card top-up and return a hosted checkout URL. The credited amount is the requested amount; the real card cost is charged on top, never less. The card payment webhook credits the balance on payment success.
 
-
 ### When to use this
 
 Use this endpoint when your flow needs `POST /top-ups/card` (Create a card top-up).
-
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
 
 ## Endpoint
 
 `POST /top-ups/card`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -53,7 +32,6 @@ _No query parameters._
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

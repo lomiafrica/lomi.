@@ -1,0 +1,199 @@
+---
+title: 'Estratégia de ramificação'
+description: 'Seguimos um fluxo de trabalho Git inspirado no GitFlow, porém simplificado para entrega e integração contínuas.'
+---
+
+## Branches principais
+
+Nossa estratégia visa garantir um branch de produção estável (`main`) enquanto facilita o desenvolvimento ativo no branch `develop`.
+
+Estes são os branches centrais de longa duração do repositório.
+
+### Branch `main`
+
+- Representa o código **pronto para produção**. Apenas código totalmente testado e aprovado reside aqui.
+- **Protegido**: Pushes diretos estão desabilitados. As alterações devem vir por meio de Pull Requests revisados de branches `release` ou `hotfix`.
+- **Versionado**: Cada merge para `main` corresponde a um release e deve ser marcado com um número de versão semântica (ex.: `v1.2.3`).
+- **Implantações**: Merges para `main` disparam implantações automáticas no ambiente de produção.
+
+### Branch `develop`
+
+- Serve como o branch principal de **integração** para o desenvolvimento contínuo.
+- Contém o código de desenvolvimento mais recente construído com sucesso, incluindo funcionalidades concluídas e correções de bugs aguardando release.
+- **Protegido**: Exige que as verificações de status (testes de CI) passem antes do merge.
+- **Implantações**: Alterações mescladas em `develop` são normalmente implantadas automaticamente em um ambiente de staging ou pré-produção para testes adicionais.
+- **Origem para Features**: Todos os branches de funcionalidade devem ser criados a partir de `develop`.
+
+## Desenvolvimento de funcionalidades
+
+Branches de curta duração usados para tarefas específicas.
+
+### Branches de funcionalidade (`feature/*`)
+
+Usados para desenvolver novas funcionalidades.
+
+```bash filename="Terminal - Fluxo de Branch de Funcionalidade"
+# 1. Garanta que seu develop local esteja atualizado
+git checkout develop
+git pull upstream develop
+
+# 2. Crie seu branch de funcionalidade a partir de develop
+git checkout -b feature/payment-method-wave
+
+# 3. Trabalhe na funcionalidade, faça commits regularmente
+# ... faça as alterações ...
+git add .
+git commit -m "feat(payments): implement initial Wave structure"
+
+# 4. Mantenha seu branch atualizado com develop (opcional, mas recomendado)
+git fetch upstream
+git rebase upstream/develop
+
+# 5. Envie seu branch de funcionalidade para o seu fork
+git push origin feature/payment-method-wave
+```
+
+### Branches de correção de bugs (`fix/*`)
+
+Usados para corrigir bugs não críticos descobertos durante o desenvolvimento.
+
+```bash filename="Terminal - Fluxo de Branch de Correção de Bug"
+# 1. Crie o branch de correção de bug a partir de develop
+git checkout develop
+git pull upstream develop
+git checkout -b fix/transaction-timeout-handling
+
+# 2. Corrija o bug e faça o commit
+# ... faça as alterações ...
+git add .
+git commit -m "fix(transactions): increase timeout and add retry logic"
+
+# 3. Envie o branch
+git push origin fix/transaction-timeout-handling
+```
+
+## Processo de release
+
+Branches gerenciados para preparar e executar releases.
+
+### Branches de release (`release/*`)
+
+Usados para preparar um novo release de produção. Permitem testes finais, atualizações de documentação e correções menores específicas do release.
+
+```bash filename="Terminal - Fluxo de Branch de Release"
+# 1. Crie o branch de release a partir de develop
+git checkout develop
+git pull upstream develop
+git checkout -b release/v1.2.0
+
+# 2. Execute as tarefas de release (ex.: atualizar versão, changelog)
+npm version minor -m "chore(release): prepare release %s"
+# ... testes finais, atualizações de documentação ...
+
+# 3. Envie o branch de release (permite que a CI execute testes)
+git push origin release/v1.2.0
+
+# 4. Quando pronto, mescle em main e develop, depois marque main
+# (Veja Estratégia de Merge abaixo)
+```
+
+### Branches de hotfix (`hotfix/*`)
+
+Usados para resolver bugs críticos encontrados no branch de produção (`main`). Exigem atenção imediata.
+
+```bash filename="Terminal - Fluxo de Branch de Hotfix"
+# 1. Crie o branch de hotfix diretamente a partir de main
+git checkout main
+git pull upstream main
+git checkout -b hotfix/critical-auth-issue-1.2.1
+
+# 2. Corrija o bug crítico
+# ... faça as alterações ...
+git add .
+git commit -m "fix(auth): resolve critical login vulnerability"
+
+# 3. Incremente a versão de patch
+npm version patch -m "chore(release): hotfix %s"
+
+# 4. Envie o branch de hotfix
+git push origin hotfix/critical-auth-issue-1.2.1
+
+# 5. Uma vez corrigido e testado, mescle em main e develop, depois marque main
+# (Veja Estratégia de Merge abaixo)
+```
+
+## Regras de proteção de branch
+
+Configuradas nas configurações do repositório GitHub para aplicar o fluxo de trabalho.
+
+1.  **Branch `main`**
+    - Exigir revisões de Pull Request antes do merge (pelo menos 1 aprovação).
+    - Exigir que verificações de status (testes de CI, linting) passem antes do merge.
+    - Exigir que os branches estejam atualizados antes do merge.
+    - **Não permitir pushes diretos.**
+    - Aplicar histórico linear (preferir squash ou rebase merge para PRs).
+
+2.  **Branch `develop`**
+    - Exigir que verificações de status passem antes do merge.
+    - Permitir que mantenedores façam merge sem revisão (opcional, conforme política da equipe).
+    - Preferir squash ou rebase merge para PRs de funcionalidade para manter o histórico limpo.
+
+## Estratégia de merge
+
+Como os branches são mesclados de volta às linhas principais.
+
+1.  **Branches de funcionalidade/correção para `develop`**
+    - Crie um Pull Request do seu branch `feature/*` ou `fix/*` direcionado ao branch `develop`.
+    - Garanta que as verificações de CI passem e a revisão de código esteja completa (se exigido).
+    - **Use Squash and Merge ou Rebase and Merge** pela interface de PR do GitHub para manter um histórico limpo de `develop`.
+    - Exclua o branch de funcionalidade/correção após o merge.
+
+2.  **Branch `release/*` para `main` e `develop`**
+    - Crie um Pull Request do branch `release/*` direcionado a `main`.
+    - Garanta que todas as verificações finais e aprovações sejam atendidas.
+    - **Use Merge Commit (`--no-ff`)** para preservar o histórico da preparação do release.
+    - Após o merge para `main`, **marque o commit de merge** em `main` com o número da versão (ex.: `git tag v1.2.0 <main_merge_commit_hash>`). Envie a tag (`git push upstream --tags`).
+    - Crie outro Pull Request (ou faça merge diretamente, se as permissões permitirem) do branch `release/*` de volta para `develop` para incorporar quaisquer correções específicas do release feitas no branch de release.
+    - Exclua o branch de release após o merge em `main` e `develop`.
+
+3.  **Branch `hotfix/*` para `main` e `develop`**
+    - Semelhante aos releases: crie um PR direcionado a `main`, mescle usando Merge Commit (`--no-ff`), marque o commit de merge em `main`, envie a tag.
+    - Crie outro PR (ou faça merge diretamente) do branch `hotfix/*` de volta para `develop` para garantir que a correção seja incluída no desenvolvimento contínuo.
+    - Exclua o branch de hotfix após o merge em `main` e `develop`.
+
+## Resumo das melhores práticas
+
+1.  **Convenções de nomenclatura de branches**
+    - `feature/<descrição>`
+    - `fix/<descrição>`
+    - `release/v<versão>`
+    - `hotfix/<descrição-ou-versão>`
+    - Use kebab-case (descrições separadas por hífen).
+
+2.  **Mensagens de commit**
+    - Siga a [especificação Conventional Commits](https://www.conventionalcommits.org/).
+
+    ```bash filename="Exemplo de Formato de Mensagem de Commit"
+    # Formato: <tipo>(<escopo>): <assunto>
+    # Exemplo: feat(payments): add Wave payment provider integration
+    ```
+
+    - Referencie números de issues relacionados no corpo ou rodapé do commit (ex.: `Closes #123`).
+
+3.  **Pull requests**
+    - Escreva títulos e descrições de PR claros e descritivos.
+    - Vincule às issues relevantes.
+    - Mantenha os PRs focados em uma única mudança lógica.
+    - Solicite revisões de membros relevantes da equipe ou code owners.
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/code-reviews" hint="O que os mantenedores procuram">
+    Revisões de código
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/versioning" hint="Como as versões evoluem">
+    Versionamento
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/best-practices" hint="Como enviamos alterações">
+    Melhores práticas
+  </DocsNextStep>
+</DocsNextSteps>

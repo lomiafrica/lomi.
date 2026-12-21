@@ -1,0 +1,111 @@
+---
+title: "创建结账会话"
+description: "创建结账会话"
+full: true
+method: post
+path: /checkout-sessions
+operationId: CheckoutSessionsController_create
+---
+
+## Overview
+
+创建结账会话
+
+创建托管结账会话，让买家在托管结账体验中完成支付。会话会过期；如果链接失效，请创建新会话。
+
+### 何时使用
+
+用于电子商务、发票或任何希望 lomi. 托管支付收款并将客户返回到您网站的工作流。
+
+### 注意事项
+
+当您需要在不同支付方式之间提供一致的买家体验时，优先使用结账会话而非临时收费。对于 pay_what_you_want 产品，金额必须在关联价格的 minimum_amount 和 maximum_amount 范围内（单价 × 数量）。
+
+### 另请参阅
+
+[支付链接](/api/payment-links/PaymentLinksController_create) · [检索结账会话](/api/checkout-sessions/CheckoutSessionsController_findOne)
+
+## Endpoint
+
+`POST /checkout-sessions`
+
+## Request
+
+### Headers
+
+| 名称 | 位置 | 必需 | 架构 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | 否 | - | 可选的 lomi. 网络账户 ID（`acct_...`）。存在时，API 密钥作为运营商，请求针对连接的成员账户。 |
+
+### Request body
+
+会话负载：提供 `amount`（和可选的产品字段）或 `line_items` 用于多产品购物车。
+
+架构：`object`
+
+| 字段 | 必需 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `amount` | 是 | `number` | - |
+| `currency_code` | 否 | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | 可选。省略时回退到组织的 default_currency。 |
+| `title` | 否 | `string` | - |
+| `description` | 否 | `string` | - |
+| `customer_id` | 否 | `string` | - |
+| `customer_email` | 否 | `string` | - |
+| `customer_name` | 否 | `string` | - |
+| `customer_phone` | 否 | `string` | - |
+| `customer_city` | 否 | `string` | - |
+| `customer_country` | 否 | `string` | - |
+| `customer_address` | 否 | `string` | - |
+| `customer_postal_code` | 否 | `string` | - |
+| `product_id` | 否 | `string` | - |
+| `price_id` | 否 | `string` | - |
+| `subscription_id` | 否 | `string` | - |
+| `allow_quantity` | 否 | `boolean` | - |
+| `quantity` | 否 | `number` | - |
+| `success_url` | 否 | `string` | - |
+| `cancel_url` | 否 | `string` | - |
+| `allow_coupon_code` | 否 | `boolean` | - |
+| `require_billing_address` | 否 | `boolean` | 为 true 时，在结账时显示并要求账单地址。未设置时默认为 false。 |
+| `require_email` | 否 | `boolean` | 为 true 时，显示并要求客户邮箱。未设置时默认为 true。 |
+| `require_phone` | 否 | `boolean` | 为 true 时，显示并要求客户电话。未设置时默认为 true。 |
+| `require_name` | 否 | `boolean` | 为 true 时，显示并要求客户姓名。未设置时默认为 true。 |
+| `fields` | 否 | `array<object>` | 可选的有序结账字段架构。提供时覆盖 require_* 布尔值。 |
+| `payment_link_id` | 否 | `string` | - |
+| `metadata` | 否 | `object` | - |
+| `line_items` | 否 | `array<object>` | - |
+
+请求体示例：
+
+```json
+{
+  "amount": 10000
+}
+```
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":10000}'
+```
+
+## OpenAPI
+
+- **operationId**: `CheckoutSessionsController_create`
+- **Operation**: `POST /checkout-sessions`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,64 @@
+---
+title: "Atualizar assinatura"
+description: "Atualizar assinatura"
+full: true
+method: patch
+path: /subscriptions/&#123;id&#125;
+operationId: SubscriptionsController_update
+---
+
+## Visão geral
+
+Atualizar assinatura
+
+Atualiza uma assinatura da organização (metadados, preço ou campos suportados pela API).
+
+### Quando usar
+
+Use para alterações de plano iniciadas a partir de suas ferramentas administrativas ou backends do portal do cliente.
+
+### Consulte também
+
+[Recuperar assinatura](/api/subscriptions/SubscriptionsController_findOne) · [Cancelar assinatura](/api/subscriptions/SubscriptionsController_cancel)
+
+## Endpoint
+
+`PATCH /subscriptions/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da assinatura |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/subscriptions/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_update`
+- **Operação**: `PATCH /subscriptions/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

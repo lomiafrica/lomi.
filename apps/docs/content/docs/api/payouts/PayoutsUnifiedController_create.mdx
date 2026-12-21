@@ -13,7 +13,6 @@ Create payout
 
 Withdraw to a registered payout method (self) or pay a beneficiary on mobile rails (wave/SPI).
 
-
 ### When to use this
 
 Use for treasury movements from your lomi. balance.
@@ -26,36 +25,15 @@ Self payouts require payout_method_id; beneficiary wave requires recipient.name 
 
 [List payouts](/api/payouts/PayoutsUnifiedController_findAll) · [Check available balance](/api/balances/AccountsController_checkAvailableBalance)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /payouts`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

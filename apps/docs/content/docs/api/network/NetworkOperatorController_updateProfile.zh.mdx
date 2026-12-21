@@ -1,0 +1,92 @@
+---
+title: "更新网络配置"
+description: "更新网络配置"
+full: true
+method: patch
+path: /network/profile
+operationId: NetworkOperatorController_updateProfile
+---
+
+## 概览
+
+更新网络配置
+
+仅更改您发送的配置字段，例如 `member_dashboard` 或 `fees_collector`。
+
+### 使用场景
+
+当平台更改成员查看 lomi. 的方式或费用支付方时使用。
+
+### 注意事项
+
+在网络设置完成前返回 404。更改 `charge_model` 仅影响新支付。需要不带 `Lomi-Account` 的操作员密钥。
+
+### 另请参阅
+
+[获取网络配置](/api/network/NetworkOperatorController_getProfile) · [lomi. 网络指南](/build/platform/network#fees-and-settlement)
+
+## 端点
+
+`PATCH /network/profile`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必需 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求体
+
+JSON 请求负载。
+
+模式：`UpdateNetworkProfileDto`
+
+| 字段 | 必需 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `platform_type` | 否 | `enum ("marketplace", "saas", "other")` | - |
+| `charge_model` | 否 | `enum ("direct", "destination", "separate")` | - |
+| `fees_collector` | 否 | `enum ("member", "operator")` | - |
+| `losses_collector` | 否 | `enum ("member", "operator")` | - |
+| `member_dashboard` | 否 | `enum ("full", "member_mode", "none")` | - |
+| `onboarding_mode` | 否 | `enum ("hosted", "embedded")` | - |
+| `branding` | 否 | `object` | - |
+| `profile` | 否 | `object` | - |
+
+请求体示例：
+
+```json
+{
+  "platform_type": "marketplace",
+  "charge_model": "direct",
+  "fees_collector": "member"
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 配置（对象：network_profile） |
+| `404` | 网络尚未设置 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform_type":"marketplace","charge_model":"direct","fees_collector":"member"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateProfile`
+- **操作**: `PATCH /network/profile`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

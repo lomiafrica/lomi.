@@ -1,0 +1,58 @@
+---
+title: '¿Cómo funcionan los enlaces de pago?'
+description: 'Crea URLs de pago reutilizables o de un solo uso que los clientes pueden abrir desde email, chat, facturas, códigos QR y redes sociales.'
+---
+
+Los enlaces de pago te permiten aceptar pagos sin construir un flujo de checkout. Crea un enlace, compártelo con un cliente y concilia el pago completado desde el dashboard o webhook.
+
+<DocsScreenshot name="build/payment-links" alt="Lista de enlaces de pago en el dashboard de lomi." />
+
+## Cuándo usar enlaces de pago
+
+Usa enlaces de pago para:
+
+- Facturas y pagos de servicios.
+- Entradas de eventos, depósitos, donaciones o catálogos pequeños.
+- Ventas a través de WhatsApp, email, SMS o redes sociales.
+- Un flujo de pago rápido sin código antes de construir un checkout completo de la app.
+
+Usa [checkout alojado](/build/accept/checkout) en su lugar cuando cada pago deba crearse desde el flujo de pedidos de tu backend.
+
+## Tipos de enlace
+
+| Tipo | Mejor para | Notas |
+| --- | --- | --- |
+| Enlace de producto | Vender un producto o suscripción conocido | El importe proviene del producto o precio |
+| Enlace instantáneo | Recopilar un importe personalizado | El importe se establece directamente en el enlace |
+
+## Crear un enlace de pago
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payment-links" \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "link_type": "instant",
+    "title": "Depósito de consultoría",
+    "currency_code": "XOF",
+    "amount": 50000,
+    "success_url": "https://example.com/thanks"
+  }'
+```
+
+Comparte la URL devuelta con el cliente.
+
+Desde el dashboard, Charge → Send to customer hace lo mismo para un importe. Introduce un nombre y un email. lomi. guarda el cliente y envía el enlace por email. El cliente abre la página y elige un método de pago habilitado. No se cobra nada hasta que pague. Un depósito con tarjeta que debe bloquearse y liberarse posteriormente es una [retención de tarjeta](/build/accept/card-holds), no este enlace.
+
+## ¿Qué debo verificar?
+
+- El enlace se abre en el entorno esperado: test o live.
+- El importe, moneda, título y descripción son claros.
+- La URL de éxito envía al cliente a un lugar útil.
+- Tu webhook o proceso del dashboard captura la transacción completada.
+
+## API relacionada
+
+- [Crear enlace de pago](/api/payment-links/PaymentLinksController_create)
+- [Listar enlaces de pago](/api/payment-links/PaymentLinksController_findAll)
+- [Comportamiento del checkout](/build/accept/checkout-behavior)

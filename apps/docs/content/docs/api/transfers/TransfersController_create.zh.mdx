@@ -1,0 +1,92 @@
+---
+title: "创建转账"
+description: "创建转账"
+full: true
+method: post
+path: /transfers
+operationId: TransfersController_create
+---
+
+## 概览
+
+创建转账
+
+将资金从您的 Operator 余额转移到已连接的会员账户（`acct_...`）。采用两步确认：首次调用返回 `requires_confirmation: true` 和 `confirmation_token`；重复相同请求并附带 `confirmation_token` 即可执行。余额以 XOF 结算。
+
+### 使用场景
+
+适用于 lomi. Network 的独立收款与转账：先在您自己的账户上收款，然后在交付后、每日结束或批量处理时向会员付款。
+
+### 注意事项
+
+使用不带 `Lomi-Account` 的 Operator 密钥。必须提供 `Idempotency-Key`。目标账户必须是活跃会员，且在对应环境拥有 `transfer.receive` 权限。转账金额不得超过您的可用余额。
+
+### 相关链接
+
+[列出转账](/api/transfers/TransfersController_findAll) · [反向转账](/api/transfers/TransfersController_reverse) · [lomi. Network 指南](/build/platform/network#transfers)
+
+## 端点
+
+`POST /transfers`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | 是 | - | 此写入操作的唯一键。重放请求将返回原始响应。 |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前 1.2.0）。路由保持未版本化。 |
+
+### 请求体
+
+JSON 请求负载。
+
+模式：`CreateTransferDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `amount` | 是 | `number` | 转账金额，以 `currency_code` 为单位（整数）。 |
+| `currency_code` | 是 | `string` | 转账货币（XOF、USD、EUR）。余额以 XOF 结算。 |
+| `destination` | 是 | `string` | 接收资金的会员账户。必须是活跃会员，且在对应环境拥有 transfer.receive 权限。 |
+| `transfer_group` | 否 | `string` | 将此转账与所结算的付款关联的转账组（独立收款与转账）。 |
+| `source_transaction_id` | 否 | `string` | 此转账所结算的交易（可选，用于报表和退款）。 |
+| `description` | 否 | `string` | - |
+| `metadata` | 否 | `object` | - |
+
+请求体示例：
+
+```json
+{
+  "amount": 9000,
+  "currency_code": "XOF",
+  "destination": "acct_1a2b3c4d5e6f7g8h"
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 转账已创建（对象：transfer） |
+| `400` | 目标账户无效、权限不足或余额不足 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示组织内资源不存在，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等键。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":9000,"currency_code":"XOF","destination":"acct_1a2b3c4d5e6f7g8h"}'
+```
+
+## OpenAPI
+
+- **operationId**: `TransfersController_create`
+- **操作**: `POST /transfers`
+
+完整模式与 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,58 @@
+---
+title: "Listar suscripciones"
+description: "Listar suscripciones"
+full: true
+method: get
+path: /subscriptions
+operationId: SubscriptionsController_findAll
+---
+
+## Overview
+
+Listar suscripciones
+
+Devuelve las suscripciones de tu organización. Los filtros opcionales `customer_id` y `status` en la consulta permiten acotar la lista.
+
+### When to use this
+
+Úsalo para operaciones de facturación, paneles de cobros y reportes de ingresos.
+
+## Endpoint
+
+`GET /subscriptions`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `status` | query | No | - | Filtrar por estado (active, cancelled, past_due, etc.) |
+| `customer_id` | query | No | - | Filtrar por UUID del cliente |
+| `pageSize` | query | No | - | Número de elementos por página |
+| `page` | query | No | - | Número de página |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `401` | Clave API inválida o ausente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente o inválida, **404** un recurso inexistente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/subscriptions?status=value&customer_id=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_findAll`
+- **Operation**: `GET /subscriptions`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

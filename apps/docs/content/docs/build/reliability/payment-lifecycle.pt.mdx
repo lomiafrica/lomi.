@@ -1,0 +1,118 @@
+---
+title: 'Ciclo de vida de pagamentos e saques'
+description: 'Como os status de entrada e saída de dinheiro se conectam, quando pagamentos pendentes expiram e como a conclusão credita seu saldo.'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Use esta página como o mapa voltado para o comerciante dos status de pagamento e saque.
+
+## Entrada de dinheiro (pagamentos)
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: pagamento ao vivo iniciado
+  [*] --> completed: pagamento de teste (sandbox)
+  pending --> completed: provedor confirma sucesso
+  pending --> failed: recusa do provedor ou falha grave
+  pending --> expired: tempo limite ou expiração da sessão
+  completed --> refunded: reembolso processado
+  completed --> held: bloqueio de risco da plataforma
+  held --> completed: bloqueio liberado
+  held --> refunded: reembolso processado
+  failed --> [*]
+  expired --> [*]
+  refunded --> [*]
+```
+
+No **teste**, novos pagamentos frequentemente iniciam como `completed` imediatamente. No **ao vivo**, eles geralmente iniciam como `pending` até o cliente aprovar o dinheiro móvel ou o emissor do cartão confirmar.
+
+### Status das transações
+
+| Status | Significado |
+| --- | --- |
+| `pending` | Pagamento iniciado; resultado final ainda não confirmado (típico em **ao vivo**). Não cumpra. |
+| `completed` | Pagamento bem-sucedido. Credita saldo de teste ou ao vivo; cumpra após [verificação](/build/reliability/verify-payments). |
+| `held` | Pagamento capturado congelado pela plataforma. Não sacável e excluído da receita até ser liberado ou reembolsado. |
+| `failed` | Pagamento não foi bem-sucedido. Libere o inventário; ofereça nova tentativa. |
+| `expired` | Pagamento pendente expirou. Libere o inventário; ofereça nova tentativa. |
+| `refunded` | Reembolso processado contra o pagamento original. Reverta o cumprimento, se aplicável. |
+
+### Mapeamento de status voltado para o provedor
+
+O `transaction_status` da plataforma é refletido em `provider_payment_status` nos registros do provedor vinculados:
+
+| Status da transação | Status do pagamento do provedor |
+| --- | --- |
+| `completed` | `succeeded` |
+| `held` | `succeeded` |
+| `pending` | `processing` |
+| `failed` | `cancelled` |
+| `expired` | `expired` |
+| `refunded` | `refunded` |
+
+Consulte [Transações](/build/money/transactions) para nomes de campos nas respostas da API.
+
+### Expiração de pendentes
+
+Transações pendentes podem expirar automaticamente:
+
+- Por **idade** (mais antigas que o TTL da plataforma).
+- Opcionalmente por **expiração da sessão do provedor** (por exemplo, Wave `when_expires`).
+
+Linhas expiradas carregam `expiration_info` nos metadados descrevendo por que foram fechadas.
+
+### O que acontece em `completed`
+
+A conclusão é idempotente. Uma conclusão duplicada não credita o saldo duas vezes: os metadados são mesclados, mas o saldo é creditado uma única vez.
+
+- O uso de cupons pode ser incrementado.
+- Assinaturas vinculadas à transação podem passar de `pending` para `active`.
+
+Para o tempo do saldo, consulte [Saldo e liquidação](/build/money/balance-and-settlement).
+
+## Saída de dinheiro (saques e reembolsos)
+
+Saques passam por `pending` → `processing` → `completed` ou `failed`. Trate **`completed`** como “fundos saíram da plataforma” para saques e pagamentos a beneficiários.
+
+### Saques vs beneficiários
+
+- **Saques**: fundos do seu saldo lomi. para seu próprio método de saque (dinheiro móvel, banco e similares).
+- **Pagamentos a beneficiários**: fundos enviados para uma conta de terceiros (fornecedores, parceiros ou roteamento de reembolso).
+
+Alguns fluxos **validam o saldo na criação** e **debitam ou finalizam na conclusão**. Um saque pode ser aceito enquanto ainda está sendo processado. Se o saldo mudar antes da liquidação final, **a conclusão pode falhar** e o saque pode ser marcado como falhado ou revertido de acordo com as regras do provedor.
+
+### Taxas e limites
+
+Taxas de saque dependem da configuração de taxas da organização (incluindo substituições em camadas), provedor e método de pagamento (por exemplo, banco local vs internacional) e moeda. Fluxos de saque podem impor valores mínimos/máximos e limites por período. Os números exatos são configurados por organização e provedor. Consulte [Preços](/start/merchant-of-record/pricing).
+
+### Falhas e novas tentativas
+
+Falhas podem ocorrer devido a detalhes de conta inválidos, rejeição do provedor ou saldo insuficiente no momento da liquidação. Verifique o status do saque e os metadados na API. Consulte [Saques](/build/money/payouts) e [Reembolsos](/build/money/refunds).
+
+## Saldos e liquidação
+
+Pagamentos concluídos atualizam seu saldo de comerciante de acordo com as regras de taxas e janelas de disponibilidade. Consulte [Saldo e liquidação](/build/money/balance-and-settlement).
+
+## Webhooks conectam tudo
+
+Configure webhooks para que seu sistema reaja quando o status mudar sem polling:
+
+1. [Configurando webhooks](/build/reliability)
+2. [Tratando webhooks](/build/reliability/handling-webhooks)
+3. [Confiabilidade de webhooks](/build/reliability/webhook-reliability)
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout-behavior" hint="Pendentes e testes">
+    Comportamento do checkout
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/simulate-errors" hint="Caminhos de falha no sandbox">
+    Simular erros
+  </DocsNextStep>
+  <DocsNextStep href="/build/money/transactions" hint="Livro-razão após pagamento">
+    Transações
+  </DocsNextStep>
+</DocsNextSteps>

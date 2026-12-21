@@ -1,0 +1,212 @@
+---
+title: 组织
+description: 检索组织详情和指标。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+
+Organizations API 提供对组织详情和业务指标的访问。
+
+大多数集成应将**组织**视为 API 密钥、余额和设置的主要作用域。[Merchants](/build/platform/merchants) API 仍可用于商户资料读取和仍暴露商户 ID 的旧路径。
+
+## 定价配置
+
+每个组织都有一个定价模式，用于确定交易费用的解析方式：
+
+- `volume_tiered`：基于处理量阶梯的动态定价
+- `fixed`：稳定的组织费用计划
+- `custom`：协商的费用计划（也从组织级费用配置解析）
+
+实际应用：
+
+- `volume_tiered` 组织对其支持的类别使用当前阶梯费用结构。
+- `fixed` 和 `custom` 组织直接使用组织费用配置。
+- 其他费用（如退款、争议、国际卡附加费、订阅附加组件）仍可能根据您的设置适用。
+
+对于当前应用于您账户的运营费用值，请参考仪表板定价页面和最新的商业协议。
+
+## 获取组织详情
+
+检索已认证组织的详情。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const org = await lomi.organizations.list();
+console.log(`Organization: ${org[0].name}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+orgs = client.organizations.list()
+print(f"Organization: {orgs[0]['name']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/organizations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 通过 ID 获取组织
+
+检索特定组织（必须与已认证的组织匹配）。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const org = await lomi.organizations.get('org_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+org = client.organizations.get('org_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/organizations/org_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 获取组织指标
+
+检索预计算的业务指标，包括 MRR、ARR、收入和客户数量。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const metrics = await lomi.organizations.getMetrics();
+
+console.log(`MRR: ${metrics.mrr} ${metrics.currency_code}`);
+console.log(`ARR: ${metrics.arr} ${metrics.currency_code}`);
+console.log(`Total Revenue: ${metrics.total_revenue}`);
+console.log(`Total Customers: ${metrics.total_customers}`);
+console.log(`Total Transactions: ${metrics.total_transactions}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+metrics = client.organizations.get_metrics()
+
+print(f"MRR: {metrics['mrr']} {metrics['currency_code']}")
+print(f"ARR: {metrics['arr']} {metrics['currency_code']}")
+print(f"Total Revenue: {metrics['total_revenue']}")
+print(f"Total Customers: {metrics['total_customers']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/organizations/metrics" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+### 响应
+
+```json
+{
+  "mrr": 50000,
+  "arr": 600000,
+  "total_revenue": 250000,
+  "total_transactions": 1234,
+  "total_customers": 567,
+  "currency_code": "XOF",
+  "calculated_at": "2024-01-15T00:00:00Z"
+}
+```
+
+---
+
+## 指标对象
+
+| 字段 | 类型 | 描述 |
+|-------|------|-------------|
+| `mrr` | `number` | 来自活跃订阅的月度经常性收入（组织默认货币） |
+| `arr` | `number` | 年度经常性收入（`mrr` × 12） |
+| `total_revenue` | `number` | 转换为组织默认货币的总已完成支付量 |
+| `total_transactions` | `number` | 总交易数量 |
+| `total_customers` | `number` | 总客户数量 |
+| `currency_code` | `string` | 货币值的货币 |
+| `calculated_at` | `string` | 计算时间戳 |
+
+---
+
+## 组织对象
+
+这些字段与 `GET /organizations` 返回的**组织**资源对齐（参见 [API 参考](/api)）。定价**模式**（`volume_tiered`、`fixed`、`custom`）如上所述并在 [Pricing](/start/merchant-of-record/pricing) 中解释；它们不需要作为每份组织有效负载中的专用列出现。
+
+| 字段 | 类型 | 描述 |
+|-------|------|-------------|
+| `organization_id` | `string` | 唯一组织标识符 |
+| `name` | `string` | 组织名称 |
+| `email` | `string` | 联系邮箱 |
+| `phone_number` | `string` | 主要电话 |
+| `verification_status` | `string` | `unverified`、`starter` 或 `verified` |
+| `website_url` | `string` \| `null` | 网站 |
+| `logo_url` | `string` \| `null` | Logo URL |
+| `status` | `string` | `active`、`inactive` 或 `suspended` |
+| `default_currency` | `string` | 默认货币（`XOF`、`USD`、`EUR`、`XAF`、`GHS`、`KES`、`MAD`、`ZAR`、`GBP`、`CAD`、`NGN`、`BWP`、`GMD`、`LSL`、`MGA`、`MWK`、`NAD`、`RWF`、`ZMW`、`BRL`） |
+| `slug` | `string` \| `null` | URL 友好 slug |
+| `storefront_enabled` | `boolean` | 店面已启用 |
+| `total_revenue` | `number` \| `null` | 总收入（存在时） |
+| `total_transactions` | `number` \| `null` | 交易数量 |
+| `total_merchants` | `number` \| `null` | 商户数量 |
+| `total_customers` | `number` \| `null` | 客户数量 |
+| `mrr` | `number` | 月度经常性收入（活跃订阅，组织默认货币） |
+| `arr` | `number` | 年度经常性收入（`mrr` × 12） |
+| `merchant_lifetime_value` | `number` | 预测的每客户生命周期价值（客户价值 × 平均寿命） |
+| `employee_number` | `string` \| `null` | 员工范围标签 |
+| `industry` | `string` \| `null` | 行业 |
+| `has_payout_pin` | `boolean` | 组织是否需要 PIN 进行手动支付 |
+| `is_starter_business` | `boolean` | 初创企业标志 |
+| `metadata` | `object` | 附加元数据 |
+| `created_at` | `string` | 创建时间戳 |
+| `updated_at` | `string` | 最后更新时间戳 |
+| `is_deleted` | `boolean` | 软删除 |
+| `deleted_at` | `string` \| `null` | 删除时间 |
+
+---
+
+## 错误响应
+
+| 状态 | 描述 |
+|--------|-------------|
+| `401` | API 密钥无效或缺失 |
+| `404` | 组织未找到或访问被拒绝 |

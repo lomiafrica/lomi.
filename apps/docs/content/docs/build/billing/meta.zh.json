@@ -1,0 +1,12 @@
+{
+  "title": "账单",
+  "description": "产品、订阅、用量计费、客户门户和优惠券。",
+  "icon": "Receipt",
+  "pages": [
+    "products",
+    "subscriptions",
+    "usage-billing",
+    "customer-portal",
+    "discount-coupons"
+  ]
+}

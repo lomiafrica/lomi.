@@ -1,0 +1,81 @@
+---
+title: '监听 Webhook'
+description: '使用 lomi listen 通过云中继接收沙箱 Webhook，无需 ngrok。'
+---
+
+`lomi listen` 打开到 lomi. API 的服务器发送事件 (SSE) 连接，并将真实 Webhook 事件流式传输到您的机器。也可选择将它们转发到本地 HTTP 处理器。
+
+需要使用**沙箱**配置文件进行 [`lomi login`](/build/cli/auth)（推荐）。
+
+## 用法
+
+```bash filename="Terminal"
+# 在终端打印事件
+lomi listen
+
+# 转发到您的本地 Webhook 处理器
+lomi listen http://localhost:3000/api/webhooks
+```
+
+### 选项
+
+| 标志 | 描述 |
+| --- | --- |
+| `FORWARD_URL` | 可选的 POST 签名 Webhook 载荷的 URL |
+| `--allow-production` | 选择监听生产配置文件（需要 API `CLI_LISTEN_ALLOW_PRODUCTION=true`） |
+
+## 工作流程
+
+<Steps>
+
+### 登录（沙箱）
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi switch sandbox
+```
+
+### 开始监听
+
+```bash filename="Terminal"
+lomi listen http://localhost:3000/webhooks
+```
+
+连接后，CLI 会打印您的组织。如果流包含 Webhook 密钥，它会告诉您已收到密钥，但**不会**打印该值。从 [仪表板](https://dashboard.lomi.africa)（**开发者 → Webhook**）复制 `LOMI_WEBHOOK_SECRET` 到 `.env`：
+
+```dotenv filename=".env"
+LOMI_WEBHOOK_SECRET=whsec_...
+```
+
+### 触发测试事件
+
+```bash filename="Terminal"
+lomi webhooks list
+lomi webhooks test <webhook-id>
+```
+
+事件会出现在终端，并使用流的 Webhook 标头（`X-Lomi-Signature`、`X-Lomi-Event`）转发到您的本地 URL。转发使用**新的 HTTP 客户端**：它**不会**附加您的 CLI API 密钥（`X-API-KEY`）。您的处理器应验证签名密钥，而不是 API 密钥。参见 [处理 Webhook](/build/reliability/handling-webhooks)。
+
+</Steps>
+
+## 与 `lomi dev` 比较
+
+| | `lomi listen` | `lomi dev` |
+| --- | --- | --- |
+| 接收真实沙箱事件 | 是 | 仅当仪表板指向 localhost/ngrok 时 |
+| 需要 ngrok | 否 | 通常需要用于 E2E |
+| 运行本地 HTTP 服务器 | 否（可选转发） | 是（`:4242/webhook`） |
+
+使用 **`lomi listen`** 作为主要集成路径。当您只需要本地接收器时使用 **`lomi dev`**。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/dev" hint="仅本地接收器">
+    本地开发服务器
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="事件订阅">
+    Webhook
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/init" hint="SDK 脚手架">
+    初始化项目
+  </DocsNextStep>
+</DocsNextSteps>

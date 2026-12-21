@@ -1,0 +1,94 @@
+---
+title: "Atualizar um cliente"
+description: "Atualizar um cliente"
+full: true
+method: patch
+path: /customers/&#123;id&#125;
+operationId: CustomersController_update
+---
+
+## Visão geral
+
+Atualizar um cliente
+
+Atualização parcial; envie apenas os campos que mudam (email, telefone, metadados, etc.).
+
+### Quando usar
+
+Use quando compradores editam seu perfil ou ao sincronizar alterações do CRM no lomi.
+
+## Endpoint
+
+`PATCH /customers/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cliente |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID da conta de rede lomi. opcional (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta de Membro conectada. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `object`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `name` | Não | `string` | - |
+| `email` | Não | `string` | - |
+| `phone_number` | Não | `string` | - |
+| `whatsapp_number` | Não | `string` | - |
+| `country` | Não | `string` | - |
+| `city` | Não | `string` | - |
+| `address` | Não | `string` | - |
+| `postal_code` | Não | `string` | - |
+| `is_business` | Não | `boolean` | - |
+| `metadata` | Não | `object` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "name": "string",
+  "email": "string",
+  "phone_number": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `400` | Requisição inválida, parâmetros inválidos ou ausentes |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/customers/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"string","email":"string","phone_number":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_update`
+- **Operação**: `PATCH /customers/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

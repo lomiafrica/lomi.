@@ -1,0 +1,51 @@
+---
+title: "Obtener conexión de WhatsApp"
+description: "Lee el número de WhatsApp conectado y la configuración de respuesta."
+full: true
+method: get
+path: /whatsapp
+operationId: WhatsAppMerchantController_getStatus
+---
+
+## Overview
+
+Devuelve si esta organización ha conectado WhatsApp, el número de visualización y `inbound_payment_link`.
+
+Las respuestas `keyword` se activan cuando un cliente escribe una palabra de pago o un mensaje que es solo una cantidad. `any` responde a todos los textos. `off` nunca responde automáticamente. El comerciante mantiene el chat en la aplicación de WhatsApp.
+
+## Endpoint
+
+`GET /whatsapp`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `X-API-KEY` | header | Yes | string | Clave API del comerciante. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Estado de conexión, número de visualización y `inbound_payment_link` |
+| `401` | Clave API inválida o faltante |
+
+## Errors
+
+Los errores siguen el formato JSON estándar. **401** significa que la clave falta o es inválida. **429** significa que la solicitud fue limitada por tasa.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/whatsapp" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_getStatus`
+- **Operation**: `GET /whatsapp`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

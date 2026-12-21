@@ -13,7 +13,6 @@ Configurer le Network
 
 Operator API key, no Lomi-Account header. Turns this organization into a Network operator. acknowledge_responsibilities must be true. The Network starts in test; request live with POST /network/live-requests.
 
-
 ### Quand l’utiliser
 
 Utilisez une fois, avant la première invitation, quand une plateforme se configure sans le tableau de bord.
@@ -26,31 +25,11 @@ Utilisez une fois, avant la première invitation, quand une plateforme se config
 
 [Modifier le profil Network](/api/network/NetworkOperatorController_updateProfile) · [Demander le live](/api/network/NetworkOperatorController_requestLive)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/profile`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -86,7 +65,6 @@ Exemple de corps :
   "acknowledge_responsibilities": true
 }
 ```
-
 
 ## Réponses
 

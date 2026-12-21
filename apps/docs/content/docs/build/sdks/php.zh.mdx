@@ -1,0 +1,231 @@
+---
+title: 'PHP SDK'
+description: 'lomi. 支付 API 的官方 PHP SDK。'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 支付 API 的官方 PHP SDK。适用于 Laravel、Symfony、WordPress 以及任何 PHP 8.1+ 应用。
+
+<Callout type="warn">
+  PHP SDK 未发布在 Packagist 上。请使用 Composer 从 GitHub 安装。
+</Callout>
+
+## 安装
+
+将以下内容添加到 `composer.json`：
+
+```json
+{
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/lomiafrica/lomi-php-sdk"
+    }
+  ],
+  "require": {
+    "lomi/lomi-sdk": "dev-main"
+  }
+}
+```
+
+然后运行：
+
+```bash
+composer install
+```
+
+## 快速开始
+
+```php
+<?php
+require_once 'vendor/autoload.php';
+
+$lomi = new \Lomi\LomiClient(getenv('LOMI_SECRET_KEY'), [
+    'environment' => 'test', // 省略或设置为 'live' 以用于生产环境
+]);
+
+$session = $lomi->checkoutSessions->create([
+    'amount' => 5000,
+    'currency_code' => 'XOF',
+    'success_url' => 'https://yoursite.com/success',
+    'cancel_url' => 'https://yoursite.com/cancel',
+    'metadata' => ['order_id' => 'order_123'],
+]);
+
+header('Location: ' . $session['checkout_url']);
+exit;
+```
+
+调用返回数组。失败的请求会抛出 `\Lomi\LomiException`，包含 HTTP 状态和响应体。
+
+```php
+<?php
+use Lomi\LomiException;
+
+try {
+    $customer = $lomi->customers->create([
+        'name' => 'Aminata Touré',
+        'email' => 'aminata@example.com',
+        'phone_number' => '+221771234567',
+    ]);
+    echo $customer['id'];
+} catch (LomiException $e) {
+    echo $e->getCode() . ' ' . $e->getMessage();
+}
+```
+
+使用 `currency_code`。API 会拒绝 checkout sessions 中的 `currency`。
+
+## Webhooks
+
+payload 字段为 `event`，而非 `type`。验证旧版 `X-Lomi-Signature` 头（原始请求体的 HMAC-SHA256）。在 `hash_equals` 之前将缺失的头强制转换为字符串。使用 `X-Lomi-Timestamp`（ISO-8601 字符串）丢弃超过 300 秒的事件。跳过已处理的事件 `id`。在履行前重新获取交易，仅当 `transaction_status` 为 `completed` 时继续。
+
+```php
+<?php
+$payload = file_get_contents('php://input');
+$signature = (string) ($_SERVER['HTTP_X_LOMI_SIGNATURE'] ?? '');
+$timestamp = (string) ($_SERVER['HTTP_X_LOMI_TIMESTAMP'] ?? '');
+$secret = getenv('LOMI_WEBHOOK_SECRET');
+
+$expected = hash_hmac('sha256', $payload, $secret);
+if ($signature === '' || !hash_equals($expected, $signature)) {
+    http_response_code(400);
+    exit;
+}
+
+if ($timestamp === '' || abs(time() - strtotime($timestamp)) > 300) {
+    http_response_code(400);
+    exit;
+}
+
+$event = json_decode($payload, true);
+$eventId = (string) ($event['id'] ?? '');
+// 存储 $eventId 并在已处理时提前返回。
+
+if (($event['event'] ?? '') === 'PAYMENT_SUCCEEDED') {
+    $transactionId = $event['data']['id'] ?? '';
+    $transaction = $lomi->transactions->get($transactionId);
+    if (($transaction['transaction_status'] ?? '') === 'completed') {
+        // 仅履行一次订单。
+    }
+}
+
+http_response_code(200);
+echo json_encode(['received' => true]);
+```
+
+`\Lomi\WebhookVerify::verify($payload, $signature, $secret)` 检查相同的请求体签名。它还接受头中的 `sha256=` 前缀，并拒绝空签名或密钥。
+
+## Laravel
+
+将路由放在 `routes/api.php` 中，以避免运行 `web` 和 CSRF 中间件。
+
+```php
+<?php
+// routes/api.php
+
+use App\Http\Controllers\LomiWebhookController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/webhook/lomi', [LomiWebhookController::class, 'handle']);
+```
+
+```php
+<?php
+// app/Http/Controllers/LomiWebhookController.php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Lomi\LomiClient;
+
+class LomiWebhookController extends Controller
+{
+    public function handle(Request $request)
+    {
+        $payload = $request->getContent();
+        $signature = (string) $request->header('x-lomi-signature', '');
+        $timestamp = (string) $request->header('x-lomi-timestamp', '');
+        $secret = (string) config('services.lomi.webhook_secret');
+
+        $expected = hash_hmac('sha256', $payload, $secret);
+        if ($signature === '' || !hash_equals($expected, $signature)) {
+            return response()->json(['error' => 'Invalid signature'], 400);
+        }
+
+        if ($timestamp === '' || abs(time() - strtotime($timestamp)) > 300) {
+            return response()->json(['error' => 'Stale event'], 400);
+        }
+
+        $event = $request->json()->all();
+        if (($event['event'] ?? '') !== 'PAYMENT_SUCCEEDED') {
+            return response()->json(['received' => true]);
+        }
+
+        $lomi = new LomiClient((string) config('services.lomi.api_key'));
+        $transaction = $lomi->transactions->get((string) ($event['data']['id'] ?? ''));
+        if (($transaction['transaction_status'] ?? '') === 'completed') {
+            // 使用 $event['id'] 作为键，仅履行一次。
+        }
+
+        return response()->json(['received' => true]);
+    }
+}
+```
+
+## WordPress
+
+```php
+<?php
+add_action('rest_api_init', function () {
+    register_rest_route('lomi/v1', '/webhook', [
+        'methods' => 'POST',
+        'callback' => 'handle_lomi_webhook',
+        'permission_callback' => '__return_true',
+    ]);
+});
+
+function handle_lomi_webhook(WP_REST_Request $request) {
+    $payload = $request->get_body();
+    $signature = (string) $request->get_header('x-lomi-signature');
+    $timestamp = (string) $request->get_header('x-lomi-timestamp');
+    $secret = (string) get_option('lomi_webhook_secret');
+
+    $expected = hash_hmac('sha256', $payload, $secret);
+    if ($signature === '' || !hash_equals($expected, $signature)) {
+        return new WP_Error('invalid_signature', 'Invalid signature', ['status' => 400]);
+    }
+
+    if ($timestamp === '' || abs(time() - strtotime($timestamp)) > 300) {
+        return new WP_Error('stale_event', 'Stale event', ['status' => 400]);
+    }
+
+    $event = $request->get_json_params();
+    if (($event['event'] ?? '') === 'PAYMENT_SUCCEEDED') {
+        // 重新获取交易，仅当 transaction_status 为 completed 时履行。
+    }
+
+    return ['received' => true];
+}
+```
+
+## Client
+
+构造 `\Lomi\LomiClient`。这些属性涵盖商户 API。每个方法返回一个数组。
+
+| Property | Examples |
+| --- | --- |
+| `checkoutSessions` | `create`, `get`, `list` |
+| `customers` | `create`, `get`, `list` |
+| `transactions` | `get`, `list` |
+| `paymentLinks` | `create`, `get`, `list` |
+| `products` | `create`, `get`, `list` |
+| `refunds` | `create`, `get`, `list` |
+| `webhooks` | `create`, `get`, `list` |
+
+## 需要帮助？
+
+- [API 参考](/api)
+- [处理 webhooks](/build/reliability/handling-webhooks)
+- [如何验证支付？](/build/reliability/verify-payments)

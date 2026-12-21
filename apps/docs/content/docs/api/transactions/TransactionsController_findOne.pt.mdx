@@ -1,0 +1,62 @@
+---
+title: "Recuperar transação"
+description: "Recuperar transação"
+full: true
+method: get
+path: /transactions/&#123;id&#125;
+operationId: TransactionsController_findOne
+---
+
+## Visão geral
+
+Recuperar transação
+
+Retorna uma transação pelo ID. Responde com **404** quando desconhecida ou inacessível.
+
+### Quando usar
+
+Use para telas de recibo, tickets de suporte e links profundos acionados por webhook.
+
+## Endpoint
+
+`GET /transactions/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da transação |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta de Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/transactions/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TransactionsController_findOne`
+- **Operação**: `GET /transactions/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

@@ -27,10 +27,6 @@ Comportement opérationnel (nouvelles tentatives, doublons, journaux de livraiso
   **Correct :** `app.post('/webhook', express.raw({ type: 'application/json' }), …)` puis passer `req.body` (`Buffer`) au vérificateur, et `JSON.parse` seulement après validation.
 </Callout>
 
-<Callout type="info" title="Secret de signature ≠ clé API">
-  Les POST webhook utilisent **`X-Lomi-Signature`** (HMAC du corps brut avec le `whsec_…` de l’URL). lomi. n’envoie **pas** `X-API-Key` ni `Authorization: Bearer`. Un **401** dans les journaux vient souvent de votre middleware, voir [Secret de signature vs Authorization](#webhook-signing-vs-authorization).
-</Callout>
-
 ## Résumé de la configuration
 
 ### Configurer votre URL
@@ -341,10 +337,6 @@ Lors de la création ou de la mise à jour d’un webhook, vous souscrivez à de
 | `DISPUTE_UPDATED` | Statut ou preuves du litige mis à jour. | `Dispute` |
 | `DISPUTE_CLOSED` | Un litige a atteint un état terminal. | `Dispute` |
 | `test.webhook` | Événement de test envoyé via l’API. | `TestPayload` |
-
-<Callout type="info">
-  Les **échecs de paiement au renouvellement** émettent **`PAYMENT_FAILED`** sur la transaction concernée. Il n’existe pas de webhook dédié « échec abonnement ». Utilisez **`SUBSCRIPTION_RENEWED`** pour les cycles réussis. Voir [Abonnements](/build/billing/subscriptions) et [Comportement du tunnel: Abonnements](/build/accept/checkout-behavior#subscription-checkout).
-</Callout>
 
 ### Charge utile `SUBSCRIPTION_UPDATED`
 

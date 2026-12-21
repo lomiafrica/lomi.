@@ -1,0 +1,8 @@
+{
+  "title": "Solicitações de Pagamento",
+  "pages": [
+    "PaymentRequestsController_create",
+    "PaymentRequestsController_findAll",
+    "PaymentRequestsController_findOne"
+  ]
+}

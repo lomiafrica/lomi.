@@ -1,0 +1,92 @@
+---
+title: "Actualizar perfil de red"
+description: "Actualizar perfil de red"
+full: true
+method: patch
+path: /network/profile
+operationId: NetworkOperatorController_updateProfile
+---
+
+## Overview
+
+Actualizar perfil de red
+
+Cambia únicamente los campos del perfil que envíes, por ejemplo `member_dashboard` o `fees_collector`.
+
+### Cuándo usar este endpoint
+
+Úsalo cuando la plataforma cambie cómo ven los miembros lomi. o quién paga las comisiones.
+
+### Información útil
+
+Devuelve 404 hasta que la red esté configurada. Cambiar `charge_model` afecta solo a los pagos nuevos. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Obtener perfil de red](/api/network/NetworkOperatorController_getProfile) · [Guía de red de lomi.](/build/platform/network#fees-and-settlement)
+
+## Endpoint
+
+`PATCH /network/profile`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `UpdateNetworkProfileDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `platform_type` | No | `enum ("marketplace", "saas", "other")` | - |
+| `charge_model` | No | `enum ("direct", "destination", "separate")` | - |
+| `fees_collector` | No | `enum ("member", "operator")` | - |
+| `losses_collector` | No | `enum ("member", "operator")` | - |
+| `member_dashboard` | No | `enum ("full", "member_mode", "none")` | - |
+| `onboarding_mode` | No | `enum ("hosted", "embedded")` | - |
+| `branding` | No | `object` | - |
+| `profile` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "platform_type": "marketplace",
+  "charge_model": "direct",
+  "fees_collector": "member"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Perfil (objeto: network_profile) |
+| `404` | La red aún no está configurada |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente o inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform_type":"marketplace","charge_model":"direct","fees_collector":"member"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateProfile`
+- **Operación**: `PATCH /network/profile`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

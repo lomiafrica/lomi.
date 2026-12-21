@@ -1,0 +1,75 @@
+---
+title: 'Onde estão minhas chaves de API?'
+description: 'Encontre suas chaves de teste e produção, entenda a qual chave pertence cada ambiente e armazene-as com segurança.'
+---
+
+As chaves de API conectam sua aplicação ao lomi. Use chaves de teste enquanto desenvolve, depois mude para chaves de produção somente quando sua integração estiver verificada.
+
+<DocsScreenshot name="start/api-keys" alt="Chaves de API de teste e produção nas configurações do painel" />
+
+## Onde estão as chaves?
+
+Abra o painel e vá em **Configurações -> Tokens de acesso** ou na página equivalente de configurações de desenvolvedor/API da sua conta.
+
+Você verá chaves separadas para os ambientes de teste e produção:
+
+| Chave | Prefixo | Use-a a partir de |
+| --- | --- | --- |
+| Chave secreta de teste | `lomi_sk_test_...` | Seu servidor durante o desenvolvimento |
+| Chave secreta de produção | `lomi_sk_live_...` | Seu servidor em produção |
+| Chave publicável de teste | `lomi_pk_test_...` | Fluxos de cartão no navegador/mobile em modo de teste |
+| Chave publicável de produção | `lomi_pk_live_...` | Fluxos de cartão no navegador/mobile em modo de produção |
+
+## Qual chave devo usar?
+
+Use chaves secretas apenas em servidores, scripts, workers e jobs de CI que você controla. Nunca exponha uma chave secreta em código frontend, aplicativos mobile, repositórios públicos, logs, capturas de tela ou mensagens de suporte.
+
+Use chaves publicáveis apenas quando um guia solicitar explicitamente, como na confirmação de cartão incorporada com Payment Elements.
+
+## Variáveis de ambiente
+
+Armazene as chaves no ambiente de execução:
+
+```bash filename=".env.example"
+LOMI_SECRET_KEY=lomi_sk_test_xxxxxxxxxxxxxxxxxxxxxx
+LOMI_PUBLISHABLE_KEY=lomi_pk_test_xxxxxxxxxxxxxxxxxxxxxx
+LOMI_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxx
+```
+
+Quando for para produção, substitua as chaves de teste pelas chaves de produção e aponte as chamadas HTTP brutas para `https://api.lomi.africa`.
+
+## Verifique se a chave funciona
+
+```bash
+curl -sS \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  "https://sandbox.api.lomi.africa/accounts"
+```
+
+Se a requisição retornar `401`, verifique se você copiou a chave secreta completa e se seu servidor está carregando a variável de ambiente.
+
+## Cabeçalhos de requisição [#request-headers]
+
+Envie-os nas chamadas REST do comerciante. Os nomes dos cabeçalhos não diferenciam maiúsculas de minúsculas.
+
+| Cabeçalho | Obrigatório | Quando |
+| --- | --- | --- |
+| `X-API-Key` (ou `X-API-KEY`) | Sim | Toda requisição do comerciante. Alias: `x-lomi-api-key`. `Authorization: Bearer <secret>` também é aceito. |
+| `Content-Type` | Em corpos JSON | `application/json` para POST/PATCH com corpo |
+| `Idempotency-Key` | Em escritas que movem dinheiro | Obrigatório em `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /settlements/instant` e `POST /charge/*`. Recomendado em `POST /checkout-sessions` (opcional para que aplicativos de comerciante existentes possam criar uma página hospedada sem ele). Veja [Chaves de idempotência](/build/reliability/idempotency-keys). |
+| `X-Scenario-Key` | Não | Sandbox **direto** Wave/MTN apenas (`pending` ou `failed`). Checkout hospedado e cartões o ignoram. Veja [Simular erros](/build/reliability/simulate-errors). |
+| `Lomi-Account` | Não | lomi. Network: chave de operador direcionada a um membro `acct_...`. Veja [Network](/build/platform/network). |
+
+As respostas incluem `X-Request-Id` (também `request_id` nos corpos de erro). Você não envia um cabeçalho de rastreamento.
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="Primeiro dinheiro no sandbox">
+    Fazer um pagamento de teste
+  </DocsNextStep>
+  <DocsNextStep href="/api/authentication" hint="Como as chaves são enviadas">
+    Autenticação da API
+  </DocsNextStep>
+  <DocsNextStep href="/api/errors" hint="Códigos de status e formatos">
+    Erros
+  </DocsNextStep>
+</DocsNextSteps>

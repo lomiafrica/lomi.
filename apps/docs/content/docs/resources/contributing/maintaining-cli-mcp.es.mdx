@@ -1,0 +1,60 @@
+---
+title: 'Mantenimiento de CLI y MCP'
+description: 'Guía para colaboradores y operadores de lomi. que desarrollan o despliegan apps/cli y apps/mcp, no para integradores de comercios.'
+---
+
+El **CLI de lomi.** y el **servidor MCP** son **herramientas de integrador**: ayudan a los desarrolladores a construir sobre la API de comercios alojada. Esta página es para quienes **mantienen esos paquetes** en el monorepo o despliegan el servidor MCP alojado.
+
+Si estás integrando lomi. en tu producto, usa [CLI](/build/cli) y [MCP](/build/mcp) en su lugar.
+
+## Quién debe leer esto
+
+| Rol | Usa CLI/MCP para… | Usa esta página para… |
+| --- | --- | --- |
+| **Desarrollador de comercios** | Integrar checkout, webhooks, SDK | No, usa la documentación de Build |
+| **Colaborador** | Probar flujos de integración mientras desarrolla funciones | Sí, al modificar `apps/cli` o `apps/mcp` |
+| **Operador** | - | Sí, desplegar MCP, regenerar herramientas, publicar CLI |
+
+CLI/MCP **no** son para operar `apps/admin`, autoalojar procesamiento de pagos ni mantenimiento general del monorepo (migraciones, despliegue de API, etc.).
+
+## CLI (`apps/cli`)
+
+Documentación del mantenedor: [`apps/cli/CONTRIBUTING.md`](https://github.com/lomiafrica/lomi./blob/master/apps/cli/CONTRIBUTING.md)
+
+| Tarea | Comando / ubicación |
+| --- | --- |
+| Desarrollo local | `cd apps/cli && cargo build && cargo test` |
+| URL de API local | `http://localhost:3000` está permitido. Las URLs remotas deben ser `https`. |
+| Verificaciones de docs | `cd apps/docs && pnpm lint && pnpm docs:drift && pnpm screenshots:verify` |
+| Reglas de agente | `./apps/cli/scripts/generate/generate-rules.sh` |
+| Publicación | Etiqueta `cli-v*`, ver CONTRIBUTING.md |
+
+## MCP (`apps/mcp`)
+
+Documentación del mantenedor: [`apps/mcp/CONTRIBUTING.md`](https://github.com/lomiafrica/lomi./blob/master/apps/mcp/CONTRIBUTING.md)
+
+| Tarea | Comando / ubicación |
+| --- | --- |
+| Servidor HTTP local | `cd apps/mcp && pnpm run start:http` |
+| Regenerar herramientas | `pnpm run generate` → confirmar `src/generated/tools-manifest.json` |
+| CI de deriva | `pnpm docs:drift` (OpenAPI ↔ MDX, manifiesto MCP, contratos de agente) |
+| OpenAPI de agente | `cd apps/api && pnpm run openapi:export:agent` → `apps/docs/agent-openapi.json` (agente, aprovisionamiento, socios) |
+| Entorno OAuth / conexión de agente | API: `LOMI_OAUTH_ISSUER`, `LOMI_DASHBOARD_BASE_URL`. MCP: `LOMI_OAUTH_ISSUER`, `LOMI_MCP_RESOURCE_URL` |
+| Introspección OAuth | MCP alojado: establece `INTERNAL_API_KEY` con la clave interna de la API usada en `POST /oauth/introspect/mcp`. `CRON_SECRET` no se acepta. Localhost puede omitirlo (`/ready` sigue reportando `oauth_introspection` como opcional). |
+| Despliegue | `railway.json`. El `/ready` alojado falla cuando las URLs de OAuth no son localhost y falta `INTERNAL_API_KEY`. |
+| Pruebas | `pnpm test` |
+| Plugin de agente | `node apps/tools/agent-plugin/scripts/validate.mjs` |
+
+Los integradores deben usar `https://mcp.lomi.africa` o `npx @lomi./mcp`, no una instancia autoalojada a menos que trabajen en ingeniería de lomi. El [plugin de agente](https://github.com/lomiafrica/agent-plugin) es solo empaquetado de marketplace.
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/overview" hint="Cómo abrir un PR">
+    Cómo contribuir
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/writing-for-lomi-docs" hint="Voz y estructura">
+    Escribir para la documentación de lomi.
+  </DocsNextStep>
+  <DocsNextStep href="/resources/open-source" hint="Qué es público">
+    Código abierto
+  </DocsNextStep>
+</DocsNextSteps>

@@ -15,16 +15,24 @@ function samePath(url: string, pathname: string): boolean {
   return left === right;
 }
 
+/** Top-level docs section: start | build | api | products | resources */
+function sectionKey(url: string): string {
+  const parts = url.replace(/\/$/, '').split('/').filter(Boolean);
+  return parts[0] ?? '';
+}
+
 export function DocsPageFooter() {
   const items = useFooterItems();
   const pathname = usePathname();
   const { currentLanguage } = useTranslation();
   const { previous, next } = useMemo(() => {
-    const index = items.findIndex((item) => samePath(item.url, pathname));
+    const section = sectionKey(pathname);
+    const scoped = items.filter((item) => sectionKey(item.url) === section);
+    const index = scoped.findIndex((item) => samePath(item.url, pathname));
     if (index === -1) return {};
     return {
-      previous: items[index - 1],
-      next: items[index + 1],
+      previous: scoped[index - 1],
+      next: scoped[index + 1],
     };
   }, [items, pathname]);
 

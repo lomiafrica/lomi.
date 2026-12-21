@@ -13,7 +13,6 @@ Upload a company document
 
 Adds a document to the file. The stored response is document metadata. The file bytes are not returned. While status is needs_founder, an upload is also a founder reply and does not replace a written note.
 
-
 ### When to use this
 
 Use for identity and company documents, and for an extra file the founder sends after the team asks for one.
@@ -26,19 +25,9 @@ Identity document text is stored encrypted. This route does not return the decry
 
 [Update a company file](/api/company-formations/updateCompanyFormation)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/documents`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - |  |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -82,7 +66,6 @@ Example body:
   "text": "string"
 }
 ```
-
 
 ## Responses
 

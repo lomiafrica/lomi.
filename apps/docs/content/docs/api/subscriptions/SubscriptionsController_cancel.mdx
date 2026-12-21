@@ -13,7 +13,6 @@ Cancel subscription
 
 Cancels an active subscription; optional reason is stored for analytics and chargeback context.
 
-
 ### When to use this
 
 Use when the customer ends service or you enforce policy cancellations.
@@ -22,19 +21,9 @@ Use when the customer ends service or you enforce policy cancellations.
 
 [Retrieve subscription](/api/subscriptions/SubscriptionsController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /subscriptions/{id}/cancel`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,11 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de l’abonnement |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
@@ -68,7 +52,6 @@ Example body:
   "cancellation_reason": "string"
 }
 ```
-
 
 ## Responses
 

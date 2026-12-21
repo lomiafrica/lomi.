@@ -1,0 +1,58 @@
+---
+title: "Excluir webhook"
+description: "Excluir webhook"
+full: true
+method: delete
+path: /webhooks/&#123;id&#125;
+operationId: WebhooksController_remove
+---
+
+## Visão geral
+
+Excluir webhook
+
+Remove uma assinatura de webhook de saída; as entregas são interrompidas para esse endpoint.
+
+### Quando usar
+
+Use ao descomissionar um ambiente ou alternar para um novo registro de endpoint.
+
+### Consulte também
+
+[Criar webhook](/api/webhooks/WebhooksController_create)
+
+## Endpoint
+
+`DELETE /webhooks/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do webhook |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/webhooks/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_remove`
+- **Operação**: `DELETE /webhooks/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

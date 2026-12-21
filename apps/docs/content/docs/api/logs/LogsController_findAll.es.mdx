@@ -1,0 +1,70 @@
+---
+title: "Listar logs"
+description: "Listar logs"
+full: true
+method: get
+path: /logs
+operationId: LogsController_findAll
+---
+
+## Overview
+
+Listar logs
+
+Devuelve logs paginados de la organización. El parámetro de consulta `type` selecciona qué flujo de logs leer: `api_request`, `api_error`, `webhook_delivery` o `activity`.
+
+### Cuándo usar
+
+Úselo para depurar errores de API, auditar entregas de webhooks o crear paneles de soporte.
+
+### Ver también
+
+[Obtener entrada de log](/api/logs/LogsController_findOne) · [Logs de entrega de webhooks](/api/webhooks/WebhookDeliveryLogsController_findAll)
+
+## Endpoint
+
+`GET /logs`
+
+## Request
+
+### Parámetros de consulta
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `event` | query | No | - | Filtrar logs de actividad por tipo de evento |
+| `failed` | query | No | - | Solo entregas de webhooks fallidas |
+| `success` | query | No | - | Solo entregas de webhooks exitosas |
+| `webhook_id` | query | No | - | Filtrar logs webhook_delivery por ID de webhook |
+| `severity` | query | No | - |  |
+| `status` | query | No | - | Códigos de estado HTTP separados por comas (api_request, api_error). Ejemplo: 400,500 |
+| `end_date` | query | No | - | Marca de tiempo final ISO 8601 (incluida) |
+| `start_date` | query | No | - | Marca de tiempo inicial ISO 8601 (incluida) |
+| `offset` | query | No | - |  |
+| `limit` | query | No | - |  |
+| `type` | query | Sí | - | Flujo de logs a consultar |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Lista de logs paginada |
+| `400` | Parámetros de consulta inválidos |
+| `401` | Clave API inválida o faltante |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/logs?event=value&failed=true" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `LogsController_findAll`
+- **Operation**: `GET /logs`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

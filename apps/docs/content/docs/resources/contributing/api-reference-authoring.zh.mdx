@@ -1,0 +1,74 @@
+---
+title: API 参考文档编写
+description: 我们如何维护手写的 API 部分、保持与 OpenAPI 同步，并避免意外的破坏性生成。
+---
+
+公共 REST 参考文档位于 docs 应用的 `content/docs/api/` 目录下。**叙述性内容和示例在 MDX 中手动编写**，采用固定的章节布局，而非使用 `<APIPage />` 自动生成包装器。已提交的 `apps/docs/openapi.json` 是机器可读的**契约和验证工件**，而非散文内容的真实来源。
+
+## 安全工作流（默认）
+
+1. **正常文档构建**（`pnpm run build`）会运行 `build:pre`，该步骤**不会**从 `apps/api` 重新导出 OpenAPI 或重写 `openapi.json`。它使用已提交的内容（并构建搜索注册表）。
+
+2. 当 API 契约发生变化时，**有意识地**更新工件：
+   - 从 `apps/api`：`pnpm run openapi:export`（写入 `apps/docs/openapi.json`）。CI 必须保持绿色：导出的文件必须与仓库匹配（GitHub Actions 中的 `verify-openapi`）。
+   - 可选：从 `apps/docs`，一步完成同步导出 + 安全规范化：`pnpm run build:pre:sync`（设置 `DOCS_SYNC_OPENAPI=1`）。
+
+3. **不要**运行大规模 REST 重新生成，除非确实需要脚手架更新。安全模式仅创建缺失的操作页面：
+
+   ```bash
+   CONFIRM_BOOTSTRAP=1 pnpm run api:regenerate-rest-reference
+   ```
+
+   别名：`pnpm run api:bootstrap`（相同的脚本；仍需要 `CONFIRM_BOOTSTRAP=1`）。
+   要覆盖现有的操作页面，也需要明确选择加入：
+
+   ```bash
+   CONFIRM_BOOTSTRAP=1 BOOTSTRAP_OVERWRITE=1 pnpm run api:regenerate-rest-reference
+   ```
+
+   然后**编辑**页面以提高清晰度：示例、边缘情况、指南链接和措辞。
+
+4. 在 `apps/docs` 中运行 `pnpm lint`，它会检查 OpenAPI 语气规则、**REST 一致性**（每个公共商户操作都有文档）、必需的**标题**、内部链接和**策略**（公共文档/OpenAPI 中不得包含提供商入口路径或供应商内部标识符）。
+
+## 策略：提供商内部
+
+- **入站提供商 webhook**（卡处理器/移动货币入口）**不是**公共商户 API 的一部分。它们不得出现在 `openapi.json`、REST MDX 或高级指南中。Lint 会强制执行此规则。
+- 仅描述**面向商户的出站 webhook**和**您的**集成界面。
+
+## Frontmatter（每个操作页面必需）
+
+每个文件必须包含：
+
+| 字段            | 示例                       | 说明                                 |
+| --------------- | -------------------------- | ------------------------------------ |
+| `title`         | 简短的人类标题             | 最初镜像 OpenAPI `summary`           |
+| `description`   | 一行                       | 搜索/元数据                          |
+| `method`        | `get`                      | 小写 HTTP 动词                       |
+| `path`          | `/accounts/balance`        | 必须与 OpenAPI 路径键完全匹配        |
+| `operationId`   | `AccountsController_getBalance` | 匹配 Nest `operationId`         |
+| `full`          | `true`                     | 保持宽 API 布局                      |
+
+## 必需章节（标题）
+
+Lint 强制执行这些标题：
+
+`## Overview`, `## Authentication`, `## Endpoint`, `## Request`, `## Responses`, `## Errors`, `## Example`, `## OpenAPI`
+
+（法语页面可以使用本地化标题集；请参阅 lint 规则。）
+
+## 我们排除的内容
+
+- **内部和管理型路由**不会在公共 REST 参考中列出。公共路由过滤器排除代理路由、webhook 提供商入口、计量/发票以及账户列表/详情（`GET /accounts`、`GET /accounts/{id}`）。**只读平台**路由（`organizations`、`merchants`、`providers`）包含在公共契约和 SDK 允许列表中。
+
+## 旧版 URL
+
+旧书签使用扁平路径，如 `/api/AccountsController_getBalance`。应用会将这些**重定向**到规范的分组路径 `/api/balances/AccountsController_getBalance`。
+
+## 脚本参考
+
+| 脚本                                                        | 作用 |
+| ----------------------------------------------------------- | ---- |
+| `lib/scripts/pre-build.ts`                                  | 注册表构建；当 `DOCS_SYNC_OPENAPI=1` 时**可选** OpenAPI 导出（`build:pre:sync`）。**不会**覆盖 REST MDX。 |
+| `lib/scripts/bootstrap-manual-api-reference.ts`           | 从 `openapi.json` 重新生成操作脚手架 + `meta.json`；默认是**仅缺失**（`CONFIRM_BOOTSTRAP=1`），完全覆盖需要 `BOOTSTRAP_OVERWRITE=1`。 |
+| `lib/scripts/manual-api/render-operation-mdx.ts`            | 单个操作页面的模板 |
+| `lib/scripts/manual-api/_expected-public-operations.json`   | 生成的 `METHOD /path` 字符串列表（bootstrap 输出） |

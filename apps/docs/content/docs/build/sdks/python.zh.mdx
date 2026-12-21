@@ -1,0 +1,320 @@
+---
+title: Python SDK
+description: lomi. 支付 API 的官方 Python SDK。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 支付 API 的官方 Python SDK。兼容 Django、Flask、FastAPI 以及任何 Python 3.9+ 应用。
+
+## 安装
+
+```bash
+pip install lomi-sdk
+```
+
+或使用 Poetry：
+
+```bash
+poetry add lomi-sdk
+```
+
+## 快速开始
+
+```python
+import os
+from lomi import LomiClient
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"  # 'test' 表示沙箱环境，'live' 表示生产环境
+)
+```
+
+<Callout type="info">
+  **环境：**
+  - `'test'` → `https://sandbox.api.lomi.africa`
+  - `'live'` → `https://api.lomi.africa`
+</Callout>
+
+---
+
+## 支付示例
+
+### 创建结账会话
+
+```python
+session = client.checkout_sessions.create({
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "高级订阅",
+    "description": "每月访问高级功能",
+    "customer_email": "customer@example.com",
+    "success_url": "https://yoursite.com/success",
+    "cancel_url": "https://yoursite.com/cancel",
+    "metadata": {"order_id": "ORD-123"}
+})
+
+print(f"重定向至: {session['checkout_url']}")
+```
+
+### 创建支付链接
+
+```python
+link = client.payment_links.create({
+    "link_type": "product",
+    "title": "专业计划",
+    "currency_code": "XOF",
+    "product_id": "prod_abc123...",
+    "allow_coupon_code": True
+})
+
+print(f"分享此链接: {link['url']}")
+```
+
+### 按筛选条件列出交易
+
+```python
+transactions = client.transactions.list(
+    status="completed",
+    provider="WAVE",
+    startDate="2024-01-01T00:00:00Z",
+    pageSize=50
+)
+
+for tx in transactions:
+    print(f"{tx['id']}: {tx['gross_amount']} {tx['currency_code']}")
+```
+
+---
+
+## 客户管理
+
+### 创建客户
+
+```python
+customer = client.customers.create({
+    "name": "Fatou Diop",
+    "email": "fatou@example.com",
+    "phone_number": "+221771234567",
+    "country": "Senegal",
+    "city": "Dakar",
+    "metadata": {"source": "website"}
+})
+
+print(f"客户 ID: {customer['id']}")
+```
+
+### 获取客户交易
+
+```python
+transactions = client.customers.get_transactions("cus_abc123...")
+```
+
+---
+
+## 产品与订阅
+
+### 创建产品
+
+```python
+product = client.products.create({
+    "name": "高级计划",
+    "description": "完整访问所有功能",
+    "product_type": "recurring",
+    "prices": [
+        {
+            "amount": 15000,
+            "currency_code": "XOF",
+            "billing_interval": "month",
+            "is_default": True
+        }
+    ],
+    "trial_enabled": True,
+    "trial_period_days": 7
+})
+```
+
+### 添加新价格
+
+```python
+price = client.products.add_price("prod_abc123...", {
+    "amount": 150000,
+    "currency_code": "XOF",
+    "billing_interval": "year"
+})
+```
+
+### 取消订阅
+
+```python
+cancelled = client.subscriptions.cancel("sub_abc123...", {
+    "cancel_at_period_end": True,
+    "reason": "客户请求"
+})
+```
+
+---
+
+## 付款
+
+### 发起提现
+
+```python
+payout = client.payouts.create({
+    "amount": 100000,
+    "currency_code": "XOF",
+    "payout_method_id": "pm_abc123...",
+    "description": "每月提现"
+})
+```
+
+### 支付受益人
+
+```python
+beneficiary_payout = client.beneficiary_payouts.create({
+    "amount": 50000,
+    "currency_code": "XOF",
+    "beneficiary_phone": "+221771234567",
+    "beneficiary_name": "Contractor Name",
+    "provider_code": "WAVE"
+})
+```
+
+---
+
+## 账户与组织
+
+### 获取账户余额
+
+```python
+balances = client.accounts.get_balance()
+xof_balance = client.accounts.get_balance(currency="XOF")
+
+print(f"可用余额: {xof_balance['available']}")
+```
+
+### 获取组织指标
+
+```python
+metrics = client.organizations.get_metrics()
+
+print(f"月经常性收入: {metrics['mrr']}")
+print(f"总客户数: {metrics['total_customers']}")
+```
+
+---
+
+## 错误处理
+
+```python
+from lomi import LomiClient, LomiError, LomiNotFoundError
+
+try:
+    customer = client.customers.get("invalid_id")
+except LomiNotFoundError:
+    print("未找到客户")
+except LomiError as e:
+    print(f"API 错误 [{e.status_code}]: {e.message}")
+```
+
+---
+
+## Django 集成
+
+```python
+# settings.py
+LOMI_SECRET_KEY = os.environ.get("LOMI_SECRET_KEY")
+LOMI_WEBHOOK_SECRET = os.environ.get("LOMI_WEBHOOK_SECRET")
+
+# views.py
+import hmac
+import hashlib
+import json
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
+
+@csrf_exempt
+def lomi_webhook(request):
+    signature = request.headers.get("x-lomi-signature")
+    expected = hmac.new(
+        settings.LOMI_WEBHOOK_SECRET.encode(),
+        request.body,
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(signature, expected):
+        return JsonResponse({"error": "无效签名"}, status=400)
+
+    event = json.loads(request.body)
+
+    if event["event"] == "PAYMENT_SUCCEEDED":
+        # 处理成功支付
+        transaction = event["data"]
+        print(f"收到付款: {transaction['gross_amount']}")
+
+    return JsonResponse({"received": True})
+```
+
+---
+
+## Flask 集成
+
+```python
+import hmac
+import hashlib
+import os
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    signature = request.headers.get("x-lomi-signature")
+    secret = os.environ["LOMI_WEBHOOK_SECRET"].encode()
+    expected = hmac.new(secret, request.data, hashlib.sha256).hexdigest()
+
+    if not hmac.compare_digest(signature, expected):
+        return jsonify({"error": "无效签名"}), 400
+
+    event = request.json
+
+    if event["event"] == "PAYMENT_SUCCEEDED":
+        # 处理支付
+        pass
+
+    return jsonify({"received": True})
+```
+
+---
+
+## 可用服务
+
+| 服务 | 方法 |
+|---------|---------|
+| `accounts` | `list`, `get`, `get_balance`, `get_balance_breakdown`, `check_balance` |
+| `beneficiary_payouts` | `list`, `get`, `create` |
+| `checkout_sessions` | `list`, `get`, `create` |
+| `customers` | `list`, `get`, `create`, `update`, `delete`, `get_transactions` |
+| `discount_coupons` | `list`, `get`, `create`, `get_performance` |
+| `organizations` | `list`, `get`, `get_metrics` |
+| `payment_links` | `list`, `get`, `create` |
+| `payment_requests` | `list`, `get`, `create` |
+| `payouts` | `list`, `get`, `create` |
+| `products` | `list`, `get`, `create`, `add_price`, `set_default_price` |
+| `refunds` | `list`, `get`, `create` |
+| `subscriptions` | `list`, `get`, `get_by_customer`, `cancel` |
+| `transactions` | `list`, `get` |
+| `webhook_delivery_logs` | `list`, `get` |
+| `webhooks` | `list`, `get`, `create`, `update`, `delete` |
+
+---
+
+## 资源
+
+- [入门指南](/start/create-account)
+- [API 参考](/api)
+- [GitHub](https://github.com/lomiafrica/lomi.)
+- [Discord 社区](https://discord.gg/yb4FnBmh)

@@ -13,7 +13,6 @@ Create checkout session
 
 Creates a hosted checkout session so the buyer completes payment on the hosted checkout experience. Sessions expire; create a fresh session if the link lapses.
 
-
 ### When to use this
 
 Use for e-commerce, invoices, or any flow where you want lomi. to host payment collection and return the customer to your site.
@@ -26,31 +25,11 @@ Prefer checkout sessions over ad-hoc charges when you need a consistent buyer ex
 
 [Payment links](/api/payment-links/PaymentLinksController_create) · [Retrieve checkout session](/api/checkout-sessions/CheckoutSessionsController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /checkout-sessions`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -102,7 +81,6 @@ Example body:
   "amount": 10000
 }
 ```
-
 
 ## Responses
 

@@ -1,0 +1,11 @@
+{
+  "title": "平台",
+  "description": "使用 lomi. API 管理客户、商家、组织和网络运营商。",
+  "icon": "Building2",
+  "pages": [
+    "customers",
+    "merchants",
+    "organizations",
+    "network"
+  ]
+}

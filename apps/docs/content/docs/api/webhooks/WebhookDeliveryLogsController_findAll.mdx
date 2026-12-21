@@ -13,7 +13,6 @@ List webhook delivery logs
 
 Returns delivery attempts for an outbound webhook endpoint, including HTTP status and retry hints.
 
-
 ### When to use this
 
 Use when debugging missed events or proving delivery to auditors.
@@ -22,26 +21,11 @@ Use when debugging missed events or proving delivery to auditors.
 
 [Retrieve webhook](/api/webhooks/WebhooksController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /webhooks/deliveries`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -52,8 +36,6 @@ _No path parameters beyond the URL pattern._
 | `failedOnly` | query | No | - | Uniquement les livraisons en échec |
 | `successOnly` | query | No | - | Uniquement les livraisons réussies |
 | `webhookId` | query | Yes | - | Filtrer par identifiant de webhook |
-
-
 
 ## Responses
 

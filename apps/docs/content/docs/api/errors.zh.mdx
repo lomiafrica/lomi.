@@ -1,0 +1,153 @@
+---
+title: '错误处理'
+description: '了解并处理 API 错误响应。'
+---
+
+我们使用标准的 HTTP 状态码来指示 API 请求的成功或失败。一般来说：
+
+- `2xx` 范围内的状态码表示成功。
+- `4xx` 范围内的状态码表示客户端错误（例如缺少必需参数或发送了无效数据）。
+- `5xx` 范围内的状态码表示服务器端错误（这种情况很少见）。如有疑问，请访问我们的 [状态页面](https://status.lomi.africa)。
+
+当 API 请求失败（返回 `4xx` 或 `5xx` 状态码）时，响应正文包含一个 JSON 对象，详细说明错误。
+
+有关如何在应用中使用 TypeScript SDK 解析这些错误，请参阅 [错误处理](/build/reliability/error-handling)。
+
+## 错误响应结构
+
+所有错误响应都遵循一致的 JSON 格式：
+
+```json filename="错误响应示例"
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "A human-readable description of the error.",
+    "details": "Optional: Additional details or structured information about the error."
+  },
+  "request_id": "550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+| 属性 | 类型 | 描述 |
+| --- | --- | --- |
+| `error` | `object` | 错误信息的容器。 |
+| `error.code` | `string` | 机器可读的代码（参见 [稳定错误代码](#stable-error-codes)）。 |
+| `error.message` | `string` | 简短的人类可读错误摘要。 |
+| `error.details` | `string` 或 `object` | 可选。更多具体上下文（验证失败、`retry_after_seconds`、冲突资源）。 |
+| `request_id` | `string` (UUID) | 将响应与服务器日志关联。也作为 `X-Request-Id` 响应头发送。 |
+
+## HTTP 状态码
+
+| 状态码 | 状态 | 含义 |
+| --- | --- | --- |
+| `200` | OK | 请求成功。 |
+| `201` | Created | 请求成功且创建了资源（例如创建 webhook）。 |
+| `204` | No Content | 请求成功但没有可返回的表示（例如删除 webhook）。 |
+| `400` | Bad Request | 请求无法接受，通常是由于缺少必需参数或数据无效。 |
+| `401` | Unauthorized | 未提供有效的 API 密钥。 |
+| `403` | Forbidden | API 密钥没有执行请求的权限。 |
+| `404` | Not Found | 请求的资源不存在。 |
+| `409` | Conflict | 请求与资源的当前状态冲突（例如使用不同请求体重用幂等性密钥）。 |
+| `429` | Too Many Requests | 已超出速率限制。 |
+| `500` | Internal Server Error | lomi. 端出现问题（这种情况很少见）。 |
+| `503` | Service Unavailable | 临时不可用，包括静音通道如 `POST /charge/switch`。稍后重试，或使用托管结账。 |
+
+## 稳定错误代码
+
+| 代码 | 典型 HTTP 状态 |
+| --- | --- |
+| `bad_request` | 400 |
+| `validation_failed` | 400 |
+| `amount_invalid` | 400 |
+| `invalid_cursor` | 400 |
+| `unauthorized` | 401 |
+| `forbidden` | 403 |
+| `not_found` | 404 |
+| `conflict` | 409 |
+| `idempotency_key_required` | 400 |
+| `idempotency_key_reused` | 409 |
+| `idempotency_in_progress` | 409 |
+| `rate_limit_exceeded` | 429 |
+| `api_access_suspended` | 403 |
+| `payout_starter_limit_exceeded` | 400 |
+| `service_unavailable` | 503 |
+| `internal_error` | 500 |
+
+## 速率限制
+
+沙盒和生产环境使用相同的策略。参见 [身份验证](/api/authentication#rate-limits)。
+
+| 范围 | 限制 |
+| --- | --- |
+| 默认 | 每 15 分钟 5000 次请求 |
+| 写入（`POST /checkout-sessions`、`POST /payment-requests`、`POST /refunds`、`POST /payouts`、`POST /charge/*`） | 每分钟 120 次请求 |
+
+`429` 响应包含：
+
+- `Retry-After`（秒）
+- `X-RateLimit-Limit`、`X-RateLimit-Remaining`、`X-RateLimit-Window-Seconds`
+- IETF `RateLimit` / `RateLimit-Policy`
+- `error.details.retry_after_seconds` 和 `error.details.limit`
+
+## 常见错误消息
+
+具体的 `message` 和 `details` 各不相同。典型模式：
+
+**`400` Bad Request：**
+
+- `"code": "validation_failed"` 带有字段级 `details`
+- `"code": "amount_invalid"`
+- `"code": "idempotency_key_required"`
+- `"code": "invalid_cursor"`
+
+**`401` Unauthorized：**
+
+- `"code": "unauthorized"`，`"message": "Invalid API key"`
+- `"code": "unauthorized"`，`"message": "Missing API key"`
+
+**`404` Not Found：**
+
+- `"code": "not_found"`
+
+**`409` Conflict：**
+
+- `"code": "idempotency_key_reused"`，`"message": "Idempotency-Key was reused with a different request payload"`
+- `"code": "idempotency_in_progress"`，`"message": "A request with this Idempotency-Key is already in progress"`
+
+**`429` Too Many Requests：**
+
+- `"code": "rate_limit_exceeded"`，`"message": "Too many requests"`
+
+**`500` Internal Server Error：**
+
+- `"code": "internal_error"`，`"message": "Internal server error"`
+
+**`503` Service Unavailable：**
+
+- `"code": "service_unavailable"`（维护或静音直接收费通道）
+
+## 处理错误
+
+1. 检查 HTTP 状态码。
+2. 解析 `4xx` 或 `5xx` 响应的 JSON 正文。
+3. 使用 `error.code`、`error.message` 和 `error.details`。
+4. 使用退避策略重试 `429` 和 `5xx`。在修复请求之前，不要重试其他 `4xx` 响应。
+5. 记录 `request_id`（正文和 `X-Request-Id` 头）以便支持。
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必需 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## 错误
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。

@@ -1,0 +1,85 @@
+---
+title: Redacción de la documentación
+description: Contrato editorial para guías escritas a mano, páginas de API y documentación orientada a agentes en docs.lomi.africa.
+docType: explanation
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Esta página es el **contrato de redacción canónico** para la documentación de desarrolladores de lomi. Combina el contrato de estilo de API, los tipos de documentación Diátaxis y las reglas de marca utilizadas en todo el monorepo.
+
+<Callout type="info">
+  Agentes: instala la regla condensada con `lomi install-rules --target cursor` (incluye **Redacción de documentación**). Lee siempre [llms.txt](https://docs.lomi.africa/llms.txt) antes de integrar.
+</Callout>
+
+## Marca y nomenclatura
+
+| Contexto | Forma |
+| --- | --- |
+| Producto en prosa | **lomi.** (con punto final) |
+| paquete npm | `@lomi./sdk` |
+| Nombres de host | `lomi.africa`, `docs.lomi.africa`, `api.lomi.africa` (sin punto final) |
+
+## Tipos de documentación Diátaxis
+
+Establece `docType` en el frontmatter de las nuevas páginas de guía:
+
+| Tipo | Uso | Ejemplos |
+| --- | --- | --- |
+| `tutorial` | Ruta de aprendizaje lineal | [Integration journey](/start/integration-journey) |
+| `how-to` | Pasos orientados a tareas | [Verify payments](/build/reliability/verify-payments) |
+| `explanation` | Conceptos y compensaciones | [Choose integration](/build/choose-integration), [Payment and payout lifecycle](/build/reliability/payment-lifecycle) |
+| `reference` | Esquemas y endpoints | Páginas de operaciones de API |
+
+## Voz y estructura
+
+- **Directa y segura**: "Crea…", "Devuelve…", no "Este endpoint te permite…".
+- **Centrada en el comerciante**: códigos de estado, idempotencia, dinero móvil asíncrono, requisitos de webhooks.
+- **Títulos basados en preguntas** para las guías de Build cuando sea posible.
+- **Sin relleno**: evita "seamless", "robust", "powerful" sin un comportamiento concreto.
+- **Sin guiones largos** en prosa: usa comas, dos puntos o puntos en su lugar (las celdas vacías de tablas pueden usar `-`).
+
+Las guías escritas a mano deben enlazar a referencias canónicas en lugar de duplicar tablas (por ejemplo, apunta a [Sandbox payments](/start/sandbox-payments) para tarjetas de prueba).
+
+Las páginas terminan usando solo el pie de página anterior / siguiente integrado. No agregues una cuadrícula personalizada de tarjetas de próximos pasos ni una lista markdown `## Next steps`.
+
+## Verdades de integración (repetir en guías)
+
+- Un monto es el dinero en esa moneda. `10000` son 10,000 USD, 10,000 EUR y 10,000 XOF. USD y EUR pueden usar dos decimales, como `11.99`. XOF es un número entero. No indiques a los lectores que conviertan a centavos.
+- **La clave de API determina el entorno**: `lomi_sk_test_…` vs `lomi_sk_live_…`; una clave incorrecta contra un entorno devuelve **401**.
+- **El dinero móvil en vivo es asíncrono**: confirma con webhooks y `GET /transactions/{id}` antes de cumplir pedidos.
+- **Nunca confíes solo en el éxito del cliente**: consulta [Verify payments](/build/reliability/verify-payments).
+
+## Política bilingüe
+
+Cada página en inglés bajo `content/docs/` (`.mdx` sin sufijo de locale) requiere un hermano en **francés** (`.fr.mdx`). Las páginas en español (`.es.mdx`) y chino (`.zh.mdx`) son variantes de locale opcionales. `pnpm docs:drift` aplica la paridad EN/FR.
+
+## Páginas REST generadas
+
+Consulta [API reference authoring](/resources/contributing/api-reference-authoring) y `apps/docs/lib/scripts/manual-api/DOC-STYLE-CONTRACT.md` para la estructura de páginas de operación, frases prohibidas de OpenAPI y el mantenimiento de `EN_OPERATION_COPY`.
+
+## Páginas ancla a imitar
+
+- [Sandbox payments](/start/sandbox-payments)
+- [Choose integration](/build/choose-integration)
+- [Handling webhooks](/build/reliability/handling-webhooks)
+- [Payment and payout lifecycle](/build/reliability/payment-lifecycle)
+
+Cuando cambies la semántica de estados de pago en `apps/api`, actualiza [Payment and payout lifecycle](/build/reliability/payment-lifecycle) y ejecuta `pnpm docs:drift` en `apps/docs`.
+
+## Verificaciones de drift
+
+Antes de fusionar cambios de documentación:
+
+```bash
+cd apps/docs && pnpm lint && pnpm docs:drift && pnpm screenshots:verify
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/install-rules" hint="Regla condensada de Cursor">
+    Instalar reglas de agente
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/overview" hint="Cómo abrir un PR">
+    Cómo contribuir
+  </DocsNextStep>
+</DocsNextSteps>

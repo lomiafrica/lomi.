@@ -1,0 +1,85 @@
+---
+title: "一个国家和法律形式的清单和报价"
+description: "一个国家和法律形式的清单和报价"
+full: true
+method: get
+path: /company-formations/countries/&#123;country&#125;/requirements
+operationId: getCompanyFormationCountryRequirements
+---
+
+## Overview
+
+一个国家和法律形式的清单和报价
+
+根据国家配置生成：创始人情况的文件清单、官方费用来源的报价和处理文件的律所价格、备案规则和交付物。
+
+### When to use this
+
+在创建公司文件前使用，向创始人展示需要准备的内容。
+
+### Good to know
+
+legal_form 为必填。可选的 true/false 标志可缩小清单范围；via_mandataire 默认 true。quote.blocks 说明为何不显示总价。尚未调研的国家返回 not_researched。
+
+### See also
+
+[获取一个国家](/api/company-formations/getCompanyFormationCountry) · [创建公司文件](/api/company-formations/createCompanyFormation)
+
+## Endpoint
+
+`GET /company-formations/countries/{country}/requirements`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `country` | Yes | - | ISO 3166-1 alpha-2 代码。 |
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `married` | query | No | - | 创始人已婚。添加与婚姻状况相关的文件。 |
+| `corporate_shareholder` | query | No | - | 股东为公司。 |
+| `regulated_activity` | query | No | - | 活动需要许可或批准。 |
+| `in_kind_contribution` | query | No | - | 资本包含实物出资。 |
+| `via_mandataire` | query | No | - | 律所通过授权书提交。默认 true。 |
+| `founder_abroad` | query | No | - | 至少一人从境外签署。 |
+| `foreign_national` | query | No | - | 至少一人非本国国民。 |
+| `locale` | query | No | - |  |
+| `legal_form` | query | Yes | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的 schema 版本锁定。回显 OpenAPI info.version（当前 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `400` | 验证失败、需要 idempotency_key、idempotency_key 已使用、invalid_transition、incomplete、checkout_blocked、variable_official_fee、payout_name_mismatch 或 unknown_route。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `401` | 缺少或无效的 API 密钥。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `403` | incorporate.africa（公司设立）未为此组织和环境启用。code 为 forbidden。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺少/无效的密钥，**404** 表示该组织缺少资源，**429** 表示速率限制。对于支持的创建类调用，为安全重试请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/countries/value/requirements?married=true&corporate_shareholder=true" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormationCountryRequirements`
+- **Operation**: `GET /company-formations/countries/{country}/requirements`
+
+完整 schema 和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

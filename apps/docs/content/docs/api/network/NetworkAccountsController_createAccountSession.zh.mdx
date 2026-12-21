@@ -1,0 +1,85 @@
+---
+title: "创建账户会话"
+description: "创建账户会话"
+full: true
+method: post
+path: /network/account-sessions
+operationId: NetworkAccountsController_createAccountSession
+---
+
+## Overview
+
+创建账户会话
+
+生成一个短期的 `client_secret` (`nas_...`)，供前端传递给嵌入式成员组件：`payments`、`payouts`、`balance`、`onboarding` 和 `notification_banner`。会话在 60 分钟后过期，且仅作用于一个成员账户。
+
+### When to use this
+
+用于在您自己的页面中渲染成员界面，而非将成员重定向到 lomi. 仪表板。每次页面加载时创建新会话。
+
+### Good to know
+
+需要不带 `Lomi-Account` 的操作员密钥。密钥环境需具备 `account.read` 权限，且操作员配置文件的 `member_dashboard` 需设置为 `full` 或 `member_mode`。切勿将操作员密钥暴露给浏览器；仅 `client_secret` 可在客户端使用。
+
+### See also
+
+[创建登录链接](/api/network/NetworkAccountsController_createLoginLink) · [lomi. Network 指南](/build/platform/network#embedded-components)
+
+## Endpoint
+
+`POST /network/account-sessions`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CreateAccountSessionDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `account` | Yes | `string` | 嵌入式组件渲染所针对的成员账户。必须是您网络中的活跃成员身份。 |
+| `components` | No | `object` | 会话可渲染的组件。未指定的组件默认启用。 |
+
+Example body:
+
+```json
+{
+  "account": "acct_1a2b3c4d5e6f7g8h"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 账户会话已创建（对象：account_session）：&#123; account, client_secret, expires_at, components, embed_base_url &#125; |
+| `400` | 成员身份未激活、成员仪表板已禁用，或发送了 Lomi-Account 头 |
+| `404` | 未找到成员账户 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/account-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account":"acct_1a2b3c4d5e6f7g8h"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createAccountSession`
+- **Operation**: `POST /network/account-sessions`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

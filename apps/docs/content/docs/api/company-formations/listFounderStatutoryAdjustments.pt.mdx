@@ -1,0 +1,64 @@
+---
+title: "Listar ajustes de taxas estatutárias"
+description: "Listar ajustes de taxas estatutárias"
+full: true
+method: get
+path: /company-formations/&#123;id&#125;/statutory-adjustments
+operationId: listFounderStatutoryAdjustments
+---
+
+## Visão geral
+
+Listar ajustes de taxas estatutárias
+
+Lista as cotações de saldo de taxas estatutárias geradas no arquivo, com o valor e o motivo de cada uma.
+
+### Quando usar
+
+Use para mostrar quais taxas estatutárias extras um arquivo possui, antes do fundador aceitar uma.
+
+### Consulte também
+
+[Aceitar um ajuste](/api/company-formations/acceptFounderStatutoryAdjustment) · [Obter uma cotação](/api/company-formations/getCompanyFormationQuote)
+
+## Endpoint
+
+`GET /company-formations/{id}/statutory-adjustments`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | Parâmetro de caminho "id" para `/company-formations/&#123;id&#125;/statutory-adjustments`. |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value/statutory-adjustments" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listFounderStatutoryAdjustments`
+- **Operação**: `GET /company-formations/{id}/statutory-adjustments`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

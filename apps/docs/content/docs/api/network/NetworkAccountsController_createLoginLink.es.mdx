@@ -1,0 +1,76 @@
+---
+title: "Crear enlace de inicio de sesión"
+description: "Crear enlace de inicio de sesión"
+full: true
+method: post
+path: /network/accounts/&#123;account&#125;/login_links
+operationId: NetworkAccountsController_createLoginLink
+---
+
+## Overview
+
+Crear enlace de inicio de sesión
+
+Genera una URL de un solo uso que permite al propietario de una Cuenta de Miembro (`acct_...`) iniciar sesión en su panel de lomi. en modo miembro. El enlace expira después de 5 minutos.
+
+### Cuándo usar esto
+
+Úselo cuando un miembro haga clic en "Abrir panel de lomi." dentro de su producto y desee que acceda directamente a su saldo, pagos o requisitos pendientes sin un inicio de sesión separado.
+
+### Información útil
+
+Clave secreta del operador **sin** `Lomi-Account`. Requiere la capacidad `account.login_link` para el entorno de la clave y una membresía activa. Cree el enlace en el servidor al momento del clic y redirija; nunca lo envíe por correo, registre ni lo incruste en páginas públicas.
+
+### Ver también
+
+[Crear sesión de cuenta](/api/network/NetworkAccountsController_createAccountSession) · [Guía de lomi. Network](/build/platform/network#member-dashboard-and-login-links)
+
+## Endpoint
+
+`POST /network/accounts/{account}/login_links`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `account` | Sí | - | ID de la Cuenta de Miembro (acct_...) |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+### Cuerpo de la solicitud
+
+_No hay cuerpo application/json para esta operación._
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Enlace de inicio de sesión creado (objeto: login_link): &#123; account, url, created_at, expires_at &#125; |
+| `400` | Falta la capacidad, membresía inactiva o se envió el encabezado Lomi-Account |
+| `404` | Cuenta de Miembro no encontrada |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/login_links" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createLoginLink`
+- **Operation**: `POST /network/accounts/{account}/login_links`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

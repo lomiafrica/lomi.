@@ -1,0 +1,81 @@
+---
+title: "设置支持邮箱"
+description: "设置支持邮箱"
+full: true
+method: patch
+path: /organizations/&#123;id&#125;
+operationId: OrganizationsController_update
+---
+
+## Overview
+
+设置支持邮箱
+
+在发票和收据上设置面向客户的支持邮箱。立即写入。不更改登录邮箱，也不会发送确认链接。
+
+### 何时使用
+
+当商户要求更改支持邮箱且不应等待仪表板确认链接时使用。
+
+### 注意事项
+
+需要写入组织设置的权限。id 是 `org_` 公共 ID 或组织 UUID。这不是登录邮箱。
+
+### 另请参阅
+
+[检索组织](/api/organizations/OrganizationsController_findOne)
+
+## Endpoint
+
+`PATCH /organizations/{id}`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | `string` | 组织公共 ID (`org_...`) 或 UUID |
+
+### 请求正文
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `email` | 是 | `string` | 面向客户的支持邮箱。最多 320 个字符。 |
+
+请求正文示例：
+
+```json
+{
+  "email": "support@example.com"
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 支持邮箱已保存 |
+| `400` | 邮箱无效 |
+| `403` | 该商户无法访问此组织 |
+| `404` | 组织未找到 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式。**400** 表示邮箱无效。**403** 表示该商户无法写入该组织。**404** 表示未找到该组织。
+
+## 示例
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/organizations/org_23456789ABCDEF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"support@example.com"}'
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_update`
+- **操作**: `PATCH /organizations/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

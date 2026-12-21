@@ -13,7 +13,6 @@ Update Radar settings
 
 Enables or disables Radar screening and updates monitor/block mode or card-network passthrough for the organization.
 
-
 ### When to use this
 
 Use when onboarding merchants to fraud screening or changing how risky charges are handled.
@@ -26,31 +25,11 @@ Radar is opt-in. When `mode` is `block`, charges that hit block rules are reject
 
 [Get Radar settings](/api/organizations/OrganizationsController_getRadarSettings) · [List risk assessments](/api/risk-assessments/RadarController_listAssessments)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /organizations/radar-settings`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -79,7 +58,6 @@ Example body:
   "stripe_radar_passthrough": true
 }
 ```
-
 
 ## Responses
 

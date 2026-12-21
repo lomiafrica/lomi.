@@ -1,0 +1,65 @@
+---
+title: "Reenviar entrega de webhook"
+description: "Reenviar entrega de webhook"
+full: true
+method: post
+path: /webhooks/&#123;id&#125;/deliveries/&#123;deliveryId&#125;/retry
+operationId: WebhooksController_retryDelivery
+---
+
+## Visão geral
+
+Reenviar entrega de webhook
+
+Reenvia uma única tentativa de entrega com falha para depuração após corrigir seu receptor.
+
+### Quando usar
+
+Use em ferramentas de suporte; não substitui o tratamento idempotente no seu servidor.
+
+### Veja também
+
+[Logs de entrega de webhook](/api/webhooks/WebhookDeliveryLogsController_findOne)
+
+## Endpoint
+
+`POST /webhooks/{id}/deliveries/{deliveryId}/retry`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `deliveryId` | Sim | - | UUID do log de entrega |
+| `id` | Sim | - | UUID do webhook |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/webhooks/value/deliveries/value/retry" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_retryDelivery`
+- **Operação**: `POST /webhooks/{id}/deliveries/{deliveryId}/retry`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

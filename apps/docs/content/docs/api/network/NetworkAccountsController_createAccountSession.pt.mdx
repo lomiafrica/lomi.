@@ -1,0 +1,85 @@
+---
+title: "Criar sessão de conta"
+description: "Criar sessão de conta"
+full: true
+method: post
+path: /network/account-sessions
+operationId: NetworkAccountsController_createAccountSession
+---
+
+## Visão geral
+
+Criar sessão de conta
+
+Gera um `client_secret` de curta duração (`nas_...`) que seu front-end passa para os componentes incorporados do membro: `payments`, `payouts`, `balance`, `onboarding` e `notification_banner`. As sessões expiram após 60 minutos e são limitadas a uma Conta de Membro.
+
+### Quando usar
+
+Use para renderizar interfaces de membro dentro de suas próprias páginas em vez de enviar os membros para o painel do lomi. Crie uma nova sessão a cada carregamento de página.
+
+### Informações importantes
+
+Chave secreta do operador **sem** `Lomi-Account`. Requer `account.read` para o ambiente da chave e `member_dashboard` definido como `full` ou `member_mode` no seu perfil de operador. Nunca exponha sua chave de Operador no navegador; apenas o `client_secret` vai para o lado do cliente.
+
+### Consulte também
+
+[Criar link de login](/api/network/NetworkAccountsController_createLoginLink) · [Guia da Rede lomi.](/build/platform/network#embedded-components)
+
+## Endpoint
+
+`POST /network/account-sessions`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreateAccountSessionDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | `string` | Conta de Membro para a qual os componentes incorporados são renderizados. Deve ser uma associação ativa da sua Rede. |
+| `components` | Não | `object` | Componentes que a sessão pode renderizar. Componentes omitidos são habilitados por padrão. |
+
+Exemplo de corpo:
+
+```json
+{
+  "account": "acct_1a2b3c4d5e6f7g8h"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Sessão de conta criada (objeto: account_session): &#123; account, client_secret, expires_at, components, embed_base_url &#125; |
+| `400` | Associação inativa, painel do membro desabilitado ou cabeçalho Lomi-Account enviado |
+| `404` | Conta de Membro não encontrada |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/account-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account":"acct_1a2b3c4d5e6f7g8h"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createAccountSession`
+- **Operação**: `POST /network/account-sessions`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

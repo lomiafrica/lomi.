@@ -1,0 +1,60 @@
+---
+title: "Listar periodos de facturación de uso"
+description: "Listar periodos de facturación de uso"
+full: true
+method: get
+path: /usage/periods
+operationId: UsageBillingController_listPeriods
+---
+
+## Overview
+
+Listar periodos de facturación de uso
+
+Devuelve filas históricas de periodos de facturación para una suscripción de uso. Los cargos por paquetes provienen del checkout y recargas.
+
+### When to use this
+
+Úselo cuando necesite leer el historial de periodos que ya almacenó. Las unidades restantes y el siguiente paquete están en la guía de facturación de uso.
+
+### See also
+
+[Obtener saldo del medidor](/api/meters/MetersController_getBalance) · [Guía de facturación de uso](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /usage/periods`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `page_size` | query | No | - |  |
+| `page` | query | No | - |  |
+| `subscription_id` | query | No | - |  |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/periods?page_size=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageBillingController_listPeriods`
+- **Operation**: `GET /usage/periods`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

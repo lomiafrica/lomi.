@@ -13,24 +13,13 @@ Retrieve discount coupon
 
 Returns one coupon definition by ID including constraints and redemption settings.
 
-
 ### When to use this
 
 Use before editing copy or validating a code’s rules in your own checkout.
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /coupons/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -39,13 +28,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du coupon |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

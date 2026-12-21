@@ -1,0 +1,60 @@
+---
+title: "Remover um cliente"
+description: "Remover um cliente"
+full: true
+method: delete
+path: /customers/&#123;id&#125;
+operationId: CustomersController_remove
+---
+
+## Visão geral
+
+Remover um cliente
+
+Interrompe o retorno do cliente nas visualizações de lista e detalhe para sua organização.
+
+### Quando usar
+
+Use para solicitações de exclusão no estilo GDPR ou quando você precisar desativar um registro de comprador das APIs voltadas para comerciantes.
+
+### Bom saber
+
+O comportamento segue as regras da plataforma para registros financeiros retidos; confirme com sua equipe de conformidade sobre retenções legais.
+
+## Endpoint
+
+`DELETE /customers/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cliente |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/customers/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_remove`
+- **Operação**: `DELETE /customers/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

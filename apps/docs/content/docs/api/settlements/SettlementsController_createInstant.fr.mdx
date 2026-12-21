@@ -13,7 +13,6 @@ Demander un règlement instantané (Nitro)
 
 Le mode rail enregistre des frais Nitro (1 %, minimum 500 XOF / 1 EUR / 1 USD) sur un retrait existant. Le mode avance débloque les fonds carte retenus jusqu’au plafond de l’organisation. Exige `Idempotency-Key`. L’avance est activée par défaut lorsque le KYB de l’organisation est approuvé.
 
-
 ### Quand l’utiliser
 
 Utilisez après un retrait Wave ou SPI (rail) ou pour débloquer un solde carte retenu (avance) lorsque Nitro est activé pour l’organisation.
@@ -26,31 +25,11 @@ Le rail exige `payout_id`. L’avance est live uniquement, exclut les transactio
 
 [Récupérer un règlement instantané](/api/settlements/SettlementsController_getInstant) · [Créer un retrait](/api/payouts/PayoutsUnifiedController_create)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /settlements/instant`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -81,7 +60,6 @@ Exemple de corps :
   "currency_code": "XOF"
 }
 ```
-
 
 ## Réponses
 

@@ -1,0 +1,94 @@
+---
+title: "更新客户"
+description: "更新客户"
+full: true
+method: patch
+path: /customers/&#123;id&#125;
+operationId: CustomersController_update
+---
+
+## Overview
+
+更新客户
+
+部分更新；仅发送需要更改的字段（email、phone、metadata 等）。
+
+### When to use this
+
+当买家编辑其个人资料或将 CRM 变更同步到 lomi. 时使用。
+
+## Endpoint
+
+`PATCH /customers/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 客户 UUID |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥作为 Operator，请求目标为关联的 Member Account。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `object`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | No | `string` | - |
+| `email` | No | `string` | - |
+| `phone_number` | No | `string` | - |
+| `whatsapp_number` | No | `string` | - |
+| `country` | No | `string` | - |
+| `city` | No | `string` | - |
+| `address` | No | `string` | - |
+| `postal_code` | No | `string` | - |
+| `is_business` | No | `boolean` | - |
+| `metadata` | No | `object` | - |
+
+Example body:
+
+```json
+{
+  "name": "string",
+  "email": "string",
+  "phone_number": "string"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示该组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/customers/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"string","email":"string","phone_number":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_update`
+- **Operation**: `PATCH /customers/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,58 @@
+---
+title: "Crear una suscripción de uso"
+description: "Crear una suscripción de uso"
+full: true
+method: post
+path: /usage/subscriptions
+operationId: UsageEventsController_createUsageSubscription
+---
+
+## Overview
+
+Crear una suscripción de uso
+
+Inscribe a un cliente en un paquete de uso. El saldo comienza en cero hasta que pague, y los eventos se rechazan hasta entonces.
+
+### When to use this
+
+Después de crear un paquete de uso. Envía el checkout para que el cliente pague antes de que los eventos puedan gastar unidades.
+
+### See also
+
+[Usage billing guide](/build/billing/usage-billing) · [Products guide](/build/billing/products) · [Subscription usage](/api/subscriptions/SubscriptionsController_getUsage)
+
+## Endpoint
+
+`POST /usage/subscriptions`
+
+## Request
+
+### Request body
+
+_No application/json body for this operation._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Creado exitosamente |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/usage/subscriptions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_createUsageSubscription`
+- **Operation**: `POST /usage/subscriptions`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

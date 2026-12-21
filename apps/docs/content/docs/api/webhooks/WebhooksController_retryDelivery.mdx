@@ -13,7 +13,6 @@ Retry webhook delivery
 
 Re-sends a single failed delivery attempt for debugging after you fix your receiver.
 
-
 ### When to use this
 
 Use from support tools; not a substitute for idempotent handling on your server.
@@ -22,19 +21,9 @@ Use from support tools; not a substitute for idempotent handling on your server.
 
 [Webhook delivery logs](/api/webhooks/WebhookDeliveryLogsController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /webhooks/{id}/deliveries/{deliveryId}/retry`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -45,15 +34,9 @@ Base URLs:
 | `deliveryId` | Yes | - | Delivery log UUID |
 | `id` | Yes | - | Webhook UUID |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

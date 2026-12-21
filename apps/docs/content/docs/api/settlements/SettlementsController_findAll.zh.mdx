@@ -1,0 +1,62 @@
+---
+title: "列出结算周期"
+description: "列出结算周期"
+full: true
+method: get
+path: /settlements
+operationId: SettlementsController_findAll
+---
+
+## Overview
+
+列出结算周期
+
+返回按可用日期（UTC）和货币分组的已完成付款总额。每个 `settlement_id` 使用 `&#123;currency&#125;:&#123;YYYY-MM-DD&#125;` 格式。
+
+### 何时使用
+
+在请求付款或按天导出可提现总额前，用于会计对账。
+
+### 另请参阅
+
+[列出结算交易](/api/settlements/SettlementsController_findTransactions)
+
+## Endpoint
+
+`GET /settlements`
+
+## Request
+
+### 查询参数
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `pageSize` | query | 否 | - |  |
+| `page` | query | 否 | - |  |
+| `currency` | query | 否 | - |  |
+| `end_date` | query | 否 | - |  |
+| `start_date` | query | 否 | - |  |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 结算周期 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/settlements?pageSize=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SettlementsController_findAll`
+- **Operation**: `GET /settlements`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -13,7 +13,6 @@ Submit a company file
 
 Submits a company file that is ready. Send Idempotency-Key so a retry does not submit it twice.
 
-
 ### When to use this
 
 Use after the required fields and documents are in place and the merchant has confirmed.
@@ -22,19 +21,9 @@ Use after the required fields and documents are in place and the merchant has co
 
 [Get requirements](/api/company-formations/getCompanyFormationRequirements) · [Get a quote](/api/company-formations/getCompanyFormationQuote)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/submit`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,11 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - |  |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -73,7 +57,6 @@ Example body:
   "signer_name": "string"
 }
 ```
-
 
 ## Responses
 

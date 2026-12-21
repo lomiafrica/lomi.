@@ -1,0 +1,133 @@
+---
+title: 'Gestión de errores'
+description: "Al integrarte con lomi., gestiona los errores de la API para que los clientes reciban un resultado claro del pago y tus registros sean útiles."
+---
+
+Esta página es una guía de integración: cómo interpretar los errores de la API en tu aplicación. El sobre, los códigos de estado y la lista estable de `error.code` se encuentran en [Errores](/api/errors).
+
+lomi. utiliza códigos de respuesta HTTP convencionales. Usa `error.code` para ramificar, `error.message` para registros y `request_id` cuando contactes con soporte.
+
+## Gestión de tipos de error comunes
+
+El SDK de TypeScript lanza subclases de `LomiError` (`LomiValidationError`, `LomiAuthError`, `LomiNotFoundError`, `LomiRateLimitError`). No existe la clase `LomiApiError`.
+
+### Errores de validación (HTTP 400)
+
+Se producen cuando los datos de la solicitud son inválidos o faltan campos obligatorios.
+
+```typescript filename="Gestión de errores de validación"
+import { LomiSDK, LomiValidationError, LomiError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+try {
+  await lomi.checkoutSessions.create({
+    amount: -100,
+    currency_code: 'INVALID',
+  });
+} catch (error) {
+  if (error instanceof LomiValidationError) {
+    console.error('Validación fallida:', error.message, error.details);
+  } else if (error instanceof LomiError) {
+    console.error('Error de API:', error.statusCode, error.message);
+  }
+}
+```
+
+### Errores de autenticación (HTTP 401)
+
+Se producen cuando falta la clave secreta, es inválida o no tiene los permisos necesarios.
+
+```typescript filename="Gestión de errores de autenticación"
+import { LomiSDK, LomiAuthError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: 'invalid-key' });
+
+try {
+  await lomi.providers.list();
+} catch (error) {
+  if (error instanceof LomiAuthError) {
+    console.error('Autenticación fallida:', error.message, error.requestId);
+  }
+}
+```
+
+### Errores de límite de tasa (HTTP 429)
+
+Se producen cuando superas el número permitido de solicitudes. El valor predeterminado es 5000 solicitudes cada 15 minutos; las escrituras que mueven dinero son 120 por minuto. Consulta [Errores](/api/errors#rate-limits).
+
+```typescript filename="Gestión de errores de límite de tasa"
+import { LomiSDK, LomiRateLimitError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+try {
+  await lomi.providers.list();
+} catch (error) {
+  if (error instanceof LomiRateLimitError) {
+    const details = error.body?.error?.details;
+    const retryAfterSeconds =
+      details &&
+      typeof details === 'object' &&
+      !Array.isArray(details) &&
+      typeof details.retry_after_seconds === 'number'
+        ? details.retry_after_seconds
+        : 60;
+    console.warn('Límite de tasa superado. Reintentar después de', retryAfterSeconds, 's');
+  }
+}
+```
+
+### Errores del servidor (HTTP 5xx)
+
+Indican un problema en el lado de lomi.. Deben ser poco frecuentes. Reintenta después de un retraso. Un `503` también puede significar un rail silenciado como `POST /charge/switch`.
+
+## Mejores prácticas
+
+1. **Degradación elegante:** muestra un mensaje amigable para el usuario, no el cuerpo crudo de la API. Registra `request_id` en tu servidor.
+2. **Reintentar con retroceso exponencial y jitter** para errores de red, `429` y `5xx`. No reintentes otras respuestas `4xx` hasta que corrijas la solicitud. Combina los reintentos con [claves de idempotencia](/build/reliability/idempotency-keys) en escrituras que mueven dinero.
+3. **Monitorear:** rastrea las tasas de error en producción y alerta sobre picos.
+
+```typescript filename="Reintentos con retroceso exponencial"
+import { LomiError } from '@lomi./sdk';
+
+async function withRetry<T>(
+  asyncFn: () => Promise<T>,
+  maxRetries = 3,
+  initialDelayMs = 1000,
+): Promise<T> {
+  let attempts = 0;
+  while (true) {
+    try {
+      return await asyncFn();
+    } catch (error) {
+      attempts++;
+      const isRetryable =
+        error instanceof LomiError &&
+        (error.statusCode === 429 || (error.statusCode ?? 0) >= 500);
+
+      if (!isRetryable || attempts >= maxRetries) {
+        throw error;
+      }
+
+      const delay = initialDelayMs * Math.pow(2, attempts - 1);
+      const jitter = delay * 0.2 * Math.random();
+      const waitTime = Math.max(100, delay + jitter);
+
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
+    }
+  }
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/idempotency-keys" hint="Reintentos seguros">
+    Claves de idempotencia
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/security-best-practices" hint="Secretos y cuerpo crudo">
+    Mejores prácticas de seguridad
+  </DocsNextStep>
+  <DocsNextStep href="/api/errors" hint="Códigos de estado y formas">
+    Referencia de errores
+  </DocsNextStep>
+</DocsNextSteps>

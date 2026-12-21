@@ -13,7 +13,6 @@ Add product price
 
 Adds another price point to an existing product (currency, billing cadence, or amount variants).
 
-
 ### When to use this
 
 Use when expanding to new markets or adding a second billing option to the same product.
@@ -22,19 +21,9 @@ Use when expanding to new markets or adding a second billing option to the same 
 
 [Retrieve product](/api/products/ProductsController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /products/{id}/prices`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,15 +33,9 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du produit |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

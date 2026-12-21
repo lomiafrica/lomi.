@@ -13,7 +13,6 @@ Retrieve checkout session
 
 Returns session details including status and associated customer and line items where applicable.
 
-
 ### When to use this
 
 Poll or display after redirect from checkout, or when handling async notifications keyed by session ID.
@@ -22,19 +21,9 @@ Poll or display after redirect from checkout, or when handling async notificatio
 
 [List transactions](/api/transactions/TransactionsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /checkout-sessions/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,13 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de la session |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

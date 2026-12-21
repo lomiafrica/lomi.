@@ -1,0 +1,71 @@
+---
+title: "Listar Contas de Membros"
+description: "Listar Contas de Membros"
+full: true
+method: get
+path: /network/accounts
+operationId: NetworkOperatorController_listAccounts
+---
+
+## Visão Geral
+
+Listar Contas de Membros
+
+Retorna os membros da sua Rede com status de associação, capacidades, verificação, regra de taxa e se um método de pagamento está registrado. Filtre por `status` ou `search` (nome, email ou id `acct_`).
+
+### Quando usar
+
+Use para sincronizar sua lista de vendedores com lomi. ou para encontrar membros que ainda precisam de KYC ou de um método de pagamento.
+
+### Bom saber
+
+Chave secreta do Operador **sem** `Lomi-Account`. Paginação com `next_cursor`.
+
+### Veja também
+
+[Recuperar Conta de Membro](/api/network/NetworkOperatorController_retrieveAccount) · [Status dos membros](/build/platform/network#member-statuses)
+
+## Endpoint
+
+`GET /network/accounts`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `limit` | query | Não | - |  |
+| `cursor` | query | Não | - |  |
+| `search` | query | Não | - | Nome, email ou id acct_ |
+| `status` | query | Não | - | Separados por vírgula: invited, pending_member_acceptance, pending_review, active, restricted, suspended, terminated |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Lista de objetos network_account: &#123; object, data, has_more, next_cursor, limit &#125; |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_listAccounts`
+- **Operação**: `GET /network/accounts`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

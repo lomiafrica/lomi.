@@ -1,0 +1,60 @@
+---
+title: "Crear una recarga con tarjeta"
+description: "Crear una recarga con tarjeta"
+full: true
+method: post
+path: /top-ups/card
+operationId: TopUpsController_createCard
+---
+
+## Overview
+
+Crear una recarga con tarjeta
+
+Crea una recarga con tarjeta y devuelve una URL de pago alojada. El importe acreditado es el importe solicitado; el coste real de la tarjeta se cobra adicionalmente, nunca menos. El webhook de pago con tarjeta acredita el saldo cuando el pago se realiza correctamente.
+
+### When to use this
+
+Utiliza este endpoint cuando tu flujo necesite `POST /top-ups/card` (Crear una recarga con tarjeta).
+
+## Endpoint
+
+`POST /top-ups/card`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Request body
+
+_No hay cuerpo application/json para esta operación._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Recarga con tarjeta creada. |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente/inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/top-ups/card" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `TopUpsController_createCard`
+- **Operation**: `POST /top-ups/card`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

@@ -1,0 +1,84 @@
+---
+title: "Añadir método de pago"
+description: "Añadir método de pago"
+full: true
+method: post
+path: /payout-methods
+operationId: PayoutMethodsController_create
+---
+
+## Overview
+
+Añadir método de pago
+
+Registra un destino bancario, SPI o de dinero móvil para pagos.
+
+### Cuándo usar esto
+
+Úselo cuando el comerciante necesite un nuevo destino de retiro.
+
+## Endpoint
+
+`POST /payout-methods`
+
+## Request
+
+### Headers
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `CreatePayoutMethodDto`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `account_name` | Sí | `string` | - |
+| `account_number` | Sí | `string` | - |
+| `bank_name` | No | `string` | - |
+| `country` | No | `string` | - |
+| `bank_code` | No | `string` | - |
+| `branch_code` | No | `string` | - |
+| `payout_method_type` | No | `enum ("spi", "bank", "mobile_money")` | - |
+| `mobile_provider` | No | `enum ("wave", "mtn")` | Solo dinero móvil: wave o mtn (MTN MoMo). Si se omite, lomi. lo lee de bank_name. |
+| `is_default` | No | `boolean` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "account_name": "Wave",
+  "account_number": "+221771234567"
+}
+```
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Creado exitosamente |
+| `409` | Ya registrado |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payout-methods" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account_name":"Wave","account_number":"+221771234567"}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_create`
+- **Operación**: `POST /payout-methods`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

@@ -1,0 +1,52 @@
+---
+title: "Métricas de la organización"
+description: "Métricas de la organización"
+full: true
+method: get
+path: /organizations/metrics
+operationId: OrganizationsController_getMetrics
+---
+
+## Overview
+
+Métricas de la organización
+
+Devuelve MRR, ARR, LTV, ingresos y recuentos de clientes para tu organización.
+
+### When to use this
+
+Úsalo para paneles de socios, informes de inversores o análisis internos de crecimiento.
+
+### See also
+
+[Guía de organizaciones](/build/platform/organizations) · [MRR del comerciante](/api/merchants/MerchantsController_getMrr)
+
+## Endpoint
+
+`GET /organizations/metrics`
+
+## Request
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Métricas de la organización |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante o inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/organizations/metrics" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_getMetrics`
+- **Operation**: `GET /organizations/metrics`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

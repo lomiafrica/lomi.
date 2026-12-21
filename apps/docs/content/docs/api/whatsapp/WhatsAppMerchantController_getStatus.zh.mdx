@@ -1,0 +1,51 @@
+---
+title: "获取 WhatsApp 连接"
+description: "读取已连接的 WhatsApp 号码和回复设置。"
+full: true
+method: get
+path: /whatsapp
+operationId: WhatsAppMerchantController_getStatus
+---
+
+## Overview
+
+返回此组织是否已连接 WhatsApp、显示号码以及 `inbound_payment_link`。
+
+当客户发送支付关键词或仅包含金额的消息时，`keyword` 会回复。`any` 会回复每条文本。`off` 从不自动回复。商家在 WhatsApp 应用中保留聊天记录。
+
+## Endpoint
+
+`GET /whatsapp`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `X-API-KEY` | header | Yes | string | 商家 API 密钥。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 连接状态、显示号码和 `inbound_payment_link` |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式。**401** 表示密钥缺失或无效。**429** 表示请求被限流。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/whatsapp" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_getStatus`
+- **Operation**: `GET /whatsapp`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

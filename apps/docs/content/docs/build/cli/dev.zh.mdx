@@ -1,0 +1,95 @@
+---
+title: '本地开发服务器'
+description: '在开发期间运行 lomi dev 以在您的机器上接收和检查 webhook 事件。'
+---
+
+`lomi dev` 命令启动一个轻量级本地 HTTP 服务器，用于接收 webhook POST 请求并在终端中打印事件。
+
+对于无需 ngrok 的真实沙箱 webhook，推荐使用 [`lomi listen`](/build/cli/listen)。
+
+需要先执行 [`lomi login`](/build/cli/auth)。
+
+## 用法
+
+```bash filename="Terminal"
+lomi dev
+```
+
+默认 URL：**`http://localhost:4242/webhook`**
+
+### 选项
+
+| 标志 | 默认值 | 描述 |
+| --- | --- | --- |
+| `-p, --port` | `4242` | HTTP 服务器端口 |
+| `--env-file` | `.env` | 要加载的 dotenv 文件 |
+| `--verify-signature` | 当设置 `LOMI_WEBHOOK_SECRET` 时自动启用 | 使用 `LOMI_WEBHOOK_SECRET` 验证 `X-Lomi-Signature` |
+| `--skip-rules-install` | - | 跳过代理规则安装提示 |
+
+```bash filename="Terminal"
+lomi dev --port 3000
+lomi dev --verify-signature
+```
+
+## 端点
+
+| 方法 | 路径 | 描述 |
+| --- | --- | --- |
+| `POST` | `/webhook` | 接收 webhook 事件负载 |
+| `GET` | `/health` | 返回 `ok` |
+
+## 本地测试
+
+<Steps>
+
+### 启动开发服务器
+
+```bash filename="Terminal"
+lomi dev
+```
+
+### 发送测试事件
+
+```bash filename="Terminal"
+curl -X POST http://localhost:4242/webhook \
+  -H "Content-Type: application/json" \
+  -d '{"type":"test.event","data":{}}'
+```
+
+CLI 会在终端中打印事件类型和负载。
+
+### 接收真实沙箱事件（推荐）
+
+```bash filename="Terminal"
+lomi listen http://localhost:4242/webhook
+```
+
+</Steps>
+
+## 签名验证
+
+启用验证后，服务器会根据 `.env` 文件中的 `LOMI_WEBHOOK_SECRET` 验证 `X-Lomi-Signature` 头。
+
+启用验证前请确保已设置 `LOMI_WEBHOOK_SECRET`：
+
+```dotenv filename=".env"
+LOMI_WEBHOOK_SECRET=whsec_your_secret_here
+```
+
+有关生产环境 webhook 处理模式，请参阅 [处理 webhook](/build/reliability/handling-webhooks) 和 [Webhook 参考](/build/reliability)。
+
+## 与 `lomi init` 的关系
+
+在 [`lomi init`](/build/cli/init) 之后运行 `lomi dev` 会从项目 `.env` 加载凭据。生成的 `examples/webhook-handler.ts` 展示了如何在您自己的应用程序代码中实现验证。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="解析前先验证">
+    处理 webhook
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/webhook-reliability" hint="重试与投递">
+    Webhook 可靠性
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="事件订阅">
+    Webhook
+  </DocsNextStep>
+</DocsNextSteps>

@@ -13,24 +13,13 @@ Retrieve payment link
 
 Returns URLs, visibility, and status for a single link.
 
-
 ### When to use this
 
 Use before resharing a link or embedding it in messaging.
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /payment-links/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -39,13 +28,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du lien de paiement |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

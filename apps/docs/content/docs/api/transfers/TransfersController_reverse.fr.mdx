@@ -13,7 +13,6 @@ Annuler un transfert
 
 Rapatrie des fonds du compte membre vers votre solde Opérateur, en totalité ou en partie. Les remboursements sur paiements destination annulent les transferts automatiquement ; utilisez cette route pour les corrections manuelles.
 
-
 ### Quand l’utiliser
 
 Utilisez quand un transfert séparé était trop élevé ou qu’une commande a été annulée après avoir payé le membre. Les remboursements sur paiements destination ou séparés annulent les transferts automatiquement (`reverse_transfer`).
@@ -26,19 +25,9 @@ Le membre doit avoir assez de solde disponible pour couvrir l’annulation. `Ide
 
 [Créer un transfert](/api/transfers/TransfersController_create) · [Créer un remboursement](/api/refunds/RefundsController_create) · [Guide lomi. Network](/build/platform/network#remboursements-et-responsabilité)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /transfers/{id}/reversals`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | Transfer id (tr_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -81,7 +65,6 @@ Exemple de corps :
   "metadata": {}
 }
 ```
-
 
 ## Réponses
 

@@ -1,0 +1,43 @@
+---
+title: "Listar eventos"
+description: "Listar eventos"
+full: true
+method: get
+path: /events
+operationId: EventsApiController_list
+---
+
+## Overview
+
+Cada fila es un escritorio de eventos: vendidos, restantes, escaneados y compradores recientes.
+
+## Endpoint
+
+`GET /events`
+
+## Request
+
+Sin parámetros de ruta, parámetros de consulta ni cuerpo de solicitud.
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `403` | Ticketing está desactivado |
+
+## Errors
+
+**403** significa que Ticketing está desactivado. **401** significa que la clave API falta o es inválida. **429** significa demasiadas solicitudes.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_list`
+- **Operation**: `GET /events`

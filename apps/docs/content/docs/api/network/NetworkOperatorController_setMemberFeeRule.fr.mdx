@@ -13,7 +13,6 @@ Règle de frais d’un membre
 
 Operator API key, no Lomi-Account header. Gives one member its own fee rule. fee_rule_id null clears it so the Network default applies.
 
-
 ### Quand l’utiliser
 
 Utilisez pour un tarif négocié avec un seul membre.
@@ -26,19 +25,9 @@ Utilisez pour un tarif négocié avec un seul membre.
 
 [Créer une règle de frais](/api/network/NetworkOperatorController_createFeeRule)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/fee-rule`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `account` | Oui | - | Member Account id (acct_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -76,7 +60,6 @@ Exemple de corps :
   "fee_rule_id": "string"
 }
 ```
-
 
 ## Réponses
 

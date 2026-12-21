@@ -27,10 +27,6 @@ Crée un produit avec un ou plusieurs tarifs. Au moins un tarif est obligatoire.
   **Métadonnées optionnelles** pour les produits récurrents (via `metadata` à la création / mise à jour) : `subscription_length` (`"automatic"` par défaut) et `fixed_charges` (nombre entier de cycles avant expiration). Ce ne sont pas des champs API de premier niveau ; stockez-les dans `metadata`.
 </Callout>
 
-<Callout type="info">
-  **Payez ce que vous voulez** (`pricing_model: pay_what_you_want`, ponctuel uniquement) : `minimum_amount` est obligatoire ; `amount` est le prix unitaire suggéré. Le serveur impose `amount >= minimum_amount` et le `maximum_amount` optionnel. Champs tarif complets : [Créer un produit](/api/products/ProductsController_create).
-</Callout>
-
 <Tabs items={["TypeScript", "Python", "cURL"]}>
 
 <Tab value="TypeScript">

@@ -1,0 +1,133 @@
+---
+title: '错误处理'
+description: "与 lomi. 集成时，请妥善处理 API 错误，确保客户获得清晰的支付结果，同时保持日志的可读性。"
+---
+
+本页提供集成建议：如何在应用中解析 API 错误。响应封装、状态码及稳定的 `error.code` 列表请参阅 [Errors](/api/errors)。
+
+lomi. 使用标准的 HTTP 响应码。请使用 `error.code` 进行分支判断，`error.message` 用于日志记录，`request_id` 用于联系支持时提供。
+
+## 处理常见错误类型
+
+TypeScript SDK 会抛出 `LomiError` 的子类（`LomiValidationError`、`LomiAuthError`、`LomiNotFoundError`、`LomiRateLimitError`）。不存在 `LomiApiError` 类。
+
+### 验证错误（HTTP 400）
+
+当请求数据无效或缺少必填字段时会发生此类错误。
+
+```typescript filename="Handling validation errors"
+import { LomiSDK, LomiValidationError, LomiError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+try {
+  await lomi.checkoutSessions.create({
+    amount: -100,
+    currency_code: 'INVALID',
+  });
+} catch (error) {
+  if (error instanceof LomiValidationError) {
+    console.error('Validation failed:', error.message, error.details);
+  } else if (error instanceof LomiError) {
+    console.error('API error:', error.statusCode, error.message);
+  }
+}
+```
+
+### 身份验证错误（HTTP 401）
+
+当密钥缺失、无效或缺少必要权限时会发生此类错误。
+
+```typescript filename="Handling authentication errors"
+import { LomiSDK, LomiAuthError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: 'invalid-key' });
+
+try {
+  await lomi.providers.list();
+} catch (error) {
+  if (error instanceof LomiAuthError) {
+    console.error('Authentication failed:', error.message, error.requestId);
+  }
+}
+```
+
+### 速率限制错误（HTTP 429）
+
+当请求次数超过允许上限时会发生此类错误。默认限制为每 15 分钟 5000 次请求；涉及资金移动的写入操作限制为每分钟 120 次。详见 [Errors](/api/errors#rate-limits)。
+
+```typescript filename="Handling rate limit errors"
+import { LomiSDK, LomiRateLimitError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+try {
+  await lomi.providers.list();
+} catch (error) {
+  if (error instanceof LomiRateLimitError) {
+    const details = error.body?.error?.details;
+    const retryAfterSeconds =
+      details &&
+      typeof details === 'object' &&
+      !Array.isArray(details) &&
+      typeof details.retry_after_seconds === 'number'
+        ? details.retry_after_seconds
+        : 60;
+    console.warn('Rate limit exceeded. Retry after', retryAfterSeconds, 's');
+  }
+}
+```
+
+### 服务器错误（HTTP 5xx）
+
+此类错误表示 lomi. 端出现问题，较为罕见。应在延迟后重试。`503` 也可能表示某个支付通道被静音，例如 `POST /charge/switch`。
+
+## 最佳实践
+
+1. **优雅降级：** 向用户展示友好的提示信息，而非原始 API 返回体。在服务器端记录 `request_id`。
+2. **使用指数退避和抖动重试** 网络错误、`429` 和 `5xx`。在修复请求前，不要重试其他 `4xx` 响应。对于涉及资金移动的写入操作，请配合 [idempotency keys](/build/reliability/idempotency-keys) 使用重试。
+3. **监控：** 在生产环境中跟踪错误率，并在出现峰值时发出告警。
+
+```typescript filename="Retries with exponential backoff"
+import { LomiError } from '@lomi./sdk';
+
+async function withRetry<T>(
+  asyncFn: () => Promise<T>,
+  maxRetries = 3,
+  initialDelayMs = 1000,
+): Promise<T> {
+  let attempts = 0;
+  while (true) {
+    try {
+      return await asyncFn();
+    } catch (error) {
+      attempts++;
+      const isRetryable =
+        error instanceof LomiError &&
+        (error.statusCode === 429 || (error.statusCode ?? 0) >= 500);
+
+      if (!isRetryable || attempts >= maxRetries) {
+        throw error;
+      }
+
+      const delay = initialDelayMs * Math.pow(2, attempts - 1);
+      const jitter = delay * 0.2 * Math.random();
+      const waitTime = Math.max(100, delay + jitter);
+
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
+    }
+  }
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/idempotency-keys" hint="Safe retries">
+    Idempotency keys
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/security-best-practices" hint="Secrets and raw body">
+    Security best practices
+  </DocsNextStep>
+  <DocsNextStep href="/api/errors" hint="Status codes and shapes">
+    Error reference
+  </DocsNextStep>
+</DocsNextSteps>

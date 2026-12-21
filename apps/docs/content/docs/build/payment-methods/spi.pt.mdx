@@ -1,0 +1,61 @@
+---
+title: 'O que é π-SPI?'
+description: 'Cobertura π-SPI nos oito países da UEMOA, checkout, tarifas e saques em XOF.'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+**π-SPI** é o trilho instantâneo de conta-para-conta do BCEAO para a UEMOA. A moeda é **XOF**. Na API o identificador permanece `SPI`.
+
+## Países
+
+| Código | País |
+| --- | --- |
+| BJ | Benin |
+| BF | Burkina Faso |
+| CI | Costa do Marfim |
+| GW | Guiné-Bissau |
+| ML | Mali |
+| NE | Níger |
+| SN | Senegal |
+| TG | Togo |
+
+Uma conta bancária em um desses países é um destino π-SPI. Saques em euro e dólar permanecem no trilho do tesouro.
+
+## Visão geral
+
+| | |
+| --- | --- |
+| Aprovação | O pagador escaneia um QR do comerciante ou confirma uma solicitação enviada ao seu alias |
+| Liquidação | Após a confirmação do banco, então `available_at` |
+| Direto vs hospedado | Checkout hospedado, `POST /payment-requests` (XOF retorna `qr_payload`), e `POST /charge/spi` |
+| Reembolso | Não listado em `POST /refunds` |
+| Mín / Máx | - |
+
+Mesmas colunas que [Métodos de pagamento](/build/payment-channels#channel-capabilities).
+
+## Onde aparece
+
+- **Saques no Dashboard.** Uma conta bancária da UEMOA é marcada como π-SPI. O saque é enviado quando o banco confirma, não em vários dias úteis.
+- **lomi.** A mesma conta exibe π-SPI na tela de saque. O pagamento por QR segue o status π-SPI da organização.
+- **Checkout.** π-SPI é oferecido quando a organização o tem conectado e o ambiente pode aceitar o pagamento. O pagador insere seu alias.
+- **Faturas.** Uma solicitação de pagamento precisa do alias do cliente. A fatura exibe esse alias e o QR quando estão nos detalhes do pagamento.
+
+## Saques
+
+Saques em XOF com `rail: "bank"` ou `rail: "spi"` são transferências de crédito π-SPI para um método de saque registrado. Veja [Saques](/build/money/payouts).
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="Cobertura por país">
+    Métodos de pagamento
+  </DocsNextStep>
+  <DocsNextStep href="/build/mobile-money" hint="Wave, MTN e SPI">
+    Mobile money
+  </DocsNextStep>
+  <DocsNextStep href="/api/providers/ProvidersController_findAll" hint="Trilhos conectados">
+    API de Provedores
+  </DocsNextStep>
+</DocsNextSteps>

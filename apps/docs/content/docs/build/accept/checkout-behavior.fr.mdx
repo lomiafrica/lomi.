@@ -36,10 +36,6 @@ La tarification flexible est disponible pour les produits **ponctuels** uniqueme
 
 Les produits récurrents (`product_type: recurring`) créent une **instance d’abonnement** à la fin de l’inscription. Cela s’applique au tunnel hébergé, aux liens de paiement, à la vitrine (bouton S’abonner) et aux sessions API avec un `product_id` récurrent.
 
-<Callout type="warning">
-  **Un panier a un seul type de produit.** Les produits ponctuels peuvent partager un panier. Les packs d’usage peuvent partager un panier. Un produit récurrent reste dans sa propre session ou son propre lien. Mélanger un produit ponctuel et un pack d’usage renvoie `line_items_mixed_product_types`.
-</Callout>
-
 ### Premier paiement et essais
 
 Les champs produit définissent le **premier prélèvement au tunnel** (voir [Produits](/build/billing/products)) :
@@ -87,107 +83,6 @@ Voir [Abonnements](/build/billing/subscriptions) pour le cycle de vie et les web
 ## Multi-devises
 
 Lorsque la devise de la session diffère de celle d’un tarif produit, la logique serveur peut **convertir** pour valider que le montant payé correspond au tarif configuré dans l’autre devise.
-
-## Champs du formulaire checkout
-
-Contrôlez quels champs client apparaissent sur le tunnel hébergé et s’ils sont obligatoires. Surchargez par [lien de paiement](/build/accept/payment-links) ou définissez les indicateurs sur chaque [session checkout](/build/accept/checkout). Les défauts d’organisation pour **l’e-mail**, le **téléphone** et **l’adresse de facturation** se configurent dans le tableau de bord sous **Paramètres → Checkout**. **`require_name`** est disponible sur les liens de paiement et les sessions checkout via l’API (obligatoire par défaut si omis).
-
-Chaque indicateur `require_*` est un booléen. Quand il vaut `true`, le champ est **affiché et obligatoire** avant le paiement. Quand il vaut `false`, le comportement dépend du champ (voir ci-dessous). Passer `customer_name`, `customer_email` ou `customer_phone` sur une session **préremplit** seulement les valeurs ; cela ne change pas les champs affichés.
-
-### Indicateurs des champs système
-
-| Champ | Indicateur API | Défaut si omis | Quand `true` | Quand `false` |
-| --- | --- | --- | --- | --- |
-| Nom | `require_name` | `true` | Champ nom affiché et obligatoire | Champ nom masqué |
-| E-mail | `require_email` | `true` | Champ e-mail affiché et obligatoire | Champ e-mail masqué |
-| Téléphone | `require_phone` | `false` | Champ téléphone affiché et obligatoire | Voir [E-mail et téléphone ensemble](#e-mail-et-téléphone-ensemble) |
-| Adresse de facturation | `require_billing_address` | `false` | Champs d’adresse affichés et obligatoires | Adresse masquée |
-
-### `require_name`
-
-- **`true` (défaut) :** Le champ nom complet est affiché. Le client doit saisir une valeur non vide pour continuer.
-- **`false` :** Le champ nom est masqué. Le tunnel crée ou met à jour quand même le client avec un nom d’affichage, en prenant la première valeur disponible : nom (s’il est fourni ailleurs), e-mail, téléphone, puis `"Customer"`.
-
-Utilisez `customer_name` sur une session checkout pour préremplir le nom quand le champ est visible.
-
-### `require_email`
-
-- **`true` (défaut) :** Le champ e-mail est affiché et obligatoire. La valeur doit contenir `@`.
-- **`false` :** Le champ e-mail est masqué. Le tunnel ne demande pas d’e-mail, même si `customer_email` a été passé pour préremplir.
-
-Masquer l’e-mail modifie l’interprétation de `require_phone` (voir ci-dessous).
-
-### `require_phone`
-
-- **`true` :** Le champ téléphone est affiché et obligatoire. Le numéro doit être valide pour le pays sélectionné.
-- **`false` (défaut) :** Le comportement dépend de la visibilité de l’e-mail :
-  - Si l’e-mail est **visible**, le téléphone est affiché en **optionnel**.
-  - Si l’e-mail est **masqué**, le téléphone est **masqué** aussi (sauf si vous passez `require_phone: true`).
-
-Utilisez `customer_phone` sur une session checkout pour préremplir le téléphone quand le champ est visible.
-
-### E-mail et téléphone ensemble
-
-Une fois les indicateurs résolus, le tunnel hébergé applique ces règles :
-
-| `require_email` | `require_phone` | Ce que voit le client |
-| --- | --- | --- |
-| `true` | `false` | E-mail obligatoire, téléphone optionnel |
-| `true` | `true` | E-mail obligatoire, téléphone obligatoire |
-| `false` | `true` | E-mail masqué, téléphone obligatoire |
-| `false` | `false` | Ni e-mail ni téléphone |
-
-<Callout type="warning">
-  **Au moins un champ de contact :** l’API rejette `require_name: false` avec `require_email: false` et `require_phone: false` sauf si vous passez `customer_name` ou `customer_id` sur la session. Le tunnel doit pouvoir identifier le client via le nom, l’e-mail ou le téléphone.
-</Callout>
-
-### Combinaisons courantes
-
-| Objectif | Indicateurs |
-| --- | --- |
-| Checkout téléphone seul | `require_name: false`, `require_email: false`, `require_phone: true`, `require_billing_address: false` |
-| E-mail seul (sans téléphone) | `require_email: true`, `require_phone: false` (téléphone optionnel tant que l’e-mail est visible) |
-| Masquer le nom, collecter l’e-mail | `require_name: false`, `require_email: true` |
-| Contact minimal (e-mail + téléphone optionnel) | Défauts, omettre les indicateurs ou `require_phone: false` |
-
-Exemple, session **téléphone seul** :
-
-```json
-{
-  "amount": 1000,
-  "currency_code": "XOF",
-  "title": "Checkout téléphone seul",
-  "require_name": false,
-  "require_email": false,
-  "require_phone": true,
-  "require_billing_address": false
-}
-```
-
-Le client ne voit que le champ téléphone (plus le basculement WhatsApp optionnel). Nom, e-mail et adresse de facturation sont masqués.
-
-<Callout type="info">
-  **Mobile money :** **MTN** exige encore un numéro valide au moment du paiement (la demande est poussée vers ce portefeuille). **Wave** non : le client peut payer avec n’importe quel compte Wave, y compris si la page checkout n’a pas de téléphone. Un numéro saisi doit être valide. Carte et autres moyens peuvent continuer sans téléphone quand il est optionnel.
-</Callout>
-
-### Ordre de résolution
-
-À l’ouverture du tunnel, les indicateurs se combinent du plus spécifique au plus général :
-
-1. **Session checkout** (`require_name`, `require_email`, `require_phone`, `require_billing_address` sur `POST /checkout-sessions`)
-2. **Lien de paiement** (mêmes indicateurs sur le lien ayant créé la session)
-3. **Paramètres checkout de l’organisation** (défauts du tableau de bord)
-4. **Défauts plateforme** (nom obligatoire, e-mail obligatoire, téléphone optionnel, adresse masquée)
-
-Passez `customer_name`, `customer_email`, `customer_phone` et les champs d’adresse sur la session pour **préremplir** le formulaire ; cela ne change pas les champs affichés.
-
-### Champs personnalisés
-
-Les organisations peuvent définir des **champs checkout personnalisés** (texte, case à cocher, CGU, etc.) dans les paramètres checkout du tableau de bord. Ils s’appliquent au tunnel hébergé, aux liens de paiement et à la vitrine, sauf surcharge dans `metadata.custom_fields` de la session ou du lien.
-
-### Avancé : tableau `fields`
-
-Sur `POST /checkout-sessions` et `POST /payment-links`, vous pouvez passer un tableau `fields`: liste ordonnée de champs système et personnalisés avec `visibility` à `hidden`, `optional` ou `required`. S’il est présent, il **remplace** les booléens `require_*`. La plupart des intégrations utilisent les booléens ; réservez `fields` à un ordre fin ou des champs personnalisés mixtes optionnels/obligatoires via l’API.
 
 ## Identité client
 

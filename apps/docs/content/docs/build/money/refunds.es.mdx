@@ -1,0 +1,131 @@
+---
+title: Reembolsos
+description: Reembolsar transacciones completadas (`POST /refunds`).
+---
+
+<Callout type="info">
+La política y el procedimiento de reembolsos se encuentran en Build → Money → Refunds (el stub de reembolsos MoR se fusiona aquí).
+</Callout>
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+Usa **`POST /refunds`** para reembolsar una transacción **completada**. Los proveedores compatibles son **card**, **Wave** y **MTN** (los mismos flujos que el panel). Tu **saldo se actualiza inmediatamente**; el tiempo de acreditación al cliente depende del tipo de pago.
+
+<TaskSurfaces task="refunds-and-disputes" />
+
+<Callout type="info">
+  **MTN (producción):** el pago original debe tener una referencia del proveedor (`provider_checkout_id` de RequestToPay). Los reembolsos usan la API de reembolso de Disbursement de MTN y son asíncronos en el lado de MTN; lomi. consulta hasta la finalización. En **modo de prueba** los reembolsos son solo contables (sin llamada a la API de MTN).
+</Callout>
+
+Lista y recupera reembolsos con **`GET /refunds`** y **`GET /refunds/{id}`**.
+
+<Callout type="info">
+  Los reembolsos con tarjeta se registran inmediatamente en tu cuenta. El banco o emisor de la tarjeta del cliente suele abonar el crédito en varios días hábiles.
+</Callout>
+
+<Callout type="info">
+  Los Operadores de la red lomi. pueden añadir `Lomi-Account: acct_...` para reembolsar una transacción de una Cuenta Miembro conectada cuando la membresía tiene `refund.create`.
+</Callout>
+
+## Crear un reembolso
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const refund = await lomi.refunds.create({
+  transaction_id: '123e4567-e89b-12d3-a456-426614174000',
+  amount: 5000,
+  reason: 'duplicate_charge',
+  refund_type: 'partial', // optional: 'full' | 'partial'
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+import requests, os
+
+r = requests.post(
+    "https://api.lomi.africa/refunds",
+    headers={"X-API-KEY": os.environ["LOMI_SECRET_KEY"], "Content-Type": "application/json"},
+    json={
+        "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+        "amount": 5000,
+        "reason": "duplicate_charge",
+    },
+)
+print(r.status_code, r.json())
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+    "amount": 5000,
+    "reason": "duplicate_charge"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+Reembolso de red:
+
+```bash
+curl -X POST "https://api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_OPERATOR_API_KEY" \
+  -H "Lomi-Account: acct_1234567890" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+    "amount": 5000,
+    "reason": "duplicate_charge"
+  }'
+```
+
+## Referencia de payload
+
+| Campo | Tipo | Obligatorio |
+| --- | --- | --- |
+| `transaction_id` | `string` (UUID) | **Sí** |
+| `amount` | `number` | **Sí** |
+| `reason` | `string` | No |
+| `refund_type` | `'full'` \| `'partial'` | No, se infiere de `amount` vs bruto de la transacción si se omite |
+
+## Listar reembolsos
+
+`GET /refunds?status=completed&limit=50&offset=0`
+
+## Obtener un reembolso
+
+`GET /refunds/{refund_id}`
+
+
+## Reembolsos iniciados por el comerciante
+
+- Los reembolsos totales y parciales están disponibles en transacciones completadas, sujetos a las reglas del proveedor y al saldo disponible.
+- Usa [Reembolsos](/build/money/refunds) para la guía del producto y [Crear reembolso](/api/refunds/RefundsController_create) para la API.
+- **Las comisiones de procesamiento no se devuelven** al reembolsar un pago. Los reembolsos totales son gratuitos; los parciales conllevan la comisión de reembolso indicada en [Precios](/start/merchant-of-record/pricing). Los reembolsos se cargan a tu saldo; si el saldo es insuficiente, se recuperan de pagos posteriores o se facturan.
+- Los reembolsos con tarjeta se devuelven a la tarjeta original. Los reembolsos de Mobile Money y pagos instantáneos se devuelven a la billetera o cuenta original cuando el operador lo permite.
+
+## Reembolsos iniciados por la plataforma
+
+lomi. puede emitir un reembolso dentro de los 60 días posteriores a una compra cuando sea la forma práctica de evitar un contracargo, cuando el cliente demuestre que el pago no estaba autorizado o que los bienes no se entregaron, o cuando un socio de pago o autoridad lo indique. Esto se hace para proteger al comerciante de comisiones de red y responsabilidad por disputas, no como sustituto de tu propia política de atención al cliente. Se te notifica cada reembolso iniciado por la plataforma.
+
+## Tu política de atención al cliente
+
+Publica una política de reembolsos clara en tu checkout y sitio web. lomi. no sustituye esa política para los bienes y servicios que vendes.
+
+Tabla de comisiones: [Precios](/start/merchant-of-record/pricing). Términos legales vinculantes: [lomi.africa/terms](https://lomi.africa/terms).

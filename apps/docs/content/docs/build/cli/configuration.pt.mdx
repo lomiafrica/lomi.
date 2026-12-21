@@ -1,0 +1,133 @@
+---
+title: 'Configuração'
+description: 'Configuração global da CLI, variáveis de ambiente do projeto, perfis e configurações de CI para a CLI do lomi.'
+---
+
+lomi. CLI usa duas camadas de configuração: **global** (autenticação e perfis) e **nível de projeto** (chaves SDK e configurações do aplicativo).
+
+## Configuração global da CLI
+
+Armazenada após [`lomi login`](/build/cli/auth):
+
+| Plataforma | Caminho |
+| --- | --- |
+| macOS | `~/Library/Application Support/lomi/config.json` |
+| Linux | `~/.config/lomi/config.json` |
+
+Substituir com:
+
+```bash filename="Terminal"
+export LOMI_CONFIG_DIR=/custom/path/lomi
+```
+
+### Formato do arquivo de configuração
+
+```json filename="config.json"
+{
+  "version": 2,
+  "current_profile": "default",
+  "profiles": {
+    "default": {
+      "cli_token": "lomi_sk_...",
+      "api_url": "https://api.lomi.africa"
+    },
+    "sandbox": {
+      "cli_token": "lomi_sk_test_...",
+      "api_url": "https://sandbox.api.lomi.africa"
+    }
+  },
+  "settings": {
+    "has_seen_rules_install_prompt": true,
+    "last_rules_install_version": "1.0.0"
+  }
+}
+```
+
+Gerencie perfis com [`lomi list-profiles`](/build/cli/commands#lomi-list-profiles), [`lomi switch`](/build/cli/commands#lomi-switch-profile) e [`lomi logout`](/build/cli/commands#lomi-logout).
+
+## Variáveis de ambiente
+
+### Autenticação da CLI
+
+| Variável | Descrição |
+| --- | --- |
+| `LOMI_ACCESS_TOKEN` | Token da CLI para uso em CI/headless (substitui o token do perfil armazenado) |
+| `LOMI_CONFIG_DIR` | Substituir o diretório de configuração global |
+| `LOMI_SUPABASE_ANON_KEY` | Substituir a chave anônima do Supabase para autenticação do dispositivo (opcional) |
+
+### SDK do projeto (via `.env`)
+
+Definido por [`lomi init`](/build/cli/init) na raiz do seu projeto:
+
+| Variável | Descrição |
+| --- | --- |
+| `LOMI_SECRET_KEY` | Chave API secreta para o SDK (`lomi_sk_test_…` / `lomi_sk_live_…`) |
+| `LOMI_WEBHOOK_SECRET` | Segredo de assinatura do webhook para verificação de assinatura |
+| `LOMI_API_URL` | URL base da API (`https://api.lomi.africa` ou sandbox) |
+
+<Callout type="warning" title="Dois tipos de credenciais">
+  **`LOMI_ACCESS_TOKEN`**: autentica a **CLI** (de `lomi login`).
+
+  **`LOMI_SECRET_KEY`**: autentica o **SDK da sua aplicação** (do Portal do Comerciante, armazenado em `.env` por `lomi init`).
+</Callout>
+
+## Arquivo de configuração do projeto
+
+`lomi init` cria `lomi.config.ts` para configurações em nível de projeto usadas por exemplos e ferramentas.
+
+## Flags globais da CLI
+
+Substituir configuração por comando:
+
+```bash filename="Terminal"
+lomi --profile sandbox status
+lomi -a https://sandbox.api.lomi.africa checkout create
+lomi --log-level debug dev
+```
+
+| Flag | Descrição |
+| --- | --- |
+| `--profile` | Nome do perfil (padrão: `default`) |
+| `-a, --api-url` | Substituição da URL base da API (`https` obrigatório exceto localhost) |
+| `-l, --log-level` | Verbosidade do log |
+| `--skip-telemetry` | Optar por não participar da telemetria |
+
+## URLs da API
+
+| Ambiente | URL |
+| --- | --- |
+| Produção | `https://api.lomi.africa` |
+| Sandbox | `https://sandbox.api.lomi.africa` |
+
+Os perfis `sandbox` e `default` mapeiam automaticamente para a URL apropriada durante o login.
+
+<Callout type="warning" title="Somente HTTPS (exceto localhost)">
+  A CLI anexa seu token armazenado a cada requisição da API. Valores remotos de `api_url` e `-a` / `--api-url` devem usar **https**. `http` é permitido apenas para hosts de loopback: `localhost`, `127.0.0.1` e `[::1]`. Qualquer outra URL `http://` falha com `The API URL must use https. Only localhost may use http.`
+</Callout>
+
+## Exemplo de CI
+
+```bash filename="Terminal"
+export LOMI_ACCESS_TOKEN="${{ secrets.LOMI_CLI_TOKEN }}"
+export LOMI_SECRET_KEY="${{ secrets.LOMI_SECRET_KEY }}"
+
+lomi status
+lomi init --yes \
+  --environment sandbox \
+  --language ts \
+  --api-key "$LOMI_SECRET_KEY" \
+  --skip-package-install \
+  --skip-rules-install
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/auth" hint="Login e perfis">
+    Autenticar
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/init" hint="Andaime do SDK">
+    Inicializar um projeto
+  </DocsNextStep>
+  <DocsNextStep href="/api/authentication" hint="Como as chaves são enviadas">
+    Referência de autenticação
+  </DocsNextStep>
+</DocsNextSteps>

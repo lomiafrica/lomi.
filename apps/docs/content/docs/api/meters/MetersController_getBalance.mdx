@@ -13,7 +13,6 @@ Get meter balance for a customer
 
 Returns units credited, units consumed, and units still available for a customer on a meter. balance is credited_units minus consumed_units.
 
-
 ### When to use this
 
 Use to show remaining pack units, or before you accept more usage.
@@ -22,33 +21,11 @@ Use to show remaining pack units, or before you accept more usage.
 
 [Record usage event](/api/usage/UsageEventsController_ingest) · [Usage billing guide](/build/billing/usage-billing)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /meters/{id}/balances/{customerId}`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

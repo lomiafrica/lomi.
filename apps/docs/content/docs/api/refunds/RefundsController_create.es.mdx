@@ -1,0 +1,88 @@
+---
+title: "Crear reembolso"
+description: "Crear reembolso"
+full: true
+method: post
+path: /refunds
+operationId: RefundsController_create
+---
+
+## Overview
+
+Crear reembolso
+
+Reembolsa una transacción **completada** en **card**, **Wave** o **MTN**. El saldo del comerciante se actualiza inmediatamente cuando se registra el reembolso.
+
+### Cuándo usar
+
+Úselo para reversiones de comprador en transacciones completadas elegibles; admite importes totales y parciales.
+
+### Información útil
+
+**Card:** el crédito del cliente en la red de tarjetas se completa por separado por operaciones. **Wave parcial:** requiere un teléfono del cliente registrado (pago al beneficiario). **MTN en vivo:** el pago original debe tener una referencia del proveedor (UUID RequestToPay almacenado como `provider_checkout_id`); lomi. llama a la API de reembolso de Desembolso de MTN y sondea hasta su finalización. **MTN prueba:** solo en el libro mayor; sin llamada a la API de MTN. Los reembolsos parciales de MTN también requieren un teléfono del cliente registrado. Para pagos vinculados a suscripciones, pase el parámetro opcional `subscription_action`: `default` (cancelar en el reembolso total inicial, pausar en el reembolso total de renovación), `cancel`, `pause` o `none`. Los reembolsos parciales nunca cambian la suscripción a menos que el reembolso acumulado alcance el importe total de la transacción.
+
+### Ver también
+
+[Listar reembolsos](/api/refunds/RefundsController_findAll) · [Obtener transacción](/api/transactions/TransactionsController_findOne) · [Guía de reembolsos](/build/money/refunds)
+
+## Endpoint
+
+`POST /refunds`
+
+## Request
+
+### Headers
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | ID de cuenta de red lomi. opcional (`acct_...`). Cuando está presente, la clave API actúa como Operador y la solicitud se dirige a la Cuenta de Miembro conectada. |
+
+### Request body
+
+Carga útil JSON de la solicitud.
+
+Esquema: `CreateRefundDto`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `transaction_id` | Sí | `string` | UUID de una transacción completada (card, Wave o MTN) |
+| `amount` | Sí | `number` | Importe a reembolsar (misma moneda que la transacción) |
+| `reason` | No | `string` | Motivo del reembolso |
+| `refund_type` | No | `enum ("full", "partial")` | Reembolso total o parcial. Si se omite, total cuando el importe coincide con el importe bruto de la transacción. |
+| `subscription_action` | No | `enum ("default", "cancel", "pause", ...)` | Efecto secundario de la suscripción después de un reembolso total: default (cancelar pago inicial, pausar renovación), cancelar, pausar o ninguno. |
+
+Cuerpo de ejemplo:
+
+```json
+{
+  "transaction_id": "string",
+  "amount": 0
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Creado correctamente |
+| `400` | Solicitud incorrecta, parámetros inválidos o faltantes |
+
+## Errors
+
+Los errores siguen el formato JSON de error estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de velocidad. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_id":"string","amount":0}'
+```
+
+## OpenAPI
+
+- **operationId**: `RefundsController_create`
+- **Operation**: `POST /refunds`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

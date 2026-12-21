@@ -13,44 +13,21 @@ List payment providers
 
 Returns connection status for payment providers configured for your organization.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /providers` (List payment providers).
-
-
-
 ### Voir aussi
 
 [Choose integration](/build/choose-integration) · [Mobile money](/build/mobile-money)
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
 
 ## Endpoint
 
 `GET /providers`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `provider_code` | query | Non | - | Filter by provider. Use CARD for card payments (Visa, Mastercard, Apple Pay, Google Pay). |
-
-
 
 ## Réponses
 

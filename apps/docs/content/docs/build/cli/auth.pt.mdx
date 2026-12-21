@@ -1,0 +1,136 @@
+---
+title: 'Autenticar'
+description: 'Faça login no lomi. CLI com o fluxo de dispositivo do navegador, gerencie perfis e use tokens no CI.'
+---
+
+A maioria dos comandos do CLI que chamam a API do lomi. requer autenticação. O CLI usa um **fluxo de autorização de dispositivo** (OAuth 2.0 device grant), você autoriza no navegador e o CLI armazena um token localmente.
+
+## Uso
+
+```bash filename="Terminal"
+lomi login
+```
+
+### Opções
+
+| Flag | Descrição |
+| --- | --- |
+| `--no-browser` | Imprime a URL de verificação em vez de abrir o navegador |
+| `--profile <name>` | Salva o token sob um perfil nomeado (ex.: `sandbox`) |
+
+### Exemplo: perfil sandbox
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi switch sandbox
+```
+
+## Como funciona
+
+<Steps>
+
+### 1. Autorização de dispositivo inicia
+
+O CLI chama a edge function `cli-auth` do Supabase e recebe:
+
+- Um **código de usuário** para inserir no navegador
+- Uma **URL de verificação** (página device-verify do dashboard)
+
+### 2. Você autoriza no navegador
+
+Pressione Enter para abrir o navegador (ou visite a URL manualmente com `--no-browser`). Faça login na sua conta lomi. e aprove o CLI.
+
+### 3. CLI verifica conclusão
+
+Enquanto você autoriza, o CLI consulta o serviço de autenticação. Em caso de sucesso, recebe uma **chave de API** usada como token do CLI.
+
+### 4. Token é salvo globalmente
+
+O token é armazenado no seu arquivo de configuração global:
+
+| Plataforma | Caminho do config |
+| --- | --- |
+| macOS | `~/Library/Application Support/lomi/config.json` |
+| Linux | `~/.config/lomi/config.json` |
+
+Substitua o diretório com `LOMI_CONFIG_DIR`.
+
+</Steps>
+
+<Callout type="info" title="Não é o mesmo que LOMI_SECRET_KEY">
+  O token do CLI de `lomi login` autentica **comandos do CLI**. A chave secreta da API da sua aplicação (`LOMI_SECRET_KEY` no `.env`) é configurada separadamente via [`lomi init`](/build/cli/init).
+</Callout>
+
+## Verificar autenticação
+
+```bash filename="Terminal"
+lomi whoami     # perfil atual
+lomi status     # token + conectividade da API
+```
+
+`lomi status` verifica o token armazenado contra `GET /accounts/balance`.
+
+## Perfis
+
+Use perfis nomeados para separar sessões CLI de sandbox e produção:
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi login --profile production
+
+lomi list-profiles
+lomi switch sandbox
+lomi logout --profile sandbox
+```
+
+## Sair
+
+```bash filename="Terminal"
+lomi logout
+lomi logout --profile sandbox
+```
+
+Limpa o token do CLI para o perfil especificado do `config.json`.
+
+## CI e ambientes headless
+
+Em ambientes não interativos, defina um token explicitamente:
+
+```bash filename="Terminal"
+export LOMI_ACCESS_TOKEN=your_cli_token
+lomi status
+```
+
+Você também pode passar `--no-browser` ao executar `lomi login` em um terminal onde pode abrir a URL em outro dispositivo.
+
+Para configuração de projeto headless:
+
+```bash filename="Terminal"
+lomi init --yes \
+  --environment sandbox \
+  --language ts \
+  --api-key lomi_sk_test_xxx \
+  --skip-package-install
+```
+
+## Solução de problemas
+
+| Problema | Solução |
+| --- | --- |
+| Navegador não abre | Copie a URL de verificação do terminal |
+| Código expirou | Execute `lomi login` novamente para um novo código de usuário |
+| `Not authenticated` | Execute `lomi login` ou defina `LOMI_ACCESS_TOKEN` |
+| Ambiente incorreto | Use `--profile` + `lomi switch`, ou `-a https://sandbox.api.lomi.africa` |
+| `The API URL must use https. Only localhost may use http.` | Use `https://sandbox.api.lomi.africa` ou `https://api.lomi.africa`. `http` funciona apenas para uma API local em localhost. |
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/init" hint="SDK scaffolding">
+    Inicializar um projeto
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/configuration" hint="Perfis e env">
+    Configuração
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/commands" hint="Todos os comandos">
+    Referência de comandos
+  </DocsNextStep>
+</DocsNextSteps>

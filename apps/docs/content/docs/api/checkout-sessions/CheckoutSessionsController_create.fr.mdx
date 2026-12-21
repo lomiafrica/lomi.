@@ -13,7 +13,6 @@ Créer une session de paiement
 
 Crée une page de paiement hébergée pour que le client finalise son achat. La session expire après 60 minutes par défaut. Renvoie un identifiant de session et une URL de redirection.
 
-
 ### Quand l’utiliser
 
 Utilisez pour l’e-commerce, les factures ou tout flux où lomi. héberge l’encaissement et renvoie l’acheteur sur votre site.
@@ -26,31 +25,11 @@ Préférez les sessions checkout aux encaissements ad hoc pour une expérience a
 
 [Liens de paiement](/api/payment-links/PaymentLinksController_create) · [Récupérer une session checkout](/api/checkout-sessions/CheckoutSessionsController_findOne)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /checkout-sessions`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -102,7 +81,6 @@ Exemple de corps :
   "amount": 10000
 }
 ```
-
 
 ## Réponses
 

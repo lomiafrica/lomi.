@@ -1,0 +1,59 @@
+---
+title: "Listar chamados de suporte"
+description: "Listar chamados de suporte"
+full: true
+method: get
+path: /support-requests
+operationId: SupportRequestsController_findAll
+---
+
+## Visão geral
+
+Listar chamados de suporte
+
+Retorna Configurações → Chamados de suporte da organização associada à chave de API.
+
+### Quando usar
+
+Use após abrir um chamado via MCP ou painel para verificar o status e as notas de resolução.
+
+### Consulte também
+
+[Criar chamado de suporte](/api/support-requests/SupportRequestsController_create)
+
+## Endpoint
+
+`GET /support-requests`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `cursor` | query | Não | - |  |
+| `limit` | query | Não | - |  |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/support-requests?limit=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SupportRequestsController_findAll`
+- **Operação**: `GET /support-requests`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

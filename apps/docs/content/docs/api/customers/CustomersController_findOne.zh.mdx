@@ -1,0 +1,66 @@
+---
+title: "检索客户"
+description: "检索客户"
+full: true
+method: get
+path: /customers/&#123;id&#125;
+operationId: CustomersController_findOne
+---
+
+## Overview
+
+检索客户
+
+通过 ID 返回一个客户。如果记录未知或对该 API 密钥不可见，则返回 **404**。
+
+### 何时使用
+
+在个人资料页面或更新客户或创建订阅之前使用。
+
+### 另请参阅
+
+[客户交易](/api/customers/CustomersController_getTransactions)
+
+## Endpoint
+
+`GET /customers/{id}`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - | 客户 UUID |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | 否 | - | 可选的 lomi. 网络账户 ID（`acct_...`）。存在时，API 密钥充当运营商，请求针对连接的成员账户。 |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示该组织的资源缺失，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/customers/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_findOne`
+- **Operation**: `GET /customers/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

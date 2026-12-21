@@ -1,0 +1,199 @@
+---
+title: 'Estrategia de ramas'
+description: 'Seguimos un flujo de Git inspirado en GitFlow pero simplificado para la entrega e integración continuas.'
+---
+
+## Ramas principales
+
+Nuestra estrategia busca garantizar una rama de producción estable (`main`) mientras facilita el desarrollo activo en la rama `develop`.
+
+Estas son las ramas principales de larga duración del repositorio.
+
+### Rama `main`
+
+- Representa el código **listo para producción**. Solo reside aquí el código completamente probado y aprobado.
+- **Protegida**: Las subidas directas están deshabilitadas. Los cambios deben provenir de Pull Requests revisados desde ramas `release` o `hotfix`.
+- **Etiquetada**: Cada fusión en `main` corresponde a una versión y debe etiquetarse con un número de versión semántica (p. ej., `v1.2.3`).
+- **Despliegues**: Las fusiones en `main` activan despliegues automáticos al entorno de producción.
+
+### Rama `develop`
+
+- Sirve como la rama principal de **integración** para el desarrollo continuo.
+- Contiene el código de desarrollo más reciente compilado correctamente, incluidas las funciones completadas y correcciones de errores pendientes de versión.
+- **Protegida**: Requiere que las comprobaciones de estado (pruebas de CI) se superen antes de fusionar.
+- **Despliegues**: Los cambios fusionados en `develop` suelen desplegarse automáticamente en un entorno de staging o preproducción para pruebas adicionales.
+- **Origen de las funciones**: Todas las ramas de funciones deben crearse desde `develop`.
+
+## Desarrollo de funciones
+
+Ramas de corta duración utilizadas para tareas específicas.
+
+### Ramas de funciones (`feature/*`)
+
+Se utilizan para desarrollar nuevas funciones.
+
+```bash filename="Terminal - Flujo de trabajo de rama de función"
+# 1. Asegúrate de que tu rama develop local esté actualizada
+git checkout develop
+git pull upstream develop
+
+# 2. Crea tu rama de función desde develop
+git checkout -b feature/payment-method-wave
+
+# 3. Trabaja en tu función y confirma los cambios regularmente
+# ... realiza cambios ...
+git add .
+git commit -m "feat(payments): implement initial Wave structure"
+
+# 4. Mantén tu rama actualizada con develop (opcional pero recomendado)
+git fetch upstream
+git rebase upstream/develop
+
+# 5. Sube tu rama de función a tu fork
+git push origin feature/payment-method-wave
+```
+
+### Ramas de corrección de errores (`fix/*`)
+
+Se utilizan para corregir errores no críticos descubiertos durante el desarrollo.
+
+```bash filename="Terminal - Flujo de trabajo de rama de corrección de errores"
+# 1. Crea la rama de corrección de errores desde develop
+git checkout develop
+git pull upstream develop
+git checkout -b fix/transaction-timeout-handling
+
+# 2. Corrige el error y confirma
+# ... realiza cambios ...
+git add .
+git commit -m "fix(transactions): increase timeout and add retry logic"
+
+# 3. Sube la rama
+git push origin fix/transaction-timeout-handling
+```
+
+## Proceso de versión
+
+Ramas gestionadas para preparar y ejecutar versiones.
+
+### Ramas de versión (`release/*`)
+
+Se utilizan para preparar una nueva versión de producción. Permiten realizar pruebas finales, actualizaciones de documentación y correcciones menores específicas de la versión.
+
+```bash filename="Terminal - Flujo de trabajo de rama de versión"
+# 1. Crea la rama de versión desde develop
+git checkout develop
+git pull upstream develop
+git checkout -b release/v1.2.0
+
+# 2. Realiza las tareas de versión (p. ej., actualiza la versión, actualiza el registro de cambios)
+npm version minor -m "chore(release): prepare release %s"
+# ... pruebas finales, actualizaciones de documentación ...
+
+# 3. Sube la rama de versión (permite que CI ejecute pruebas)
+git push origin release/v1.2.0
+
+# 4. Una vez lista, fúsionala en main y develop, luego etiqueta main
+# (Consulta la Estrategia de fusión a continuación)
+```
+
+### Ramas de corrección urgente (`hotfix/*`)
+
+Se utilizan para solucionar errores críticos encontrados en la rama de producción (`main`). Requieren atención inmediata.
+
+```bash filename="Terminal - Flujo de trabajo de rama de corrección urgente"
+# 1. Crea la rama de corrección urgente directamente desde main
+git checkout main
+git pull upstream main
+git checkout -b hotfix/critical-auth-issue-1.2.1
+
+# 2. Corrige el error crítico
+# ... realiza cambios ...
+git add .
+git commit -m "fix(auth): resolve critical login vulnerability"
+
+# 3. Actualiza la versión de parche
+npm version patch -m "chore(release): hotfix %s"
+
+# 4. Sube la rama de corrección urgente
+git push origin hotfix/critical-auth-issue-1.2.1
+
+# 5. Una vez corregido y probado, fúsionala en main y develop, luego etiqueta main
+# (Consulta la Estrategia de fusión a continuación)
+```
+
+## Reglas de protección de ramas
+
+Configuradas en los ajustes del repositorio de GitHub para aplicar el flujo de trabajo.
+
+1.  **Rama `main`**
+    - Requiere revisiones de Pull Request antes de fusionar (al menos 1 aprobación).
+    - Requiere que las comprobaciones de estado (pruebas de CI, linting) se superen antes de fusionar.
+    - Requiere que las ramas estén actualizadas antes de fusionar.
+    - **No permite subidas directas.**
+    - Aplica historial lineal (prefiere fusión squash o rebase para los PR).
+
+2.  **Rama `develop`**
+    - Requiere que las comprobaciones de estado se superen antes de fusionar.
+    - Permite que los mantenedores fusionen sin revisión (opcional, según la política del equipo).
+    - Prefiere fusión squash o rebase para los PR de funciones para mantener un historial limpio.
+
+## Estrategia de fusión
+
+Cómo se fusionan las ramas de nuevo en las líneas principales.
+
+1.  **Ramas de funciones/correcciones a `develop`**
+    - Crea un Pull Request desde tu rama `feature/*` o `fix/*` dirigido a la rama `develop`.
+    - Asegúrate de que las comprobaciones de CI se superen y la revisión de código esté completa (si es necesario).
+    - **Utiliza Squash and Merge o Rebase and Merge** a través de la interfaz de PR de GitHub para mantener un historial limpio de `develop`.
+    - Elimina la rama de función/corrección después de fusionar.
+
+2.  **Rama `release/*` a `main` y `develop`**
+    - Crea un Pull Request desde la rama `release/*` dirigido a `main`.
+    - Asegúrate de que se cumplan todas las comprobaciones finales y aprobaciones.
+    - **Utiliza Merge Commit (`--no-ff`)** para preservar el historial de la preparación de la versión.
+    - Después de fusionar en `main`, **etiqueta el commit de fusión** en `main` con el número de versión (p. ej., `git tag v1.2.0 <main_merge_commit_hash>`). Sube la etiqueta (`git push upstream --tags`).
+    - Crea otro Pull Request (o fusiona directamente si los permisos lo permiten) desde la rama `release/*` de nuevo a `develop` para incorporar cualquier corrección específica de la versión realizada en la rama de versión.
+    - Elimina la rama de versión después de fusionar tanto en `main` como en `develop`.
+
+3.  **Rama `hotfix/*` a `main` y `develop`**
+    - Similar a las versiones: crea un PR dirigido a `main`, fusiona utilizando Merge Commit (`--no-ff`), etiqueta el commit de fusión en `main`, sube la etiqueta.
+    - Crea otro PR (o fusiona directamente) desde la rama `hotfix/*` de nuevo a `develop` para asegurar que la corrección se incluya en el desarrollo continuo.
+    - Elimina la rama de corrección urgente después de fusionar tanto en `main` como en `develop`.
+
+## Resumen de mejores prácticas
+
+1.  **Convenciones de nomenclatura de ramas**
+    - `feature/<descripción>`
+    - `fix/<descripción>`
+    - `release/v<versión>`
+    - `hotfix/<descripción-o-versión>`
+    - Utiliza kebab-case (descripciones separadas por guiones).
+
+2.  **Mensajes de commit**
+    - Sigue la [especificación de Conventional Commits](https://www.conventionalcommits.org/).
+
+    ```bash filename="Ejemplo de formato de mensaje de commit"
+    # Formato: <tipo>(<ámbito>): <asunto>
+    # Ejemplo: feat(payments): add Wave payment provider integration
+    ```
+
+    - Haz referencia a los números de issue relacionados en el cuerpo o pie del commit (p. ej., `Closes #123`).
+
+3.  **Pull requests**
+    - Escribe títulos y descripciones de PR claros y descriptivos.
+    - Enlaza a los issue(s) relevantes.
+    - Mantén los PR enfocados en un único cambio lógico.
+    - Solicita revisiones a los miembros relevantes del equipo o propietarios del código.
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/code-reviews" hint="Qué buscan los mantenedores">
+    Revisiones de código
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/versioning" hint="Cómo avanzan las versiones">
+    Versionado
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/best-practices" hint="Cómo publicamos los cambios">
+    Mejores prácticas
+  </DocsNextStep>
+</DocsNextSteps>

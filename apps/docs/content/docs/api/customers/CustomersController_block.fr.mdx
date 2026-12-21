@@ -13,28 +13,17 @@ Bloquer un client
 
 Ajoute le téléphone, l’e-mail et les empreintes de cartes enregistrées de ce client à la liste de blocage Radar de l’organisation. Les encaissements correspondants sont refusés tant que Radar est actif.
 
-
 ### Quand l’utiliser
 
 Utilisez lorsque ce client ne doit plus payer. Inversez avec Débloquer. Tableau de bord : fiche client ou C’était de la fraude.
-
 
 ### Voir aussi
 
 [Débloquer un client](/api/customers/CustomersController_unblock) · [lomi. Radar](/build/money/radar)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /customers/{id}/block`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -44,15 +33,9 @@ URLs de base :
 | --- | --- | --- | --- |
 | `id` | Oui | - | UUID du client |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### Corps de la requête
 
 _Aucun corps de requête._
-
 
 ## Réponses
 

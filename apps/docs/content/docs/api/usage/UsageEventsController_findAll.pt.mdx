@@ -1,0 +1,62 @@
+---
+title: "Listar eventos de uso"
+description: "Listar eventos de uso"
+full: true
+method: get
+path: /usage/events
+operationId: UsageEventsController_findAll
+---
+
+## Visão geral
+
+Listar eventos de uso
+
+Lista eventos de uso ingeridos com paginação e filtros opcionais para cliente, código e status de processamento.
+
+### Quando usar
+
+Use para suporte, reconciliação ou depuração de ingestão de uso com falha.
+
+### Consulte também
+
+[Registrar evento de uso](/api/usage/UsageEventsController_ingest) · [Obter evento de uso](/api/usage/UsageEventsController_findOne)
+
+## Endpoint
+
+`GET /usage/events`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `status` | query | Não | - |  |
+| `code` | query | Não | - |  |
+| `customer_id` | query | Não | - |  |
+| `page_size` | query | Não | - |  |
+| `page` | query | Não | - |  |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/events?status=pending&code=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_findAll`
+- **Operação**: `GET /usage/events`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

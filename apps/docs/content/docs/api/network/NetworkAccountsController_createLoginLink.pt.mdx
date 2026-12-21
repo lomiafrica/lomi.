@@ -1,0 +1,76 @@
+---
+title: "Criar link de login"
+description: "Criar link de login"
+full: true
+method: post
+path: /network/accounts/&#123;account&#125;/login_links
+operationId: NetworkAccountsController_createLoginLink
+---
+
+## Visão geral
+
+Criar link de login
+
+Gera uma URL de uso único que autentica o proprietário de uma Conta de Membro (`acct_...`) no painel lomi. em modo membro. O link expira após 5 minutos.
+
+### Quando usar
+
+Use quando um membro clicar em "Abrir painel lomi." dentro do seu produto e você quiser direcioná-lo para seu saldo, pagamentos ou requisitos pendentes sem um login separado.
+
+### Informações importantes
+
+Chave secreta do operador **sem** `Lomi-Account`. Requer a capacidade `account.login_link` para o ambiente da chave e uma associação ativa. Crie o link no servidor no momento do clique e redirecione; nunca envie por e-mail, registre ou incorpore em páginas públicas.
+
+### Veja também
+
+[Criar sessão de conta](/api/network/NetworkAccountsController_createAccountSession) · [Guia da Rede lomi.](/build/platform/network#member-dashboard-and-login-links)
+
+## Endpoint
+
+`POST /network/accounts/{account}/login_links`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | - | ID da Conta de Membro (acct_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Link de login criado (objeto: login_link): &#123; account, url, created_at, expires_at &#125; |
+| `400` | Capacidade ausente, associação inativa ou cabeçalho Lomi-Account enviado |
+| `404` | Conta de Membro não encontrada |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/login_links" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createLoginLink`
+- **Operação**: `POST /network/accounts/{account}/login_links`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

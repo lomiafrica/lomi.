@@ -13,7 +13,6 @@ Supprimer un moyen de versement
 
 Deletes the method. When it was the default, the newest remaining method becomes the default. A method already used by payouts returns 409.
 
-
 ### Quand l’utiliser
 
 Utilisez quand le marchand ferme un compte ou un portefeuille.
@@ -26,19 +25,9 @@ Un moyen déjà utilisé par des versements renvoie 409 ; supprimez-le depuis le
 
 [Ajouter un moyen de versement](/api/payout-methods/PayoutMethodsController_create)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `DELETE /payout-methods/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -48,18 +37,11 @@ URLs de base :
 | --- | --- | --- | --- |
 | `id` | Oui | - | payout_method_id |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

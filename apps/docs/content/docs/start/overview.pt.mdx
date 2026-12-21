@@ -1,0 +1,106 @@
+---
+title: 'O que é lomi.?'
+description: 'lomi. é infraestrutura de pagamentos para a África. Uma integração para aceitar pagamentos, enviar pagamentos e automatizar fluxos financeiros.'
+---
+
+lomi. é infraestrutura de pagamentos para a África. Ela oferece um único lugar para aceitar pagamentos com cartão e dinheiro móvel, enviar links de pagamento, executar checkout hospedado, gerenciar clientes e assinaturas, receber webhooks e reconciliar transações e pagamentos.
+
+<DocsStartHere title="Comece aqui">
+  <DocsStartColumn heading="Aceitar um pagamento" lead="Envie um cliente para o checkout ou um link de pagamento.">
+    <a href="/start/create-account">Criar uma conta</a>
+    <a href="/start/first-payment">Fazer um pagamento de teste</a>
+    <a href="/build/accept/checkout">Checkout hospedado</a>
+    <a href="/build/accept/payment-links">Links de pagamento</a>
+  </DocsStartColumn>
+  <DocsStartColumn heading="Construir uma integração" lead="Chame lomi. do seu app, do terminal ou de um agente.">
+    <a href="/start/integration-journey">Jornada de integração</a>
+    <a href="/build/cli">Início rápido CLI</a>
+    <a href="/build/sdks">Início rápido SDK</a>
+    <a href="/build/mcp">MCP</a>
+  </DocsStartColumn>
+</DocsStartHere>
+
+## Quando devo usar lomi.?
+
+Use lomi. quando quiser:
+
+- Aceitar Wave, Apple Pay, Google Pay, SPI, cartões e outros métodos de pagamento locais através de uma única integração.
+- Enviar um cliente para um checkout hospedado em vez de construir a coleta de pagamentos do zero.
+- Criar links de pagamento para faturas, serviços, eventos, doações ou vendas de produtos.
+- Executar pagamentos recorrentes e assinaturas de clientes.
+- Receber eventos de webhook confiáveis para pagamentos, reembolsos, assinaturas e estados de checkout.
+- Acompanhar saldos, transações, reembolsos e pagamentos de um único painel.
+
+## Complexidade de pagamentos
+
+O cenário de pagamentos africano é fragmentado entre muitos provedores. Isso frequentemente obriga os comerciantes a manter múltiplas integrações ou depender de processadores de código fechado, o que aumenta o tempo de desenvolvimento, o custo das transações e a sobrecarga de manutenção.
+
+lomi. aborda isso com:
+
+- **APIs**: uma integração para múltiplos métodos de pagamento.
+- **Dashboard**: um back-office web para vender bens, serviços, assinaturas e mais.
+- **lomi. POS**: o aplicativo para celular do comerciante para vender em movimento e sacar ganhos.
+- **Controle**: reconciliação, reembolsos, pagamentos, checkout hospedado, links de pagamento, elementos incorporáveis, APIs de cobrança direta e relatórios.
+
+> **Comece [criando uma conta](https://dashboard.lomi.africa).**
+
+## Transparência e conformidade
+
+lomi. é construída para visibilidade em taxas, fluxos de transações e processamento de pagamentos:
+
+- **Produção**: pagamentos são executados no lomi., [crie uma conta](https://dashboard.lomi.africa). A pilha **não é auto-hospedável hoje**.
+- **Código aberto**: ferramentas de integração e documentação são publicadas progressivamente, veja [código aberto](/resources/open-source).
+- **Governança comunitária**: roadmap e input de produto via issues e pull requests do GitHub.
+- **Conformidade**: licenciamento BCEAO (em andamento), PCI DSS nível 4, parceiros de cartão certificados, GDPR e MACP com fluxos de dados através de Cidade do Cabo e Dublin.
+
+Para a visão completa do produto, veja o [manifesto](/resources/manifesto).
+
+## O que posso construir primeiro?
+
+A maioria das equipes deve começar com um destes caminhos:
+
+| Objetivo | Melhor ponto de partida |
+| --- | --- |
+| Seguir o caminho completo do sandbox para produção | [Jornada de integração](/start/integration-journey) |
+| Comparar API, SDK, CLI e MCP | [Como usar lomi.](/start/integration-journey#how-you-call-lomi) |
+| Executar a partir do terminal | [Início rápido CLI](/build/cli) |
+| Chamar a API do seu app | [Início rápido SDK](/build/sdks) |
+| Deixar um assistente de IA chamar lomi. | [MCP](/build/mcp) |
+| Ver quais métodos de pagamento estão ativos | [Métodos de pagamento](/build/payment-channels) |
+| Aceitar um primeiro pagamento online | [Fazer um pagamento de teste](/start/first-payment) |
+| Adicionar checkout a um app ou loja | [Checkout hospedado](/build/accept/checkout) |
+| Vender sem escrever código de checkout | [Links de pagamento](/build/accept/payment-links) |
+| Vender ingressos ou agendamentos | [Reservas de eventos](/build/accept/events) |
+| Definir seu catálogo antes do checkout | [Produtos](/build/billing/products) |
+| Comparar todas as opções de integração | [Escolher uma integração](/build/choose-integration) |
+| Conectar seu backend a eventos | [Webhooks](/build/reliability) |
+| Deixar clientes gerenciarem cobranças | [Portal do cliente](/build/billing/customer-portal) |
+| Loja WooCommerce ou Shopify | [Extensões de e-commerce](/build/ecommerce-extensions) |
+
+## Como a plataforma se encaixa?
+
+O fluxo típico é:
+
+1. Crie uma conta e complete o onboarding.
+2. Obtenha suas chaves de API de teste do dashboard (ou execute `lomi login` para acesso CLI).
+3. Crie uma sessão de checkout com `lomi checkout create`, um link de pagamento ou uma solicitação de pagamento.
+4. Deixe o cliente pagar com um método suportado.
+5. Confirme o resultado da API, dashboard ou webhook.
+6. Mude para chaves de produção quando sua integração estiver pronta.
+
+A referência da API tem detalhes exatos de requisição e resposta. Os guias de produto explicam qual produto usar e como implementar o fluxo.
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/create-account" hint="Abrir o dashboard">
+    Criar uma conta
+  </DocsNextStep>
+  <DocsNextStep href="/start/integration-journey" hint="Sandbox para produção">
+    Jornada de integração
+  </DocsNextStep>
+  <DocsNextStep href="/start/first-payment" hint="Primeiro dinheiro no sandbox">
+    Fazer um pagamento de teste
+  </DocsNextStep>
+  <DocsNextStep href="/build/choose-integration" hint="Escolher um produto">
+    Escolher uma integração
+  </DocsNextStep>
+</DocsNextSteps>

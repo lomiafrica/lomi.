@@ -13,31 +13,15 @@ List subscriptions
 
 Returns subscriptions for your organization. Optional `customer_id` and `status` query filters narrow the list.
 
-
 ### When to use this
 
 Use for billing ops, dunning dashboards, and revenue reporting.
-
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
 
 ## Endpoint
 
 `GET /subscriptions`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -47,8 +31,6 @@ _No path parameters beyond the URL pattern._
 | `customer_id` | query | No | - | Filtrer par UUID client |
 | `pageSize` | query | No | - | Nombre d'éléments par page |
 | `page` | query | No | - | Numéro de page |
-
-
 
 ## Responses
 

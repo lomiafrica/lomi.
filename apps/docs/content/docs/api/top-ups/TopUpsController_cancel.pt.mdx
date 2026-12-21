@@ -1,0 +1,52 @@
+---
+title: "Cancelar um carregamento pendente"
+description: "Cancelar um carregamento pendente"
+full: true
+method: delete
+path: /top-ups/&#123;id&#125;
+operationId: TopUpsController_cancel
+---
+
+## Visão geral
+
+Cancelar um carregamento pendente
+
+### Quando usar
+
+Use este endpoint quando seu fluxo precisar de `DELETE /top-ups/{id}` (Cancelar um carregamento pendente).
+
+## Endpoint
+
+`DELETE /top-ups/{id}`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Carregamento cancelado. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/top-ups/id_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TopUpsController_cancel`
+- **Operação**: `DELETE /top-ups/{id}`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

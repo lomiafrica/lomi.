@@ -1,0 +1,64 @@
+---
+title: '如何验证付款？'
+description: '使用 API 和 webhook 在服务端确认付款状态，切勿仅依赖浏览器重定向。'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+客户可能关闭浏览器、失去网络连接，或在 lomi. 完成处理前返回 `success_url`，尤其在使用**移动支付**和**3D Secure**卡时。请将重定向视为用户体验提示，而非付款证明。
+
+<Callout type="warn" title="切勿仅依赖重定向完成订单">
+  切勿仅根据 `success_url` 查询参数或客户端 JavaScript 发货、解锁内容或标记发票已付。请始终在服务端验证。
+</Callout>
+
+## 推荐验证顺序
+
+1. **Webhook**：当交易达到最终状态时，lomi. 会 POST 到您的 HTTPS 端点（异步通道首选）。
+2. **API 读取**：当您从结账会话或扣款响应中获取交易 ID 时，调用 `GET /transactions/{id}` 或使用过滤器列出交易。
+3. **控制台**：用于手动操作和支持；不适用于生产环境自动完成订单。
+
+## 托管结账
+
+客户付款后：
+
+1. 创建会话时，将内部 `order_id` 存储在结账会话的 `metadata` 中。
+2. 在 `success_url` 上显示“处理中”状态，而非“已付款”，直到后端确认。
+3. 收到 `PAYMENT_SUCCEEDED` 时，匹配 `metadata.order_id`，仅在 `GET /transactions/{id}` 显示 `transaction_status` 为 `completed` 后完成订单。
+
+状态含义请参阅[付款与出金生命周期](/build/reliability/payment-lifecycle)，签名验证请参阅[处理 webhook](/build/reliability/handling-webhooks)。
+
+## 直接扣款（Wave、MTN、卡）
+
+| 通道 | 何时验证 |
+| --- | --- |
+| **Wave（生产）** | 客户在 Wave 应用中批准后，通过 webhook 或轮询交易 |
+| **MTN（生产）** | 初始状态为 `PENDING`；完成订单前需验证 |
+| **MTN / Wave（测试）** | 可能立即完成；集成测试中仍需服务端验证 |
+| **卡** | `client_secret` 确认后；注意 `requires_action` |
+
+## 完成订单的幂等性
+
+您的完成订单处理器（webhook 工作线程或 API 轮询器）必须**幂等**：同一 `transaction_id` 或 webhook 事件 `id` 处理两次不得重复发货。存储已处理的事件 ID，或在 `order_id` + `status = fulfilled` 上使用数据库约束。
+
+## 完成订单前确认
+
+- `success_url` 显示待处理，直到服务端确认
+- Webhook 端点在原始请求体上验证 `X-Lomi-Signature`
+- 仅当 `transaction_status` 为 `completed` 时执行完成订单
+- 退款和拒付有冲正路径
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/integration-journey" hint="沙箱到生产">
+    集成之旅
+  </DocsNextStep>
+  <DocsNextStep href="/api/transactions/TransactionsController_findAll" hint="Webhook 延迟时轮询">
+    列出交易
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="测试卡和钱包">
+    沙箱付款
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,64 @@
+---
+title: "Probar webhook"
+description: "Probar webhook"
+full: true
+method: post
+path: /webhooks/&#123;id&#125;/test
+operationId: WebhooksController_test
+---
+
+## Overview
+
+Probar webhook
+
+Envía un evento de ejemplo a la URL configurada para que puedas validar la verificación de firma y el análisis.
+
+### When to use this
+
+Úsalo inmediatamente después de crear o actualizar un endpoint de webhook.
+
+### See also
+
+[Crear webhook](/api/webhooks/WebhooksController_create)
+
+## Endpoint
+
+`POST /webhooks/{id}/test`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID del webhook |
+
+### Request body
+
+_No hay cuerpo application/json para esta operación._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/webhooks/value/test" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_test`
+- **Operation**: `POST /webhooks/{id}/test`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

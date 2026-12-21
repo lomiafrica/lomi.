@@ -1,0 +1,115 @@
+---
+title: 'Autenticação'
+description: "Todas as requisições do lomi. são autenticadas usando chaves de API. Qualquer requisição que não incluir uma chave de API válida retornará um erro de autenticação."
+---
+
+Para um caminho guiado do seu primeiro `curl` até as páginas OpenAPI, SDKs e considerações sobre webhooks, consulte **[Integração de API](/start/first-payment)**.
+
+Existem dois tipos de chaves de API secretas correspondentes aos dois ambientes do lomi.: Teste e Produção.
+
+## Chaves de API
+
+Todas as requisições de API devem ser feitas via HTTPS. Requisições feitas via HTTP simples falharão. Requisições de API sem autenticação também falharão.
+
+Envie sua chave **secreta** em toda requisição REST do comerciante. Chaves publicáveis (`lomi_pk_test_...` / `lomi_pk_live_...`) são apenas para fluxos de cartão no navegador ou mobile. Não as envie como `X-API-Key`.
+
+Cabeçalhos aceitos (case-insensitive):
+
+- `X-API-Key` (ou `X-API-KEY`)
+- `X-Lomi-API-Key`
+- `Authorization: Bearer <secret>`
+
+```http filename="API request header"
+GET /accounts/balance HTTP/1.1
+Host: api.lomi.africa
+X-API-Key: your_api_key
+```
+
+Substitua `your_api_key` pela sua chave de API secreta.
+
+A tabela compacta de cabeçalhos de requisição (idempotência, chave de cenário, Rede) está em **[Chaves de API](/start/api-keys#request-headers)**.
+
+## Direcionamento de conta de rede
+
+Operadores de Rede lomi. aprovados podem direcionar uma Conta de Membro conectada adicionando o cabeçalho opcional `Lomi-Account`.
+
+```http filename="Network request header"
+POST /checkout-sessions HTTP/1.1
+Host: api.lomi.africa
+X-API-Key: your_operator_api_key
+Lomi-Account: acct_1234567890
+```
+
+Quando `Lomi-Account` está ausente, as requisições se comportam como chamadas normais da API do comerciante. Quando presente, a organização da chave de API é o Operador e a conta `acct_...` é a Conta de Membro alvo. Consulte **[Rede lomi.](/build/platform/network)** para endpoints suportados e capacidades necessárias.
+
+## Ambientes Teste vs. Produção
+
+lomi. fornece dois ambientes distintos para separar desenvolvimento e testes das operações de produção.
+
+### Ambiente de teste
+
+Use o ambiente de teste para desenvolver e testar sua integração sem processar transações reais ou afetar dados em produção. Ele espelha a funcionalidade do ambiente de produção.
+
+- **Chaves de API:** Chaves de API de teste começam com `lomi_sk_test_`.
+- **URL base:** `https://sandbox.api.lomi.africa`
+- **Dados:** Usa dados simulados. As respostas podem incluir flags de ambiente como `"environment": "test"`.
+
+Para simular pagamentos com cartão e dinheiro móvel (números de cartão de teste, Wave, MTN), consulte **[Pagamentos em sandbox](/start/sandbox-payments)**.
+
+### Ambiente de produção
+
+Use o ambiente de produção para operações envolvendo transações reais.
+
+- **Chaves de API:** Chaves de API de produção começam com `lomi_sk_live_`.
+- **URL base:** `https://api.lomi.africa`
+- **Dados:** Processa dados reais. As respostas podem incluir flags de ambiente como `"environment": "live"`.
+
+Para alternar entre ambientes, use a chave de API e URL base correspondentes. Os limites de taxa são os mesmos em ambos os ambientes.
+
+## Limites de taxa
+
+A mesma política de limitação se aplica ao sandbox e produção:
+
+| Escopo | Limite |
+| --- | --- |
+| Padrão | 5000 requisições por 15 minutos |
+| Escrita (`POST /checkout-sessions`, `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /charge/*`) | 120 requisições por minuto |
+
+Respostas bem-sucedidas incluem `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Window-Seconds` e `RateLimit` / `RateLimit-Policy` do IETF. Um `429` inclui `Retry-After` e `error.details.retry_after_seconds`. Consulte **[Erros](/api/errors)**.
+
+## Obtendo chaves de API
+
+1. Faça login no [dashboard](https://dashboard.lomi.africa).
+2. Abra **Configurações → Tokens de acesso**.
+3. Use chaves secretas separadas para os ambientes **Teste** e **Produção**.
+
+## Gerenciamento e segurança de chaves
+
+Trate suas chaves de API como credenciais sensíveis. Você pode gerenciá-las (gerar, revogar, visualizar uso) no dashboard do comerciante.
+
+Melhores práticas:
+
+- **Mantenha as chaves confidenciais:** Não compartilhe suas chaves secretas. Armazene-as com segurança (por exemplo, variáveis de ambiente ou um gerenciador de segredos).
+- **Nunca exponha chaves no lado do cliente:** Não incorpore chaves de API secretas no código frontend.
+- **Evite controle de versão:** Não faça commit de chaves no seu repositório de código.
+- **Use chaves de teste para desenvolvimento:** Use apenas chaves de produção para aplicações em produção.
+- **Rotacione as chaves:** Rotacione as chaves periodicamente ou se suspeitar de comprometimento.
+- **Limite o acesso:** Restrinja o acesso às chaves de API dentro da sua organização.
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.

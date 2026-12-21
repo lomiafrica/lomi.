@@ -1,0 +1,407 @@
+---
+title: 'lomi. 网络'
+description: '在 lomi. 上运行市场或 SaaS 平台：入驻会员账户、代收费用、保留您的分成，并通过转账移动资金。'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 网络允许 **Operator** 组织（平台或市场）代表已关联的 **Member Account** 接受付款。Member Account 是拥有公开账户 ID（如 `acct_1a2b3c4d5e6f7g8h`）的真实 lomi. 组织。您决定谁是交易记录方、何时向会员付款，以及每笔付款中您保留的金额。
+
+<Callout type="info">
+  网络使用普通商户 API。委托请求需在 Operator **密钥** 旁添加 `Lomi-Account: acct_...`。转账仅使用 Operator 密钥。完成仪表盘中的设置向导后即可在测试模式下使用；上线需 lomi. 审核（见 [上线](#go-live)）。
+</Callout>
+
+| 术语 | 含义 |
+| --- | --- |
+| Operator | 拥有 API 密钥、配置费用、发起委托请求和转账的组织。 |
+| Member Account | 接收付款、结账会话、交易、退款或转账的关联组织。 |
+| `acct_...` | Member Account 的公开网络账户 ID。Operator 在 `Lomi-Account`、`transfer_data.destination` 和 `POST /transfers` 中使用该 ID。 |
+| Membership | 一个 Operator 与一个 Member Account 之间的关系，按环境（测试或生产）区分。 |
+| Capability | 按会员关系和环境授予的权限，例如 `payment.create` 或 `transfer.receive`。 |
+| Application fee | 您在付款中保留的金额。通过费用规则或请求中的 `application_fee_amount` 设置。 |
+| Transfer | Operator 与 Member Account 之间的余额移动（`tr_...`）。 |
+## 设计您的集成
+
+### 市场或 SaaS 平台
+
+两种形态覆盖大多数平台：
+
+- **市场。** 买家向您支付由卖家交付的商品或服务。您是结账界面的负责人，收取手续费，卖家获得剩余款项。卖家是成员账户，通常不直接与 lomi. 交互。
+- **SaaS 平台。** 您的客户在您的产品内运营自己的业务，并从自己的客户处接受付款。每位客户都是成员账户、记录商户，其品牌在结账时展示。您收取每笔付款的手续费。
+
+您可以在同一网络中混合使用这两种模式：收费类型按请求选择，而非按运营商选择。
+
+### 选择收费类型
+
+| | 直接 | 目的地 | 单独收费与转账 |
+| --- | --- | --- | --- |
+| 方式 | 在 `POST /checkout-sessions` 或 `POST /charge/*` 上使用 `Lomi-Account: acct_...` | 在您自己的账户上使用 `transfer_data: { destination }` | 在您自己的账户上使用 `transfer_group`，之后调用 `POST /transfers` |
+| 记录商户 | 成员 | 运营商 | 运营商 |
+| 结账品牌和支付方式 | 成员 | 运营商 | 运营商 |
+| 完成时记入方 | 成员（净额），您的手续费从成员转至运营商 | 运营商，然后扣除您的手续费后转账至成员 | 运营商。调用转账前无资金移动 |
+| 成员何时收到付款 | 立即 | 立即 | 当您调用 `POST /transfers` 时 |
+| 一笔付款，多位成员 | 否 | 否（单一目的地） | 是（同一 `transfer_group` 的多次转账） |
+| 退款来源 | 成员余额（手续费返还） | 运营商余额，成员转账被撤回 | 运营商余额，成员转账被撤回 |
+| 最佳适用场景 | SaaS 平台，您的客户在您的产品内接受付款 | 每笔订单单一卖家的市场 | 跨卖家购物车、延迟付款、托管式流程的市场 |
+
+经验法则：如果买家应看到成员名称和支付方式，请使用**直接**。如果买家应看到您的品牌，请使用**目的地**；当一笔付款需资助多位成员或您延迟支付成员时，切换至**单独收费与转账**。
+
+### 谁支付 lomi. 处理费
+
+您的平台配置（网络 → 设置）包含两个开关，适用于所有收费类型：
+
+- `fees_collector`：`member` 或 `operator`。谁承担每笔付款的 lomi. 处理费。
+- `losses_collector`：`member` 或 `operator`。当应支付退款的余额不足时，谁承担退款。
+
+各场景下的资金流向详见[费用与结算](#fees-and-settlement)。
+## 成员入驻
+
+### 托管邀请
+
+1. 在 [仪表板](https://dashboard.lomi.africa) 中打开 **网络 → 成员** 并创建邀请。选择要请求的功能，并可选择为此成员设置费用规则。
+2. 复制托管入驻链接 `https://dashboard.lomi.africa/network/enroll/{token}` 并发送给成员。
+3. 成员完成托管流程（见下文）。成员身份在 **成员** 中显示为 **审核中**。打开该行并选择 **激活**。在您执行此操作前，委托支付将被拒绝。
+4. 记录成员公开 ID（`acct_...`）。
+
+入驻链接会打开一个带有您的运营商名称和 Logo 的品牌化流程。它会按顺序要求：
+
+1. **登录或创建 lomi. 账户。** 链接在身份验证过程中保持有效，并返回到相同的入驻流程。
+2. **组织。** 选择现有的 lomi. 组织或为此成员身份创建一个新组织。
+3. **验证**（仅限新商户）。业务类型、文件和基本信息，与标准 lomi. 入驻步骤相同。现有商户跳过此步骤。
+4. **业务详情。** 法定名称（必填）、国家、税务/注册标识符、联系方式，以及可选的外部 ID，您可使用该 ID 与自己的记录进行对账。
+5. **支付方式。** 成员余额的银行或移动支付目的地。可以跳过并稍后从 **余额** 添加。
+6. **审核。** 请求的功能和数据共享条款版本。
+
+完成后，成员将进入其自己的 lomi. 仪表板，处于 **成员模式**（参见 [成员仪表板和登录链接](#member-dashboard-and-login-links)）。
+
+### 嵌入式入驻
+
+如果您希望从自己的产品开始入驻流程，请使用账户会话挂载 `onboarding` [嵌入式组件](#embedded-components)。它会显示成员身份状态和待完成的要求，然后打开相同的托管入驻链接，以便成员登录、验证并添加支付方式。当您只需要发送链接时，请使用托管邀请。当您的产品已有卖家设置区域且希望在旁边显示该状态时，请使用嵌入式组件。
+
+### 使用 API 进行入驻
+
+仪表板的每个步骤在运营商密钥（无 `Lomi-Account`）上都有 REST 路由，因此代理可以端到端运行入驻流程：
+
+1. `POST /network/enrollments` 创建邀请并返回其 `invite_url`。`GET /network/enrollments` 列出邀请（按 `status` 筛选，或传递 `email` 查找），`POST /network/enrollments/{id}/send` 再次发送链接，`POST /network/enrollments/{id}/cancel` 撤销邀请。
+2. 当您自行收集成员文件时，使用 `POST /network/accounts/{account}/documents` 发送文件，并使用 `GET /network/accounts/{account}/kyc` 读取进度。使用托管链接的成员在 **验证** 步骤中上传文件。
+3. `POST /network/accounts/{account}/activate` 激活成员身份并授予功能。`POST /network/accounts/{account}/capabilities` 稍后更改某项功能。
+4. `GET /network/accounts` 和 `GET /network/accounts/{account}` 列出和读取成员。`PATCH /network/accounts/{account}` 设置 `restricted`、`suspended` 或 `terminated`。
+5. 对于您配置的成员，`GET`、`POST` 和 `DELETE /network/accounts/{account}/payout-methods` 管理支付目的地（银行是托管入驻路径；API 还接受 `mobile_provider: "wave"` 或 `"mtn"` 的移动支付）。
+
+### 成员状态
+
+状态按成员身份和环境区分。它们显示在 **成员** 和成员的主页中。
+
+| 状态 | 含义 | 所需操作 |
+| --- | --- | --- |
+| In review | 入驻已完成。委托支付被拒绝。 | 在 **成员** 中选择该成员的 **激活**。功能在此时授予。 |
+| Enabled | 您已激活成员身份，授予的功能处于活动状态。支付、退款和转账正常进行。 | 无。 |
+| Restricted soon | 某项要求即将到期：缺少文件、标识符过期或支付方式。 | 成员在截止日期前从其仪表板完成。发送 [登录链接](#member-dashboard-and-login-links) 或显示 `notification-banner` 组件。 |
+| Restricted | 截止日期已过。在要求满足前，委托支付和转账到此成员将被拒绝。支付可能被暂停。 | 成员完成要求；lomi. 重新检查后状态将恢复为 Enabled。 |
+| Rejected | 验证失败。无支付。 | 与成员联系支持；可能需要更正入驻。 |
+| Suspended | 您或 lomi. 暂停了成员身份（风险、争议或条款）。支付和转账停止，支付被暂停。 | 与 lomi. 支持解决。您可以从 **成员** 解除您创建的暂停。 |
+
+API 使用 `network_membership_not_active`、`network_account_not_active` 和 `network_capability_missing` 镜像这些状态（参见 [错误](#errors)）。
+
+### 功能
+
+功能按成员身份和环境授予。激活时，lomi. 会授予邀请请求的功能（`requested_capabilities`）或您的运营商默认功能。稍后可从 **成员** 调整。
+
+| 功能 | 允许运营商 |
+| --- | --- |
+| `payment.create` | 为成员创建直接扣款和结账会话（在 `POST /checkout-sessions`、`POST /charge/wave`、`POST /charge/mtn`、`POST /charge/card` 以及卡预授权增量、捕获和取消上使用 `Lomi-Account`）。 |
+| `refund.create` | 退款成员的交易（使用 `Lomi-Account` 的 `POST /refunds`）。 |
+| `customer.read` | 读取成员的客户。 |
+| `customer.write` | 创建和更新成员的客户。 |
+| `transaction.read` | 读取成员的交易和退款。 |
+| `account.read` | 打开账户会话，以便成员渲染嵌入式组件。 |
+| `balance.read` | 读取成员的余额（使用 `Lomi-Account` 的 `GET /accounts/balance`）。 |
+| `payout.request` | 从成员余额提取到该成员注册的支付方式（使用 `Lomi-Account` 和 `destination: "self"` 的 `POST /payouts`）。 |
+| `transfer.receive` | 成为目标扣款和 `POST /transfers` 的 `destination`。 |
+| `account.login_link` | 创建登录链接到成员仪表板。 |
+| `webhook.receive` | 在您的运营商端点上接收此成员的网络 Webhook。 |
+## 收费类型
+
+所有示例均使用沙盒基础 URL 和测试 Operator 密钥。金额即该币种的金额，例如 `10000` 表示 10 000 XOF、10 000 USD 或 10 000 EUR。
+
+### 直接收费
+
+会员作为收款方。发送 `Lomi-Account` 头，可选地发送 `application_fee_amount`：
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Lomi-Account: acct_1a2b3c4d5e6f7g8h" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Order #12345",
+    "application_fee_amount": 500,
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+结账会话归属于会员账户：托管页面展示会员品牌和支付方式，交易记录在会员的交易列表中。支付完成后，会员获得净额，您的手续费（此处为 `500`）以 `operator_fee` 转账形式从会员账户转入您的 Operator 余额。同一请求头同样适用于 `POST /charge/wave`、`POST /charge/mtn`、`POST /charge/card` 以及卡预授权增额、捕获和取消路由。
+
+### 目的地收费
+
+您作为收款方。以自身账户发起收费，并在 `transfer_data` 中指定会员：
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Order #12345",
+    "application_fee_amount": 500,
+    "transfer_data": { "destination": "acct_1a2b3c4d5e6f7g8h" },
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+目的地收费请勿发送 `Lomi-Account`。托管页面展示您的品牌和支付方式。支付完成后，资金进入您的余额，lomi. 立即创建一笔 `destination` 转账，金额为支付总额减去 `application_fee_amount`（若会员为 `fees_collector`，还需扣除 lomi. 处理费）。如需转固定金额，可传入 `transfer_data.amount`。
+
+### 独立收费与转账
+
+以自身账户发起带 `transfer_group` 的收费，随后再向一位或多位会员转账：
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 15000,
+    "currency_code": "XOF",
+    "title": "Cart #95",
+    "transfer_group": "ORDER_95",
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+支付完成后，资金不会立即转给会员。您可在交付后、每日结束或批量处理时，使用相同的 `transfer_group` 创建转账；详见 [转账](#transfers)。您的收益即未转出的部分。
+
+### 支持 `Lomi-Account` 的端点
+
+| 端点 | 权限 |
+| --- | --- |
+| `POST /checkout-sessions` | `payment.create` |
+| `POST /charge/wave`、`POST /charge/mtn`、`POST /charge/card` | `payment.create` |
+| `POST /charge/card/{id}/increment`、`POST /charge/card/{id}/capture`、`POST /charge/card/{id}/cancel` | `payment.create` |
+| `GET /transactions`、`GET /transactions/{id}`、`GET /charge/card/{id}` | `transaction.read` |
+| `GET /refunds`、`GET /refunds/{id}` | `transaction.read` |
+| `POST /refunds` | `refund.create` |
+| `GET /customers`、`GET /customers/top`、`GET /customers/{id}`、`GET /customers/{id}/transactions` | `customer.read` |
+| `POST /customers`、`PATCH /customers/{id}`、`POST /customers/{id}/block`、`POST /customers/{id}/unblock` | `customer.write` |
+| `GET /accounts/balance` | `balance.read` |
+| `POST /payouts`、`GET /payouts`、`GET /payouts/{id}` | `payout.request` |
+
+若向其他端点发送 `Lomi-Account`，API 将拒绝请求而非静默切换组织范围。API 密钥环境决定请求环境：测试密钥需测试模式授权，正式密钥需正式模式授权。
+
+### MCP
+
+同一 Operator 密钥可用于 [托管 MCP](/build/mcp)。在映射到上表任一行资源的工具（`lomi_checkout`、`lomi_card_holds`、`lomi_customers`、`lomi_transactions`、`lomi_refunds`、`lomi_balance`、`lomi_payouts`）上传入 `header_Lomi-Account`。目的地收费和 `lomi_transfers` 保持在 Operator 密钥下，无需该请求头。`lomi_network`（资料、费率规则、邀请、会员、验证、会员出款方式、`login_link`、`account_session`）仅限 Operator 使用。Wave 和 MTN 直接收费仅在 REST API 上接受 `Lomi-Account`。支付链接不支持该请求头。
+
+客户调用在会员组织下创建和更新客户。lomi. 会记录 Operator 创建客户的 Network 元数据，客户列表包含由该 Operator 创建或关联到委托交易的客户。买家门户链接（`POST /customers/{id}/portal`）仅使用会员自身密钥，该路由拒绝 `Lomi-Account`。买家随后访问 `customers.lomi.africa`。
+
+对于支持 `Idempotency-Key` 的端点，请发送普通密钥。lomi. 按会员关系对其进行作用域隔离，并在指纹中包含 `Lomi-Account`，因此两个 Operator 针对同一会员的请求不会冲突。
+## 费用与结算
+
+### 费用规则
+
+费用规则位于仪表盘的**费用**标签页。规则可以是 `fixed`（固定）、`percentage`（百分比，基点）或 `blended`（混合），并可设置可选的最低和最高限额。设置一条规则为**运营商默认**，当会员需要不同条款时，可从**会员**页面为其分配**每会员规则**。激活会员时若未指定规则，则继承激活时的默认规则。每笔已完成的委托支付会生成费用记录，可在**费用 → 费用记录**中查看。API 同样支持：`GET` 和 `POST /network/fee-rules`，`PATCH /network/fee-rules/{id}`（传递 `is_default: true` 设为默认），以及 `POST /network/accounts/{account}/fee-rule` 用于设置每会员规则。
+
+### `application_fee_amount`
+
+在直接或目的地扣款时传递 `application_fee_amount` 可覆盖该笔支付的费用规则。该值以支付货币为单位，且不能超过支付金额。省略此参数则应用规则。在单独扣款场景下，费用是隐式的：即你在转账时保留的部分。
+
+### `fees_collector` 和 `losses_collector`
+
+- **`fees_collector: member`**（默认）：lomi. 处理费从会员收款中扣除。在目的地扣款中，默认转账金额为扣除你的费用和处理费后的余额。
+- **`fees_collector: operator`**：处理费记入你的运营商余额。在直接扣款中，lomi. 会从你向会员发起一笔 `processing_fee_cover` 转账，使会员保持完整收款。
+- **`losses_collector`**（默认 `member`）：当退款金额超过应支付余额时，lomi. 会从损失承担方发起一笔 `loss_cover` 转账至该余额，确保客户获得全额退款。
+
+### 资金流向
+
+| 事件 | 直接扣款 | 目的地扣款 | 单独扣款 |
+| --- | --- | --- | --- |
+| 支付完成 | 会员净额入账。`operator_fee` 转账：会员 → 运营商。当你为费用承担方时，`processing_fee_cover` 转账：运营商 → 会员。 | 运营商入账。`destination` 转账：运营商 → 会员，金额为扣除费用（及会员为费用承担方时的处理费）后的余额。 | 运营商入账。无转账。 |
+| 调用 `POST /transfers` | 不使用 | 可选补款 | `separate` 转账：运营商 → 会员 |
+| 退款 | 会员余额扣款。`fee_reversal` 转账：运营商 → 会员，按比例退还费用（`refund_application_fee`）。 | 运营商余额扣款。`transfer_reversal` 转账：会员 → 运营商，按比例退还份额（`reverse_transfer`）。费用按 `refund_application_fee` 保留或退还。 | 与目的地扣款中 `transfer_group` 内每笔转账的处理方式相同。 |
+| 退款余额不足 | 来自损失承担方的 `loss_cover` | 来自损失承担方的 `loss_cover` | 来自损失承担方的 `loss_cover` |
+
+余额以 XOF 结算。USD 或 EUR 支付按结算汇率转换，转账同时包含 `amount` / `currency_code` 和 `settled_amount` / `settled_currency`。
+## 转账
+
+转账使用 Operator 密钥**不带** `Lomi-Account`，需要 `Idempotency-Key`，并通过两步确认流程，避免因程序错误意外移动资金。
+
+### 创建转账
+
+首次调用不带 `confirmation_token`。lomi. 返回预览：
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: order-95-seller-1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 9000,
+    "currency_code": "XOF",
+    "destination": "acct_1a2b3c4d5e6f7g8h",
+    "transfer_group": "ORDER_95",
+    "description": "Payout for order 95"
+  }'
+```
+
+```json
+{
+  "requires_confirmation": true,
+  "confirmation_token": "...",
+  "expires_at": "2026-09-09T12:10:00.000Z",
+  "preview": {
+    "amount": 9000,
+    "currency_code": "XOF",
+    "destination": "acct_1a2b3c4d5e6f7g8h",
+    "transfer_group": "ORDER_95"
+  }
+}
+```
+
+第二次调用使用相同请求体并附带令牌。此调用将实际移动资金并消耗 `Idempotency-Key`：
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: order-95-seller-1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 9000,
+    "currency_code": "XOF",
+    "destination": "acct_1a2b3c4d5e6f7g8h",
+    "transfer_group": "ORDER_95",
+    "description": "Payout for order 95",
+    "confirmation_token": "..."
+  }'
+```
+
+令牌有效期为 10 分钟，并绑定 `amount`、`currency_code`、`destination` 和 `transfer_group`。修改任一字段将使令牌失效；需再次调用不带令牌的接口获取新预览。使用相同 `Idempotency-Key` 重放执行调用将返回原始转账，并附带 `Idempotency-Cache-Hit: true`。可选字段：`source_transaction_id`（此转账结算的付款）、`description`、`metadata`。
+
+目标账户必须是**已启用**的成员，且密钥环境需具备 `transfer.receive` 权限，转账金额不得超过可用余额。
+
+### 列出与检索
+
+```bash
+curl -sS "https://sandbox.api.lomi.africa/transfers?transfer_group=ORDER_95" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+`GET /transfers` 返回分页列表（`cursor`、`limit`），按时间倒序，支持按 `destination`、`transfer_group`、`source_transaction_id` 和 `transfer_type`（逗号分隔）过滤。`GET /transfers/{id}` 返回单条转账。参考页面：[创建转账](/api/transfers/TransfersController_create)、[列出转账](/api/transfers/TransfersController_findAll)、[检索转账](/api/transfers/TransfersController_findOne)、[冲正转账](/api/transfers/TransfersController_reverse)。
+
+### 冲正转账
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers/tr_.../reversals" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: order-95-seller-1-reversal" \
+  -H "Content-Type: application/json" \
+  -d '{ "amount": 4500, "description": "Order 95 partially cancelled" }'
+```
+
+同样采用两步流程：首次调用返回预览，第二次调用附带 `confirmation_token` 执行。省略 `amount` 将冲正剩余未冲正金额。成员必须有足够可用余额覆盖冲正。目标账户的退款和独立扣款会自动冲正转账（参见[退款与责任](#refunds-and-liability)）；此端点用于手动更正。
+
+### 转账对象
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | `tr_...` |
+| `object` | `transfer` |
+| `amount`, `currency_code` | 请求货币中的请求金额 |
+| `settled_amount`, `settled_currency` | 实际在余额间移动的金额（XOF） |
+| `transfer_type` | `destination`、`separate`、`operator_fee`、`processing_fee_cover`、`fee_reversal`、`transfer_reversal`、`loss_cover` |
+| `status` | `pending`、`posted`、`reversed`、`failed` |
+| `environment` | `test` 或 `live` |
+| `destination`, `source` | 接收方与支付方的 `acct_...` |
+| `source_transaction_id` | 此转账结算的付款（若已知） |
+| `refund_id` | 导致冲正或费用冲正的退款 |
+| `reversed_transfer_id`, `reversed_amount` | 冲正的关联与累计金额 |
+| `transfer_group` | 您的分组键 |
+| `description`, `metadata` | 自由文本与自定义键 |
+| `created_at` | ISO 8601 |
+## 退款与责任
+
+使用 `POST /refunds` 正常发起退款。两个 Network 标志控制资金流向：
+
+- `reverse_transfer`（默认 `true`）：在目的地和分离收费模式下，按比例收回成员转账份额。设为 `false` 可从您的余额退款给客户，而成员保持完整。
+- `refund_application_fee`（默认 `true`）：按比例退还您的费用。设为 `false` 可在退款支付时保留您的费用。
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: refund-order-95" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "TXN_...",
+    "amount": 5000,
+    "reason": "requested_by_customer",
+    "reverse_transfer": true,
+    "refund_application_fee": true
+  }'
+```
+
+对于**直接**收费，添加 `Lomi-Account`（能力 `refund.create`）。退款从成员余额支付，按比例费用以 `fee_reversal` 转账形式从您转回成员。对于**目的地**和**分离**收费，退款从您的余额支付，成员份额通过 `transfer_reversal` 转账收回。退款遵循与转账相同的两步确认流程。
+
+责任遵循记录商户。在直接收费中，成员承担争议和退款缺口；在目的地和分离收费中，您承担。`losses_collector` 可让您更改支付余额不足时由谁承担缺口：lomi. 会写入 `loss_cover` 转账，确保客户仍能全额退款。退款会发出 `NETWORK_OPERATOR_FEE_REVERSED`，当转账被收回时发出 `NETWORK_TRANSFER_REVERSED`。
+## Webhooks
+
+在 **Operator** 组织上注册 webhook 端点并订阅 Network 事件。有效负载包含成员（`network_account_id`、`public_account_id`、成员组织）、环境以及相关对象。
+
+| 事件 | 触发时机 | 有效负载要点 |
+| --- | --- | --- |
+| `NETWORK_PAYMENT_CREATED` | 委托或目标支付完成 | `transaction_id`、金额、费用类型 |
+| `NETWORK_OPERATOR_FEE_CREATED` | 您的费用已结算至余额 | 费用条目、`operator_fee` 转账 ID |
+| `NETWORK_OPERATOR_FEE_REVERSED` | 退款冲销了部分费用 | `refund_id`、`fee_reversal` 转账 ID |
+| `NETWORK_TRANSFER_CREATED` | `destination` 或 `separate` 转账已入账 | 转账对象 |
+| `NETWORK_TRANSFER_REVERSED` | 转账因退款或 `POST /transfers/{id}/reversals` 被撤回 | 冲销记录、`reversed_transfer` |
+| `NETWORK_MEMBER_PAYOUT_PAID` | 成员付款已离开 lomi. | 付款 ID、金额、成员 |
+| `NETWORK_MEMBER_PAYOUT_CREATED` | 成员付款已创建 | 付款 ID、金额、成员 |
+| `NETWORK_MEMBER_PAYOUT_FAILED` | 成员付款失败 | 付款 ID、金额、成员 |
+| `NETWORK_MEMBER_KYC_UPDATED` | 成员验证状态变更 | KYC 状态、成员 |
+| `NETWORK_ENROLLMENT_CREATED` | 邀请已创建 | 注册 ID、邮箱 |
+| `NETWORK_ENROLLMENT_COMPLETED` | 成员完成托管入驻 | 注册 ID、成员 |
+| `NETWORK_MEMBERSHIP_ACTIVE` | 成员资格已激活 | 成员、能力 |
+| `NETWORK_MEMBERSHIP_RESTRICTED` | 成员资格受限 | 成员、状态 |
+| `NETWORK_MEMBERSHIP_TERMINATED` | 成员资格已终止 | 成员 |
+
+拥有 `webhook.receive` 权限的成员也会在其组织上收到自己的 webhook。验证签名并在履行前通过 `GET /transactions/{id}` 或 `GET /transfers/{id}` 确认；详见 [处理 webhooks](/build/reliability/handling-webhooks)。
+## 上线
+
+1. **测试。** 在仪表板中打开 **Network** 并完成设置向导（平台配置文件、默认费用规则、`fees_collector`、`losses_collector`）。使用 API 时，`POST /network/profile` 执行相同设置，`GET /network/profile` 读取配置。您的 Network 立即在 **测试** 模式下激活：邀请测试成员，选择该成员的 **Activate**，然后使用 `lomi_sk_test_...` 密钥针对 `https://sandbox.api.lomi.africa` 运行每种收费类型、转账和退款。
+2. **申请正式访问。** 在 **Network → Settings** 中，点击 **Request live access** 并描述您的平台，或调用 `POST /network/live-requests`。lomi. 将审核使用场景和费用设置。
+3. **审批。** 审批通过后，正式会员资格和正式功能授权即可使用。在正式环境中邀请成员（或重新邀请测试成员），注册正式 webhook，并切换到 `lomi_sk_live_...` 密钥针对 `https://api.lomi.africa`。
+
+会员在正式环境中也必须完成验证：仅在测试环境中注册的会员在接受正式邀请时需完成一次验证。商家端清单请参阅 [Go live](/start/go-live)。
+## 测试
+
+- **密钥与主机。** 使用 `lomi_sk_test_...` 运营密钥访问 `https://sandbox.api.lomi.africa`。密钥会自动选择环境；测试授权和测试会员资格与正式环境相互独立。
+- **会员 ID。** `acct_...` ID 按会员和环境区分。会员在测试环境注册时获得测试 ID；正式 ID 仅在正式环境加入时颁发。
+- **余额。** 测试支付仅记入测试余额。测试环境中的转账、手续费划转和冲正不会影响正式资金，因此可安全演练退款和缺口（`loss_cover`）。
+- **支付。** 使用 [沙盒支付](/start/sandbox-payments) 所述的沙盒方式支付测试结账会话。测试 MTN 和 Wave 扣款仅在账本内完成，不会调用实际服务商。
+- **确认流程。** `confirmation_token` 与 `Idempotency-Key` 的两步要求在测试和正式环境完全一致，可在此验证重试逻辑。
+- **错误。** 可尝试缺少 `transfer.receive` 权限的会员、超出余额的转账，或在不支持的端点使用 `Lomi-Account` 头，以查看下方错误示例。
+## 错误
+
+| 消息 | 含义 |
+| --- | --- |
+| `network_account_not_found` | `acct_...` ID 不存在。 |
+| `network_account_not_active` | 成员账户已被限制、拒绝或暂停。 |
+| `operator_not_active` | API 密钥所属组织在此环境中不是活跃的运营商。 |
+| `Network requests require a secret API key` | 可发布密钥不能用于委托请求或转账。 |
+| `network_membership_not_found` | 运营商未连接到该成员账户。 |
+| `network_membership_not_active` | 成员关系存在但处于审核中、受限或已暂停状态。 |
+| `network_capability_missing` | 成员关系不具备此环境所需的权限。 |
+| `confirmation_token is invalid or expired` | 转账或退款令牌已被使用、已更改或超过 10 分钟。请不带令牌重新调用。 |

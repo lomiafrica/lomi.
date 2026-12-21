@@ -1,0 +1,63 @@
+---
+title: "Criar pagamento"
+description: "Criar pagamento"
+full: true
+method: post
+path: /payouts
+operationId: PayoutsUnifiedController_create
+---
+
+## Visão geral
+
+Criar pagamento
+
+Sacar para um método de pagamento registrado (próprio) ou pagar um beneficiário em canais móveis (wave/SPI).
+
+### Quando usar
+
+Use para movimentações de tesouraria a partir do seu saldo lomi.
+
+### Informações úteis
+
+Pagamentos próprios exigem payout_method_id; beneficiário wave exige recipient.name e recipient.phone (qualquer número de celular, não payout_method_id). Canais Wave (próprio ou beneficiário) retornam 400 em chaves de API de teste; apenas chaves de produção. MTN retorna 400 até ser suportado.
+
+### Consulte também
+
+[Listar pagamentos](/api/payouts/PayoutsUnifiedController_findAll) · [Verificar saldo disponível](/api/balances/AccountsController_checkAvailableBalance)
+
+## Endpoint
+
+`POST /payouts`
+
+## Requisição
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+| `400` | Requisição inválida, parâmetros inválidos ou ausentes |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payouts" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutsUnifiedController_create`
+- **Operação**: `POST /payouts`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

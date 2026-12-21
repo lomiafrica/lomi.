@@ -1,0 +1,59 @@
+---
+title: "Obtener ticket de soporte"
+description: "Obtener ticket de soporte"
+full: true
+method: get
+path: /support-requests/&#123;id&#125;
+operationId: SupportRequestsController_findOne
+---
+
+## Overview
+
+Obtener ticket de soporte
+
+Devuelve un ticket por id, incluyendo estado, asunto y cualquier nota de resolución del personal.
+
+### When to use this
+
+Úselo cuando haga seguimiento de un id de ticket desde crear o listar.
+
+### See also
+
+[Listar tickets de soporte](/api/support-requests/SupportRequestsController_findAll)
+
+## Endpoint
+
+`GET /support-requests/{id}`
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `404` | No encontrado |
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Errors
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/support-requests/$TICKET_ID" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SupportRequestsController_findOne`
+- **Operation**: `GET /support-requests/{id}`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

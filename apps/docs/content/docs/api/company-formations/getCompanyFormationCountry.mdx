@@ -13,7 +13,6 @@ A country’s requirements config
 
 Legal forms with minimum capital and sources, documents per person and per company, who can file, rules for founders abroad, e-signature, official fees with source and date, filing route, deliverables, sources, and open questions.
 
-
 ### When to use this
 
 Use when you need the full structured config for one country, for example to explain the rules to a founder.
@@ -26,19 +25,9 @@ Pass the ISO 3166-1 alpha-2 code. Each document and fee carries its source kind 
 
 [All countries](/api/company-formations/listCompanyFormationCountries) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/countries/{country}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -48,18 +37,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `country` | Yes | - | ISO 3166-1 alpha-2 code. |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

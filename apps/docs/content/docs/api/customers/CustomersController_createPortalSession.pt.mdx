@@ -1,0 +1,85 @@
+---
+title: "Criar sessão do portal do cliente"
+description: "Criar sessão do portal do cliente"
+full: true
+method: post
+path: /customers/&#123;id&#125;/portal
+operationId: CustomersController_createPortalSession
+---
+
+## Visão geral
+
+Criar sessão do portal do cliente
+
+Retorna uma URL de curta duração para que o cliente possa gerenciar assinaturas e métodos de pagamento no portal hospedado.
+
+### Quando usar
+
+Use no seu aplicativo quando um comprador conectado abrir "Gerenciar cobrança" sem precisar construir a interface do portal.
+
+### Consulte também
+
+[Log de auditoria do portal](/api/customers/CustomersController_getPortalAudit) · [Listar assinaturas](/api/subscriptions/SubscriptionsController_findAll)
+
+## Endpoint
+
+`POST /customers/{id}/portal`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cliente |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `object`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `return_url` | Não | `string` | - |
+| `flow_type` | Não | `enum ("portal_home", "subscription_cancel", "subscription_manage")` | - |
+| `flow_subscription_id` | Não | `string` | - |
+| `flow_after_completion_url` | Não | `string` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "return_url": "string",
+  "flow_type": "portal_home",
+  "flow_subscription_id": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers/value/portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"return_url":"string","flow_type":"portal_home","flow_subscription_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_createPortalSession`
+- **Operação**: `POST /customers/{id}/portal`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

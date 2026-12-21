@@ -1,0 +1,61 @@
+---
+title: '¿Cómo acepto MTN?'
+description: "Acepta MTN en Côte d'Ivoire y mercados regionales, checkout alojado, POST /charge/mtn y códigos de país."
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+MTN admite varios países más allá de UEMOA. Usa [checkout alojado](/build/accept/checkout) a menos que necesites `POST /charge/mtn`.
+
+## En resumen
+
+| | |
+| --- | --- |
+| Aprobación | Push / PIN en el teléfono del cliente (`next_action: await_webhook`) |
+| Liquidación | Prueba: a menudo `completed` inmediato. Producción: permanece `PENDING` hasta aprobar, luego `available_at` |
+| Directo vs alojado | Alojado y `POST /charge/mtn` |
+| Reembolso | Transacciones MTN completadas (los reembolsos en producción son asíncronos) |
+| Mín / máx | - |
+
+Mismas columnas que [Métodos de pago](/build/payment-channels#channel-capabilities).
+
+## Esenciales de cargo directo
+
+- Pasa `phone_number` en formato E.164 (ej. `+2250700000000`).
+- Pasa `countryCode` (ISO 3166-1 alpha-2) cuando el pagador está fuera de CI; el predeterminado es `CI`.
+- **Producción:** el estado de respuesta es `PENDING` hasta que el cliente apruebe en su teléfono.
+- **Prueba:** con una clave API de prueba, el estado puede ser `completed` inmediatamente.
+
+Consulta [API de cargos: MTN](/api/charge/ChargesController_createMtnCharge).
+
+## Países admitidos
+
+Tabla completa de prefijos de marcado y entorno MTN: [Métodos de pago](/build/payment-channels#mtn-momo-supported-countries).
+
+Patrones de MSISDN de sandbox y comportamiento de prueba: [Pagos de sandbox: MTN](/start/sandbox-payments).
+
+## Verificar antes de cumplir
+
+<Callout type="warn">
+  Los flujos MTN en producción son **asíncronos**. Consulta `GET /transactions/{id}` o usa webhooks; consulta [Verificar pagos](/build/reliability/verify-payments).
+</Callout>
+
+## Reembolsos
+
+Los reembolsos MTN en producción requieren la referencia del proveedor del pago original y pueden usar la API de Desembolsos de forma asíncrona. Los reembolsos de prueba son solo contables. Consulta [Reembolsos](/build/money/refunds).
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/mobile-money" hint="Wave, MTN y SPI">
+    Dinero móvil
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/direct-charges" hint="Cargar desde tu servidor">
+    Cargos directos
+  </DocsNextStep>
+  <DocsNextStep href="https://momodeveloper.mtn.com/" hint="Documentación del operador">
+    Portal de desarrolladores MTN
+  </DocsNextStep>
+</DocsNextSteps>

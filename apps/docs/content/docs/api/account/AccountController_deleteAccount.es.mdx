@@ -1,0 +1,52 @@
+---
+title: "Eliminar cuenta de comerciante"
+description: "Eliminar cuenta de comerciante"
+full: true
+method: post
+path: /account/delete
+operationId: AccountController_deleteAccount
+---
+
+## Overview
+
+Eliminar cuenta de comerciante
+
+Preview + confirmation_token puis soft_delete_merchant.
+
+## Endpoint
+
+`POST /account/delete`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar de errores (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/account/delete" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `AccountController_deleteAccount`
+- **Operation**: `POST /account/delete`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

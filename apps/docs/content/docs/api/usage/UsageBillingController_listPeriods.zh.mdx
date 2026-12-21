@@ -1,0 +1,60 @@
+---
+title: "列出用量计费周期"
+description: "列出用量计费周期"
+full: true
+method: get
+path: /usage/periods
+operationId: UsageBillingController_listPeriods
+---
+
+## Overview
+
+列出用量计费周期
+
+返回用量订阅的历史计费周期行。套餐费用来自结账和充值。
+
+### When to use this
+
+当需要读取已存储的周期历史时使用。剩余单位和下一个套餐请参阅用量计费指南。
+
+### See also
+
+[获取计量表余额](/api/meters/MetersController_getBalance) · [用量计费指南](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /usage/periods`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `page_size` | query | No | - |  |
+| `page` | query | No | - |  |
+| `subscription_id` | query | No | - |  |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺少或无效的密钥，**404** 表示本组织缺少资源，**429** 表示速率限制。若要在创建类调用上安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/periods?page_size=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageBillingController_listPeriods`
+- **Operation**: `GET /usage/periods`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

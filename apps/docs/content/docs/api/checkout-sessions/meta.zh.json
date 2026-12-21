@@ -1,0 +1,8 @@
+{
+  "title": "结账会话",
+  "pages": [
+    "CheckoutSessionsController_create",
+    "CheckoutSessionsController_findAll",
+    "CheckoutSessionsController_findOne"
+  ]
+}

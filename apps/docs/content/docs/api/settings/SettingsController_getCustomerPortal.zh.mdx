@@ -1,0 +1,58 @@
+---
+title: "获取客户门户设置"
+description: "获取客户门户设置"
+full: true
+method: get
+path: /settings/customer-portal
+operationId: SettingsController_getCustomerPortal
+---
+
+## Overview
+
+获取客户门户设置
+
+返回客户在托管客户门户中可以执行的操作（暂停、恢复、取消、更改计划、更新支付方式、编辑发票、更改邮箱、查看按量使用情况），他们的登录方式、允许的返回 URL 以及会话持续时间。
+
+### When to use this
+
+在创建门户会话之前使用，或当您的代理向客户解释门户允许的操作时使用。
+
+### See also
+
+[更新客户门户设置](/api/settings/SettingsController_updateCustomerPortal) · [创建门户会话](/api/customers/CustomersController_createPortalSession)
+
+## Endpoint
+
+`GET /settings/customer-portal`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | customer_portal_settings: allow_pause, allow_resume, allow_cancel, allow_plan_change, collect_cancellation_reason, allow_payment_method_update, allow_invoice_edit, allow_email_change, show_metered_usage, allow_email_auth, allow_sms_auth, allow_trusted_launch, return_url_allowlist, portal_session_ttl_seconds, verification_max_attempts |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/settings/customer-portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SettingsController_getCustomerPortal`
+- **Operation**: `GET /settings/customer-portal`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -59,7 +59,7 @@ Pick the surface that matches how you work.
   transport="sdk"
   title="Call lomi. from application code"
   identifier="@lomi./sdk"
-  href="/start/sdk-quickstart"
+  href="/build/sdks"
   hrefLabel="Open the SDK quickstart"
 >
   The **lomi. SDK** is the fastest way to call the lomi. API from your application code, create checkout sessions, manage customers and subscriptions, issue refunds, and verify webhooks, with typed methods and built-in error handling.
@@ -78,14 +78,14 @@ Pick the surface that matches how you work.
   console.log('Redirect to:', session.checkout_url);
   ```
 
-  `lomi init` can write the SDK client, example files, and your `.env` automatically. Full walkthrough: [Get started with the SDK](/start/sdk-quickstart). Language references: [SDKs](/build/sdks).
+  `lomi init` can write the SDK client, example files, and your `.env` automatically. Full walkthrough: [Get started with the SDK](/build/sdks). Language references: [SDKs](/build/sdks).
 </IntegrationSurface>
 
 <IntegrationSurface
   transport="cli"
   title="Work from the terminal"
   identifier="lomi checkout create"
-  href="/start/cli-quickstart"
+  href="/build/cli"
   hrefLabel="Open the CLI quickstart"
 >
   The **lomi. CLI** is the fastest way to authenticate, create test checkouts, listen for webhooks without ngrok, and install AI agent rules, all from your terminal.
@@ -104,7 +104,7 @@ Pick the surface that matches how you work.
     --json
   ```
 
-  Open the `checkout_url` from the JSON response. Forward webhooks with `lomi listen http://localhost:3000/webhooks`. **`lomi login`** stores a CLI token. **`lomi init`** writes your secret API key (`LOMI_SECRET_KEY`) for the SDK. These are different credentials. Full walkthrough: [Get started with the CLI](/start/cli-quickstart). Command reference: [CLI](/build/cli).
+  Open the `checkout_url` from the JSON response. Forward webhooks with `lomi listen http://localhost:3000/webhooks`. **`lomi login`** stores a CLI token. **`lomi init`** writes your secret API key (`LOMI_SECRET_KEY`) for the SDK. These are different credentials. Full walkthrough: [Get started with the CLI](/build/cli). Command reference: [CLI](/build/cli).
 </IntegrationSurface>
 
 <IntegrationSurface
@@ -174,7 +174,7 @@ Test your integration thoroughly using sandbox credentials:
 4. Fix issues using [Error handling](/build/reliability/error-handling) and [Idempotency keys](/build/reliability/idempotency-keys).
 5. For checkout edge cases (subscriptions, trials, pending mobile money), see [Checkout behavior](/build/accept/checkout-behavior) and per-channel guides under [Payment methods](/build/payment-channels#channel-capabilities).
 
-The same first checkout can be created from [REST](#call-api), [SDK](#call-sdk), [CLI](#call-cli), or [MCP](#call-mcp). The CLI and cURL paths are spelled out in [Make a test payment](/start/first-payment). The SDK and MCP paths are in [Get started with the SDK](/start/sdk-quickstart) and [MCP](/build/mcp).
+The same first checkout can be created from [REST](#call-api), [SDK](#call-sdk), [CLI](#call-cli), or [MCP](#call-mcp). The CLI and cURL paths are spelled out in [Make a test payment](/start/first-payment). The SDK and MCP paths are in [Get started with the SDK](/build/sdks) and [MCP](/build/mcp).
 
 ## Step 4: Configure webhooks
 

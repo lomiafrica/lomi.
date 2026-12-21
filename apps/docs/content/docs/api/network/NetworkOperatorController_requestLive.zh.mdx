@@ -1,0 +1,83 @@
+---
+title: "请求实时访问权限"
+description: "请求实时访问权限"
+full: true
+method: post
+path: /network/live-requests
+operationId: NetworkOperatorController_requestLive
+---
+
+## Overview
+
+请求实时访问权限
+
+请求 lomi. 团队批准您的 Network 进行实时支付。使用 Get Network profile（`live_status`、`live_rejected_reason`）跟踪决定。
+
+### When to use this
+
+当您的测试集成正常工作且组织已验证时使用。
+
+### Good to know
+
+需要活跃的 operator profile、已确认的责任和已验证的组织；否则返回 400 错误，错误码为 `operator_not_active`、`responsibilities_not_acknowledged` 或 `organization_not_verified`。Operator secret key **不带** `Lomi-Account`。
+
+### See also
+
+[Get Network profile](/api/network/NetworkOperatorController_getProfile) · [Go live](/build/platform/network#go-live)
+
+## Endpoint
+
+`POST /network/live-requests`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的 schema 版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `RequestNetworkLiveDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `note` | No | `string` | 向审核请求的 lomi. 团队显示。 |
+
+Example body:
+
+```json
+{
+  "note": "string"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Live request（对象：network_live_request）：&#123; live_requested_at, live_status &#125; |
+| `400` | operator_not_active、responsibilities_not_acknowledged 或 organization_not_verified |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/live-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"note":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_requestLive`
+- **Operation**: `POST /network/live-requests`
+
+完整 schema 和 **Try it**：[API reference](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

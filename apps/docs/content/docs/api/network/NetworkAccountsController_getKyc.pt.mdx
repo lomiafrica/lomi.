@@ -1,0 +1,68 @@
+---
+title: "Obter status KYC"
+description: "Obter status KYC"
+full: true
+method: get
+path: /network/accounts/&#123;account&#125;/kyc
+operationId: NetworkAccountsController_getKyc
+---
+
+## Visão geral
+
+Obter status KYC
+
+Retorna o status KYC, verificação da organização, quais documentos estão em arquivo, se existe um método de pagamento e `activation_block` quando a ativação for recusada.
+
+### Quando usar
+
+Use para decidir o que o membro ainda precisa fornecer antes de ativá-lo.
+
+### Bom saber
+
+Chave secreta do operador **sem** `Lomi-Account`. Inscreva-se em `NETWORK_MEMBER_KYC_UPDATED` em vez de fazer polling.
+
+### Veja também
+
+[Enviar documento KYC](/api/network/NetworkAccountsController_uploadDocument) · [Ativar conta de membro](/api/network/NetworkAccountsController_activate)
+
+## Endpoint
+
+`GET /network/accounts/{account}/kyc`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | - | ID da conta de membro (acct_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | KYC (objeto: network_kyc): &#123; account, kyc_status, verification_status, membership_status, has_payout_method, documents, activation_block &#125; |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value/kyc" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_getKyc`
+- **Operação**: `GET /network/accounts/{account}/kyc`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

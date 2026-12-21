@@ -13,7 +13,6 @@ Définir le prix par défaut
 
 Indique le prix utilisé par défaut pour ce produit (par exemple si le paiement ne fournit pas d'ID de prix). Un seul défaut à la fois ; un nouveau défaut remplace l'ancien.
 
-
 ### Quand l’utiliser
 
 Utilisez après avoir ajouté plusieurs prix pour définir le repli checkout et liens.
@@ -22,19 +21,9 @@ Utilisez après avoir ajouté plusieurs prix pour définir le repli checkout et 
 
 [Ajouter un prix produit](/api/products/ProductsController_addPrice)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /products/{id}/prices/{priceId}/default`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -45,15 +34,9 @@ URLs de base :
 | `priceId` | Oui | - | UUID du prix |
 | `id` | Oui | - | UUID du produit |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### Corps de la requête
 
 _Pas de corps JSON pour cette opération._
-
 
 ## Réponses
 

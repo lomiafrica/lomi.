@@ -1,0 +1,8 @@
+{
+  "title": "Claves API",
+  "pages": [
+    "ApiKeysController_create",
+    "ApiKeysController_list",
+    "ApiKeysController_remove"
+  ]
+}

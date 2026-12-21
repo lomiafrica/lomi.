@@ -1,0 +1,61 @@
+---
+title: "列出余额充值"
+description: "列出余额充值"
+full: true
+method: get
+path: /top-ups
+operationId: TopUpsController_list
+---
+
+## Overview
+
+列出余额充值
+
+列出请求组织的余额充值请求（银行和卡渠道）。
+
+### 何时使用此接口
+
+当您的流程需要 `GET /top-ups`（列出余额充值）时，请使用此端点。
+
+## Endpoint
+
+`GET /top-ups`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `offset` | query | No | - |  |
+| `limit` | query | No | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 充值记录，按最新优先排序。 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/top-ups?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TopUpsController_list`
+- **Operation**: `GET /top-ups`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

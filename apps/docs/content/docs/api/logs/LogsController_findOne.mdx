@@ -13,7 +13,6 @@ Retrieve log entry
 
 Returns a single log entry by ID. Pass `type` to select the log stream. Responds with **404** when the entry does not exist or is outside the API key organization scope.
 
-
 ### When to use this
 
 Use when drilling into one failed request, webhook delivery, or activity event from a list view.
@@ -22,19 +21,9 @@ Use when drilling into one failed request, webhook delivery, or activity event f
 
 [List logs](/api/logs/LogsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /logs/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -49,8 +38,6 @@ Base URLs:
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `type` | query | Yes | - | Log stream to query |
-
-
 
 ## Responses
 

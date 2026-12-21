@@ -1,0 +1,179 @@
+---
+title: 'Comerciantes'
+description: 'A API de Comerciantes permite recuperar informações sobre contas de comerciantes, incluindo detalhes, métricas de receita recorrente e saldos.'
+---
+
+## Autenticação
+
+As requisições exigem autenticação usando sua chave de API no cabeçalho `` `X-API-Key` ``. Consulte o guia [Autenticação](/start/api-keys).
+
+Para configurações em nível de organização, preços e métricas, prefira a API [Organizações](/build/platform/organizations) quando sua chave de integração tem escopo de organização.
+
+## Endpoints
+
+### Obter detalhes do comerciante
+
+Recupera informações detalhadas sobre uma conta de comerciante específica.
+
+**Endpoint:** `` `GET /merchants/{id}` ``
+
+**Parâmetros de caminho:**
+
+| Parâmetro  | Tipo           | Obrigatório | Descrição                              |
+| ---------- | -------------- | ----------- | -------------------------------------- |
+| `` `id` `` | `` `string` `` | Sim         | O identificador único do comerciante.  |
+
+**Exemplo de resposta (200 OK):**
+
+```json filename="Example response for GET /merchants/{id}"
+{
+  "data": {
+    "merchant_id": "904d003c-3736-41d4-90a5-9de74d404fd7",
+    "name": "Test Merchant",
+    "email": "merchant@example.com",
+    "phone_number": "+123456789",
+    "country": "SN",
+    "mrr": 50000, // Em menor unidade monetária
+    "arr": 600000, // Em menor unidade monetária
+    "merchant_lifetime_value": 14250, // LTV previsto por cliente na moeda padrão da organização
+    "retry_payment_every": 3,
+    "total_retries": 5,
+    "metadata": {
+      "industry": "e-commerce"
+    },
+    "created_at": "2023-01-15T10:30:00Z",
+    "updated_at": "2023-02-20T14:45:00Z"
+  }
+}
+```
+
+_(Consulte [Modelos de Dados](/api/data-models#merchant-object) para descrições das propriedades)_
+
+**Possíveis respostas de erro:**
+
+| Código de Status | Código de Erro             | Descrição                                     |
+| ---------------- | -------------------------- | --------------------------------------------- |
+| `` `401` ``      | `` `UNAUTHORIZED` ``       | Falha na autenticação ou chave de API inválida. |
+| `` `404` ``      | `` `MERCHANT_NOT_FOUND` `` | Nenhum comerciante encontrado com o ID fornecido. |
+| `` `500` ``      | `` `DATABASE_ERROR` ``     | Erro ao recuperar detalhes do comerciante.    |
+| `` `500` ``      | `` `INTERNAL_ERROR` ``     | Erro interno do servidor.                     |
+
+### Obter receita recorrente mensal (MRR) do comerciante
+
+Recupera o MRR atual de um comerciante.
+
+**Endpoint:** `` `GET /merchants/{id}/mrr` ``
+
+**Parâmetros de caminho:**
+
+| Parâmetro  | Tipo           | Obrigatório | Descrição                              |
+| ---------- | -------------- | ----------- | -------------------------------------- |
+| `` `id` `` | `` `string` `` | Sim         | O identificador único do comerciante.  |
+
+**Exemplo de resposta (200 OK):**
+
+```json filename="Example response for GET /merchants/{id}/mrr"
+{
+  "data": {
+    "merchant_id": "904d003c-3736-41d4-90a5-9de74d404fd7",
+    "mrr": 50000, // Em menor unidade monetária
+    "currency_code": "XOF",
+    "as_of_date": "2023-04-01T00:00:00Z"
+  }
+}
+```
+
+**Possíveis respostas de erro:**
+
+| Código de Status | Código de Erro             | Descrição                                     |
+| ---------------- | -------------------------- | --------------------------------------------- |
+| `` `401` ``      | `` `UNAUTHORIZED` ``       | Falha na autenticação ou chave de API inválida. |
+| `` `404` ``      | `` `MERCHANT_NOT_FOUND` `` | Nenhum comerciante encontrado com o ID fornecido. |
+| `` `404` ``      | `` `NOT_FOUND` ``          | Nenhum dado de MRR encontrado para o comerciante. |
+| `` `500` ``      | `` `DATABASE_ERROR` ``     | Erro ao recuperar MRR do comerciante.         |
+| `` `500` ``      | `` `INTERNAL_ERROR` ``     | Erro interno do servidor.                     |
+
+### Obter receita recorrente anual (ARR) do comerciante
+
+Recupera o ARR atual de um comerciante.
+
+**Endpoint:** `` `GET /merchants/{id}/arr` ``
+
+**Parâmetros de caminho:**
+
+| Parâmetro  | Tipo           | Obrigatório | Descrição                              |
+| ---------- | -------------- | ----------- | -------------------------------------- |
+| `` `id` `` | `` `string` `` | Sim         | O identificador único do comerciante.  |
+
+**Exemplo de resposta (200 OK):**
+
+```json filename="Example response for GET /merchants/{id}/arr"
+{
+  "data": {
+    "merchant_id": "904d003c-3736-41d4-90a5-9de74d404fd7",
+    "arr": 600000, // Em menor unidade monetária
+    "currency_code": "XOF",
+    "as_of_date": "2023-04-01T00:00:00Z"
+  }
+}
+```
+
+**Possíveis respostas de erro:**
+
+| Código de Status | Código de Erro             | Descrição                                     |
+| ---------------- | -------------------------- | --------------------------------------------- |
+| `` `401` ``      | `` `UNAUTHORIZED` ``       | Falha na autenticação ou chave de API inválida. |
+| `` `404` ``      | `` `MERCHANT_NOT_FOUND` `` | Nenhum comerciante encontrado com o ID fornecido. |
+| `` `404` ``      | `` `NOT_FOUND` ``          | Nenhum dado de ARR encontrado para o comerciante. |
+| `` `500` ``      | `` `DATABASE_ERROR` ``     | Erro ao recuperar ARR do comerciante.         |
+| `` `500` ``      | `` `INTERNAL_ERROR` ``     | Erro interno do servidor.                     |
+
+### Obter saldo da conta do comerciante
+
+Recupera o saldo atual da conta de um comerciante em uma moeda específica.
+
+**Endpoint:** `` `GET /merchants/{id}/balance` ``
+
+**Parâmetros de caminho:**
+
+| Parâmetro  | Tipo           | Obrigatório | Descrição                              |
+| ---------- | -------------- | ----------- | -------------------------------------- |
+| `` `id` `` | `` `string` `` | Sim         | O identificador único do comerciante.  |
+
+**Parâmetros de consulta:**
+
+| Parâmetro             | Tipo           | Obrigatório | Descrição                                                     |
+| --------------------- | -------------- | ----------- | ------------------------------------------------------------- |
+| `` `currency_code` `` | `` `string` `` | Sim         | Código da moeda para o saldo (ex.: `` `XOF` ``, `` `USD` ``). |
+
+**Exemplo de resposta (200 OK):**
+
+```json filename="Example response for GET /merchants/{id}/balance"
+{
+  "data": {
+    "merchant_id": "904d003c-3736-41d4-90a5-9de74d404fd7",
+    "currency_code": "XOF",
+    "balance": 250000, // Em menor unidade monetária
+    "as_of_date": "2023-04-01T12:30:45Z"
+  }
+}
+```
+
+**Possíveis respostas de erro:**
+
+| Código de Status | Código de Erro            | Descrição                                              |
+| ---------------- | ------------------------- | ------------------------------------------------------ |
+| `` `400` ``      | `` `MISSING_PARAMETER` `` | O parâmetro de consulta `` `currency_code` `` está ausente. |
+| `` `401` ``      | `` `UNAUTHORIZED` ``      | Falha na autenticação ou chave de API inválida.        |
+| `` `500` ``      | `` `DATABASE_ERROR` ``    | Erro ao recuperar saldo do comerciante.                |
+| `` `500` ``      | `` `INTERNAL_ERROR` ``    | Erro interno do servidor.                              |
+
+## Notas de implementação
+
+- **Escopo da organização:** Detalhes do comerciante, MRR e ARR são sempre retornados para a **organização vinculada à sua chave de API**. Se um comerciante pertence a várias organizações, você vê apenas métricas da organização à qual sua chave está vinculada — nunca dados entre organizações.
+- Métricas de organização em cache (`` `mrr` ``, `` `arr` ``, `` `merchant_lifetime_value` ``, contagens de transações e clientes) são **atualizadas diariamente às 03:00 UTC** para dados em tempo real, e **novamente quando as assinaturas mudam**. `` `as_of_date` `` nas respostas de MRR/ARR reflete a última atualização; `` `as_of_date` `` do saldo é o `` `updated_at` `` da conta.
+- `` `mrr` `` / `` `arr` `` são a Receita Recorrente Mensal / Anual da organização vinculada proveniente de assinaturas ativas, na moeda padrão da organização.
+- `` `merchant_lifetime_value` `` é um **LTV previsto por cliente** para a organização vinculada (ambiente de produção): Valor do Cliente (receita líquida por cliente pagante) multiplicado pela Vida Média (derivada do comportamento de compras repetidas, limitada a 5x). Atualizado junto com outras métricas em cache. Isso **não** é o lucro da plataforma proveniente do comerciante (somente administrador).
+- Todos os valores monetários são retornados na menor unidade monetária (ex.: centavos para USD, XOF representa a unidade base diretamente).
+- Datas e horários são retornados no formato ISO 8601 (`` `YYYY-MM-DDTHH:mm:ssZ` ``).
+- Consulte o guia [Erros](/api/errors) para informações gerais sobre tratamento de erros.

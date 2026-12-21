@@ -1,0 +1,14 @@
+{
+  "title": "贡献",
+  "pages": [
+    "index",
+    "overview",
+    "writing-for-lomi-docs",
+    "maintaining-cli-mcp",
+    "api-reference-authoring",
+    "branching-strategy",
+    "code-of-conduct",
+    "code-reviews",
+    "versioning"
+  ]
+}

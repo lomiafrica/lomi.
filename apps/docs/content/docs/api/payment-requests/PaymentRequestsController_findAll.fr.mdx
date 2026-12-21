@@ -13,31 +13,11 @@ Lister les demandes de paiement
 
 Renvoie toutes les demandes de l'organisation avec pagination et filtres optionnels (statut, client).
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /payment-requests` (Lister les demandes de paiement).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /payment-requests`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -47,8 +27,6 @@ _Pas d’autre paramètre dans l’URL._
 | `limit` | query | Non | - | Nombre maximal de résultats |
 | `customerId` | query | Non | - | Filtrer par ID client |
 | `status` | query | Non | - | Filtrer par statut |
-
-
 
 ## Réponses
 

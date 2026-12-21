@@ -1,0 +1,166 @@
+---
+title: 'Versionado'
+description: 'Seguimos el Versionado Semántico (SemVer) para todos nuestros paquetes y APIs.'
+---
+
+## Formato de versión
+
+```bash filename="SemVer Format"
+MAJOR.MINOR.PATCH
+# Ejemplo: 1.2.3
+```
+
+- **MAJOR**: Cambios incompatibles
+- **MINOR**: Nuevas funcionalidades (compatibles con versiones anteriores)
+- **PATCH**: Correcciones de errores (compatibles con versiones anteriores)
+
+## Gestión de versiones
+
+### Versión NPM
+
+```bash filename="Terminal - npm version"
+# Lanzamiento de parche
+npm version patch
+# 1.2.3 -> 1.2.4
+
+# Lanzamiento menor
+npm version minor
+# 1.2.3 -> 1.3.0
+
+# Lanzamiento mayor
+npm version major
+# 1.2.3 -> 2.0.0
+```
+
+### Etiquetas Git
+
+```bash filename="Terminal - git tag"
+# Crear etiqueta anotada
+git tag -a v1.2.3 -m "Versión 1.2.3"
+
+# Subir etiquetas
+git push origin --tags
+```
+
+## Proceso de lanzamiento
+
+1. **Actualizar versión**
+
+   ```bash filename="Terminal - Update Version"
+   # Actualizar package.json
+   npm version minor
+
+   # Actualizar registro de cambios
+   git cliff -o CHANGELOG.md
+
+   # Confirmar cambios
+   git add CHANGELOG.md
+   git commit -m "chore: update changelog"
+   ```
+
+2. **Crear lanzamiento**
+   ```bash filename="Terminal - Create Release"
+   # Crear lanzamiento en GitHub
+   gh release create v1.2.3 \
+     --title "Versión 1.2.3" \
+     --notes-file CHANGELOG.md
+   ```
+
+## Versionado de API
+
+### Versionado por URL
+
+```bash filename="API URL Versioning Example"
+# Versión actual
+https://api.lomi.africa/checkout/sessions
+
+# Versión futura
+https://api.lomi.africa/v2/checkout/sessions
+```
+
+### Ciclo de vida de versiones
+
+1. **Activa**
+   - Última versión
+   - Soporte completo
+   - Actualizaciones regulares
+
+2. **Mantenida**
+   - Versión anterior
+   - Actualizaciones de seguridad
+   - Solo correcciones de errores
+
+3. **Obsoleta**
+   - Versión antigua
+   - Soporte limitado
+   - Migración requerida
+
+## Cambios incompatibles
+
+1. **Notificación**
+   - Aviso anticipado (mínimo 6 meses)
+   - Guía de migración
+   - Advertencias de obsolescencia
+
+2. **Documentación**
+   - Comparación de versiones
+   - Pasos de migración
+   - Ejemplos de código
+
+3. **Soporte**
+   - Asistencia para migración
+   - Soporte de versiones heredadas
+   - Período de transición
+
+## Control de versiones
+
+### Archivos de paquete
+
+```json filename="package.json Example"
+{
+  "name": "@lomi/sdk",
+  "version": "1.2.3",
+  "engines": {
+    "node": ">=14"
+  }
+}
+```
+
+### Archivos de bloqueo
+
+```bash filename="Lockfile Examples"
+# NPM
+package-lock.json
+
+# Yarn
+yarn.lock
+```
+
+## Mejores prácticas
+
+1. **Números de versión**
+   - Usar versionado semántico
+   - Documentar cambios
+   - Mantener el registro de cambios actualizado
+
+2. **Dependencias**
+   - Fijar versiones exactas
+   - Actualizaciones regulares
+   - Auditorías de seguridad
+
+3. **Notas de lanzamiento**
+   - Descripciones claras
+   - Cambios incompatibles
+   - Guía de actualización
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/best-practices" hint="Cómo publicamos cambios">
+    Mejores prácticas
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Contrato público">
+    Referencia de API
+  </DocsNextStep>
+  <DocsNextStep href="https://lomi.africa/changelog" hint="Lo que ya se publicó">
+    Registro de cambios
+  </DocsNextStep>
+</DocsNextSteps>

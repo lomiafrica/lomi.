@@ -1,0 +1,57 @@
+---
+title: "发布事件"
+description: "发布事件"
+full: true
+method: post
+path: /events/&#123;id&#125;/publish
+operationId: EventsApiController_publish
+---
+
+## 概览
+
+需要启用票务功能。省略 published 字段或发送 true 以发布。发送 published false 以撤下页面。
+
+## 端点
+
+`POST /events/{id}/publish`
+
+## 请求
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | `string` | 事件 ID |
+
+### 请求体
+
+省略请求体或发送 `published: true` 以发布。发送 `published: false` 以撤下页面。
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `published` | 否 | `boolean` | - |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+| `403` | 票务功能已关闭 |
+
+## 错误
+
+**403** 表示票务功能已关闭。**401** 表示 API 密钥缺失或无效。**404** 表示此事件不在组织中。**429** 表示请求过多。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/publish" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-1"
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_publish`
+- **Operation**: `POST /events/{id}/publish`

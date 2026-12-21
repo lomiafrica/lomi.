@@ -1,0 +1,56 @@
+---
+title: "Recuperar cupom de desconto"
+description: "Recuperar cupom de desconto"
+full: true
+method: get
+path: /coupons/&#123;id&#125;
+operationId: DiscountCouponsController_findOne
+---
+
+## Visão geral
+
+Recuperar cupom de desconto
+
+Retorna uma definição de cupom por ID, incluindo restrições e configurações de resgate.
+
+### Quando usar
+
+Use antes de editar a cópia ou validar as regras de um código no seu próprio checkout.
+
+## Endpoint
+
+`GET /coupons/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cupom |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/coupons/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DiscountCouponsController_findOne`
+- **Operação**: `GET /coupons/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

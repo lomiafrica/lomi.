@@ -1,0 +1,7 @@
+{
+  "title": "Registros",
+  "pages": [
+    "LogsController_findAll",
+    "LogsController_findOne"
+  ]
+}

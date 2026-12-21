@@ -1,0 +1,7 @@
+{
+  "title": "日志",
+  "pages": [
+    "LogsController_findAll",
+    "LogsController_findOne"
+  ]
+}

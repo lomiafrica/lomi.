@@ -1,0 +1,190 @@
+---
+title: Transacciones
+description: Recupera el historial y los detalles de transacciones con filtros avanzados.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+La API de Transacciones proporciona acceso de solo lectura al historial de transacciones de tu organización. Las transacciones se crean automáticamente cuando se procesan pagos a través de sesiones de Checkout o enlaces de pago.
+
+<Callout type="info">
+  **Comportamiento:** cómo cambian los estados, cuándo se acreditan los saldos y cómo funciona la caducidad, consulta **[Ciclo de vida de pagos y desembolsos](/build/reliability/payment-lifecycle)** y **[Saldo y liquidación](/build/money/balance-and-settlement)**.
+</Callout>
+
+## Listar transacciones
+
+Recupera todas las transacciones con opciones de filtrado avanzado.
+
+### Parámetros de consulta
+
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `provider` | `string` | Filtrar por código de proveedor de pago (ejemplo: `WAVE`, código del canal de tarjetas) |
+| `status` | `string` | Filtrar por estado. Separados por comas para múltiples (ej. `completed,pending`) |
+| `type` | `string` | Filtrar por tipo de transacción. Separados por comas (ej. `payment,refund`) |
+| `currency` | `string` | Filtrar por código de moneda. Separados por comas (ej. `XOF,USD`) |
+| `paymentMethod` | `string` | Filtrar por método de pago. Separados por comas (ej. `MOBILE_MONEY,CARDS`) |
+| `startDate` | `string` | Filtrar desde esta fecha (formato ISO 8601) |
+| `endDate` | `string` | Filtrar hasta esta fecha (formato ISO 8601) |
+| `isPos` | `boolean` | Filtrar solo transacciones POS |
+| `page` | `number` | Número de página (predeterminado: `1`) |
+| `pageSize` | `number` | Elementos por página (predeterminado: `50`) |
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// Listar con filtros
+const transactions = await lomi.transactions.list({
+  status: 'completed',
+  provider: 'WAVE',
+  startDate: '2024-01-01T00:00:00Z',
+  endDate: '2024-12-31T23:59:59Z',
+  page: 1,
+  pageSize: 50,
+});
+
+console.log(`Found ${transactions.length} transactions`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+# Listar con filtros
+transactions = client.transactions.list(
+    status="completed",
+    provider="WAVE",
+    startDate="2024-01-01T00:00:00Z",
+    endDate="2024-12-31T23:59:59Z",
+    page=1,
+    pageSize=50
+)
+
+print(f"Found {len(transactions)} transactions")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/transactions?status=completed&provider=WAVE&startDate=2024-01-01T00:00:00Z&page=1&pageSize=50" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+Lectura de transacción de red:
+
+```bash
+curl -X GET "https://api.lomi.africa/transactions?status=completed" \
+  -H "X-API-KEY: $LOMI_OPERATOR_API_KEY" \
+  -H "Lomi-Account: acct_1234567890"
+```
+
+### Respuesta
+
+```json
+[
+  {
+    "transaction_id": "tx_abc123...",
+    "organization_id": "org_xyz789...",
+    "customer_id": "cus_def456...",
+    "gross_amount": 10000,
+    "net_amount": 9700,
+    "fee_amount": 300,
+    "currency_code": "XOF",
+    "status": "completed",
+    "type": "payment",
+    "provider_code": "WAVE",
+    "payment_method_code": "MOBILE_MONEY",
+    "description": "Payment for Order #12345",
+    "metadata": {
+      "order_id": "ORD-12345"
+    },
+    "created_at": "2024-01-15T10:30:00Z",
+    "updated_at": "2024-01-15T10:31:00Z"
+  }
+]
+```
+
+---
+
+## Obtener una transacción
+
+Recupera los detalles de una transacción específica por ID.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const tx = await lomi.transactions.get('tx_abc123...');
+console.log(`Amount: ${tx.gross_amount} ${tx.currency_code}`);
+console.log(`Status: ${tx.status}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+tx = client.transactions.get('tx_abc123...')
+print(f"Amount: {tx['gross_amount']} {tx['currency_code']}")
+print(f"Status: {tx['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/transactions/tx_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Objeto Transacción
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `transaction_id` | `string` | Identificador único de la transacción |
+| `organization_id` | `string` | Organización propietaria de esta transacción |
+| `customer_id` | `string` | Cliente asociado (si existe) |
+| `gross_amount` | `number` | Importe total cobrado |
+| `net_amount` | `number` | Importe después de comisiones |
+| `fee_amount` | `number` | Total de comisiones deducidas |
+| `currency_code` | `string` | Moneda (ej. `XOF`, `USD`) |
+| `status` | `string` | `pending`, `completed`, `held`, `failed`, `refunded`, `expired`. `held` es una retención de riesgo de la plataforma: el cargo se realizó correctamente pero los fondos no son retirables. Los comerciantes lo ven como en revisión. |
+| `type` | `string` | `payment`, `refund`, `payout` |
+| `provider_code` | `string` | Proveedor de pago (ej. `WAVE`) |
+| `payment_method_code` | `string` | Método de pago (ej. `MOBILE_MONEY`, `CARDS`) |
+| `description` | `string` | Descripción de la transacción |
+| `metadata` | `object` | Metadatos personalizados enviados durante el pago |
+| `created_at` | `string` | Marca de tiempo ISO 8601 |
+| `updated_at` | `string` | Marca de tiempo ISO 8601 |
+
+---
+
+## Respuestas de error
+
+| Estado | Descripción |
+|--------|-------------|
+| `401` | Clave API inválida o ausente |
+| `404` | Transacción no encontrada o acceso denegado |
+| `429` | Límite de tasa excedido |
+```

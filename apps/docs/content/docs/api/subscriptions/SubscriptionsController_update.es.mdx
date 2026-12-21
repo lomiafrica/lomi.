@@ -1,0 +1,64 @@
+---
+title: "Actualizar suscripción"
+description: "Actualizar suscripción"
+full: true
+method: patch
+path: /subscriptions/&#123;id&#125;
+operationId: SubscriptionsController_update
+---
+
+## Overview
+
+Actualizar suscripción
+
+Modifica una suscripción de la organización (metadatos, precio o campos admitidos por la API).
+
+### When to use this
+
+Úselo para cambios de plan iniciados desde sus herramientas de administración o backends del portal de clientes.
+
+### See also
+
+[Recuperar suscripción](/api/subscriptions/SubscriptionsController_findOne) · [Cancelar suscripción](/api/subscriptions/SubscriptionsController_cancel)
+
+## Endpoint
+
+`PATCH /subscriptions/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID de l’abonnement |
+
+### Request body
+
+_No application/json body for this operation._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/subscriptions/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_update`
+- **Operation**: `PATCH /subscriptions/{id}`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

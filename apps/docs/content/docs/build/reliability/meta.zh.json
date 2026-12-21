@@ -1,0 +1,16 @@
+{
+  "title": "可靠性",
+  "description": "Webhooks、重试、幂等性、错误、安全和测试。",
+  "icon": "ShieldCheck",
+  "pages": [
+    "handling-webhooks",
+    "n8n-webhooks",
+    "verify-payments",
+    "payment-lifecycle",
+    "error-handling",
+    "idempotency-keys",
+    "security-best-practices",
+    "testing",
+    "ci-cd"
+  ]
+}

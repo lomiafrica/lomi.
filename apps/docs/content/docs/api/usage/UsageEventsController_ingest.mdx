@@ -13,7 +13,6 @@ Record a usage event
 
 Idempotent usage ingest. Events are processed asynchronously and update meter balances when matched.
 
-
 ### When to use this
 
 Call from your app whenever billable usage occurs; use a stable `transaction_id` per logical event.
@@ -26,36 +25,15 @@ Returns `202 Accepted`. Confirm `processing_status` via webhooks or polling `GET
 
 [Usage billing guide](/build/billing/usage-billing) · [Create meter](/api/meters/MetersController_create) · [Create usage subscription](/api/usage/UsageEventsController_createUsageSubscription)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /usage/events`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

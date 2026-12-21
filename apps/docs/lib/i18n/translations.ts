@@ -7,6 +7,11 @@ type TranslationsByLanguage = { [L in Language]: LocaleStringTable };
 
 const STRINGS: TranslationsByLanguage = {
   en: {
+    'api.chrome.auth': 'Merchant routes require an API key in the `X-API-KEY` header — see',
+    'api.chrome.authLink': 'Authentication',
+    'api.chrome.keys': 'Use a test key against sandbox.api.lomi.africa and a live key against api.lomi.africa.',
+    'api.chrome.baseUrls': 'Base URLs:',
+    'ui.missingTranslation': 'This page is not translated yet. Showing a fallback language.',
     'search.all': 'All',
     'search.start': 'Start',
     'search.build': 'Build',
@@ -152,6 +157,11 @@ const STRINGS: TranslationsByLanguage = {
     'next.title': 'Next',
   },
   fr: {
+    'api.chrome.auth': 'Les routes marchandes exigent une clé API dans l’en-tête `X-API-KEY` — voir',
+    'api.chrome.authLink': 'Authentification',
+    'api.chrome.keys': 'Utilisez une clé test contre sandbox.api.lomi.africa et une clé live contre api.lomi.africa.',
+    'api.chrome.baseUrls': 'URLs de base :',
+    'ui.missingTranslation': 'Cette page n’est pas encore traduite. Affichage de la version de secours.',
     'search.all': 'Tout',
     'search.start': 'Démarrer',
     'search.build': 'Construire',
@@ -300,6 +310,11 @@ const STRINGS: TranslationsByLanguage = {
     'next.title': 'Ensuite',
   },
   es:   {
+    'api.chrome.auth': 'Las rutas de comercio requieren una clave API en el encabezado `X-API-KEY` — ver',
+    'api.chrome.authLink': 'Autenticación',
+    'api.chrome.keys': 'Usa una clave de prueba contra sandbox.api.lomi.africa y una clave live contra api.lomi.africa.',
+    'api.chrome.baseUrls': 'URLs base:',
+    'ui.missingTranslation': 'Esta página aún no está traducida. Se muestra la versión de respaldo.',
     'search.all': 'Todo',
     'search.start': 'Inicio',
     'search.build': 'Build',
@@ -433,6 +448,11 @@ const STRINGS: TranslationsByLanguage = {
     'section.products': 'Productos',
   },
   pt:   {
+    'api.chrome.auth': 'As rotas de comerciante exigem uma chave API no cabeçalho `X-API-KEY` — ver',
+    'api.chrome.authLink': 'Autenticação',
+    'api.chrome.keys': 'Use uma chave de teste em sandbox.api.lomi.africa e uma chave live em api.lomi.africa.',
+    'api.chrome.baseUrls': 'URLs base:',
+    'ui.missingTranslation': 'Esta página ainda não está traduzida. A mostrar a versão alternativa.',
     'search.all': 'Tudo',
     'search.start': 'Comecar',
     'search.build': 'Build',
@@ -566,6 +586,11 @@ const STRINGS: TranslationsByLanguage = {
     'section.products': 'Produtos',
   },
   zh:   {
+    'api.chrome.auth': '商户路由需要在 `X-API-KEY` 请求头中提供 API 密钥 — 参见',
+    'api.chrome.authLink': '身份验证',
+    'api.chrome.keys': '对 sandbox.api.lomi.africa 使用测试密钥，对 api.lomi.africa 使用正式密钥。',
+    'api.chrome.baseUrls': '基础 URL：',
+    'ui.missingTranslation': '此页面尚未翻译。正在显示后备语言版本。',
     'search.all': '全部',
     'search.start': '开始',
     'search.build': '构建',

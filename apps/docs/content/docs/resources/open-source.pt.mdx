@@ -1,0 +1,174 @@
+---
+title: 'Código aberto'
+description: 'lomi. publica ferramentas de integração e documentação como código aberto. O processamento de pagamentos é executado em nossa plataforma hospedada, não como um produto auto-hospedado atualmente.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. segue um modelo **hospedado primeiro**. Os comerciantes integram via nossa API em nuvem, dashboard e checkout. **Não** oferecemos processamento de pagamentos auto-hospedado neste momento.
+
+Nossa **direção de longo prazo** é abrir o monorepo progressivamente, mais aplicativos, mais código-fonte e, eventualmente, um caminho suportado para operadores que auto-hospedam com seus próprios acordos de provedores e conformidade. Esse estado futuro ainda não está disponível; veja [Roteiro](#roadmap) para o que está público hoje.
+
+Ainda publicamos o código-fonte para transparência e para ferramentas de integração (SDKs, CLI, plugins, docs). Em linha com essa visão, seguimos uma **abordagem de licenciamento duplo**.
+
+Nosso projeto é licenciado principalmente sob a **GNU Affero General Public License (AGPL)**, permitindo que a comunidade de código aberto use, modifique e redistribua livremente nosso software. No entanto, a AGPL exige que qualquer pessoa que use o software, especialmente ao fornecê-lo como serviço, **também disponibilize o código-fonte ao público**. Portanto, se você deseja usar **lomi.** sem compartilhar suas modificações, ou seja, incorporá-lo em produtos de código fechado, ou usá-lo comercialmente para oferecer produtos ou serviços semelhantes, **uma licença comercial é necessária**.
+
+Certos componentes são cobertos exclusivamente por nossa **licença comercial**, projetada para empresas que precisam de recursos adicionais ou flexibilidade de uso. Este **modelo de licenciamento duplo** nos permite atender tanto à comunidade de código aberto quanto a parceiros empresariais.
+
+<Callout type="info">
+  Veja o arquivo [LICENSE](https://github.com/lomiafrica/lomi.?tab=License-1-ov-file) do monorepo para os termos completos de ambas as licenças.
+</Callout>
+
+## O que é código aberto hoje?
+
+| Área | Disponibilidade |
+| :--- | :--- |
+| Plataforma de pagamento hospedada (API, dashboard, checkout, conformidade) | Produção, [cadastre-se](https://dashboard.lomi.africa) |
+| API e webhooks | Apenas hospedado |
+| SDKs, CLI, MCP, plugins | Ferramentas de integração (código-fonte + pacotes) |
+| Site de documentação | Código aberto (`apps/docs`) |
+| Dashboard do comerciante, checkout, vitrine | Produto hospedado (código-fonte abrindo progressivamente) |
+| Admin | Proprietário |
+
+<Callout type="warn">
+  **Não é possível auto-hospedar hoje.** Executar processamento de pagamentos requer a infraestrutura hospedada da lomi., acordos com parceiros de pagamento, cobertura de conformidade e pilha operacional. Clones locais são para **desenvolvimento e contribuição**, não para operar seu próprio processador de pagamentos.
+</Callout>
+
+## Plataforma hospedada
+
+Para pagamentos em produção, use a plataforma hospedada em [dashboard.lomi.africa](https://dashboard.lomi.africa). Você obtém métodos de pagamento integrados, acordos com parceiros de pagamento e cobertura de conformidade, atualizações automáticas e suporte dedicado.
+
+### Comparação rápida
+
+| Recurso | Ferramentas de código aberto | Plataforma hospedada |
+| :------ | :-----------------: | :-------------: |
+| API e webhooks | Integre contra API hospedada | Sim |
+| Métodos de pagamento integrados | - | Sim |
+| Dashboard do comerciante e checkout | - | Sim |
+| SDKs, CLI, MCP, plugins | Código-fonte + pacotes | Sim |
+| Auto-hospedagem da pilha de pagamentos | No roteiro | - |
+| Atualizações automáticas | - | Sim |
+| Suporte dedicado | Comunidade | Sim |
+
+### Opções de suporte
+
+A plataforma hospedada inclui:
+
+- Suporte técnico 24/7
+- Resolução prioritária de problemas
+- Assistência de implementação
+
+### Recursos
+
+- [Monorepo no GitHub](https://github.com/lomiafrica/lomi.)
+- [Contribuindo](/resources/contributing)
+- [Manifesto](/resources/manifesto)
+- [Comunidade](/resources/community)
+- [Página de status](https://status.lomi.africa)
+
+## Roteiro
+
+Estamos abrindo progressivamente o monorepo. **Auto-hospedar a pilha completa de pagamentos é um objetivo de longo prazo**, não algo que suportamos em produção hoje. O caminho é: publicar mais código-fonte → documentar requisitos do operador (provedores, acordos com parceiros, conformidade) → oferecer uma opção de auto-hospedagem suportada quando a pilha estiver completa e segura para executar sem os serviços hospedados da lomi..
+
+O que está aberto hoje:
+
+- **Atualmente código aberto**:
+  - Site de documentação: **`apps/docs`** (este site)
+  - CLI (**`apps/cli`**), ferramenta de integração; construa sobre a API hospedada, não operações da plataforma
+  - Serviço de API: **`apps/api`**
+  - SDKs: **`apps/sdks`**
+  - Plugins de e-commerce: repositórios separados sob `apps/plugins/`, [woo](https://github.com/lomiafrica/woo), [magento](https://github.com/lomiafrica/magento), [prestashop](https://github.com/lomiafrica/prestashop), [shopify](https://github.com/lomiafrica/shopify), [bubble](https://github.com/lomiafrica/bubble)
+  - Servidor MCP (**`apps/mcp`**), ferramenta de integração; API do comerciante em seu IDE, não operações da plataforma
+  - Plugin de agente (**`apps/tools/agent-plugin`**), empacotamento de marketplace para MCP hospedado; [lomiafrica/agent-plugin](https://github.com/lomiafrica/agent-plugin)
+  - Boilerplate de eventos (repositório separado): **[lomiafrica/events](https://github.com/lomiafrica/events/)**
+
+- **Abrindo em breve**:
+  - Dashboard do comerciante: **`apps/dashboard`**
+
+- **Proprietário**:
+  - Dashboard de administração: **`apps/admin`**
+
+- **Produto hospedado (código-fonte ainda não totalmente público)**:
+  - Checkout: **`apps/checkout`**
+  - Vitrine: **`apps/storefront`**
+  - Portal do cliente: **`apps/customers`**
+  - Site de marketing: **`apps/website`**
+
+Muitos arquivos, especialmente migrações de banco de dados e lógica central de pagamento, são marcados com `/* @proprietary license */` mesmo dentro de aplicativos licenciados AGPL.
+
+## Layout do monorepo
+
+```text filename="Estrutura do projeto"
+└── lomi./
+    ├── README.md
+    ├── CONTRIBUTING.md
+    ├── LICENSE
+    ├── pnpm-workspace.yaml
+    ├── tooling/          # eslint, knip, tsconfig, postcss, scripts compartilhados (não é um pacote)
+    ├── packages/
+    │   ├── ui/           # @lomi./ui — primitivas React compartilhadas (interno do workspace)
+    │   ├── shared/       # @lomi./shared — auxiliares de formatação, json-value, tipos Database gerados
+    │   ├── queries/      # @lomi./queries — wrappers RPC injetados
+    │   ├── pay/          # @lomi./pay — chrome de formulário de checkout/vitrine hospedado (React 19)
+    │   └── receipt-pdf/  # @lomi./receipt-pdf — PDF de recibo (interno do workspace)
+    └── apps/
+        ├── admin/        # Admin interno (proprietário)
+        ├── api/          # API de pagamento NestJS (código aberto)
+        ├── checkout/     # Checkout hospedado (produto hospedado)
+        ├── cli/          # CLI Rust (ferramenta de integração; código aberto)
+        ├── customers/    # Portal do cliente (produto hospedado)
+        ├── dashboard/    # Dashboard do comerciante (abrindo em breve)
+        ├── design/       # Ativos de design compartilhados
+        ├── docs/         # Documentação do desenvolvedor (código aberto, este aplicativo)
+        ├── pos/          # Aplicativo de telefone do comerciante lomi.
+        ├── mcp/          # Servidor MCP (ferramenta de integração; código aberto)
+        ├── plugins/      # WooCommerce, Magento, PrestaShop, Shopify, Bubble, referências
+        ├── sdks/         # SDKs TypeScript, Python, PHP, Go (código aberto)
+        ├── storefront/   # Vitrine do comerciante (produto hospedado)
+        ├── tools/        # Ferramentas independentes (agent-plugin, gsc-mcp, anti-slop, …)
+        └── website/      # Site de marketing (produto hospedado)
+```
+
+## Dashboard do comerciante (`apps/dashboard`)
+
+O dashboard é o back-office do comerciante (transações, links de pagamento, configurações, análises). É um **produto hospedado** hoje; o código-fonte está abrindo progressivamente.
+
+Layout de alto nível:
+
+```text filename="Dashboard do comerciante (apps/dashboard)"
+└── apps/dashboard/
+    ├── package.json
+    ├── .env.example
+    ├── src/              # Aplicativo React (Vite)
+    ├── supabase/         # Migrações canônicas do DB e funções edge
+    │   └── migrations/
+    └── public/           # Ativos estáticos
+```
+
+As migrações de banco de dados sob `supabase/migrations/` são a fonte de verdade do esquema para a plataforma. Elas não são uma receita para executar sua própria pilha de pagamentos sem os serviços hospedados da lomi. e acordos com provedores.
+
+## Contribuindo
+
+Aceitamos contribuições para áreas de código aberto e documentação. Abra uma issue ou envie um pull request no [monorepo lomi.](https://github.com/lomiafrica/lomi.).
+
+Antes de contribuir:
+
+1. Leia nosso [Código de Conduta](https://github.com/lomiafrica/lomi.?tab=coc-ov-file)
+2. Revise nossa [Política de Segurança](https://github.com/lomiafrica/lomi.?tab=security-ov-file)
+3. Não modifique arquivos marcados com `/* @proprietary license */`
+
+Veja [Contribuindo](/resources/contributing) e o [CONTRIBUTING.md](https://github.com/lomiafrica/lomi./blob/master/CONTRIBUTING.md) do monorepo.
+
+## Precisa de ajuda para decidir?
+
+Se você tiver dúvidas sobre código aberto versus a plataforma hospedada, entre em contato com [hello@lomi.africa](mailto:hello@lomi.africa).
+
+Para saber mais sobre nossa visão, visite nosso [blog](https://lomi.africa/blog) ou use a [ferramenta de preços](https://lomi.africa/pricing).
+
+## Links úteis
+
+- **Discord**: [Comunidade Discord](https://discord.gg/yb4FnBmh)
+- **X**: [@lomiafrica](https://twitter.com/lomiafrica)
+- **GitHub**: [Issues](https://github.com/lomiafrica/lomi./issues) e [pull requests](https://github.com/lomiafrica/lomi./blob/master/CONTRIBUTING.md)
+- **Email**: [hello@lomi.africa](mailto:hello@lomi.africa)
+\n## Projetos\n\n| Projeto | O que é |\n| --- | --- |\n| [Stellar](/docs/resources/stellar) | Laboratório de liquidação USDC Testnet |\n| [Interledger](/docs/resources/interledger) | Sandbox Open Payments / ILP-over-HTTP |\n| [pi-SPI SDK](/docs/resources/pi-spi-sdk) | SDK TypeScript para pi-SPI |\n| [Plugin de agente e MCP](/docs/resources/agent-plugin) | Empacotamento de habilidade MCP hospedado + checkout |\n\n

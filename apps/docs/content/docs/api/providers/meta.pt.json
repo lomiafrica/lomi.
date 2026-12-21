@@ -1,0 +1,6 @@
+{
+  "title": "Provedores",
+  "pages": [
+    "ProvidersController_findAll"
+  ]
+}

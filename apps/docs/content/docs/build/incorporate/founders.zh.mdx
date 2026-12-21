@@ -1,0 +1,80 @@
+---
+title: '面向创始人和平台'
+description: '引导式公司注册流程的工作原理：从国家选择、加密 KYC 上传，到结账、里程碑跟踪和文档库。'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+创始人在 `incorporate.africa`（创建账户前）即可直接发起注册，在 `web.incorporate.africa` 管理进行中的文件，或从 lomi. 仪表板发起。平台可通过 REST API、TypeScript SDK 或 MCP 驱动完全相同的生命周期。
+
+## 1. 国家与法律形式选择
+
+每个文件从一个非洲国家（覆盖全部 54 个国家的 ISO 3166-1 alpha-2 代码）和本地法律形式（如 `SARL`、`SUARL`、`SARLU`、`SAS`、`SA`、`LTD`、`BUSINESS_NAME` 或 `BRANCH`）开始。
+
+- **开放路线**显示所需文件、本地规则（远程创始人、电子签名规则、最低资本）和报价货币的统一预付价格。
+- **仅报价路线**返回文件要求，而官方费用取决于资本规模或受监管活动等变量。
+- **未开放国家**允许 `incorporate.africa` 访客提交国家请求，以便在需求最高的地方扩展覆盖。
+
+访客在 `incorporate.africa` 发起注册时，选择国家会立即打开引导式表单，在第一步保存其邮箱，并在支付时创建 lomi. 账户。
+
+## 2. 引导式公司详情与人员信息
+
+文件处于 `draft` 或 `documents_ready` 状态时，创始人或平台需填写四个结构化部分：
+
+- **公司详情：** 最多三个拟用公司名称（按优先级排序）、业务活动描述、注册办公地址（`seat_line`、`seat_city`）、地址证明类型（`lease` 或 `domiciliation`）、股本（`capital_amount`）、每股面值（`nominal_value`）及存续期限。
+- **人员：** 每位创始人、股东和管理人（`role`：`founder`、`shareholder` 或 `manager`），包含法定姓名、国籍、邮箱、电话、出生日期、居住地址、身份文件类型（`passport` 或 `national_id`）、股份数量及出资额。
+- **国家特定详情：** 所选司法管辖区要求的本地登记字段（如婚姻状况、外籍标志、法人股东或受监管活动指标）。
+- **声明与授权：** 荣誉声明（`honour_declared`）及通过授权委托书提交时的备案律师详情。
+
+## 3. 加密身份与 KYC 文件
+
+上传至公司文件的身份及个人文件受应用级加密和严格访问控制保护：
+
+- **上传即加密：** 护照、国民身份证、NIN 凭证、护照照片、地址证明及犯罪记录在存储前即加密。
+- **仅元数据 API 读取：** 检索文件时仅返回文档元数据（`public_id`、`kind`、`filename`、`mime`、`sha256`、`encrypted: true`），绝不返回原始字节。
+- **完整访问日志：** 每当指定合作律所或授权审核人打开加密文件处理注册时，Incorporate 会在文档访问审计轨迹中记录文档 ID、操作者、操作、目的及时间戳。
+- **共享商户验证：** 用于注册的护照和地址证明文件同时作为 lomi. 组织身份验证文件。KYC 在标准审核完成前保持待定；不存在单独的注册 KYC 状态。
+
+<Callout type="info">
+  若某国在后续请求中要求国民身份证号码（如 11 位 NIN），Incorporate 会将该号码作为密封文档存储，而非以明文形式出现在消息或进度流中。
+</Callout>
+
+## 4. 生成章程、授权委托书及电子签名
+
+当公司详情、人员及所需文件通过就绪检查后，Incorporate 会为所选国家及法律形式准备 **公司章程** 和 **授权委托书** 草稿。
+
+- **电子签名：** 创始人审阅生成的文件并记录签署人姓名及加密哈希（`documentHash` 和 `signedHash`）。在 `web.incorporate.africa` 和 lomi. 仪表板中，此操作通过签名步骤完成；在商户 API 中，`POST /company-formations/:id/submit` 准备文件、记录签名证据，并将文件推进至 `awaiting_payment`。
+- **仅纸质登记处：** 若国家登记处不接受电子签名或要求对境外签署的创始人进行公证授权委托书，国别要求响应会提前标记，以便创始人在支付前知晓。
+
+## 5. 单一结账价格
+
+签名完成后，文件进入 `awaiting_payment` 状态，并生成一个托管 lomi. 结账会话，金额为完整报价（`quote.total`），包含官方登记费用及服务费。
+
+- 创始人可使用结账页面启用的支付方式支付（Mobile Money、银行卡、Apple Pay、Google Pay 或 π-SPI，视货币和国家而定）。
+- 结账创建幂等（需 `Idempotency-Key`）：再次调用返回相同 `checkout_url`，不会产生重复扣款。
+- 若在结账时提供 `payout_account_name`，该名称必须与文件中的创始人、股东或指定备案律师匹配，否则请求将被拒绝并返回 `payout_name_mismatch`。
+
+## 6. 里程碑跟踪与律所信息请求
+
+支付成功后，文件依次经过 `paid`、`ready_for_filing` 进入 `in_progress`，并分配至活跃本地合作律所。
+
+实时进度视图（`web.incorporate.africa`、仪表板或 `GET /company-formations/:id/progress`）展示：
+
+- **律所面向阶段：** `submitted`、`assigned`、`info_requested`、`filed`、`registered` 或 `delivered`，并配有简明英文或法文标题（`locale=en` 或 `locale=fr`）。
+- **登记处参考号：** 律所向本地登记处提交卷宗后获得的官方备案编号。
+- **里程碑：** 各登记处输出跟踪为 `pending` 或 `issued`（如 RCCM 或公司注册证书、税号如 IFU/TIN、社会保障登记如 CNSS、法律公告及银行开户步骤，如适用）。
+- **时间线与直接消息：** 状态变更及创始人与律所间消息的时序记录。
+
+### 响应律所信息请求
+
+若本地合作律所或登记处需要更清晰的扫描件、额外证明或拼写更正，律所将发起类型化信息请求（`field`、`document` 或自由文本），文件进入 `needs_founder`（`info_requested`）。
+
+1. 创始人在 `web.incorporate.africa`、lomi. 仪表板或通过 `company_formation.status_changed` webhook 看到确切任务。
+2. 若请求文件，创始人将替换文件上传至卷宗。
+3. 创始人提交回复（文本、新上传的 `document_public_id` 或两者）。当无待处理请求时，文件自动返回 `in_progress` 并通知合作律所。
+
+## 7. 文档库与律所评分
+
+登记处签发及合作律所上传的所有官方文件（`rccm`、`ifu`、`cnss`、`legal_notice`、`registration_certificate`、`tax_id`、`statutes` 及国别特定输出）均存储于文件的文档库中，并保留版本历史（`version: 1, 2, ...` 及 `uploaded_at`）。
+
+当所有必要里程碑标记为 `issued` 后，文件进入 `completed`（`delivered`）。创始人永久保留对其库中所有版本化登记文件的访问权限，并可提交 1–5 星评分（`POST /company-formations/:id/rating`），该评分将计入律所周转与质量指标。

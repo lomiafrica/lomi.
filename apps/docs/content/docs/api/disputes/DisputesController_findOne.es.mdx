@@ -1,0 +1,64 @@
+---
+title: "Obtener disputa"
+description: "Obtener disputa"
+full: true
+method: get
+path: /disputes/&#123;id&#125;
+operationId: DisputesController_findOne
+---
+
+## Overview
+
+Obtener disputa
+
+Devuelve una única disputa por ID, incluyendo los campos de transacción vinculada y snapshot del cliente.
+
+### Cuándo usar
+
+Úselo después de `DISPUTE_CREATED` o al profundizar en una fila desde la lista de disputas.
+
+### Ver también
+
+[Listar disputas](/api/disputes/DisputesController_findAll) · [Guía de disputas](/build/money/disputes)
+
+## Endpoint
+
+`GET /disputes/{id}`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | ID de la disputa |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | ID de cuenta de red lomi. opcional (`acct_...`). Cuando está presente, la clave API actúa como Operador y la solicitud apunta a la Cuenta Miembro conectada. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/disputes/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DisputesController_findOne`
+- **Operación**: `GET /disputes/{id}`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

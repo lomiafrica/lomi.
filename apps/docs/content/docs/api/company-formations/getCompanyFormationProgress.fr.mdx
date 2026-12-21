@@ -3,7 +3,7 @@ title: "Live status for the founder"
 description: "Live status for the founder"
 full: true
 method: get
-path: /company-formations/{id}/progress
+path: /company-formations/&#123;id&#125;/progress
 operationId: getCompanyFormationProgress
 ---
 
@@ -13,24 +13,9 @@ Live status for the founder
 
 Partner-facing state (submitted, assigned, info_requested, filed, registered, delivered), a one-line headline, the registry reference once filed, milestones, timeline, open info requests and messages. Query locale=fr for French copy. Never returns document contents; an NIN given as an answer reads back as [NIN sealed].
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/&#123;id&#125;/progress` (Live status for the founder).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/{id}/progress`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -51,8 +36,6 @@ URLs de base :
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

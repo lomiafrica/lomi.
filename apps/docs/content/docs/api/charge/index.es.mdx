@@ -1,0 +1,43 @@
+---
+title: 'Cargos directos avanzados'
+description: 'Crea pagos directos Wave, MTN y con tarjeta embebida cuando el checkout alojado no es la opción adecuada.'
+index: true
+---
+
+Las API de cargos directos están pensadas para equipos que necesitan un control de bajo nivel superior al que ofrecen el checkout alojado o los enlaces de pago. Sigue usando [sesiones de Checkout](/api/checkout-sessions/CheckoutSessionsController_create) para el flujo alojado predeterminado.
+
+## Cuándo usar cargos directos
+
+Usa cargos directos cuando:
+
+- Tu aplicación ya controla la interfaz de pago.
+- Necesitas iniciar un pago Wave o MTN desde un flujo personalizado.
+- Necesitas la recopilación de tarjetas embebidas con confirmación del lado del cliente.
+- Puedes gestionar tú mismo los estados pendiente, fallido, cancelado y completado.
+
+## Qué construir alrededor
+
+Las integraciones de cargos directos deben incluir:
+
+- Creación del lado del servidor con una clave secreta.
+- Estados pendientes y de fallo visibles para el cliente.
+- Gestión de webhooks para la conciliación final.
+- Manejo seguro de cualquier `client_secret` devuelto para flujos de tarjetas embebidas.
+
+## Solicitud
+
+### Encabezados
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Fijación opcional de la versión del esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente o inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.

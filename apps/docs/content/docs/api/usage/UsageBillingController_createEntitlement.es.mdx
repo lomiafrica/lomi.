@@ -1,0 +1,58 @@
+---
+title: "Crear o actualizar un derecho"
+description: "Crear o actualizar un derecho"
+full: true
+method: post
+path: /usage/entitlements
+operationId: UsageBillingController_createEntitlement
+---
+
+## Overview
+
+Crear o actualizar un derecho
+
+Define una característica de derecho de plan identificada por `feature_key` para control de uso o acceso.
+
+### When to use this
+
+Úselo cuando el acceso a la característica esté vinculado a derechos de plan en lugar de solo al saldo del medidor.
+
+### See also
+
+[Verificar derecho](/api/usage/UsageBillingController_checkEntitlement) · [Guía de facturación por uso](/build/billing/usage-billing)
+
+## Endpoint
+
+`POST /usage/entitlements`
+
+## Request
+
+### Request body
+
+_No hay cuerpo application/json para esta operación._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Creado correctamente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/usage/entitlements" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `UsageBillingController_createEntitlement`
+- **Operation**: `POST /usage/entitlements`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

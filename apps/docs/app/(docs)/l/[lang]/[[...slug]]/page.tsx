@@ -21,6 +21,7 @@ import {
   buildDocsMarkdownUrl,
 } from '@/lib/utils/docs-routing';
 import type { Language } from '@/lib/i18n/config';
+import { t as translate } from '@/lib/i18n/translations';
 import { Wrapper } from '@/components/preview/wrapper';
 import type { MDXComponents } from 'mdx/types';
 import { getMDXComponents } from '@/mdx-components';
@@ -46,6 +47,7 @@ import {
 } from '@lomi./shared';
 import { DocsTwinLink } from '@/components/docs/docs-twin-link';
 import { DocsApiTryIt } from '@/components/docs/docs-api-tryit';
+import { DocsApiChrome } from '@/components/docs/docs-api-chrome';
 import { DocsPageFooter } from '@/components/docs/docs-page-footer';
 import { findMcpTwin } from '@/lib/mcp-twins';
 
@@ -203,7 +205,10 @@ export default async function Page({
         }}
       />
       <DocsPage
-        toc={toc.filter((item) => item.depth === 2)}
+        toc={(() => {
+          const h2 = toc.filter((item) => item.depth === 2);
+          return h2.length >= 4 ? h2 : [];
+        })()}
         lastUpdate={lastModified ? new Date(lastModified) : undefined}
         tableOfContent={{
           style: 'clerk',
@@ -225,6 +230,14 @@ export default async function Page({
           </div>
         </div>
         <div className="prose flex-1 text-fd-foreground/80">
+          {method && operationPath ? (
+            <DocsApiChrome locale={locale} />
+          ) : null}
+          {resolvedLocale !== locale ? (
+            <Banner id={`missing-translation-${locale}-${slug.join('/')}`} className="docs-missing-translation mb-4">
+              {translate('ui.missingTranslation', locale)}
+            </Banner>
+          ) : null}
           {method && operationPath ? (
             <DocsApiTryIt
               method={method}

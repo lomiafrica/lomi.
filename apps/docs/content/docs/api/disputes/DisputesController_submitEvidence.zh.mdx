@@ -1,0 +1,67 @@
+---
+title: "提交争议证据"
+description: "提交争议证据"
+full: true
+method: post
+path: /disputes/&#123;id&#125;/evidence
+operationId: DisputesController_submitEvidence
+---
+
+## Overview
+
+提交争议证据
+
+在截止日期前将书面证据（和可选的文件元数据）附加到卡片争议中。
+
+### 何时使用
+
+当您的流程需要 `POST /disputes/{id}/evidence`（提交争议证据）时，请使用此端点。
+
+## Endpoint
+
+`POST /disputes/{id}/evidence`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 争议 ID |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. 网络账户 ID（`acct_...`）。存在时，API 密钥作为运营商，请求针对连接的成员账户。 |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+_此操作没有 application/json 正文。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 证据已记录 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/disputes/value/evidence" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `DisputesController_submitEvidence`
+- **Operation**: `POST /disputes/{id}/evidence`
+
+完整模式和**试用**：[API 参考](/api)。机器可读合同：仓库 `apps/docs/openapi.json`。

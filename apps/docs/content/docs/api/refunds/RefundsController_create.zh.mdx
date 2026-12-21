@@ -1,0 +1,88 @@
+---
+title: "创建退款"
+description: "创建退款"
+full: true
+method: post
+path: /refunds
+operationId: RefundsController_create
+---
+
+## Overview
+
+创建退款
+
+对**已完成**的**卡支付**、**Wave**或**MTN**交易进行退款。退款记录后，商户余额立即更新。
+
+### 何时使用
+
+用于符合条件的已完成交易的买家撤销；支持全额和部分金额。
+
+### 注意事项
+
+**卡支付：** 客户在卡网络的信用由运营团队单独完成。**Wave 部分退款：** 需要存档的客户手机号（受益人支付）。**MTN 生产环境：** 原始支付必须有提供商参考（RequestToPay UUID 存储为 `provider_checkout_id`）；lomi. 调用 MTN Disbursement 退款 API 并轮询直到完成。**MTN 测试环境：** 仅账本操作；不调用 MTN API。MTN 部分退款也需要存档的客户手机号。对于订阅关联的支付，传递可选的 `subscription_action`：`default`（初始全额退款时取消，续费全额退款时暂停）、`cancel`、`pause` 或 `none`。部分退款不会更改订阅，除非累计退款达到完整交易金额。
+
+### 另请参阅
+
+[列出退款](/api/refunds/RefundsController_findAll) · [检索交易](/api/transactions/TransactionsController_findOne) · [退款指南](/build/money/refunds)
+
+## Endpoint
+
+`POST /refunds`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. 网络账户 ID（`acct_...`）。存在时，API 密钥作为运营商，请求针对连接的成员账户。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CreateRefundDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `transaction_id` | Yes | `string` | 已完成交易的 UUID（卡支付、Wave 或 MTN） |
+| `amount` | Yes | `number` | 退款金额（与交易相同货币） |
+| `reason` | No | `string` | 退款原因 |
+| `refund_type` | No | `enum ("full", "partial")` | 全额或部分退款。如果省略，当金额等于交易总金额时为全额。 |
+| `subscription_action` | No | `enum ("default", "cancel", "pause", ...)` | 全额退款后的订阅副作用：default（取消初始支付，暂停续费）、cancel、pause 或 none。 |
+
+请求体示例：
+
+```json
+{
+  "transaction_id": "string",
+  "amount": 0
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_id":"string","amount":0}'
+```
+
+## OpenAPI
+
+- **operationId**: `RefundsController_create`
+- **Operation**: `POST /refunds`
+
+完整架构和**Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

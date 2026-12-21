@@ -1,0 +1,58 @@
+---
+title: "Obter ARR do comerciante"
+description: "Obter ARR do comerciante"
+full: true
+method: get
+path: /merchants/&#123;id&#125;/arr
+operationId: MerchantsController_getArr
+---
+
+## Visão geral
+
+Obter ARR do comerciante
+
+Retorna a receita recorrente anualizada para o comerciante vinculado ao ID fornecido.
+
+### Quando usar
+
+Use para visualizações de planejamento anual quando você rastreia comerciantes individualmente.
+
+### Consulte também
+
+[MRR do comerciante](/api/merchants/MerchantsController_getMrr)
+
+## Endpoint
+
+`GET /merchants/{id}/arr`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do comerciante |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/merchants/value/arr" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantsController_getArr`
+- **Operação**: `GET /merchants/{id}/arr`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

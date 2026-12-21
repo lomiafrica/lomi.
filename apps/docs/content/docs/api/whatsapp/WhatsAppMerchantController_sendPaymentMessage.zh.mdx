@@ -1,0 +1,65 @@
+---
+title: "发送 WhatsApp 支付链接"
+description: "在已连接的 WhatsApp 号码上发送托管结账链接。"
+full: true
+method: post
+path: /whatsapp/payment-messages
+operationId: WhatsAppMerchantController_sendPaymentMessage
+---
+
+## Overview
+
+向 `to` 发送 `pay.lomi.africa` 链接，使用已连接的号码。此操作使用已批准的模板，因此客户无需先发送消息。
+
+将 `amount` 作为客户支付的金额（`5000` XOF 表示 5000，`10` USD 表示 10.00），或使用 `checkout_session_id`（UUID）发送已创建的结账。可选的 `Idempotency-Key` 用于创建结账。
+
+当客户向该号码发送消息时，lomi. 也可以在聊天中回复支付按钮。该路径为 `GET /whatsapp` 上的 `inbound_payment_link`。
+
+## Endpoint
+
+`POST /whatsapp/payment-messages`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | No | string | 创建结账时，重放将返回原始响应。 |
+
+### Body
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `to` | Yes | string | 客户 WhatsApp 号码。 |
+| `amount` | No | number | 客户支付的金额。10000 表示 XOF、USD、EUR、GBP、CAD、XAF、GHS、KES、MAD 和 ZAR 中的 10000。 |
+| `currency_code` | No | `XOF` \| `USD` \| `EUR` | 收费货币。 |
+| `title` | No | string | 支付链接上的标签。 |
+| `checkout_session_id` | No | uuid | 发送现有结账而非创建新结账。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 支付链接已通过已连接的号码发送 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式。**401** 表示密钥缺失或无效。**400** 表示 `to` 缺失，或既没有 `amount` 也没有 `checkout_session_id` 能构建链接。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/whatsapp/payment-messages" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"+2250100000000","amount":1500,"currency_code":"XOF"}'
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_sendPaymentMessage`
+- **Operation**: `POST /whatsapp/payment-messages`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读合同：仓库 `apps/docs/openapi.json`。

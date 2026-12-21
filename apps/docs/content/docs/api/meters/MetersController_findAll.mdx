@@ -13,7 +13,6 @@ List meters
 
 Returns meters for your organization, optionally filtered by product or active status.
 
-
 ### When to use this
 
 Use to display configured billable metrics or pick a `meter_id` for balance reads.
@@ -22,26 +21,11 @@ Use to display configured billable metrics or pick a `meter_id` for balance read
 
 [Create meter](/api/meters/MetersController_create) · [Get meter](/api/meters/MetersController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /meters`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -49,8 +33,6 @@ _No path parameters beyond the URL pattern._
 | --- | --- | --- | --- | --- |
 | `isActive` | query | No | - |  |
 | `productId` | query | No | - |  |
-
-
 
 ## Responses
 

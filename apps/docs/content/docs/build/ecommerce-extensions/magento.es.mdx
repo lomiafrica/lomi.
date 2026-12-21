@@ -1,0 +1,119 @@
+---
+title: Magento 2
+description:
+  Módulo Lomi_Payments, checkout alojado mediante sesiones de pago, ruta de callback,
+  webhooks firmados, verificación REST opcional.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Extensión **Lomi_Payments** para Magento Open Source / Adobe Commerce. Código del método de pago: **`lomi`**.
+
+<Callout type="info" title="Productos relacionados">
+  - **Claves API**: [Panel → Desarrolladores → Claves API](/start/api-keys)
+  - **Webhooks**: [Webhooks del panel](/build/reliability) — suscríbete a **`PAYMENT_SUCCEEDED`** y **`REFUND_COMPLETED`**
+  - **Checkout alojado**: [Checkout](/build/accept/checkout), donde los compradores pagan tras la redirección
+  - **Suscripciones**: [Suscripciones](/build/billing/subscriptions), productos recurrentes mediante checkout
+</Callout>
+
+## Requisitos
+
+- Magento **2.4.x**, PHP según la versión de Magento (**7.4+** / **8.x**)
+- Cuenta y claves de lomi. en [dashboard.lomi.africa](https://dashboard.lomi.africa)
+
+## Instalación
+
+`lomi/magento2-payments` **no está publicado en Packagist**. Registra el repositorio de GitHub e instala con Composer:
+
+```bash
+composer config repositories.lomi-magento vcs https://github.com/lomiafrica/magento
+composer require lomi/magento2-payments
+php bin/magento module:enable Lomi_Payments
+php bin/magento setup:upgrade
+php bin/magento setup:di:compile
+php bin/magento setup:static-content:deploy -f
+php bin/magento cache:flush
+```
+
+### Instalación manual
+
+1. Clona o descarga [lomiafrica/magento](https://github.com/lomiafrica/magento).
+2. Copia el paquete en `app/code/Lomi/Payments/` en la raíz de Magento (el directorio que contiene `registration.php`).
+3. Ejecuta los mismos comandos `module:enable`, `setup:upgrade`, `setup:di:compile` y `cache:flush` que arriba.
+
+Instrucciones completas: [README del plugin de Magento](https://github.com/lomiafrica/magento/blob/main/README.md)
+
+## Paso 1, Obtén tus claves API de lomi.
+
+1. Inicia sesión en [dashboard.lomi.africa](https://dashboard.lomi.africa).
+2. Abre **Desarrolladores → Claves API**.
+3. Copia tu **Clave secreta de prueba** (`lomi_sk_test_…`).
+
+Consulta [Claves API](/start/api-keys).
+
+## Paso 2, Instala el módulo
+
+Usa Composer o la instalación manual anterior, luego habilita **Lomi_Payments** y vacía la caché.
+
+## Paso 3, Configura lomi. en Magento
+
+**Tiendas → Configuración → Ventas → Métodos de pago → lomi.**
+
+1. Habilita el método.
+2. Activa el **Modo de prueba** mientras integras.
+3. Pega la **Clave secreta de prueba** y el **Secreto del webhook de prueba**.
+4. Guarda la configuración.
+
+## Paso 4, Verifica el estado de la configuración
+
+El panel **Estado de la configuración** debe mostrar:
+
+- **Clave secreta API**: Configurada
+- **Conexión API**: `GET /me` exitosa
+- **Modo de prueba**: API de sandbox activa
+
+Corrige cualquier fila **Acción requerida** antes de continuar.
+
+## Paso 5, Conecta los webhooks
+
+1. Copia la URL del webhook que aparece en el administrador (`https://your-store.example/lomi/payment/webhook`).
+2. En [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Webhooks**, añade el endpoint.
+3. Habilita **`PAYMENT_SUCCEEDED`** y **`REFUND_COMPLETED`**.
+4. Pega el secreto de firma en Magento (**Secreto del webhook de prueba**).
+
+## Paso 6, Realiza un pago de prueba
+
+1. Realiza un pedido y selecciona **lomi.** como método de pago.
+2. Paga en el checkout alojado (sandbox mientras el modo de prueba esté activado).
+3. Confirma que el pedido de Magento esté pagado.
+
+## Pasar a producción
+
+Desactiva el **Modo de prueba**, pega la clave secreta de producción + el secreto del webhook de producción y realiza un pequeño pago real.
+
+## Flujo del cliente
+
+1. El cliente selecciona **lomi.** y realiza el pedido.
+2. Magento crea una sesión de checkout y redirige al Checkout de lomi.
+3. URL de retorno: **`lomi/payment/callback`**: verifica la sesión frente al pedido.
+4. Webhook **`PAYMENT_SUCCEEDED`** con **`X-Lomi-Signature`** / **`X-Lomi-Event`**.  
+   Si falta `metadata.magento_increment_id`, el módulo aún puede resolver el pedido usando **`checkout_session_id`** y el campo de pago almacenado **`lomi_checkout_session_id`**.
+
+## Verificación REST opcional
+
+`GET /rest/V1/lomi/verify/{checkoutSessionId}`, verifica la sesión de checkout para el **último pedido real** de la sesión de checkout; el segmento de ruta debe coincidir con **`lomi_checkout_session_id`** en ese pedido.
+
+Definido en [`etc/webapi.xml`](https://github.com/lomiafrica/magento/blob/main/etc/webapi.xml).
+
+## Webhooks
+
+Mismo contrato que otros plugins PHP: HMAC-SHA256 en hexadecimal sobre el cuerpo JSON **en bruto**; suscríbete al manejo de pago exitoso mediante los webhooks del panel.
+
+## Documentación compartida
+
+- [Contrato técnico compartido](/build/ecommerce-extensions)
+- [Verificar pagos](/build/reliability/verify-payments)
+
+## Más documentación
+
+- [Centro de comercio electrónico](/build/ecommerce-extensions)

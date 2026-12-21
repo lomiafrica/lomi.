@@ -1,0 +1,63 @@
+---
+title: Saldo e liquidação
+description: Como funcionam os saldos dos comerciantes, taxas e disponibilidade após um pagamento bem-sucedido.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Os saldos são atualizados quando uma transação atinge o status **`completed`**. Esta página explica como funcionam os saldos, taxas e disponibilidade de fundos após um pagamento bem-sucedido.
+
+<TaskSurfaces task="reconcile-settlements" />
+
+<Callout type="warn">
+  **`completed` não está disponível.** Um pagamento Mobile Money que ainda está `pending` não é uma falha. Confirme o status com [Verificar pagamentos](/build/reliability/verify-payments). Use `GET /settlements` quando precisar do objeto de reconciliação para o que pode sacar.
+</Callout>
+
+<DocsScreenshot name="build/balance" alt="Visão geral do saldo e liquidação do comerciante no painel" />
+
+<Callout type="info">
+  No ambiente de **teste**, pagamentos concluídos creditam apenas seu **saldo de teste do painel**, não atualizam seu saldo sacável em produção. Veja **[Pagamentos no Sandbox](/start/sandbox-payments)**.
+</Callout>
+
+## Quando os saldos mudam
+
+- O **saldo a receber do comerciante** aumenta pelo valor **líquido** da transação (bruto menos taxa da plataforma).
+- As atualizações são executadas apenas para transações **`completed`**.
+- Uma **flag de metadados** registra que os saldos já foram aplicados para aquela transação, para que novas tentativas não creditarem em duplicidade.
+
+## Atraso de disponibilidade
+
+Cada transação armazena um timestamp **`available_at`** calculado a partir das configurações de pagamento da organização:
+
+- `NOW() + get_payment_availability_delay(organization, provider, payment_method)`
+- Exemplo: algumas configurações de cartão usam por padrão uma janela de disponibilidade **atrasada**; Mobile Money pode ser **imediato**.
+
+O painel pode exibir **disponível** versus **pendente/liquidando** com base nisso e em regras relacionadas.
+
+## Liquidação multi-moeda
+
+Quando você aceita pagamentos em várias moedas, a lomi. pode converter valores para contabilidade de taxas e liquidação. Seu saldo no painel é creditado na moeda de liquidação da sua organização de acordo com as configurações do produto.
+
+Os campos exatos da API para saldos “disponíveis” versus “pendentes” são expostos em [Saldos](/api/balances).
+
+## Períodos de liquidação (API)
+
+Os fundos tornam-se sacáveis quando `available_at` passa. Para contabilidade, agrupe pagamentos concluídos por **data de disponibilidade** e moeda:
+
+- **`GET /settlements`**: lista períodos com totais bruto, taxa e líquido por `{currency}:{YYYY-MM-DD}` (data UTC de `available_at`).
+- **`GET /settlements/{id}/transactions`**: itens de linha de um período; as somas devem corresponder aos totais do período.
+
+O `status` de cada período é `available` quando todas as transações subjacentes passaram de `available_at`, caso contrário `pending`. Esta é uma reconciliação no escopo da organização, não o mesmo que lotes de pagamento do provedor do Paystack ou Flutterwave.
+
+Veja [Listar períodos de liquidação](/api/settlements/SettlementsController_findAll) e [Listar transações de liquidação](/api/settlements/SettlementsController_findTransactions).
+
+## Cupons e conclusão
+
+A contagem de resgates de cupons normalmente avança quando a transação é concluída, não quando o cupom é apenas digitado no checkout.
+
+## Páginas relacionadas
+
+- [Ciclo de vida de pagamento e saque](/build/reliability/payment-lifecycle)
+- [Listar períodos de liquidação](/api/settlements/SettlementsController_findAll)
+- [Ciclo de vida de saque](/build/reliability/payment-lifecycle)
+- [Cupons de desconto](/build/billing/discount-coupons)

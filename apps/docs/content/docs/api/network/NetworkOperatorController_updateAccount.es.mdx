@@ -1,0 +1,90 @@
+---
+title: "Restringir, suspender o terminar"
+description: "Restringir, suspender o terminar"
+full: true
+method: patch
+path: /network/accounts/&#123;account&#125;
+operationId: NetworkOperatorController_updateAccount
+---
+
+## Overview
+
+Restringir, suspender o terminar
+
+Cambia el estado de membresía: `restricted` pausa los nuevos pagos, `suspended` pausa todo, `terminated` finaliza la membresía.
+
+### Cuándo usar esto
+
+Úselo cuando su equipo de riesgo o soporte actúe sobre un vendedor.
+
+### Información útil
+
+Para reactivar un miembro, llame a Activar cuenta de miembro. Emite `NETWORK_MEMBERSHIP_RESTRICTED` o `NETWORK_MEMBERSHIP_TERMINATED`. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Activar cuenta de miembro](/api/network/NetworkAccountsController_activate) · [Estados de miembro](/build/platform/network#member-statuses)
+
+## Endpoint
+
+`PATCH /network/accounts/{account}`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `account` | Sí | - | ID de la cuenta de miembro (acct_...) |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Payload JSON de la solicitud.
+
+Esquema: `UpdateNetworkAccountDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `status` | Sí | `enum ("restricted", "suspended", "terminated")` | restricted pausa los nuevos pagos, suspended pausa todo, terminated finaliza la membresía. Use POST /network/accounts/&#123;account&#125;/activate para reactivarlo. |
+| `reason` | No | `string` | - |
+| `metadata` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "status": "restricted"
+}
+```
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Miembro (objeto: network_account) |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/accounts/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"restricted"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateAccount`
+- **Operación**: `PATCH /network/accounts/{account}`
+
+Esquemas completos y **Probarlo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

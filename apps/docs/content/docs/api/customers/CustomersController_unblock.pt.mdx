@@ -1,0 +1,64 @@
+---
+title: "Desbloquear um cliente"
+description: "Desbloquear um cliente"
+full: true
+method: post
+path: /customers/&#123;id&#125;/unblock
+operationId: CustomersController_unblock
+---
+
+## Visão geral
+
+Desbloquear um cliente
+
+Remove o telefone, e-mail e impressões digitais de cartões salvos desse cliente da lista de bloqueio do Radar da organização.
+
+### Quando usar
+
+Use após um bloqueio por engano ou quando você aceitará esse comprador novamente.
+
+### Consulte também
+
+[Bloquear um cliente](/api/customers/CustomersController_block) · [lomi. Radar](/build/money/radar)
+
+## Endpoint
+
+`POST /customers/{id}/unblock`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cliente |
+
+### Corpo da requisição
+
+_Sem corpo de requisição._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers/value/unblock" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_unblock`
+- **Operação**: `POST /customers/{id}/unblock`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

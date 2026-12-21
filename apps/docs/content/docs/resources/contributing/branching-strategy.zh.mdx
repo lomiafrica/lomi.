@@ -1,0 +1,199 @@
+---
+title: '分支策略'
+description: '我们遵循受 GitFlow 启发但针对持续交付和集成简化的 Git 工作流。'
+---
+
+## 主分支
+
+我们的策略是确保稳定的生产分支（`main`）同时促进 `develop` 分支上的活跃开发。
+
+这些是仓库的长生命周期核心分支。
+
+### `main` 分支
+
+- 代表**生产就绪**代码。只有经过充分测试和批准的代码才能存在于此。
+- **受保护**：禁用直接推送。更改必须通过来自 `release` 或 `hotfix` 分支的已审查拉取请求。
+- **已标记**：每次合并到 `main` 都对应一次发布，应使用语义版本号标记（例如 `v1.2.3`）。
+- **部署**：合并到 `main` 会触发自动部署到生产环境。
+
+### `develop` 分支
+
+- 作为持续开发的主要**集成分支**。
+- 包含最新的成功构建开发代码，包括等待发布的已完成功能和错误修复。
+- **受保护**：合并前需要状态检查（CI 测试）通过。
+- **部署**：合并到 `develop` 的更改通常会自动部署到暂存或预生产环境进行进一步测试。
+- **功能源**：所有功能分支都应从 `develop` 创建。
+
+## 功能开发
+
+用于特定任务的短期分支。
+
+### 功能分支（`feature/*`）
+
+用于开发新功能。
+
+```bash filename="Terminal - Feature Branch Workflow"
+# 1. 确保本地 develop 最新
+git checkout develop
+git pull upstream develop
+
+# 2. 从 develop 创建功能分支
+git checkout -b feature/payment-method-wave
+
+# 3. 开发功能，定期提交更改
+# ... 进行更改 ...
+git add .
+git commit -m "feat(payments): implement initial Wave structure"
+
+# 4. 保持分支与 develop 同步（可选但推荐）
+git fetch upstream
+git rebase upstream/develop
+
+# 5. 将功能分支推送到你的 fork
+git push origin feature/payment-method-wave
+```
+
+### 错误修复分支（`fix/*`）
+
+用于修复开发过程中发现的非关键错误。
+
+```bash filename="Terminal - Bug Fix Branch Workflow"
+# 1. 从 develop 创建错误修复分支
+git checkout develop
+git pull upstream develop
+git checkout -b fix/transaction-timeout-handling
+
+# 2. 修复错误并提交
+# ... 进行更改 ...
+git add .
+git commit -m "fix(transactions): increase timeout and add retry logic"
+
+# 3. 推送分支
+git push origin fix/transaction-timeout-handling
+```
+
+## 发布流程
+
+用于准备和执行发布的受管理分支。
+
+### 发布分支（`release/*`）
+
+用于准备新的生产发布。允许进行最终测试、文档更新和特定于该发布的次要错误修复。
+
+```bash filename="Terminal - Release Branch Workflow"
+# 1. 从 develop 创建发布分支
+git checkout develop
+git pull upstream develop
+git checkout -b release/v1.2.0
+
+# 2. 执行发布任务（例如，版本提升，更新变更日志）
+npm version minor -m "chore(release): prepare release %s"
+# ... 最终测试，文档更新 ...
+
+# 3. 推送发布分支（允许 CI 运行测试）
+git push origin release/v1.2.0
+
+# 4. 准备就绪后，合并到 main 和 develop，然后标记 main
+# （参见合并策略）
+```
+
+### 热修复分支（`hotfix/*`）
+
+用于解决生产（`main`）分支中发现的关键错误。这些需要立即处理。
+
+```bash filename="Terminal - Hotfix Branch Workflow"
+# 1. 直接从 main 创建热修复分支
+git checkout main
+git pull upstream main
+git checkout -b hotfix/critical-auth-issue-1.2.1
+
+# 2. 修复关键错误
+# ... 进行更改 ...
+git add .
+git commit -m "fix(auth): resolve critical login vulnerability"
+
+# 3. 提升补丁版本
+npm version patch -m "chore(release): hotfix %s"
+
+# 4. 推送热修复分支
+git push origin hotfix/critical-auth-issue-1.2.1
+
+# 5. 修复并测试完成后，合并到 main 和 develop，然后标记 main
+# （参见合并策略）
+```
+
+## 分支保护规则
+
+在 GitHub 仓库设置中配置以强制执行工作流。
+
+1.  **`main` 分支**
+    - 合并前需要拉取请求审查（至少 1 个批准）。
+    - 合并前需要状态检查（CI 测试、代码检查）通过。
+    - 合并前需要分支保持最新。
+    - **禁止直接推送。**
+    - 强制线性历史（PR 优先使用 squash 或 rebase 合并）。
+
+2.  **`develop` 分支**
+    - 合并前需要状态检查通过。
+    - 允许维护者无需审查即可合并（可选，基于团队政策）。
+    - 功能 PR 优先使用 squash 或 rebase 合并以保持历史干净。
+
+## 合并策略
+
+分支如何合并回主线。
+
+1.  **功能/修复分支到 `develop`**
+    - 从你的 `feature/*` 或 `fix/*` 分支创建拉取请求，目标为 `develop` 分支。
+    - 确保 CI 检查通过且代码审查完成（如果需要）。
+    - **通过 GitHub PR 界面使用 Squash and Merge 或 Rebase and Merge** 以保持 `develop` 历史干净。
+    - 合并后删除功能/修复分支。
+
+2.  **`release/*` 分支到 `main` 和 `develop`**
+    - 从 `release/*` 分支创建拉取请求，目标为 `main`。
+    - 确保所有最终检查和批准都已满足。
+    - **使用 Merge Commit（`--no-ff`）** 以保留发布准备的历史。
+    - 合并到 `main` 后，**在 `main` 上标记合并提交**，使用版本号（例如 `git tag v1.2.0 <main_merge_commit_hash>`）。推送标签（`git push upstream --tags`）。
+    - 从 `release/*` 分支创建另一个拉取请求（或直接合并，如果权限允许）回 `develop`，以包含发布分支上进行的任何发布特定修复。
+    - 合并到 `main` 和 `develop` 后删除发布分支。
+
+3.  **`hotfix/*` 分支到 `main` 和 `develop`**
+    - 与发布类似：创建 PR 目标为 `main`，使用 Merge Commit（`--no-ff`）合并，在 `main` 上标记合并提交，推送标签。
+    - 从 `hotfix/*` 分支创建另一个 PR（或直接合并）回 `develop`，以确保修复包含在持续开发中。
+    - 合并到 `main` 和 `develop` 后删除热修复分支。
+
+## 最佳实践摘要
+
+1.  **分支命名约定**
+    - `feature/<description>`
+    - `fix/<description>`
+    - `release/v<version>`
+    - `hotfix/<description-or-version>`
+    - 使用 kebab-case（连字符分隔）描述。
+
+2.  **提交消息**
+    - 遵循 [Conventional Commits 规范](https://www.conventionalcommits.org/)。
+
+    ```bash filename="Commit Message Format Example"
+    # 格式：<type>(<scope>): <subject>
+    # 示例：feat(payments): add Wave payment provider integration
+    ```
+
+    - 在提交正文或页脚中引用相关问题编号（例如 `Closes #123`）。
+
+3.  **拉取请求**
+    - 编写清晰、描述性的 PR 标题和描述。
+    - 链接到相关问题。
+    - 保持 PR 专注于单一逻辑更改。
+    - 向相关团队成员或代码所有者请求审查。
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/code-reviews" hint="维护者关注的内容">
+    代码审查
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/versioning" hint="版本如何变动">
+    版本控制
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/best-practices" hint="我们如何发布更改">
+    最佳实践
+  </DocsNextStep>
+</DocsNextSteps>

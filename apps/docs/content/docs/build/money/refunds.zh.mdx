@@ -1,0 +1,131 @@
+---
+title: 退款
+description: 退款已完成的交易（`POST /refunds`）。
+---
+
+<Callout type="info">
+退款政策/操作指南位于 Build → Money → Refunds（MoR 退款存根已合并至此）。
+</Callout>
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+使用 **`POST /refunds`** 为**已完成**的交易发起退款。支持的提供商包括**card**、**Wave** 和 **MTN**（流程与仪表板相同）。您的**余额将立即更新**；客户到账时间取决于支付类型。
+
+<TaskSurfaces task="refunds-and-disputes" />
+
+<Callout type="info">
+  **MTN（线上）：** 原支付必须包含提供商参考号（来自 RequestToPay 的 `provider_checkout_id`）。退款通过 MTN Disbursement 退款 API 完成，且在 MTN 端为异步；lomi. 将轮询直至完成。**测试模式**退款仅在账本层面处理（不调用 MTN API）。
+</Callout>
+
+使用 **`GET /refunds`** 和 **`GET /refunds/{id}`** 列出并检索退款。
+
+<Callout type="info">
+  卡支付退款会立即记录到您的账户。客户的银行或发卡机构通常会在几个工作日内完成入账。
+</Callout>
+
+<Callout type="info">
+  lomi. 网络运营商可在会员拥有 `refund.create` 权限时，添加 `Lomi-Account: acct_...` 以退款关联的会员账户交易。
+</Callout>
+
+## 创建退款
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const refund = await lomi.refunds.create({
+  transaction_id: '123e4567-e89b-12d3-a456-426614174000',
+  amount: 5000,
+  reason: 'duplicate_charge',
+  refund_type: 'partial', // 可选: 'full' | 'partial'
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+import requests, os
+
+r = requests.post(
+    "https://api.lomi.africa/refunds",
+    headers={"X-API-KEY": os.environ["LOMI_SECRET_KEY"], "Content-Type": "application/json"},
+    json={
+        "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+        "amount": 5000,
+        "reason": "duplicate_charge",
+    },
+)
+print(r.status_code, r.json())
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+    "amount": 5000,
+    "reason": "duplicate_charge"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+网络退款：
+
+```bash
+curl -X POST "https://api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_OPERATOR_API_KEY" \
+  -H "Lomi-Account: acct_1234567890" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+    "amount": 5000,
+    "reason": "duplicate_charge"
+  }'
+```
+
+## 请求体参考
+
+| 字段 | 类型 | 必填 |
+| --- | --- | --- |
+| `transaction_id` | `string` (UUID) | **是** |
+| `amount` | `number` | **是** |
+| `reason` | `string` | 否 |
+| `refund_type` | `'full'` \| `'partial'` | 否，若省略则根据 `amount` 与交易总额推断 |
+
+## 列出退款
+
+`GET /refunds?status=completed&limit=50&offset=0`
+
+## 获取退款
+
+`GET /refunds/{refund_id}`
+
+
+## 商户发起的退款
+
+- 已完成交易支持全额和部分退款，具体取决于提供商规则和可用余额。
+- 使用 [退款](/build/money/refunds) 查看产品指南，使用 [创建退款](/api/refunds/RefundsController_create) 查看 API。
+- **退款时不退还手续费**。全额退款免费；部分退款按 [定价](/start/merchant-of-record/pricing) 收取退款费。退款从您的余额中扣除；若余额不足，则从后续付款中扣除或开具发票。
+- 卡支付退款退回原卡。移动支付和即时支付退款在运营商允许的情况下退回原钱包或账户。
+
+## 平台发起的退款
+
+lomi. 可能在购买后 60 天内发起退款，以避免拒付、客户证明支付未经授权或商品未交付，或支付伙伴/机构要求时执行。我们这样做是为了保护商户免于网络费用和争议责任，而非替代您自己的客户政策。您将收到每笔平台发起退款的通知。
+
+## 您的客户政策
+
+在结账页和网站上发布清晰的退款政策。lomi. 不会替代您销售商品和服务的政策。
+
+费用表：[定价](/start/merchant-of-record/pricing)。具有约束力的法律条款：[lomi.africa/terms](https://lomi.africa/terms)。

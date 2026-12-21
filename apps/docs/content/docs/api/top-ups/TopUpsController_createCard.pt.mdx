@@ -1,0 +1,60 @@
+---
+title: "Criar um carregamento por cartão"
+description: "Criar um carregamento por cartão"
+full: true
+method: post
+path: /top-ups/card
+operationId: TopUpsController_createCard
+---
+
+## Visão geral
+
+Criar um carregamento por cartão
+
+Cria um carregamento por cartão e retorna uma URL de checkout hospedada. O valor creditado é o valor solicitado; o custo real do cartão é cobrado adicionalmente, nunca menos. O webhook de pagamento por cartão credita o saldo quando o pagamento é bem-sucedido.
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `POST /top-ups/card` (Criar um carregamento por cartão).
+
+## Endpoint
+
+`POST /top-ups/card`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Carregamento por cartão criado. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/top-ups/card" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `TopUpsController_createCard`
+- **Operação**: `POST /top-ups/card`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

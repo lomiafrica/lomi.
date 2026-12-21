@@ -1,0 +1,289 @@
+---
+title: '¿Cómo pruebo en el entorno sandbox?'
+description: 'Utiliza claves de prueba, métodos de pago de prueba, saldos de prueba y verificación de webhooks antes de cambiar al modo en vivo.'
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+El **entorno de prueba** de lomi. te permite ejecutar flujos completos de pago, checkout alojado, formularios de tarjeta integrados y dinero móvil, sin mover dinero real ni tocar saldos en vivo. Esta página es la **referencia de credenciales y métodos de prueba**: qué números de tarjeta de prueba usar, cómo se comportan Wave y MTN en modo de prueba, y qué esperar en tu panel y webhooks.
+
+Cómo estructurar pruebas: [Guía de pruebas](/build/reliability/testing). Matriz de escenarios (rechazos, Mobile Money pendiente, fallos de webhook): [Simular errores](/build/reliability/simulate-errors).
+
+Para claves API, URLs base y límites de tasa, consulta **[Autenticación](/start/api-keys)**. Para tu primera solicitud autenticada, consulta **[Integración API](/start/first-payment)**.
+
+<Callout type="warn">
+  Las transacciones de prueba nunca afectan saldos en vivo, tesorería ni pagos. Los correos electrónicos de recibo al cliente y mensajes de WhatsApp no se envían en modo de prueba.
+</Callout>
+
+<Callout type="warn">
+  No hagas pruebas de carga en el sandbox. Los límites de tasa siguen aplicando; el sandbox es para corrección, no para capacidad. El sandbox no puede abrir una disputa de tarjeta: no hay disparador de prueba. Las disputas solo aparecen por eventos de red de tarjetas en vivo. Consulta [Disputas](/build/money/disputes).
+</Callout>
+
+## Entorno de prueba de un vistazo
+
+| | Prueba | En vivo |
+| --- | --- | --- |
+| **URL base de la API** | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
+| **Clave secreta** | `lomi_sk_test_…` | `lomi_sk_live_…` |
+| **Clave publicable** | `lomi_pk_test_…` | `lomi_pk_live_…` |
+| **Saldos** | Solo **saldo de prueba** del panel | Saldo real del comerciante |
+| **Respuestas** | `"environment": "test"` en recursos | `"environment": "live"` |
+
+El entorno se determina por tu **clave API**, no por el nombre de host: una clave de prueba siempre crea y lee datos de prueba, incluso si llamas al host de la API de producción por error (la clave aún te limita al entorno de prueba).
+
+## Cómo se elige el modo de prueba
+
+| Qué establece el entorno | Qué sucede después |
+| --- | --- |
+| **Clave API de prueba o en vivo** | Los recursos obtienen `"environment": "test"` o `"live"` |
+| **Enlace de pago o sesión de checkout** | El checkout alojado usa el entorno de ese enlace o sesión |
+| **Mismo entorno en todo momento** | **Saldo de prueba** vs cuentas en vivo; los pagos se ejecutan como **tarjeta**, **Wave** o **MTN** en ese entorno |
+
+**API**
+
+Cada solicitud autenticada con una clave secreta de prueba se ejecuta en modo de prueba. Las sesiones de checkout creadas, intents de pago, enlaces de pago y transacciones incluyen `"environment": "test"`.
+
+**Checkout alojado**
+
+El entorno en el **enlace de pago** o **sesión de checkout** controla el libro mayor y el modo del formulario de tarjeta. Crea enlaces y sesiones en modo **Prueba** en el [panel](https://lomi.africa/portal) para que los clientes permanezcan en el sandbox.
+
+**Panel**
+
+Alterna entre **Prueba / En vivo** en el portal. Los enlaces de pago, códigos QR y elementos del catálogo creados en modo de prueba solo aparecen en reportes de prueba y saldos de prueba.
+
+## Saldos de prueba y efectos secundarios
+
+Cuando una transacción de prueba alcanza **`completed`**:
+
+- Tu **saldo de prueba** aumenta (libro mayor de prueba interno), no tu saldo retirable en vivo.
+- La tesorería de la plataforma y los flotantes de canales en vivo **no** se actualizan.
+- Los metadatos de la transacción pueden incluir banderas que indican un crédito del libro mayor de prueba.
+
+Los **correos electrónicos** y notificaciones de **WhatsApp** del cliente se omiten para transacciones de prueba.
+
+Para saber cómo funcionan los saldos en vivo después de la finalización, consulta **[Saldo y liquidación](/build/money/balance-and-settlement)**.
+
+## Pruebas de pagos con tarjeta
+
+Los pagos con tarjeta en sandbox usan **números de tarjeta de prueba** que imitan el comportamiento real del emisor, aprobaciones, rechazos y desafíos de autenticación, sin cobrar a nadie. Úsalos solo con claves API de prueba y sesiones de checkout de prueba.
+
+<Callout type="info">
+  Nunca ingreses detalles de tarjetas reales en modo de prueba, y nunca uses números de prueba en producción. Las tarjetas reales en prueba están prohibidas; los números de prueba en vivo no funcionarán.
+</Callout>
+
+### Cómo se completan los pagos con tarjeta en prueba
+
+| Flujo | Qué haces | Qué hace lomi. |
+| --- | --- | --- |
+| **Checkout alojado** | Abre una URL de checkout de prueba → **Tarjeta** → ingresa un número de prueba | Crea una transacción **pendiente**, luego **completada** + crédito de saldo de prueba después de la confirmación exitosa de la tarjeta |
+| **Carga de tarjeta API** | `POST /charge/card` con `lomi_sk_test_…` → confirma con `lomi_pk_test_…` en el cliente | Igual: pendiente hasta la confirmación, luego completada y saldo de prueba acreditado |
+
+El formulario de tarjeta en el checkout alojado siempre coincide con el entorno del enlace de pago o sesión de checkout (prueba vs en vivo).
+
+### Cómo ingresar tarjetas de prueba
+
+Al probar en el navegador o en el formulario de tarjeta de tu aplicación:
+
+- **Número de tarjeta:** usa un valor de las tablas siguientes (los espacios son opcionales; `4242 4242 4242 4242` y `4242424242424242` son equivalentes).
+- **Vencimiento:** cualquier fecha **futura**, como `12/34`.
+- **CVC:** cualquier tres dígitos para la mayoría de marcas; **cuatro dígitos** para números de prueba de American Express.
+- **Nombre del titular y campos de facturación:** cualquier valor que acepte tu formulario.
+
+Para probar **fallos de validación de CVC**, debes ingresar un CVC. Si dejas el CVC vacío, la verificación puede omitirse y una tarjeta de prueba de "CVC incorrecto" no se comportará como está documentado.
+
+### Pagos exitosos por marca de tarjeta
+
+Estos números completan un cargo estándar en modo de prueba cuando la confirmación es exitosa.
+
+| Marca | Número de tarjeta |
+| --- | --- |
+| Visa | `4242 4242 4242 4242` |
+| Visa (débito) | `4000 0566 5556 5556` |
+| Mastercard | `5555 5555 5555 4444` |
+| Mastercard (serie 2) | `2223 0031 2200 3222` |
+| Mastercard (débito) | `5200 8282 8282 8210` |
+| Mastercard (prepago) | `5105 1051 0510 5100` |
+| American Express | `3782 822463 10005` |
+| Discover | `6011 1111 1111 1117` |
+| Diners Club | `3056 930009 02004` |
+| JCB | `3566 0020 2036 0505` |
+| UnionPay | `6200 0000 0000 0005` |
+
+Para QA diario, **`4242 4242 4242 4242`** (Visa) es la opción predeterminada.
+
+### Pagos rechazados y fallidos
+
+Usa estos números para verificar mensajes de error, estados de checkout fallidos y manejo de webhook `PAYMENT_FAILED`. La transacción **no** debe alcanzar `completed` y tu **saldo de prueba no debe** aumentar.
+
+| Escenario | Número de tarjeta | Resultado típico |
+| --- | --- | --- |
+| Rechazo genérico | `4000 0000 0000 0002` | Tarjeta rechazada |
+| Fondos insuficientes | `4000 0000 0000 9995` | Fondos insuficientes |
+| Tarjeta perdida | `4000 0000 0000 9987` | Tarjeta perdida |
+| Tarjeta robada | `4000 0000 0000 9979` | Tarjeta robada |
+| Tarjeta vencida | `4000 0000 0000 0069` | Tarjeta vencida |
+| CVC incorrecto | `4000 0000 0000 0127` | CVC incorrecto (ingresa cualquier CVC de 3 dígitos) |
+| Número de tarjeta incorrecto | `4242 4242 4242 4241` | Número inválido |
+| Error de procesamiento | `4000 0000 0000 0119` | Error de procesamiento |
+| Límite de velocidad excedido | `4000 0000 0000 6975` | Límite de velocidad |
+| Rechazo después de guardar tarjeta | `4000 0000 0000 0341` | Guardado exitoso; cargos posteriores fallan |
+
+Consulta **[Errores](/api/errors)** para ver cómo aparecen los fallos en las respuestas de la API.
+
+### Autenticación fuerte del cliente (3D Secure)
+
+Algunas tarjetas de prueba activan un **paso de autenticación** (redirección o modal) antes de que el pago sea exitoso. Úsalas para probar tarjetas guardadas, suscripciones y flujos de checkout que deben manejar resultados de "autenticar" vs "pago fallido".
+
+| Escenario | Número de tarjeta | Qué esperar |
+| --- | --- | --- |
+| Autenticación requerida (en sesión) | `4000 0025 0000 3155` | El cliente debe completar la autenticación; tiene éxito después del desafío |
+| Siempre requiere autenticación | `4000 0027 6000 3184` | Autenticación en cada pago |
+| Ya configurado para fuera de sesión | `4000 0038 0000 0446` | En sesión puede requerir autenticación; fuera de sesión puede tener éxito sin volver a solicitar |
+| Autenticación requerida, luego fondos insuficientes | `4000 0082 6000 3178` | La autenticación puede tener éxito; el cargo aún se rechaza por fondos insuficientes |
+| 3D Secure requerido (éxito) | `4000 0000 0000 3220` | Autenticación requerida; el pago tiene éxito después de completarse |
+| 3D Secure requerido (rechazado después de autenticación) | `4000 0084 0000 1629` | Autenticación requerida; el pago se rechaza después de la autenticación |
+| 3D Secure opcional (éxito) | `4000 0000 0000 3055` | Puede autenticarse; el pago puede tener éxito sin desafío |
+| 3D Secure sin fricción | `4000 0000 0322 0000` | Autenticación con éxito sin fricción |
+| No inscrito en 3D Secure | `4242 4242 4242 4242` | Sin desafío; Visa exitosa ordinaria |
+| 3D Secure no compatible (Amex) | `3782 822463 10005` | El pago procede sin 3D Secure en esta marca |
+
+Prueba flujos de autenticación en tu **checkout alojado** o **formulario de tarjeta integrado**, no solo mediante llamadas API del lado del servidor, para que los clientes vean la misma interfaz de desafío que en producción.
+
+### Referencia rápida: números más usados
+
+| Objetivo | Usa este número |
+| --- | --- |
+| Camino feliz | `4242 4242 4242 4242` |
+| Rechazo duro | `4000 0000 0000 0002` |
+| Desafío 3D Secure | `4000 0025 0000 3155` |
+| CVC incorrecto | `4000 0000 0000 0127` |
+| Fondos insuficientes | `4000 0000 0000 9995` |
+
+### Formularios de tarjeta integrados
+
+Para **[lomi Payment Elements](/build/accept/payment-elements)** o la API de Payment Intents: crea un intent de pago con **`lomi_sk_test_…`**, monta la interfaz de tarjeta con **`lomi_pk_test_…`**, y confirma usando el **`client_secret`** devuelto. Usa los números de prueba anteriores en el campo de la tarjeta.
+
+## Pruebas de dinero móvil
+
+### Wave
+
+En modo de prueba, lomi. crea una transacción **completada** y acredita tu **saldo de prueba** tan pronto como se crea el registro de checkout de Wave. El cliente aún puede ver la interfaz de pago de Wave, pero tu saldo de prueba del panel se actualiza sin esperar un débito real de la billetera.
+
+**Cómo probar:**
+
+1. Crea un enlace de pago o sesión de checkout de **prueba** con Wave habilitado.
+2. Abre el checkout alojado y selecciona **Wave**.
+3. Ingresa un número de teléfono válido en formato **E.164** (por ejemplo `+225 07 00 00 00 00` para Costa de Marfil).
+4. Completa o cancela en la pantalla de Wave; verifica la transacción y el saldo de prueba en el panel.
+
+### MTN
+
+En modo de prueba, lomi. marca la transacción MTN como **completada** y acredita tu **saldo de prueba** cuando se inicia el pago-**sin llamar al sandbox de MTN**. No se requieren MSISDN real ni credenciales de sandbox para el flujo del libro mayor.
+
+**Pruebas de reembolsos:** `POST /refunds` (o el diálogo de reembolso del panel) en una transacción MTN de prueba completada actualiza tu saldo de prueba inmediatamente. **No se realiza ninguna llamada a la API de Desembolso de MTN** en modo de prueba.
+
+**Cómo probar pagos:**
+
+1. Usa un enlace de pago o sesión de **prueba** con MTN habilitado.
+2. Ingresa cualquier MSISDN válido para tu país (formato internacional).
+3. Confirma que la transacción aparece como completada en la vista de prueba del panel.
+
+**Escenarios de cargo directo (`X-Scenario-Key`, solo clave de prueba):** En `POST /charge/mtn` y `POST /charge/wave`, envía `X-Scenario-Key: pending` para mantener el cargo en `PENDING` sin auto-completar, o `failed` para simular un error `400`. Omite el encabezado para el comportamiento de prueba predeterminado. El checkout alojado y los cargos de tarjeta no leen este encabezado.
+
+```bash
+# MTN: pendiente (sin auto-completar)
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: pending" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+
+# Wave: simular fallo
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: failed" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+```
+
+Para la integración MTN en vivo y MSISDNs de sandbox, consulta el [portal de desarrolladores de MTN](https://momodeveloper.mtn.com/).
+
+**Países compatibles (checkout alojado)**
+
+| País | Prefijo de marcación | Entorno objetivo MTN |
+| --- | --- | --- |
+| Costa de Marfil (CI) | `+225` | `mtnivorycoast` |
+| Camerún (CM) | `+237` | `mtncameroon` |
+| Ghana (GH) | `+233` | `mtnghana` |
+| Uganda (UG) | `+256` | `mtnuganda` |
+| Zambia (ZM) | `+260` | `mtnzambia` |
+| Benín (BJ) | `+229` | `mtnbenin` |
+| Congo (CG) | `+242` | `mtncongo` |
+| Esuatini (SZ) | `+268` | `mtnswaziland` |
+| Guinea (GN) | `+224` | `mtnguineaconakry` |
+| Sudáfrica (ZA) | `+27` | `mtnsouthafrica` |
+| Liberia (LR) | `+231` | `mtnliberia` |
+| Nigeria (NG) | `+234` | `mtnnigeria` |
+
+### Tarjeta vs dinero móvil en prueba
+
+| Método | Cuándo se acredita el saldo de prueba | Dinero real movido |
+| --- | --- | --- |
+| **Tarjetas** | Después de la confirmación exitosa de la tarjeta | Nunca |
+| **Wave** | Cuando se crea la transacción de prueba | Nunca |
+| **MTN** | Cuando se crea la transacción de prueba | Nunca |
+
+## Pagos en modo de prueba
+
+`POST /payouts` con una **clave API de prueba** se comporta de la siguiente manera:
+
+| `rail` | `destination` | Clave de prueba |
+| --- | --- | --- |
+| `wave` | `self` o `beneficiary` | **`400`**: Los pagos Wave son solo en vivo; no hay llamada a la API de Wave |
+| `bank`, `spi` | `self` | Sigue los registros de retiro de prueba donde corresponda |
+| `spi` | `beneficiary` | Puede crear registros de beneficiario pendientes (sin transferencia Wave en vivo) |
+
+Los pagos **Wave** de beneficiario requieren `recipient.name` y `recipient.phone` en una clave **en vivo**. El número de teléfono no necesita coincidir con un `payout_method_id` registrado. Consulta **[Pagos](/build/money/payouts)**.
+
+`GET /payouts` con una clave de prueba devuelve solo **retiros de prueba**; las filas de pago de beneficiario en vivo no se incluyen en la lista.
+
+## Webhooks en prueba
+
+1. En el panel (**Desarrolladores → Webhooks**), agrega un endpoint mientras estás en modo **Prueba**.
+2. Usa el **secreto de firma** mostrado para ese endpoint de prueba para verificar firmas en el **cuerpo de la solicitud sin procesar**.
+3. Los pagos de prueba exitosos emiten eventos como **`PAYMENT_SUCCEEDED`** con `"environment": "test"` donde corresponda.
+4. Usa **Webhook de prueba** en el panel para enviar una carga útil de muestra `PAYMENT_SUCCEEDED` sin hacer un pago.
+
+Consulta **[Webhooks](/build/reliability)** para detalles de gestión de suscripciones y verificación. Para patrones de prueba de webhook automatizados, consulta la **[Guía de pruebas](/build/reliability/testing)**.
+
+## Solución de problemas
+
+| Síntoma | Causa probable | Qué intentar |
+| --- | --- | --- |
+| Datos en vivo en respuestas de la API | Usando `lomi_sk_live_…` | Cambia a `lomi_sk_test_…` y `https://sandbox.api.lomi.africa` |
+| El pago con tarjeta falla inmediatamente | Número de prueba de rechazo o regla de CVC incorrecta | Usa `4242…` con cualquier vencimiento futuro y cualquier CVC de 3 dígitos |
+| La tarjeta confirma pero no hay saldo de prueba | Webhook no llega a tu stack; entorno incorrecto en la sesión | Asegúrate de que el enlace/sesión sea de prueba; verifica el estado de la transacción en el panel |
+| Clave de prueba pero el checkout se siente "en vivo" | Enlace de pago creado en modo **En vivo** | Recrea el enlace en modo **Prueba** (panel o con una clave API de prueba) |
+| Wave/MTN muestra éxito, saldo sin cambios | Viendo el **saldo en vivo** en lugar del de **prueba** | Alterna el panel a Prueba |
+| Errores de cargo/reembolso MTN en vivo | Falta referencia del proveedor o saldo de desembolso | Asegúrate de que el pago se completó con la referencia RequestToPay; verifica la billetera de desembolso de MTN |
+| Sin correo electrónico del cliente | Esperado en prueba | Las notificaciones están deshabilitadas para transacciones de prueba |
+
+## ¿Cuándo estoy listo para el modo en vivo?
+
+Pasa a claves en vivo solo cuando tu integración esté verificada de extremo a extremo. Consulta [¿Qué verificar antes de ir en vivo?](/start/go-live).
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="Primera solicitud en sandbox">
+    Haz un pago de prueba
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/checkout" hint="API de checkout alojado">
+    Sesiones de checkout
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="Suscripciones de eventos">
+    Webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/testing" hint="Automatización e IC">
+    Guía de pruebas
+  </DocsNextStep>
+</DocsNextSteps>

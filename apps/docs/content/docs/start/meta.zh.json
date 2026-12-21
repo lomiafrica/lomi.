@@ -1,0 +1,20 @@
+{
+  "title": "开始",
+  "description": "创建账户、获取 API 密钥、进行测试支付并上线。",
+  "root": true,
+  "icon": "Compass",
+  "pages": [
+    "overview",
+    "create-account",
+    "api-keys",
+    "---首次支付---",
+    "first-payment",
+    "sandbox-payments",
+    "go-live",
+    "---选择界面---",
+    "integration-journey",
+    "---政策---",
+    "merchant-of-record",
+    "support"
+  ]
+}

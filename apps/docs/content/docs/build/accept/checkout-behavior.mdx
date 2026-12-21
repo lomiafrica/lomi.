@@ -36,10 +36,6 @@ Flexible pricing is available for **one-time** products only (`pricing_model: pa
 
 Recurring products (`product_type: recurring`) create a **subscription instance** when signup completes. This applies to hosted checkout, payment links, storefront subscribe flows, and API-created sessions with a recurring `product_id`.
 
-<Callout type="warning">
-  **A cart is one product type.** One-time products can share a cart. Usage packs can share a cart. A recurring product stays in its own session or payment link. Mixing a one-time product with a usage pack returns `line_items_mixed_product_types`.
-</Callout>
-
 ### First payment and trials
 
 Product fields control the **first checkout charge** (see [Products](/build/billing/products)):
@@ -97,107 +93,6 @@ See [Subscriptions](/build/billing/subscriptions) for lifecycle and webhook deta
 ## Cross-currency
 
 When session currency differs from a product price currency, server logic may **convert** for validation so the paid amount matches the configured price in another currency.
-
-## Checkout form fields
-
-Control which customer fields appear on the hosted checkout form and whether they are required. Override per [payment link](/build/accept/payment-links) or set flags on each [checkout session](/build/accept/checkout). Organization defaults for **email**, **phone**, and **billing address** are configured in the dashboard under **Settings → Checkout**. **`require_name`** is available on payment links and checkout sessions via the API (defaults to required when unset).
-
-Each `require_*` flag is a boolean. When `true`, the field is **shown and required** before payment. When `false`, behavior depends on the field (see below). Passing `customer_name`, `customer_email`, or `customer_phone` on a session only **pre-fills** values; it does not change which fields are shown.
-
-### System field flags
-
-| Field | API flag | Default when unset | When `true` | When `false` |
-| --- | --- | --- | --- | --- |
-| Name | `require_name` | `true` | Name field shown and required | Name field hidden |
-| Email | `require_email` | `true` | Email field shown and required | Email field hidden |
-| Phone | `require_phone` | `false` | Phone field shown and required | See [Email and phone together](#email-and-phone-together) |
-| Billing address | `require_billing_address` | `false` | Billing address fields shown and required | Billing address hidden |
-
-### `require_name`
-
-- **`true` (default):** The full name field is shown. The customer must enter a non-empty value to continue.
-- **`false`:** The name field is hidden on the form. Checkout still creates or updates the customer with a display name using the first available value: name (if provided elsewhere), email, phone, then `"Customer"`.
-
-Use `customer_name` on a checkout session to pre-fill the name when the field is visible.
-
-### `require_email`
-
-- **`true` (default):** The email field is shown and required. The value must contain `@`.
-- **`false`:** The email field is hidden. Checkout does not ask for email even if `customer_email` was passed for pre-fill.
-
-Hiding email affects how `require_phone` is interpreted (see below).
-
-### `require_phone`
-
-- **`true`:** The phone field is shown and required. The number must be valid for the selected country.
-- **`false` (default):** Behavior depends on whether email is visible:
-  - If email is **visible**, phone is shown as **optional**.
-  - If email is **hidden**, phone is **hidden** too (unless you set `require_phone: true`).
-
-Use `customer_phone` on a checkout session to pre-fill the phone when the field is visible.
-
-### Email and phone together
-
-After flags are resolved, hosted checkout applies these rules:
-
-| `require_email` | `require_phone` | What the customer sees |
-| --- | --- | --- |
-| `true` | `false` | Email required, phone optional |
-| `true` | `true` | Email required, phone required |
-| `false` | `true` | Email hidden, phone required |
-| `false` | `false` | No email or phone fields |
-
-<Callout type="warning">
-  **At least one contact field:** The API rejects `require_name: false` together with `require_email: false` and `require_phone: false` unless you pass `customer_name` or `customer_id` on the session. Checkout must be able to identify the customer from name, email, or phone.
-</Callout>
-
-### Common combinations
-
-| Goal | Flags |
-| --- | --- |
-| Phone-only checkout | `require_name: false`, `require_email: false`, `require_phone: true`, `require_billing_address: false` |
-| Email only (no phone) | `require_email: true`, `require_phone: false` (phone hidden when email hidden is false, phone stays optional) |
-| Hide name, collect email | `require_name: false`, `require_email: true` |
-| Minimal contact (email + optional phone) | Defaults, omit flags or set `require_phone: false` |
-
-Example, **phone-only** session:
-
-```json
-{
-  "amount": 1000,
-  "currency_code": "XOF",
-  "title": "Phone-only checkout",
-  "require_name": false,
-  "require_email": false,
-  "require_phone": true,
-  "require_billing_address": false
-}
-```
-
-The customer sees only the phone field (plus the optional WhatsApp toggle). Name, email, and billing address are hidden.
-
-<Callout type="info">
-  **Mobile money:** **MTN** still needs a valid phone number at payment time so the request can be pushed to that wallet. **Wave** does not: the customer can pay with any Wave account, including when the checkout page has no phone. If they type a number, it must be valid. Card and other methods may proceed without phone when it is optional.
-</Callout>
-
-### Resolution order
-
-When a customer opens checkout, flags merge from most specific to least:
-
-1. **Checkout session** (`require_name`, `require_email`, `require_phone`, `require_billing_address` on `POST /checkout-sessions`)
-2. **Payment link** (same flags on the link that created the session)
-3. **Organization checkout settings** (dashboard defaults)
-4. **Platform defaults** (name required, email required, phone optional, billing address hidden)
-
-Pass `customer_name`, `customer_email`, `customer_phone`, and address fields on the session to **pre-fill** the form; they do not change which fields are shown.
-
-### Custom fields
-
-Organizations can define **custom checkout fields** (text, checkbox, terms, etc.) in dashboard checkout settings. They apply to hosted checkout, payment links, and storefront unless overridden in session or link `metadata.custom_fields`.
-
-### Advanced: `fields` array
-
-On `POST /checkout-sessions` and `POST /payment-links`, you may pass a `fields` array, an ordered list of system and custom field definitions with `visibility` set to `hidden`, `optional`, or `required`. When present, it **overrides** the `require_*` booleans. Most integrations should use the boolean flags; use `fields` only when you need fine-grained ordering or mixed optional/required custom fields via API.
 
 ## Customer identity
 

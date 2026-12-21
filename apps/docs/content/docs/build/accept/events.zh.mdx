@@ -1,0 +1,133 @@
+---
+title: '活动预订'
+description: '创建售票活动或预约，发布前台，邀请嘉宾，并扫描入场码。'
+---
+
+Events API 是一个预订前台：创建活动、出售或邀请门票，然后在入口处扫描入场码。写入操作需要组织已连接 **Booking**。如果未连接，API 将返回 **403** 并提示 `Turn on Booking to use the desk.`
+
+`capacity: 1` 的开始时间表示预约。更高的容量表示售票活动。
+
+## 工作流程
+
+| 步骤 | 调用 | 说明 |
+| --- | --- | --- |
+| 创建 | `POST /events` | 需要 `Idempotency-Key`。返回前台。 |
+| 添加类型 | `POST /events/{id}/types` | 可选。额外门票或套餐。 |
+| 发布 | `POST /events/{id}/publish` | 省略 `published` 或发送 `true`。发送 `false` 可下架页面。 |
+| 邀请 | `POST /events/{id}/invites` | 免费发送电子票。嘉宾将保存为客户。 |
+| 前台 | `GET /events` / `GET /events/{id}` | 已售、剩余、已扫描、近期购买者。 |
+| 扫描 | `POST /events/{id}/scan` | 首次扫描即入场。第二次扫描显示已使用。 |
+| 门禁 PIN | `POST /events/door-pin` | 4–6 位数字，用于验证页面。不是出金 PIN。 |
+
+## 创建活动
+
+`title`、`price_amount` 和 `capacity` 为必填项。货币默认 **XOF**。`price_amount` 可设为 `0` 表示免费活动。
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-night-market-1" \
+  -d '{
+    "title": "Night market",
+    "price_amount": 5000,
+    "capacity": 200,
+    "currency": "XOF",
+    "venue": "Plateau",
+    "starts_at": "2026-11-14T19:00:00.000Z"
+  }'
+```
+
+约束：
+
+| 字段 | 规则 |
+| --- | --- |
+| `title` | 必填，最多 200 个字符 |
+| `price_amount` | 客户支付金额。10000 表示 XOF、USD、EUR、GBP、CAD、XAF、GHS、KES、MAD 和 ZAR 中的 10000。 |
+| `capacity` | 整数，≥ 1 |
+| `venue` | 可选，最多 200 个字符 |
+| `ticket_name` | 可选，最多 80 个字符 |
+| `currency` | 可选，默认为 `XOF` |
+| `starts_at` | 可选 ISO 时间戳 |
+
+使用相同的 `Idempotency-Key` 和请求体重试将返回首次创建的前台。其他活动写入操作不需要该请求头。
+
+## 门票类型
+
+创建后可添加命名门票或套餐。`seats` 表示一次销售发出的 QR 码数量（1–20，默认 1）。`capacity` 表示该类型可售出的数量。
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/types" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"General","price_amount":5000,"capacity":100,"seats":1}'
+```
+
+## 邀请嘉宾
+
+免费发送电子票。`count` 为 1–20（默认 1）。嘉宾将保存为客户。
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/invites" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Awa","email":"awa@example.com","count":2}'
+```
+
+## 门禁扫描
+
+入场码格式为 `ADM_` 加 14 个来自 `2-9A-HJKMNP-TV-Z` 的字符（不含 `I`、`L`、`O`、`U`）。发送该码，或包含该码且最长 32 个字符的字符串。完整的验证 URL 通常过长，无法用于 `POST /events/{id}/scan`。
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/scan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"code":"ADM_2A3B4C5D6E7F8G"}'
+```
+
+| 结果 | 含义 |
+| --- | --- |
+| 首次扫描 | 入场码通过 |
+| 第二次扫描 | 已使用 |
+| `Unknown ticket` | 码不符合 `ADM_…` 格式 |
+| `Ticket is not for this event` | 码属于本组织下的其他活动 |
+
+## 门禁 PIN
+
+`POST /events/door-pin` 设置托管验证页面上入场所需的 PIN。它**不是**出金 PIN，也不会移动资金。门禁设备在浏览器中存储 PIN。API 存储哈希值并返回 `{ "door_pin": "set" }`。
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/door-pin" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"pin":"2468"}'
+```
+
+PIN 必须为 **4 到 6 位数字**。格式错误将返回 `The door PIN is 4 to 6 digits.`
+
+## MCP
+
+托管和 stdio MCP 均提供与 **`lomi_events`** 相同的前台。传入 `action`（`list`、`get`、`create`、`publish`、`scan`、`door_pin`、`add_type`、`invite`）。写入操作的描述会列出请求体字段。`create` 仍需 `header_Idempotency-Key`。详见 [MCP](/build/mcp)。
+
+## 相关 API
+
+- [创建活动](/api/events/EventsApiController_create)
+- [列出活动](/api/events/EventsApiController_list)
+- [获取活动前台](/api/events/EventsApiController_get)
+- [发布活动](/api/events/EventsApiController_publish)
+- [添加门票类型](/api/events/EventsApiController_addType)
+- [邀请嘉宾](/api/events/EventsApiController_invite)
+- [扫描门票](/api/events/EventsApiController_scan)
+- [设置门禁 PIN](/api/events/EventsApiController_doorPin)
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout" hint="付费门票结账">
+    托管结账
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="确认支付">
+    处理 Webhook
+  </DocsNextStep>
+  <DocsNextStep href="/api/events/EventsApiController_create" hint="精确请求">
+    Events API
+  </DocsNextStep>
+</DocsNextSteps>

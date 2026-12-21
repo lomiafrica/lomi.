@@ -1,0 +1,64 @@
+---
+title: "取消屏蔽客户"
+description: "取消屏蔽客户"
+full: true
+method: post
+path: /customers/&#123;id&#125;/unblock
+operationId: CustomersController_unblock
+---
+
+## Overview
+
+取消屏蔽客户
+
+从组织 Radar 屏蔽列表中移除该客户的电话、邮箱和已保存卡指纹。
+
+### When to use this
+
+在误操作屏蔽后使用，或当您决定再次接受该买家时使用。
+
+### See also
+
+[屏蔽客户](/api/customers/CustomersController_block) · [lomi. Radar](/build/money/radar)
+
+## Endpoint
+
+`POST /customers/{id}/unblock`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 客户 UUID |
+
+### Request body
+
+_无请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需在创建类调用中安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers/value/unblock" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_unblock`
+- **Operation**: `POST /customers/{id}/unblock`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

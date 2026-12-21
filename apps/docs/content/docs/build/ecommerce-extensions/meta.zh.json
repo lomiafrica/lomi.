@@ -1,0 +1,13 @@
+{
+  "title": "电子商务",
+  "description": "适用于 WooCommerce、Magento、PrestaShop、Shopify 和 Bubble 的托管结账插件。",
+  "icon": "Store",
+  "pages": [
+    "index",
+    "woocommerce",
+    "magento",
+    "prestashop",
+    "shopify",
+    "bubble"
+  ]
+}

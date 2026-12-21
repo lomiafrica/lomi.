@@ -1,0 +1,78 @@
+---
+title: "Alterar plano de assinatura"
+description: "Alterar plano de assinatura"
+full: true
+method: post
+path: /subscriptions/&#123;id&#125;/change-plan
+operationId: SubscriptionsController_changePlan
+---
+
+## Visão geral
+
+Alterar plano de assinatura
+
+Atualiza o `price_id` em uma assinatura ativa para upgrades ou downgrades.
+
+### Quando usar
+
+Use ao mover um cliente para um preço recorrente diferente na mesma linha de produto.
+
+### Consulte também
+
+[Recuperar assinatura](/api/subscriptions/SubscriptionsController_findOne) · [Atualizar assinatura](/api/subscriptions/SubscriptionsController_update)
+
+## Endpoint
+
+`POST /subscriptions/{id}/change-plan`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID de l’abonnement |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Schema: `object`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `price_id` | Sim | `string` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "price_id": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/subscriptions/value/change-plan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"price_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_changePlan`
+- **Operação**: `POST /subscriptions/{id}/change-plan`
+
+Schemas completos e **Teste**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

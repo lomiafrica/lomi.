@@ -1,0 +1,73 @@
+---
+title: "Recomendação inteligente de forma jurídica e estimativa de taxas em 4 faixas"
+description: "Recomendação inteligente de forma jurídica e estimativa de taxas em 4 faixas"
+full: true
+method: get
+path: /company-formations/countries/&#123;country&#125;/recommend
+operationId: recommendCompanyFormationLegalForm
+---
+
+## Visão geral
+
+Recomendação inteligente de forma jurídica e estimativa de taxas em 4 faixas
+
+Recomenda a forma jurídica mais adequada e em conformidade para o objetivo do fundador (solo, co_founders, investors, branch, lightweight) e calcula as taxas estatutárias/notariais/variáveis em 4 faixas a partir de entradas opcionais de capital e aluguel anual.
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `GET /company-formations/countries/{country}/recommend` (Recomendação inteligente de forma jurídica e estimativa de taxas em 4 faixas).
+
+## Endpoint
+
+`GET /company-formations/countries/{country}/recommend`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `country` | Sim | - |  |
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `locale` | query | Não | - |  |
+| `annual_rent` | query | Não | - |  |
+| `capital_amount` | query | Não | - |  |
+| `foreign_owned` | query | Não | - |  |
+| `goal` | query | Não | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `400` | Falha na validação, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch ou unknown_route. Corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Chave de API ausente ou inválida. Corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (formação de empresa) não está habilitado para esta organização e ambiente. code é forbidden. Corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/countries/value/recommend?locale=en&annual_rent=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `recommendCompanyFormationLegalForm`
+- **Operação**: `GET /company-formations/countries/{country}/recommend`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

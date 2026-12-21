@@ -1,0 +1,39 @@
+---
+title: 'Suscripciones'
+description: 'Gestiona suscripciones recurrentes y operaciones de suscripción con alcance de cliente.'
+index: true
+---
+
+Las suscripciones cubren la facturación recurrente creada a través de checkout, enlaces de pago o flujos de trabajo backend. Las operaciones de suscripción con alcance de cliente también se encuentran aquí, por lo que la referencia de la API tiene un solo lugar para la facturación recurrente.
+
+## Qué pertenece aquí
+
+- Listar y recuperar instancias de suscripción.
+- Actualizar metadatos de suscripción o campos compatibles.
+- Cancelar una suscripción.
+- Inspeccionar suscripciones de un cliente específico.
+- Usar operaciones con alcance de cliente cuando tu portal de cliente o herramientas de administración las necesiten.
+
+## Guías relacionadas
+
+- [Crear suscripciones](/build/billing/subscriptions)
+- [Portal de cliente](/build/billing/customer-portal)
+- [Comportamiento de checkout](/build/accept/checkout-behavior)
+
+## Solicitud
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.

@@ -13,7 +13,6 @@ Get dispute
 
 Returns a single dispute by ID, including linked transaction and customer snapshot fields.
 
-
 ### When to use this
 
 Use after `DISPUTE_CREATED` or when drilling into a row from the disputes list.
@@ -22,19 +21,9 @@ Use after `DISPUTE_CREATED` or when drilling into a row from the disputes list.
 
 [List disputes](/api/disputes/DisputesController_findAll) · [Disputes guide](/build/money/disputes)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /disputes/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,18 +33,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | Dispute ID |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | No | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Responses
 

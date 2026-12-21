@@ -1,0 +1,8 @@
+{
+  "title": "Disputas",
+  "pages": [
+    "DisputesController_findAll",
+    "DisputesController_findOne",
+    "DisputesController_submitEvidence"
+  ]
+}

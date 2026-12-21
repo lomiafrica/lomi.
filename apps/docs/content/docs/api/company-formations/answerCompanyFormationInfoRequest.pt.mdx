@@ -1,0 +1,79 @@
+---
+title: "Responder a uma solicitação do parceiro de registro"
+description: "Responder a uma solicitação do parceiro de registro"
+full: true
+method: post
+path: /company-formations/&#123;id&#125;/info-requests/&#123;requestId&#125;/answer
+operationId: answerCompanyFormationInfoRequest
+---
+
+## Visão geral
+
+Responder a uma solicitação do parceiro de registro
+
+Texto, um documento enviado anteriormente com POST /company-formations/&#123;id&#125;/documents, ou ambos. Quando nenhuma solicitação permanecer aberta, o arquivo retorna ao parceiro; para um parceiro de API as respostas são enviadas de volta e o registro é reenviado (arquivos TEST apenas), ou entregue à equipe quando não puderem ser mapeadas. Um NIN de 11 dígitos no texto de uma solicitação de NIN é armazenado como documento selado, não como texto.
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `POST /company-formations/&#123;id&#125;/info-requests/&#123;requestId&#125;/answer` (Responder a uma solicitação do parceiro de registro).
+
+## Endpoint
+
+`POST /company-formations/{id}/info-requests/{requestId}/answer`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `AnswerDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `text` | Não | `string` | - |
+| `document_public_id` | Não | `string` | Um documento enviado anteriormente com POST /company-formations/&#123;id&#125;/documents. |
+
+Exemplo de corpo:
+
+```json
+{
+  "text": "My father is Koffi Dossou.",
+  "document_public_id": "doc_7K2M9P4Q6R8S2T"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+| `400` | Falha na validação, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, ou unknown_route. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Chave de API ausente ou inválida. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (formação de empresa) não está habilitado para esta organização e ambiente. O código é forbidden. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/id_value/info-requests/requestId_value/answer" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"My father is Koffi Dossou.","document_public_id":"doc_7K2M9P4Q6R8S2T"}'
+```
+
+## OpenAPI
+
+- **operationId**: `answerCompanyFormationInfoRequest`
+- **Operação**: `POST /company-formations/{id}/info-requests/{requestId}/answer`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

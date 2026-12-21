@@ -1,0 +1,43 @@
+---
+title: 'Cobranças diretas avançadas'
+description: 'Crie pagamentos diretos Wave, MTN e cartões embutidos quando o checkout hospedado não for a melhor opção.'
+index: true
+---
+
+As APIs de cobrança direta são para equipes que precisam de controle de nível mais baixo do que o checkout hospedado ou links de pagamento. Continue usando [Sessões de checkout](/api/checkout-sessions/CheckoutSessionsController_create) para o fluxo hospedado padrão.
+
+## Quando usar cobranças diretas
+
+Use cobranças diretas quando:
+
+- Seu aplicativo já possui a interface de pagamento.
+- Você precisa iniciar um pagamento Wave ou MTN a partir de um fluxo personalizado.
+- Você precisa de coleta de cartão embutido com confirmação no lado do cliente.
+- Você pode lidar com os estados pendente, falha, cancelado e concluído por conta própria.
+
+## O que construir em torno disso
+
+Integrações de cobrança direta devem incluir:
+
+- Criação no lado do servidor com uma chave secreta.
+- Estados pendentes e de falha visíveis ao cliente.
+- Tratamento de webhooks para reconciliação final.
+- Tratamento seguro de qualquer `client_secret` retornado para fluxos de cartão embutido.
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | cabeçalho | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.

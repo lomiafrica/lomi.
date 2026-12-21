@@ -1,0 +1,64 @@
+---
+title: "Atualizar vários preços de produtos"
+description: "Definir valores em preços existentes em uma única requisição."
+full: true
+method: post
+path: /products/prices/batch
+operationId: ProductsController_updatePricesBatch
+---
+
+## Visão geral
+
+Atualizar vários preços de produtos
+
+Define valores em preços existentes em uma única requisição. Envie `price_id` ou `product_id` (o preço ativo padrão). Preços que já possuem histórico de checkout permanecem bloqueados.
+
+### Quando usar
+
+Use quando uma importação de catálogo ou revisão de preços precisar alterar vários valores sem criar novas linhas de preço.
+
+### Consulte também
+
+[Recuperar produto](/api/products/ProductsController_findOne)
+
+## Endpoint
+
+`POST /products/prices/batch`
+
+## Requisição
+
+### Corpo da requisição
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `updates` | Sim | array | Preços a atualizar. Cada item precisa de `amount` mais `price_id` ou `product_id`. |
+| `idempotency_key` | Não | string | Chave de nova tentativa segura para o mesmo lote. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Preços atualizados |
+| `400` | Requisição inválida, parâmetros inválidos ou ausentes |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão. **401** indica uma chave ausente ou inválida. **404** significa que um preço ou produto está ausente para esta organização. Preços bloqueados (histórico de checkout) são rejeitados. Envie `idempotency_key` para repetir o mesmo lote com segurança.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products/prices/batch" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"updates":[{"price_id":"price_example","amount":7500,"currency_code":"XOF"}]}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_updatePricesBatch`
+- **Operation**: `POST /products/prices/batch`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

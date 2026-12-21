@@ -1,0 +1,11 @@
+{
+  "title": "Plataforma",
+  "description": "Gerencie clientes, comerciantes, organizações e operadores de rede com a API lomi.",
+  "icon": "Building2",
+  "pages": [
+    "customers",
+    "merchants",
+    "organizations",
+    "network"
+  ]
+}

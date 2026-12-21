@@ -1,0 +1,11 @@
+{
+  "title": "Métodos de pago",
+  "description": "Análisis detallados de Wave, MTN, SPI y tarjetas.",
+  "icon": "Wallet",
+  "pages": [
+    "wave",
+    "mtn-momo",
+    "spi",
+    "cards"
+  ]
+}

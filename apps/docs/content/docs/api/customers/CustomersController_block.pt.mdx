@@ -1,0 +1,65 @@
+---
+title: "Bloquear um cliente"
+description: "Bloquear um cliente"
+full: true
+method: post
+path: /customers/&#123;id&#125;/block
+operationId: CustomersController_block
+---
+
+## Visão geral
+
+Bloquear um cliente
+
+Grava o telefone, e-mail e impressões digitais dos cartões salvos do cliente na lista de bloqueio do Radar da organização. Cobranças correspondentes são recusadas enquanto o Radar estiver ativado.
+
+### Quando usar
+
+Use quando souber que este comprador não deve pagar você novamente. Reverter com Desbloquear. Dashboard: folha do cliente ou Isso foi fraude.
+
+### Consulte também
+
+[Desbloquear um cliente](/api/customers/CustomersController_unblock) · [lomi. Radar](/build/money/radar)
+
+## Endpoint
+
+`POST /customers/{id}/block`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cliente |
+
+### Corpo da requisição
+
+_Nenhum corpo de requisição._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `400` | Este cliente não possui telefone, e-mail ou cartão para bloquear |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers/value/block" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_block`
+- **Operação**: `POST /customers/{id}/block`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

@@ -1,0 +1,212 @@
+---
+title: Organizações
+description: Recuperar detalhes e métricas da organização.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+
+A API de Organizações fornece acesso aos detalhes e métricas de negócios da sua organização.
+
+A maioria das integrações deve tratar a **organização** como o escopo principal para chaves de API, saldos e configurações. A API de [Comerciantes](/build/platform/merchants) continua útil para leituras de perfil de comerciante e caminhos legados que ainda expõem um id de comerciante.
+
+## Configuração de preços
+
+Cada organização possui um modo de precificação que determina como as taxas de transação são resolvidas:
+
+- `volume_tiered`: precificação dinâmica baseada em faixas de volume processado
+- `fixed`: tabela de taxas estável da organização
+- `custom`: tabela de taxas negociada (também resolvida a partir da configuração de taxas em nível de organização)
+
+Na prática:
+
+- organizações `volume_tiered` usam sua estrutura de taxas do tier atual para categorias suportadas.
+- organizações `fixed` e `custom` usam a configuração de taxas da organização diretamente.
+- Taxas adicionais (por exemplo reembolsos, contestações, sobretaxas de cartões internacionais, complementos de assinatura) ainda podem ser aplicadas dependendo da sua configuração.
+
+Para os valores operacionais de taxas atualmente aplicados à sua conta, consulte as telas de precificação do dashboard e seu último acordo comercial.
+
+## Obter detalhes da organização
+
+Recupera detalhes da sua organização autenticada.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const org = await lomi.organizations.list();
+console.log(`Organization: ${org[0].name}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+orgs = client.organizations.list()
+print(f"Organization: {orgs[0]['name']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/organizations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obter organização por ID
+
+Recupera uma organização específica (deve corresponder à sua organização autenticada).
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const org = await lomi.organizations.get('org_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+org = client.organizations.get('org_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/organizations/org_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obter métricas da organização
+
+Recupera métricas de negócios pré-calculadas incluindo MRR, ARR, receita e contagens de clientes.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const metrics = await lomi.organizations.getMetrics();
+
+console.log(`MRR: ${metrics.mrr} ${metrics.currency_code}`);
+console.log(`ARR: ${metrics.arr} ${metrics.currency_code}`);
+console.log(`Total Revenue: ${metrics.total_revenue}`);
+console.log(`Total Customers: ${metrics.total_customers}`);
+console.log(`Total Transactions: ${metrics.total_transactions}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+metrics = client.organizations.get_metrics()
+
+print(f"MRR: {metrics['mrr']} {metrics['currency_code']}")
+print(f"ARR: {metrics['arr']} {metrics['currency_code']}")
+print(f"Total Revenue: {metrics['total_revenue']}")
+print(f"Total Customers: {metrics['total_customers']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/organizations/metrics" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+### Resposta
+
+```json
+{
+  "mrr": 50000,
+  "arr": 600000,
+  "total_revenue": 250000,
+  "total_transactions": 1234,
+  "total_customers": 567,
+  "currency_code": "XOF",
+  "calculated_at": "2024-01-15T00:00:00Z"
+}
+```
+
+---
+
+## Objeto de Métricas
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `mrr` | `number` | Receita Recorrente Mensal de assinaturas ativas (moeda padrão da org) |
+| `arr` | `number` | Receita Recorrente Anual (`mrr` × 12) |
+| `total_revenue` | `number` | Volume total de pagamentos concluídos, convertido para a moeda padrão da org |
+| `total_transactions` | `number` | Contagem total de transações |
+| `total_customers` | `number` | Contagem total de clientes |
+| `currency_code` | `string` | Moeda para valores monetários |
+| `calculated_at` | `string` | Timestamp do cálculo |
+
+---
+
+## Objeto de organização
+
+Esses campos estão alinhados com o recurso **organization** retornado por `GET /organizations` (veja [referência da API](/api)). Os **modos** de precificação (`volume_tiered`, `fixed`, `custom`) são explicados acima e em [Precificação](/start/merchant-of-record/pricing); eles não são obrigados a aparecer como uma coluna dedicada em cada payload de organização.
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `organization_id` | `string` | Identificador único da organização |
+| `name` | `string` | Nome da organização |
+| `email` | `string` | Email de contato |
+| `phone_number` | `string` | Telefone principal |
+| `verification_status` | `string` | `unverified`, `starter` ou `verified` |
+| `website_url` | `string` \| `null` | Website |
+| `logo_url` | `string` \| `null` | URL do logo |
+| `status` | `string` | `active`, `inactive` ou `suspended` |
+| `default_currency` | `string` | Moeda padrão (`XOF`, `USD`, `EUR`, `XAF`, `GHS`, `KES`, `MAD`, `ZAR`, `GBP`, `CAD`, `NGN`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `RWF`, `ZMW`, `BRL`) |
+| `slug` | `string` \| `null` | Slug amigável para URL |
+| `storefront_enabled` | `boolean` | Storefront habilitado |
+| `total_revenue` | `number` \| `null` | Receita total (quando presente) |
+| `total_transactions` | `number` \| `null` | Contagem de transações |
+| `total_merchants` | `number` \| `null` | Contagem de comerciantes |
+| `total_customers` | `number` \| `null` | Contagem de clientes |
+| `mrr` | `number` | Receita recorrente mensal (assinaturas ativas, moeda padrão da org) |
+| `arr` | `number` | Receita recorrente anual (`mrr` × 12) |
+| `merchant_lifetime_value` | `number` | Valor de vida útil previsto por cliente (Valor do Cliente x Tempo de Vida Médio) |
+| `employee_number` | `string` \| `null` | Rótulo do intervalo de funcionários |
+| `industry` | `string` \| `null` | Indústria |
+| `has_payout_pin` | `boolean` | Se a org requer PIN para pagamentos manuais |
+| `is_starter_business` | `boolean` | Flag de negócio inicial |
+| `metadata` | `object` | Metadados adicionais |
+| `created_at` | `string` | Timestamp de criação |
+| `updated_at` | `string` | Timestamp da última atualização |
+| `is_deleted` | `boolean` | Soft-deleted |
+| `deleted_at` | `string` \| `null` | Horário da exclusão |
+
+---
+
+## Respostas de Erro
+
+| Status | Descrição |
+|--------|-----------|
+| `401` | Chave de API inválida ou ausente |
+| `404` | Organização não encontrada ou acesso negado |

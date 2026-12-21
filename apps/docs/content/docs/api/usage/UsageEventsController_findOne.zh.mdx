@@ -1,0 +1,58 @@
+---
+title: "获取使用事件"
+description: "获取使用事件"
+full: true
+method: get
+path: /usage/events/&#123;id&#125;
+operationId: UsageEventsController_findOne
+---
+
+## Overview
+
+获取使用事件
+
+通过 ID 返回单个使用事件，包括处理状态和失败时的错误详情。
+
+### When to use this
+
+在摄取后使用以确认处理情况或调查特定事件。
+
+### See also
+
+[列出使用事件](/api/usage/UsageEventsController_findAll) · [记录使用事件](/api/usage/UsageEventsController_ingest)
+
+## Endpoint
+
+`GET /usage/events/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 事件 ID |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/events/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_findOne`
+- **Operation**: `GET /usage/events/{id}`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,58 @@
+---
+title: "列出支付链接"
+description: "列出支付链接"
+full: true
+method: get
+path: /payment-links
+operationId: PaymentLinksController_findAll
+---
+
+## Overview
+
+列出支付链接
+
+返回支付链接，支持按状态和用途进行可选筛选。
+
+### When to use this
+
+用于审计哪些链接仍处于活跃状态及其目标金额或产品。
+
+## Endpoint
+
+`GET /payment-links`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `offset` | query | No | - | 分页偏移量 |
+| `limit` | query | No | - | 最大结果数 |
+| `isActive` | query | No | - | 按活跃状态筛选 |
+| `linkType` | query | No | - | 按链接类型筛选 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/payment-links?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentLinksController_findAll`
+- **Operation**: `GET /payment-links`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

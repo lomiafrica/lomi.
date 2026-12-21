@@ -1,0 +1,11 @@
+{
+  "title": "支付方式",
+  "description": "Wave、MTN、SPI 和卡支付的深入探讨。",
+  "icon": "Wallet",
+  "pages": [
+    "wave",
+    "mtn-momo",
+    "spi",
+    "cards"
+  ]
+}

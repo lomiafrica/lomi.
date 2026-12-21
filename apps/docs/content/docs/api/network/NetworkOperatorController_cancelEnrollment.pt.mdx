@@ -1,0 +1,76 @@
+---
+title: "Cancelar inscrição"
+description: "Cancelar inscrição"
+full: true
+method: post
+path: /network/enrollments/&#123;id&#125;/cancel
+operationId: NetworkOperatorController_cancelEnrollment
+---
+
+## Visão geral
+
+Cancelar inscrição
+
+Cancela um convite aberto (`created` ou `opened`) para que seu link pare de funcionar. `id` é o id da inscrição de Listar inscrições.
+
+### Quando usar
+
+Use quando um convite foi enviado para a pessoa errada ou o vendedor saiu da sua plataforma antes de concluir.
+
+### Bom saber
+
+Convites concluídos, expirados ou cancelados retornam 400 `enrollment_not_cancellable`. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Veja também
+
+[Listar ou consultar inscrições](/api/network/NetworkAccountsController_lookupEnrollment)
+
+## Endpoint
+
+`POST /network/enrollments/{id}/cancel`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | Id da inscrição |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Inscrição (objeto: network_enrollment) |
+| `400` | enrollment_not_cancellable |
+| `404` | Inscrição não encontrada |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments/value/cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_cancelEnrollment`
+- **Operação**: `POST /network/enrollments/{id}/cancel`
+
+Schemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

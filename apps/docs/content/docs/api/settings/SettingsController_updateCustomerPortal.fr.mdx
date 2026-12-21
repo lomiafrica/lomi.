@@ -13,7 +13,6 @@ Mettre à jour les réglages du portail client
 
 Change seulement les champs envoyés. Les autres gardent leur valeur.
 
-
 ### Quand l’utiliser
 
 Utilisez quand le marchand choisit ce que les clients peuvent changer eux-mêmes, ou ajoute une URL de retour.
@@ -26,31 +25,11 @@ Utilisez quand le marchand choisit ce que les clients peuvent changer eux-mêmes
 
 [Lire le portail client](/api/settings/SettingsController_getCustomerPortal)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /settings/customer-portal`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -91,7 +70,6 @@ Exemple de corps :
   "allow_cancel": true
 }
 ```
-
 
 ## Réponses
 

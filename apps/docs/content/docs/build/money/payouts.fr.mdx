@@ -20,7 +20,7 @@ Utilisez **`POST /payouts`** pour tous les virements sortants. Le prix d'un vire
 </Callout>
 
 <Callout type="info">
-  Vous pouvez retirer XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL (enum API publique). La banque est payee dans sa devise. L'UEMOA/F CFA est un corridor local ; les autres destinations suivent le tableau. Si elles different, le virement convertit au taux dans Reglages.
+  Vous pouvez retirer XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. La banque est payee dans sa devise. L'UEMOA/F CFA est un corridor local ; les autres destinations suivent le tableau. Si elles different, le virement convertit au taux dans Reglages.
 </Callout>
 
 ## Destinations par pays
@@ -95,6 +95,3 @@ En MCP, passez `header_Lomi-Account` à `lomi_payouts`. Les virements destinatio
 
 Les retraits importants ou très fréquents peuvent être retenus automatiquement. En cas d’erreur liée au risque sur `POST /payouts`, réessayez plus tard ou [contactez le support](/start/support).
 
-<Callout type="info">
-  Pour l’analyse des risques sur les **paiements entrants** (carte et mobile money), voir [lomi. Radar](/build/money/radar).
-</Callout>

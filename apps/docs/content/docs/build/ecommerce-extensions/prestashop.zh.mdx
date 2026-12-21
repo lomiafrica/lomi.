@@ -1,0 +1,91 @@
+---
+title: PrestaShop
+description:
+  PrestaShop 1.7+ 模块，托管结账会话，模块 webhook 控制器，已签名 webhooks。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Module in the [`lomiafrica/prestashop`](https://github.com/lomiafrica/prestashop) repository under **`lomi/`**: hosted checkout via `POST /checkout-sessions` and verification via `GET /checkout-sessions/{id}`.
+
+<Callout type="info" title="Related products">
+  - **API keys**: [Dashboard → Developers → API keys](/start/api-keys)
+  - **Webhooks**: [Dashboard webhooks](/build/reliability) — subscribe to **`PAYMENT_SUCCEEDED`** and **`REFUND_COMPLETED`**
+  - **Hosted checkout**: [Checkout](/build/accept/checkout), where shoppers pay after redirect
+  - **Subscriptions**: [Subscriptions](/build/billing/subscriptions), recurring products via checkout
+</Callout>
+
+## 要求
+
+- PrestaShop **1.7+**
+- 商店货币 **EUR**、**USD** 或 **XOF**
+
+## 第 1 步，获取 lomi. API 密钥
+
+1. 登录 [dashboard.lomi.africa](https://dashboard.lomi.africa)。
+2. 打开 **Developers → API keys** 并复制您的 **Test secret key**。
+
+## 第 2 步，安装模块
+
+1. 打开 [lomiafrica/prestashop](https://github.com/lomiafrica/prestashop/tree/main/lomi) 中的 **`lomi`** 文件夹；归档根目录必须是 `lomi/` 并包含 `lomi.php`。
+2. 仅压缩该文件夹（不是父目录）。
+3. **Back office → Modules → Module Manager → Upload a module** → 安装，然后在需要时 **Enable**。
+
+详细步骤：[PrestaShop module README](https://github.com/lomiafrica/prestashop/blob/main/lomi/README.md)
+
+## 第 3 步，准备货币
+
+1. **International → Localization → Currencies**：激活 **EUR**、**USD** 或 **XOF**。
+2. **Payment → Preferences**（或 **Payment methods**），允许这些货币使用 **lomi.**。
+
+## 第 4 步，配置 lomi.
+
+**Modules → lomi. → Configure**
+
+1. 开启 **Test mode**。
+2. 粘贴 **Test secret key** 和 **Test webhook secret**。
+3. 保存。
+
+## 第 5 步，检查设置健康状况
+
+**Setup health** 面板应显示：
+
+- **API secret key**：已配置
+- **Store currency**：EUR、USD 或 XOF
+- **API connection**：`GET /me` 成功
+
+从面板复制 **webhook URL** 到 dashboard → **Webhooks**。启用 **`PAYMENT_SUCCEEDED`** 和 **`REFUND_COMPLETED`**。
+
+## 第 6 步，运行测试支付
+
+1. 添加商品并进入结账。
+2. 选择 **Pay with lomi.** 并在托管结账页面完成沙箱支付。
+3. 确认 PrestaShop 订单已验证。
+
+## 上线
+
+关闭 **Test mode**，粘贴 live keys 和 live webhook secret，然后运行一次真实支付。
+
+## Webhook URL
+
+将您的 lomi. dashboard webhook 指向：
+
+`https://YOUR-SHOP/index.php?fc=module&module=lomi&controller=webhook`
+
+您的商店可能会为同一控制器公开 **friendly URL**，只要能到达模块前台控制器即可。
+
+## 支付流程
+
+1. 客户选择 **Pay with lomi.** → POST 到 **validation** 控制器创建结账会话并重定向到 lomi. Checkout。
+2. **callback** 控制器验证会话（购物车 ID + 客户安全密钥），然后在状态为 `completed` 且金额/货币匹配时验证 PrestaShop 订单。
+
+来源：[`validation.php`](https://github.com/lomiafrica/prestashop/blob/main/lomi/controllers/front/validation.php), [`callback.php`](https://github.com/lomiafrica/prestashop/blob/main/lomi/controllers/front/callback.php), [`webhook.php`](https://github.com/lomiafrica/prestashop/blob/main/lomi/controllers/front/webhook.php)
+
+## 共享文档
+
+- [Shared technical contract](/build/ecommerce-extensions)
+- [Verify payments](/build/reliability/verify-payments)
+
+## 更多文档
+
+- [E‑commerce hub](/build/ecommerce-extensions)

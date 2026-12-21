@@ -1,0 +1,153 @@
+---
+title: 'Tratamento de erros'
+description: 'Entendendo e tratando respostas de erro da API.'
+---
+
+Usamos códigos de status HTTP convencionais para indicar o sucesso ou falha de uma requisição à API. Em geral:
+
+- Códigos na faixa `2xx` indicam sucesso.
+- Códigos na faixa `4xx` indicam um erro do lado do cliente (por exemplo, um parâmetro obrigatório foi omitido ou dados inválidos foram enviados).
+- Códigos na faixa `5xx` indicam um erro em nossos servidores (são raros). Em caso de dúvida, visite nossa [página de status](https://status.lomi.africa).
+
+Quando uma requisição à API falha (retorna um código de status `4xx` ou `5xx`), o corpo da resposta contém um objeto JSON detalhando o erro.
+
+Para saber como analisar esses erros em seu aplicativo com o SDK TypeScript, consulte [Tratamento de erros](/build/reliability/error-handling).
+
+## Estrutura da resposta de erro
+
+Todas as respostas de erro seguem um formato JSON consistente:
+
+```json filename="Exemplo de uma resposta de erro"
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "A human-readable description of the error.",
+    "details": "Optional: Additional details or structured information about the error."
+  },
+  "request_id": "550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+| Propriedade | Tipo | Descrição |
+| --- | --- | --- |
+| `error` | `object` | Contêiner para as informações do erro. |
+| `error.code` | `string` | Código legível por máquina (consulte [Códigos de erro estáveis](#stable-error-codes)). |
+| `error.message` | `string` | Um resumo breve e legível por humanos do erro. |
+| `error.details` | `string` ou `object` | Opcional. Contexto mais específico (falhas de validação, `retry_after_seconds`, recursos conflitantes). |
+| `request_id` | `string` (UUID) | Correlaciona a resposta com os logs do servidor. Também enviado como o cabeçalho de resposta `X-Request-Id`. |
+
+## Códigos de status HTTP
+
+| Código | Status | Significado |
+| --- | --- | --- |
+| `200` | OK | A requisição foi bem-sucedida. |
+| `201` | Created | A requisição foi bem-sucedida e um recurso foi criado (por exemplo, ao criar um webhook). |
+| `204` | No Content | A requisição foi bem-sucedida, mas não há representação para retornar (por exemplo, ao excluir um webhook). |
+| `400` | Bad Request | A requisição foi inaceitável, geralmente devido a um parâmetro obrigatório ausente ou dados inválidos. |
+| `401` | Unauthorized | Nenhuma chave de API válida foi fornecida. |
+| `403` | Forbidden | A chave de API não possui permissões para executar a requisição. |
+| `404` | Not Found | O recurso solicitado não existe. |
+| `409` | Conflict | A requisição conflita com o estado atual do recurso (por exemplo, uma chave de idempotência reutilizada com um corpo diferente). |
+| `429` | Too Many Requests | Os limites de taxa foram excedidos. |
+| `500` | Internal Server Error | Algo deu errado no lado da lomi. (são raros). |
+| `503` | Service Unavailable | Indisponibilidade temporária, incluindo trilhos silenciados como `POST /charge/switch`. Tente novamente mais tarde ou use o checkout hospedado. |
+
+## Códigos de erro estáveis
+
+| Código | Status HTTP típico |
+| --- | --- |
+| `bad_request` | 400 |
+| `validation_failed` | 400 |
+| `amount_invalid` | 400 |
+| `invalid_cursor` | 400 |
+| `unauthorized` | 401 |
+| `forbidden` | 403 |
+| `not_found` | 404 |
+| `conflict` | 409 |
+| `idempotency_key_required` | 400 |
+| `idempotency_key_reused` | 409 |
+| `idempotency_in_progress` | 409 |
+| `rate_limit_exceeded` | 429 |
+| `api_access_suspended` | 403 |
+| `payout_starter_limit_exceeded` | 400 |
+| `service_unavailable` | 503 |
+| `internal_error` | 500 |
+
+## Limites de taxa
+
+A mesma política se aplica ao sandbox e ao ambiente de produção. Consulte [Autenticação](/api/authentication#rate-limits).
+
+| Escopo | Limite |
+| --- | --- |
+| Padrão | 5000 requisições por 15 minutos |
+| Escrita (`POST /checkout-sessions`, `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /charge/*`) | 120 requisições por minuto |
+
+Um `429` inclui:
+
+- `Retry-After` (segundos)
+- `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Window-Seconds`
+- IETF `RateLimit` / `RateLimit-Policy`
+- `error.details.retry_after_seconds` e `error.details.limit`
+
+## Mensagens de erro comuns
+
+O `message` e `details` específicos variam. Padrões típicos:
+
+**`400` Bad Request:**
+
+- `"code": "validation_failed"` com `details` por campo
+- `"code": "amount_invalid"`
+- `"code": "idempotency_key_required"`
+- `"code": "invalid_cursor"`
+
+**`401` Unauthorized:**
+
+- `"code": "unauthorized"`, `"message": "Invalid API key"`
+- `"code": "unauthorized"`, `"message": "Missing API key"`
+
+**`404` Not Found:**
+
+- `"code": "not_found"`
+
+**`409` Conflict:**
+
+- `"code": "idempotency_key_reused"`, `"message": "Idempotency-Key was reused with a different request payload"`
+- `"code": "idempotency_in_progress"`, `"message": "A request with this Idempotency-Key is already in progress"`
+
+**`429` Too Many Requests:**
+
+- `"code": "rate_limit_exceeded"`, `"message": "Too many requests"`
+
+**`500` Internal Server Error:**
+
+- `"code": "internal_error"`, `"message": "Internal server error"`
+
+**`503` Service Unavailable:**
+
+- `"code": "service_unavailable"` (manutenção ou um trilho de cobrança direta silenciado)
+
+## Tratamento de erros
+
+1. Verifique o código de status HTTP.
+2. Analise o corpo JSON para respostas `4xx` ou `5xx`.
+3. Use `error.code`, `error.message` e `error.details`.
+4. Tente novamente `429` e `5xx` com backoff. Não tente novamente outras respostas `4xx` até corrigir a requisição.
+5. Registre `request_id` (corpo e cabeçalho `X-Request-Id`) para suporte.
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo a suportar.

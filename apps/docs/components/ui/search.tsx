@@ -96,6 +96,8 @@ function sectionLabel(
       return t('search.build');
     case 'api':
       return t('search.api');
+    case 'products':
+      return t('search.products');
     case 'resources':
       return t('search.resources');
     default:
@@ -309,6 +311,8 @@ export default function CustomSearchDialog(props: SharedProps) {
             <TagsListItem value="start">{t('search.start')}</TagsListItem>
             <TagsListItem value="build">{t('search.build')}</TagsListItem>
             <TagsListItem value="api">{t('search.api')}</TagsListItem>
+            <TagsListItem value="products">{t('search.products')}</TagsListItem>
+            <TagsListItem value="resources">{t('search.resources')}</TagsListItem>
           </TagsList>
         </SearchDialogFooter>
       </SearchDialogContent>

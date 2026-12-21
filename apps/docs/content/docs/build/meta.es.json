@@ -1,0 +1,30 @@
+{
+  "title": "Construir",
+  "description": "Elige una ruta de integración y crea checkout, suscripciones y herramientas.",
+  "root": true,
+  "icon": "Blocks",
+  "pages": [
+    "choose-integration",
+    "---Aceptar---",
+    "accept",
+    "---Métodos---",
+    "payment-channels",
+    "payment-methods",
+    "---Facturación---",
+    "billing",
+    "---Dinero---",
+    "money",
+    "---Plataforma---",
+    "platform",
+    "---Fiabilidad---",
+    "reliability",
+    "---Cómo usar lomi.---",
+    "cli",
+    "sdks",
+    "mcp",
+    "---Aplicaciones---",
+    "ecommerce-extensions",
+    "incorporate",
+    "sms"
+  ]
+}

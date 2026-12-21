@@ -13,7 +13,6 @@ Create or update an entitlement
 
 Defines a plan entitlement feature keyed by `feature_key` for usage or access gating.
 
-
 ### When to use this
 
 Use when feature access is tied to plan entitlements rather than raw meter balance alone.
@@ -22,36 +21,15 @@ Use when feature access is tied to plan entitlements rather than raw meter balan
 
 [Check entitlement](/api/usage/UsageBillingController_checkEntitlement) · [Usage billing guide](/build/billing/usage-billing)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /usage/entitlements`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

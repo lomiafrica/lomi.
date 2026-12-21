@@ -1,0 +1,78 @@
+---
+title: "Aumentar bloqueio de cartão"
+description: "Aumentar bloqueio de cartão"
+full: true
+method: post
+path: /charge/card/&#123;id&#125;/increment
+operationId: ChargesController_incrementCardHold
+---
+
+## Visão geral
+
+Aumentar bloqueio de cartão
+
+Bloqueia um valor total maior em um bloqueio de cartão confirmado. Uma captura ainda liquida o valor. Uma recusa mantém o bloqueio atual.
+
+### Quando usar
+
+Use quando o depósito precisar cobrir um valor maior antes da captura e `can_increment` for verdadeiro.
+
+### Observações
+
+Envie `Idempotency-Key`. `amount` é o novo total, não o aumento. Deve ser maior que o bloqueio atual. Quando `can_increment` for falso, capture ou libere em vez disso.
+
+### Consulte também
+
+[Bloqueios de cartão](/build/accept/card-holds) · [Capturar bloqueio de cartão](/api/charge/ChargesController_captureCardCharge)
+
+## Endpoint
+
+`POST /charge/card/{id}/increment`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | ID do pagamento com cartão (pi_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Sim | - | Obrigatório para esta chamada de movimentação de dinheiro. Reutilize a mesma chave ao repetir o mesmo aumento. |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta de Membro conectada. |
+
+### Corpo da requisição
+
+| Campo | Obrigatório | Descrição |
+| --- | --- | --- |
+| `amount` | Sim | Novo total a bloquear, na mesma moeda do bloqueio. Deve ser maior que o bloqueio atual. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Bloqueio de cartão aumentado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Envie `Idempotency-Key` em todo aumento. Uma recusa mantém o bloqueio atual.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/pi_123/increment" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: raise-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":150000}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_incrementCardHold`
+- **Operação**: `POST /charge/card/{id}/increment`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

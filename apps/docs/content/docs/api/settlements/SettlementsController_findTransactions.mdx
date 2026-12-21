@@ -13,7 +13,6 @@ List settlement transactions
 
 Returns the transactions that contributed to a settlement period identified by `settlement_id`.
 
-
 ### When to use this
 
 Use to drill into a settlement row and match ledger movements to individual payments.
@@ -22,19 +21,9 @@ Use to drill into a settlement row and match ledger movements to individual paym
 
 [List settlement periods](/api/settlements/SettlementsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /settlements/{id}/transactions`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -50,8 +39,6 @@ Base URLs:
 | --- | --- | --- | --- | --- |
 | `pageSize` | query | No | - |  |
 | `page` | query | No | - |  |
-
-
 
 ## Responses
 

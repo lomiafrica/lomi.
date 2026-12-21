@@ -13,7 +13,6 @@ Lister les transactions
 
 Renvoie les transactions de l'organisation du marchand authentifié avec filtres avancés. Les transactions sont créées par le système lors du traitement des paiements.
 
-
 ### Quand l’utiliser
 
 Utilisez pour réconciliation, exports et corrélation avec les webhooks de paiement.
@@ -22,26 +21,11 @@ Utilisez pour réconciliation, exports et corrélation avec les webhooks de paie
 
 [Récupérer une transaction](/api/transactions/TransactionsController_findOne) · [Transactions](/build/money/transactions)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /transactions`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -63,8 +47,6 @@ _Pas d’autre paramètre dans l’URL._
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | Non | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Réponses
 

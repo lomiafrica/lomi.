@@ -47,11 +47,6 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card" \
   -d '{"amount":100000,"currency_code":"XOF","hold":true,"customer_email":"client@example.com","customer_name":"Awa Ndiaye","description":"Caution véhicule"}'
 ```
 
-```bash
-curl -sS "https://sandbox.api.lomi.africa/charge/card/pi_123" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY"
-```
-
 ```json
 {
   "success": true,
@@ -66,27 +61,6 @@ curl -sS "https://sandbox.api.lomi.africa/charge/card/pi_123" \
     "capture_before": "2026-10-07T12:00:00.000Z"
   }
 }
-```
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/pi_123/increment" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY" \
-  -H "Idempotency-Key: raise-1001" \
-  -H "Content-Type: application/json" \
-  -d '{"amount":150000}'
-```
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/pi_123/capture" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY" \
-  -H "Idempotency-Key: capture-1001" \
-  -H "Content-Type: application/json" \
-  -d '{"amount":25000}'
-```
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/pi_123/cancel" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY"
 ```
 
 | Réponse | Que faire |

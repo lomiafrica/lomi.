@@ -1,0 +1,74 @@
+---
+title: Creación de la referencia de API
+description: Cómo mantenemos la sección de API escrita manualmente, la mantenemos alineada con OpenAPI y evitamos la generación destructiva accidental.
+---
+
+La referencia pública de REST se encuentra en `content/docs/api/` dentro de la aplicación de documentación. **El texto narrativo y los ejemplos se escriben manualmente en MDX** con un diseño de sección fijo, no con envoltorios autogenerados `<APIPage />`. El archivo `apps/docs/openapi.json` comprometido es el **contrato legible por máquina y artefacto de validación**, no la fuente de verdad de la prosa.
+
+## Flujo de trabajo seguro (predeterminado)
+
+1. **La compilación normal de la documentación** (`pnpm run build`) ejecuta `build:pre`, que **no** vuelve a exportar OpenAPI desde `apps/api` ni reescribe `openapi.json`. Utiliza lo que ya está comprometido (y construye el registro de búsqueda).
+
+2. Cuando cambia el contrato de la API, actualiza el artefacto **deliberadamente**:
+   - Desde `apps/api`: `pnpm run openapi:export` (escribe `apps/docs/openapi.json`). CI debe permanecer verde: el archivo exportado debe coincidir con el repositorio (`verify-openapi` en GitHub Actions).
+   - Opcional: desde `apps/docs`, sincroniza la exportación + normalización de seguridad en un solo paso: `pnpm run build:pre:sync` (establece `DOCS_SYNC_OPENAPI=1`).
+
+3. **No** ejecutes la regeneración masiva de REST a menos que realmente necesites actualizaciones de andamiaje. El modo seguro solo crea páginas de operación faltantes:
+
+   ```bash
+   CONFIRM_BOOTSTRAP=1 pnpm run api:regenerate-rest-reference
+   ```
+
+   Alias: `pnpm run api:bootstrap` (el mismo script; aún requiere `CONFIRM_BOOTSTRAP=1`).
+   Para sobrescribir también las páginas de operación existentes, opta explícitamente:
+
+   ```bash
+   CONFIRM_BOOTSTRAP=1 BOOTSTRAP_OVERWRITE=1 pnpm run api:regenerate-rest-reference
+   ```
+
+   Luego **edita** las páginas para mayor claridad: ejemplos, casos límite, enlaces a guías y redacción.
+
+4. Ejecuta `pnpm lint` en `apps/docs`, verifica las reglas de tono de OpenAPI, **paridad REST** (cada operación pública de comerciante tiene una documentación), **encabezados** requeridos, enlaces internos y **política** (sin rutas de ingreso de proveedor ni identificadores internos de proveedor en la documentación pública/OpenAPI).
+
+## Política: elementos internos del proveedor
+
+- **Los webhooks entrantes del proveedor** (procesador de tarjetas / ingreso de dinero móvil) **no** forman parte de la API pública de comerciante. No deben aparecer en `openapi.json`, REST MDX o guías de alto nivel. Lint lo aplica.
+- Describe solo los **webhooks salientes orientados al comerciante** y **tu** superficie de integración.
+
+## Frontmatter (obligatorio para cada página de operación)
+
+Cada archivo debe incluir:
+
+| Campo           | Ejemplo                    | Notas                                |
+| --------------- | -------------------------- | ------------------------------------ |
+| `title`         | Título humano corto        | Refleja inicialmente `summary` de OpenAPI |
+| `description`   | Una línea                  | Búsqueda / meta                      |
+| `method`        | `get`                      | Verbo HTTP en minúsculas             |
+| `path`          | `/accounts/balance`        | Debe coincidir exactamente con la clave de ruta de OpenAPI |
+| `operationId`   | `AccountsController_getBalance` | Coincide con `operationId` de Nest |
+| `full`          | `true`                     | Mantiene el diseño amplio de la API  |
+
+## Secciones obligatorias (encabezados)
+
+Lint aplica estos encabezados:
+
+`## Overview`, `## Authentication`, `## Endpoint`, `## Request`, `## Responses`, `## Errors`, `## Example`, `## OpenAPI`
+
+(Las páginas en francés pueden usar el conjunto de encabezados localizado; consulta las reglas de lint.)
+
+## Qué excluimos
+
+- **Las rutas internas y de forma administrativa** no se enumeran en la referencia pública de REST. El filtro de rutas públicas excluye rutas de agente, ingreso de proveedor de webhook, medición/facturas y lista/detalle de cuenta (`GET /accounts`, `GET /accounts/{id}`). Las rutas de **plataforma de solo lectura** (`organizations`, `merchants`, `providers`) se incluyen en el contrato público y la lista de permitidos del SDK.
+
+## URLs heredadas
+
+Los marcadores más antiguos usaban rutas planas como `/api/AccountsController_getBalance` . La aplicación **redirige** esas a la ruta agrupada canónica `/api/balances/AccountsController_getBalance`.
+
+## Referencia de scripts
+
+| Script                                                      | Rol |
+| ----------------------------------------------------------- | ---- |
+| `lib/scripts/pre-build.ts`                                  | Compilación del registro; exportación **opcional** de OpenAPI cuando `DOCS_SYNC_OPENAPI=1` (`build:pre:sync`). **No** sobrescribe REST MDX. |
+| `lib/scripts/bootstrap-manual-api-reference.ts`           | Regenera el andamiaje de operación + `meta.json` desde `openapi.json`; el predeterminado es **solo faltantes** (`CONFIRM_BOOTSTRAP=1`), la sobrescritura completa requiere `BOOTSTRAP_OVERWRITE=1`. |
+| `lib/scripts/manual-api/render-operation-mdx.ts`            | Plantilla para una página de operación |
+| `lib/scripts/manual-api/_expected-public-operations.json`   | Lista generada de cadenas `METHOD /path` (salida del bootstrap) |

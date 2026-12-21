@@ -1,0 +1,159 @@
+---
+title: "Chaves de idempotência"
+description: "A idempotência garante que uma requisição à API, se repetida devido a um erro de rede ou timeout, não seja executada acidentalmente várias vezes. Isso é crucial para operações como criação de pagamentos ou reembolsos para evitar ações duplicadas.
+"
+---
+
+## Como funciona
+
+Ao fazer uma requisição à API potencialmente mutável (como `POST`, `PATCH`, `DELETE`), você pode incluir um `Idempotency-Key` único no cabeçalho da requisição.
+
+1.  **Gerar uma Chave Única:** Crie uma string única (ex.: um UUID) para cada operação distinta que deseja realizar. Essa chave representa a _intenção_ de executar a operação.
+2.  **Incluir o Cabeçalho:** Envie a chave no cabeçalho `Idempotency-Key` com sua requisição.
+3.  **Primeira Requisição:** lomi. processa a requisição normalmente e armazena o resultado associado à sua chave.
+4.  **Requisições Subsequentes (Mesma Chave):** Se lomi. receber outra requisição com a **mesma chave** dentro de 24 horas, não processará a operação novamente. Em vez disso, retornará a **mesma resposta** (sucesso ou erro) enviada na requisição original.
+
+`Idempotency-Key` é **obrigatório** em operações de movimentação financeira: `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /settlements/instant` e `POST /charge/*`. Chaves ausentes retornam `400` `idempotency_key_required`. `POST /checkout-sessions` aceita uma chave opcional (recomendado para retentativas). Criar uma página de checkout hospedada não captura fundos.
+
+Quando a resposta é servida do cache de idempotência, a API adiciona `Idempotency-Cache-Hit: true`. Mesma chave com corpo diferente retorna `409` `idempotency_key_reused`. Uma duplicata em andamento retorna `409` `idempotency_in_progress` (tente novamente com a mesma chave).
+
+## Usando chaves de idempotência
+
+Inclua o cabeçalho `Idempotency-Key` nas chamadas à API. A maioria dos SDKs do lomi. oferece uma forma simples de passar essa chave.
+
+```typescript filename="Using idempotency key with Node.js SDK"
+import { LomiSDK } from '@lomi./sdk';
+import { v4 as uuidv4 } from 'uuid';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+// Generate a unique key *before* making the request
+const idempotencyKey = uuidv4(); // e.g., 'f47ac10b-58cc-4372-a567-0e02b2c3d479'
+
+try {
+  const session = await lomi.checkoutSessions.createCheckoutSession(
+    {
+      merchant_id: 'your_merchant_id',
+      amount: 1000,
+      currency_code: 'XOF',
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      // ... other params
+    },
+    {
+      // Pass the key in the request options
+      idempotencyKey: idempotencyKey,
+    },
+  );
+  console.log(
+    'Checkout session created/retrieved:',
+    session.data.checkout_session_id,
+  );
+  // Store the key and the result (session ID) associated with your operation
+} catch (error) {
+  console.error('Failed to create checkout session:', error);
+  // Handle the error
+}
+```
+
+```typescript filename="Using idempotency key with direct API calls (fetch)"
+import { v4 as uuidv4 } from 'uuid';
+
+const idempotencyKey = uuidv4();
+const apiKey = process.env.LOMI_SECRET_KEY;
+const apiUrl = 'https://api.lomi.africa/checkout-sessions'; // Use correct endpoint
+
+async function createSessionDirectly() {
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Idempotency-Key': idempotencyKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        merchant_id: 'your_merchant_id',
+        amount: 1000,
+        currency_code: 'XOF',
+        success_url: 'https://example.com/success',
+        cancel_url: 'https://example.com/cancel',
+        // ... other params
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      // Handle API error (response.status, data.error)
+      console.error(`API Error (${response.status}):`, data.error);
+      return;
+    }
+
+    console.log(
+      'Checkout session created/retrieved:',
+      data.data.checkout_session_id,
+    );
+  } catch (networkError) {
+    console.error('Network error during request:', networkError);
+    // Implement retry logic here if appropriate, reusing the SAME idempotencyKey
+  }
+}
+
+createSessionDirectly();
+```
+
+## Gerando chaves
+
+As chaves devem ser únicas para cada operação distinta.
+
+- **UUIDs:** Abordagem recomendada. Gere um UUID v4 padrão para cada tentativa de requisição.
+  ```typescript
+  import { v4 as uuidv4 } from 'uuid';
+  const key = uuidv4();
+  ```
+- **Chaves Determinísticas:** Você pode criar chaves com base em aspectos únicos da operação (ex.: ID do usuário + ID do pedido + timestamp), mas certifique-se de que a chave resultante seja realmente única para cada _operação pretendida_. Tenha cuidado com colisões.
+
+## Ciclo de vida da chave
+
+- lomi. armazena chaves de idempotência e suas respostas correspondentes por **24 horas**.
+- Após 24 horas, uma chave expira e pode potencialmente ser reutilizada, embora usar chaves únicas como UUIDs seja geralmente mais seguro.
+- Enviar uma requisição com uma chave usada nas últimas 24 horas para um _corpo de requisição diferente_ pode resultar em erro.
+
+## Tratamento de erros
+
+Se você repetir uma requisição com uma chave de idempotência já processada com sucesso, receberá a resposta original de sucesso (HTTP `200 OK`).
+
+Se a requisição original falhar (ex.: HTTP `400 Bad Request`), repetir com a mesma chave retornará a resposta de erro original. Você não poderá corrigir a requisição apenas repetindo com a mesma chave.
+
+Erros específicos relacionados à idempotência (embora menos comuns ao usar UUIDs corretamente):
+
+- **`409` `idempotency_key_reused`:** a chave foi reutilizada com um corpo de requisição diferente dentro de 24 horas.
+- **`409` `idempotency_in_progress`:** uma requisição com essa chave ainda está em execução. Tente novamente com a mesma chave.
+- **`400` `idempotency_key_required`:** uma operação de movimentação financeira omitiu o cabeçalho.
+
+## Melhores práticas
+
+1.  **Usar para Requisições Mutáveis:** Use chaves de idempotência principalmente para requisições `POST`, `PATCH` e `DELETE` onde operações duplicadas possam causar problemas.
+2.  **Gerar Chaves Corretamente:** Use um método robusto como UUID v4 para garantir unicidade em cada tentativa de operação.
+3.  **Repetir Erros de Rede:** Quando uma requisição falha devido a um erro de rede ou timeout (sem receber sucesso ou falha definitiva do lomi.), repita a requisição usando a **mesma chave de idempotência**.
+4.  **Não Repetir Erros de Cliente:** Não repita requisições que falharam com código de status `4xx` (exceto possivelmente `429 Rate Limit Exceeded`) usando a mesma chave de idempotência. Corrija o problema subjacente na requisição primeiro e gere uma _nova_ chave para a requisição corrigida.
+5.  **Armazenar Chaves (Opcional):** Você pode armazenar a chave de idempotência junto ao registro interno da operação (ex.: no banco de dados de pedidos) para auxiliar no rastreamento e depuração de retentativas.
+
+## Cenários comuns
+
+- **Criando Pagamentos/Sessões de Checkout:** Essencial para evitar cobrar um cliente duas vezes se a requisição inicial atingir timeout mas tiver sido processada pelo lomi.
+- **Criando Reembolsos:** Evita reembolsar acidentalmente uma transação várias vezes.
+- **Criando Clientes/Produtos/Webhooks:** Útil para evitar criar recursos duplicados devido a retentativas.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Retries and fail states">
+    Tratamento de erros
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="Verify before you parse">
+    Tratamento de webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Exact requests and responses">
+    Referência da API
+  </DocsNextStep>
+</DocsNextSteps>

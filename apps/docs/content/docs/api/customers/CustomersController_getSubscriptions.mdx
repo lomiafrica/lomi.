@@ -13,7 +13,6 @@ List subscriptions for customer
 
 Returns subscriptions tied to one customer ID. Responds with **404** when the customer is unknown.
 
-
 ### When to use this
 
 Use on customer portals showing active plans.
@@ -22,19 +21,9 @@ Use on customer portals showing active plans.
 
 [Retrieve customer](/api/customers/CustomersController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /customers/{id}/subscriptions`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,13 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du client |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

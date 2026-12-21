@@ -1,0 +1,57 @@
+---
+title: "按国家/地区的覆盖范围和价格"
+description: "按国家/地区的覆盖范围和价格"
+full: true
+method: get
+path: /company-formations/pricing
+operationId: listCompanyFormationPricing
+---
+
+## Overview
+
+按国家/地区的覆盖范围和价格
+
+incorporate.africa 覆盖范围地图数据。每行对应一个国家/地区和法律形式：状态（open、quote_only、not_open）、已设置时的单一价格、官方费用、所需文件以及结账是否开放。金额在设置前保持为 null。用于绘制国家/地区地图。
+
+### When to use this
+
+当您的流程需要 `GET /company-formations/pricing`（按国家/地区的覆盖范围和价格）时使用此端点。
+
+## Endpoint
+
+`GET /company-formations/pricing`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的架构版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `400` | 验证失败、idempotency_key_required、idempotency_key_reused、invalid_transition、incomplete、checkout_blocked、variable_official_fee、payout_name_mismatch 或 unknown_route。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `401` | 缺少或无效的 API 密钥。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `403` | 此组织和环境未启用 incorporate.africa（公司组建）。code 为 forbidden。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/pricing" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listCompanyFormationPricing`
+- **Operation**: `GET /company-formations/pricing`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

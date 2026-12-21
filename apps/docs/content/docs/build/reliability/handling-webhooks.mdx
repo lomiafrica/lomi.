@@ -27,10 +27,6 @@ Operational behavior (retries, duplicate events, delivery logs): [Webhook reliab
   **Correct:** `app.post('/webhook', express.raw({ type: 'application/json' }), …)` and pass `req.body` (a `Buffer`) into your verifier, then `JSON.parse` only after the signature matches.
 </Callout>
 
-<Callout type="info" title="Signing secret ≠ API key">
-  Outbound webhook POSTs use **`X-Lomi-Signature`** (HMAC of the raw body with your endpoint’s `whsec_…` secret). lomi. does **not** send `X-API-Key` or `Authorization: Bearer` on delivery. If you see **401** in delivery logs, disable global API-key middleware on the webhook route, see [Signing secret vs Authorization](#webhook-signing-vs-authorization).
-</Callout>
-
 ## Setup summary
 
 ### Configure your endpoint
@@ -342,10 +338,6 @@ When creating or updating a webhook, you subscribe it to specific event types. l
 | `DISPUTE_CLOSED` | A dispute reached a terminal state. | `Dispute` |
 | `test.webhook` | A test event generated via the API. | `TestPayload` |
 
-<Callout type="info">
-  **Renewal payment failures** emit **`PAYMENT_FAILED`** on the failed transaction. There is no separate subscription payment-failed webhook. Use **`SUBSCRIPTION_RENEWED`** for successful billing cycles. See [Subscriptions](/build/billing/subscriptions) and [Checkout behavior: Subscription checkout](/build/accept/checkout-behavior#subscription-checkout).
-</Callout>
-
 ### `SUBSCRIPTION_UPDATED` payload
 
 Non-terminal subscription changes use a structured event envelope: current state in `object`, what changed in `previous_attributes`, and optional `context` for debugging.
@@ -429,22 +421,6 @@ Use lomi. Dashboard (**Developers -> Webhooks**) to monitor delivery attempts, v
     API reference
   </DocsNextStep>
 </DocsNextSteps>
-
-
-## Respond quickly, process async
-
-Webhooks are delivered as plain HTTP `POST` requests. Your handler’s main job in the hot path is narrow: **authenticate the payload** (signature), **persist or enqueue the minimum you need** so you will not lose work, and **return a success status to lomi.** right away.
-
-Return **2xx** promptly after you validate the signature and persist enough to acknowledge receipt. Heavy work should run in **your** background queue. If you block on third-party APIs, large database transactions, or sequential business rules before responding, you risk exceeding lomi.’s outbound HTTP read timeout (**approximately four seconds per attempt**: see [timeouts and retries](#timeouts-retries-and-client-errors)). Keeping the HTTP response under a second in the common case leaves headroom for bursts and cold starts.
-
-## Idempotent processing
-
-Use a stable **event envelope id** or a tuple of **(event type, canonical resource id)** to detect duplicates:
-
-- If you have already applied the event, **skip** or **no-op** safely.
-- Never assume “exactly once” without storing processed ids.
-
-This matches server-side patterns where transaction updates **merge metadata** and balance updates check **already processed** flags.
 
 ## Retries and delivery logs
 

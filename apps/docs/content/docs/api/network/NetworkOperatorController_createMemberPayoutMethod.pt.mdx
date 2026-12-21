@@ -1,0 +1,98 @@
+---
+title: "Adicionar método de pagamento do membro"
+description: "Adicionar método de pagamento do membro"
+full: true
+method: post
+path: /network/accounts/&#123;account&#125;/payout-methods
+operationId: NetworkOperatorController_createMemberPayoutMethod
+---
+
+## Visão geral
+
+Adicionar método de pagamento do membro
+
+Adiciona uma conta bancária, conta SPI ou carteira de dinheiro móvel a uma Conta de Membro criada pela sua inscrição. Para dinheiro móvel, envie `mobile_provider` `wave` ou `mtn`. O primeiro método se torna o padrão.
+
+### Quando usar
+
+Use quando o membro fornecer à sua plataforma um novo local para receber pagamentos.
+
+### Bom saber
+
+Apenas para contas criadas pela sua inscrição (403 `kyc_not_owned_by_operator` caso contrário). Pagamentos MTN MoMo são executados apenas em produção. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Consulte também
+
+[Listar métodos de pagamento do membro](/api/network/NetworkOperatorController_listMemberPayoutMethods) · [Excluir método de pagamento do membro](/api/network/NetworkOperatorController_deleteMemberPayoutMethod)
+
+## Endpoint
+
+`POST /network/accounts/{account}/payout-methods`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | - | ID da Conta de Membro (acct_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreatePayoutMethodDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `account_name` | Sim | `string` | - |
+| `account_number` | Sim | `string` | - |
+| `bank_name` | Não | `string` | - |
+| `country` | Não | `string` | - |
+| `bank_code` | Não | `string` | - |
+| `branch_code` | Não | `string` | - |
+| `payout_method_type` | Não | `enum ("spi", "bank", "mobile_money")` | - |
+| `mobile_provider` | Não | `enum ("wave", "mtn")` | Apenas dinheiro móvel: wave ou mtn (MTN MoMo). Quando omitido, lomi. lê do bank_name. |
+| `is_default` | Não | `boolean` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "account_name": "Wave",
+  "account_number": "+221771234567"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Método de pagamento (objeto: payout_method) |
+| `403` | kyc_not_owned_by_operator |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/payout-methods" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account_name":"Wave","account_number":"+221771234567"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_createMemberPayoutMethod`
+- **Operação**: `POST /network/accounts/{account}/payout-methods`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

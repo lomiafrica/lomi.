@@ -1,0 +1,54 @@
+---
+title: "列出 API 密钥"
+description: "列出 API 密钥"
+full: true
+method: get
+path: /api-keys
+operationId: ApiKeysController_list
+---
+
+## Overview
+
+列出 API 密钥
+
+返回密钥名称、类型、前缀/后四位和状态。绝不返回密钥值。
+
+### 何时使用
+
+当你的流程需要 `GET /api-keys`（列出 API 密钥）时使用此端点。
+
+## Endpoint
+
+`GET /api-keys`
+
+## Request
+
+### Headers
+
+| 名称 | 位置 | 必需 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当你的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/api-keys" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ApiKeysController_list`
+- **Operation**: `GET /api-keys`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

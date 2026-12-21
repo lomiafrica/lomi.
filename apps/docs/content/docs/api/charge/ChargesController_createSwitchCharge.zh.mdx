@@ -1,0 +1,101 @@
+---
+title: "创建 Switch 扣款"
+description: "创建 Switch 扣款"
+full: true
+method: post
+path: /charge/switch
+operationId: ChargesController_createSwitchCharge
+---
+
+## 概览
+
+创建 Switch 扣款
+
+使用服务器提供的凭据授权卡片并通过收单通道路由。可能返回 3DS 重定向 URL 或发出 `retry_other_rail` 信号以回退到其他通道。除非您的应用必须锁定此通道，否则请使用结账会话。
+
+### 使用场景
+
+当您的集成符合 PCI-DSS 标准且在服务器端提交卡片凭据，而非通过托管结账或嵌入式支付元素收集卡片时使用。
+
+### 注意事项
+
+提交原始卡片凭据需要符合 PCI-DSS 标准的集成。遵循 `next_action` 进行 3DS 重定向，并在主通道拒绝时遵循 `retry_other_rail`。
+
+### 另请参阅
+
+[创建卡片扣款](/api/charge/ChargesController_createCardCharge) · [直接扣款](/build/accept/direct-charges)
+
+## 端点
+
+`POST /charge/switch`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | 否 | - | 可选的 lomi. 网络账户 ID（`acct_...`）。存在时，API 密钥作为运营商，请求目标为关联的成员账户。 |
+
+### 请求正文
+
+JSON 请求负载。
+
+模式：`CreateSwitchChargeDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `amount` | 是 | `number` | XOF 法郎金额 |
+| `currency_code` | 否 | `enum ("XOF")` | - |
+| `pan` | 是 | `string` | - |
+| `expiry` | 是 | `string` | MM/YY 或 YYMM |
+| `cvv` | 是 | `string` | - |
+| `customer_id` | 否 | `string` | - |
+| `customer_email` | 否 | `string` | - |
+| `customer_name` | 否 | `string` | - |
+| `customer_phone` | 否 | `string` | - |
+| `description` | 否 | `string` | - |
+| `payment_reference` | 否 | `string` | - |
+| `product_id` | 否 | `string` | - |
+| `subscription_id` | 否 | `string` | - |
+| `checkout_session_id` | 否 | `string` | - |
+| `quantity` | 否 | `number` | - |
+| `metadata` | 否 | `object` | - |
+| `ecom_ip` | 否 | `string` | 客户 EComIp 的 IP |
+
+请求正文示例：
+
+```json
+{
+  "amount": 10000,
+  "pan": "4221941234569109",
+  "expiry": "06/25",
+  "cvv": "123"
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | Switch 扣款已创建 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/switch" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":10000,"pan":"4221941234569109","expiry":"06/25","cvv":"123"}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createSwitchCharge`
+- **操作**: `POST /charge/switch`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

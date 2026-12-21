@@ -1,0 +1,72 @@
+---
+title: "Listar arquivos de empresa"
+description: "Listar arquivos de empresa"
+full: true
+method: get
+path: /company-formations
+operationId: listCompanyFormations
+---
+
+## Visão geral
+
+Listar arquivos de empresa
+
+Lista os arquivos de formação de empresa da organização nesta chave de API. A lista é paginada por cursor.
+
+### Quando usar
+
+Use para exibir os arquivos de empresa do comerciante ou para retomar um que já está aberto.
+
+### Bom saber
+
+limit varia de 1 a 100 e o padrão é 20. Passe next_cursor como cursor. Um cursor inválido retorna invalid_cursor.
+
+### Consulte também
+
+[Criar um arquivo de empresa](/api/company-formations/createCompanyFormation) · [Obter requisitos](/api/company-formations/getCompanyFormationRequirements)
+
+## Endpoint
+
+`GET /company-formations`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `limit` | query | Não | - | Tamanho da página de 1 a 100. O padrão é 20. |
+| `cursor` | query | Não | - | Cursor opaco da resposta next_cursor da listagem anterior. |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `400` | Falha na validação, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch ou unknown_route. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Chave de API ausente ou inválida. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (formação de empresa) não está habilitado para esta organização e ambiente. O código é forbidden. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations?limit=value&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listCompanyFormations`
+- **Operação**: `GET /company-formations`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

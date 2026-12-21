@@ -1,0 +1,36 @@
+---
+title: Pagamentos bancários
+description: Adicione seu banco uma vez. A taxa desse pagamento aparece antes de você confirmar.
+---
+
+Você adiciona sua conta bancária uma vez. Ao pagar, a taxa para aquele valor aparece antes de você confirmar.
+
+## Adicionar a conta
+
+Abra Pagamento. Se ainda não houver conta bancária, a tela pede para adicionar uma e abre o formulário do banco. Você também pode adicioná-la em Configurações, depois Pagamentos.
+
+Informe o país do banco, o nome na conta e o número da conta. Uma conta UEMOA tem 24 caracteres e também precisa do código SWIFT do banco. A conta deve estar no nome da empresa. Você precisa de um PIN de pagamento primeiro. Adicionar a conta pede esse PIN.
+
+A conta é salva desativada. Você não pode pagar para ela até que seja confirmada. Uma conta da zona do euro, do Reino Unido ou do Vietnã é verificada com o banco: um número que não existe, ou um nome que não é da empresa, é recusado. Bancos UEMOA não publicam verificação de conta, então um nome diferente ainda é salvo. A equipe recebe um e-mail para aceitar ou recusar. Um número que o banco diz não existir é recusado.
+
+Um banco no Benim, Burkina Faso, Costa do Marfim, Guiné-Bissau, Mali, Níger, Senegal ou Togo é pago em F CFA. Um banco da zona do euro é pago em euros. Um banco do Reino Unido é pago em libras. Um banco canadense é pago em dólares canadenses. Um banco dos EUA é pago em dólares. Você pode sacar XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD ou ZAR. Se esse saldo não estiver na moeda do banco, o pagamento converte pela taxa em Configurações → Taxas, que é 2%. Você não converte primeiro como etapa separada.
+
+## O que você paga
+
+O valor que você digita é o que sai desse saldo. A taxa sai desse valor, e seu banco recebe o restante em sua moeda. Um saldo de 300.000 F CFA pode pagar 300.000 F CFA. A taxa é mostrada abaixo, e o banco recebe 300.000 menos essa taxa. O pagamento não é recusado porque a taxa está lá.
+
+Um pagamento bancário atualmente cobra apenas o **custo de transferência**: a conversão para a moeda do banco e a taxa da rede bancária. A parte da lomi. não é adicionada. A taxa é calculada quando você digita o valor, e essa taxa exata é o que você paga.
+
+Um pagamento local para um desses bancos UEMOA é em F CFA. A taxa de rede nessa transferência local é zero. Se você já tem F CFA, não há conversão nesse envio. Se você sacar dólares ou euros para esse banco, a taxa de conversão acima é a taxa.
+
+Um pagamento em euros para um banco da zona do euro, ou um pagamento em dólares para um banco dos EUA, não tem conversão nem taxa de rede quando você saca essa mesma moeda, então não há nada extra a pagar. Um banco que as redes locais não alcançam é enviado por transferência internacional: o custo da transferência é a taxa de transferência de 15 USD, mais a conversão se a moeda mudar.
+
+Chega em 1 a 5 dias úteis. Não é instantâneo.
+
+Cada pagamento bancário mantém o custo de transferência, a parte da lomi. (atualmente 0) e a cotação de câmbio desse envio. Esses valores são o que esta página verifica quando o custo muda.
+
+Wave na Costa do Marfim é um pagamento separado, não esta taxa bancária. Um número Wave salvo é 1%. Um número que você acabou de adicionar fica em uma taxa mais alta por 48 horas, depois cai para 1%.
+
+A tela de pagamento mostra o que você recebe, o custo de transferência, a taxa da lomi. e o total retirado do saldo. Confirme somente depois que a taxa estiver na tela. Se a taxa não puder ser calculada, a tela avisa e você não pode confirmar até que carregue.
+
+Pela API, envie `currency_code` como uma das moedas públicas de pagamento (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL). Se não for a moeda do banco, o pagamento converte pela taxa de conversão de moeda, depois paga o banco em sua moeda. O valor que você envia é o que sai desse saldo. A primeira chamada `POST /payouts` sem `confirmation_token` retorna `transfer_amount` (o que o banco recebe), `transfer_cost_amount`, `lomi_fee_amount`, `fee_amount` e `total_deduction`. `total_deduction` é esse débito. O pagamento que você confirma com o token é precificado da mesma forma, na taxa daquele momento.

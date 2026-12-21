@@ -1,0 +1,16 @@
+{
+  "title": "Fiabilidad",
+  "description": "Webhooks, reintentos, idempotencia, errores, seguridad y pruebas.",
+  "icon": "ShieldCheck",
+  "pages": [
+    "handling-webhooks",
+    "n8n-webhooks",
+    "verify-payments",
+    "payment-lifecycle",
+    "error-handling",
+    "idempotency-keys",
+    "security-best-practices",
+    "testing",
+    "ci-cd"
+  ]
+}

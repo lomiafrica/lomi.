@@ -1,0 +1,8 @@
+{
+  "title": "Sesiones de Pago",
+  "pages": [
+    "CheckoutSessionsController_create",
+    "CheckoutSessionsController_findAll",
+    "CheckoutSessionsController_findOne"
+  ]
+}

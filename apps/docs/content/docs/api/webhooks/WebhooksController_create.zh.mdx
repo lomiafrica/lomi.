@@ -1,0 +1,62 @@
+---
+title: "创建 webhook"
+description: "创建 webhook"
+full: true
+method: post
+path: /webhooks
+operationId: WebhooksController_create
+---
+
+## Overview
+
+创建 webhook
+
+注册一个出站 HTTPS 端点以及您希望接收的事件类型。
+
+### 何时使用
+
+在将服务器连接到 lomi. 事件通知时，每个环境使用一次。
+
+### 注意事项
+
+安全存储签名密钥；在每个入站请求上验证签名。
+
+### 另请参阅
+
+[列出 webhooks](/api/webhooks/WebhooksController_findAll) · [测试 webhook](/api/webhooks/WebhooksController_test)
+
+## Endpoint
+
+`POST /webhooks`
+
+## Request
+
+### Request body
+
+_此操作没有 application/json 请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/webhooks" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_create`
+- **Operation**: `POST /webhooks`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

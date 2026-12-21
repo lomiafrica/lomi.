@@ -13,7 +13,6 @@ Créer un lien de connexion pour un compte membre
 
 lomi. Network : génère un lien à usage unique qui connecte le propriétaire du compte membre à son tableau de bord lomi. Utilise votre clé API Opérateur sans en-tête Lomi-Account et nécessite la capacité account.login_link pour cet environnement. Le lien expire après 5 minutes et doit être remis directement au membre (jamais intégré dans une page publique ni journalisé).
 
-
 ### Quand l’utiliser
 
 Utilisez quand un membre clique sur « Ouvrir le tableau de bord lomi. » dans votre produit et que vous voulez l’amener directement sur son solde, ses versements ou ses exigences en attente, sans connexion séparée.
@@ -26,19 +25,9 @@ Clé secrète Opérateur **sans** `Lomi-Account`. Nécessite la capacité `accou
 
 [Créer une session de compte](/api/network/NetworkAccountsController_createAccountSession) · [Guide lomi. Network](/build/platform/network#tableau-de-bord-membre-et-liens-de-connexion)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/login_links`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `account` | Oui | - | Member Account id (acct_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -62,7 +46,6 @@ _Aucun paramètre de requête._
 ### Corps de la requête
 
 _Pas de corps JSON pour cette opération._
-
 
 ## Réponses
 

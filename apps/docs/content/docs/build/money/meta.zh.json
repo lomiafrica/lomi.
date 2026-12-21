@@ -1,0 +1,14 @@
+{
+  "title": "资金流动",
+  "description": "交易、退款、争议、Radar、付款和结算。",
+  "icon": "Banknote",
+  "pages": [
+    "transactions",
+    "refunds",
+    "disputes",
+    "radar",
+    "payouts",
+    "bank-payouts",
+    "balance-and-settlement"
+  ]
+}

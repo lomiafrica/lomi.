@@ -1,0 +1,48 @@
+---
+title: "列出 Webhook"
+description: "列出 Webhook"
+full: true
+method: get
+path: /webhooks
+operationId: WebhooksController_findAll
+---
+
+## Overview
+
+列出 Webhook
+
+返回已配置的出站 Webhook 订阅（URL、事件、签名配置）。
+
+### 使用场景
+
+在设置过程中使用，以确认哪些环境会接收生产流量。
+
+## Endpoint
+
+`GET /webhooks`
+
+## Request
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/webhooks" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_findAll`
+- **Operation**: `GET /webhooks`
+
+完整模式和 **Try it**： [API reference](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

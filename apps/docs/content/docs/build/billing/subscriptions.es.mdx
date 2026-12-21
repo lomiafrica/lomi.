@@ -1,0 +1,322 @@
+---
+title: Suscripciones
+description: Gestiona suscripciones recurrentes de clientes.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+La API de Suscripciones lista y recupera **instancias de suscripción** (un cliente en un plan recurrente). Estas se crean normalmente cuando los clientes compran productos recurrentes a través de sesiones de Checkout o enlaces de pago.
+
+<TaskSurfaces task="bill-monthly" />
+
+<DocsScreenshot name="build/subscriptions" alt="Detalle de suscripción en el panel de lomi." />
+
+<Callout type="info">
+  Los SDKs exponen helpers de **`/subscriptions`** para listar, recuperar, actualizar y cancelar suscripciones. Para ejemplos específicos de rutas y transiciones de estado, consulta **[Suscripciones](/api/subscriptions)**. Los campos inmutables y las reglas de solo cancelación siguen las descripciones de OpenAPI para cada operación.
+</Callout>
+
+## Cómo se crean las suscripciones
+
+Las instancias de suscripción se crean cuando un cliente compra un **producto recurrente** a través de:
+
+- [Checkout alojado](/build/accept/checkout) o [enlaces de pago](/build/accept/payment-links) con un `product_id` recurrente
+- El flujo de suscripción de tu tienda
+
+No existe una API independiente de "crear suscripción" para el registro; el flujo de checkout o enlace crea la instancia después del primer pago exitoso (o reglas de prueba en el producto).
+
+Monitorea los **eventos de webhook** para rastrear las confirmaciones de pago de cada ciclo de facturación. Escucha `SUBSCRIPTION_RENEWED` y eventos `PAYMENT_FAILED` relacionados con renovaciones; consulta [Comportamiento de Checkout: Checkout de suscripción](/build/accept/checkout-behavior#subscription-checkout).
+
+## Renovaciones y pagos fallidos
+
+lomi. utiliza **dos rutas de renovación**, según cómo pague el cliente:
+
+### Suscripciones con tarjeta (automáticas)
+
+Cuando el registro guardó un método de pago con tarjeta (`provider_customer_id` + `provider_payment_method_id`), las renovaciones se ejecutan **fuera de sesión** en `next_billing_date`. Un trabajo diario cobra la tarjeta guardada y registra la transacción de renovación.
+
+- Webhook: **`SUBSCRIPTION_RENEWED`** en caso de éxito
+- Webhook: **`PAYMENT_FAILED`** en caso de fallo de renovación (con reintento del procesador/dunning si está configurado)
+
+### Suscripciones Wave / MTN (renovación manual en checkout)
+
+El dinero móvil no expone un token guardado fuera de sesión como las tarjetas. Cuando no existe un método de pago con tarjeta, lomi. **no debita automáticamente** la billetera. En su lugar:
+
+1. Los **crons de notificación** envían por correo o mensaje un **enlace de checkout de renovación alojado** antes de `next_billing_date`.
+2. El cliente paga en ese enlace; los webhooks confirman el ciclo.
+3. Si el cliente no paga a tiempo, el **procesamiento de vencidos** puede establecer la suscripción en `past_due`, `paused` o `cancelled` según la `failed_payment_action` del producto.
+
+Esto coincide con el funcionamiento de los sistemas de dinero móvil asíncronos en producción (aprobación con PIN, sin mandato permanente). Es intencional, no una característica de tarjeta faltante.
+
+Tu integración debe:
+
+1. **Escuchar `SUBSCRIPTION_RENEWED`**: ciclo de facturación exitoso; extiende el acceso o envía un recibo.
+2. **Escuchar `PAYMENT_FAILED`** en transacciones de renovación; el cliente puede necesitar pagar el enlace de checkout de renovación o actualizar una tarjeta en el [portal de cliente](/build/billing/customer-portal).
+3. **Consultar o listar suscripciones** mediante `GET /subscriptions` (opcionalmente con filtros `customer_id` o `status`) cuando los webhooks se retrasan; usa solo `status` y `next_billing_date` de la respuesta de la API.
+
+Cancela o pausa mediante `POST /subscriptions/{id}/cancel` o `PATCH /subscriptions/{id}` según se documenta en la [API de Suscripciones](/api/subscriptions).
+
+Los paquetes de uso prepago (llamadas API, asientos u otras unidades) se documentan en **[Facturación por uso](/build/billing/usage-billing)**. El cliente paga el paquete en el checkout. Los eventos consumen las unidades. Esos paquetes permanecen separados de las suscripciones de checkout recurrentes.
+
+## Listar suscripciones
+
+**Referencia de API:** [Listar suscripciones](/api/subscriptions/SubscriptionsController_findAll), admite `page` y `pageSize`.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const subscriptions = await lomi.subscriptions.list({
+  page: 1,
+  pageSize: 20,
+});
+
+subscriptions.forEach(sub => {
+  console.log(`${sub.id}: ${sub.status} - ${sub.amount} ${sub.currency_code}`);
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+subscriptions = client.subscriptions.list(page=1, pageSize=20)
+
+for sub in subscriptions:
+    print(f"{sub['id']}: {sub['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions?page=1&pageSize=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obtener suscripciones de un cliente
+
+**Referencia de API:** [Suscripciones por cliente](/api/customers/CustomersController_getSubscriptions)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const customerSubs = await lomi.customers.getSubscriptions('cus_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+customer_subs = client.subscriptions.get_by_customer('cus_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions/customer/cus_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obtener una suscripción
+
+**Referencia de API:** [Obtener suscripción](/api/subscriptions/SubscriptionsController_findOne)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const subscription = await lomi.subscriptions.get('sub_abc123...');
+console.log(`Estado: ${subscription.status}`);
+console.log(`Próxima facturación: ${subscription.current_period_end}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+subscription = client.subscriptions.get('sub_abc123...')
+print(f"Estado: {subscription['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions/sub_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Ciclo de vida de la suscripción
+
+Las suscripciones se crean cuando un cliente completa el checkout de un producto **recurrente** (checkout alojado, enlace de pago, flujo de suscripción de la tienda o sesión de API con `product_type: recurring`). Flujo de estado típico:
+
+| Estado | Significado |
+|--------|-------------|
+| `pending` | Creada pero aún no activa (raro en el registro). |
+| `trial` | Prueba gratuita en curso; no se cobra hasta que finalice la prueba. |
+| `active` | Pagada y renovándose según lo programado. |
+| `past_due` | Falló un pago de renovación; pueden aplicarse reintentos o acción del comerciante. |
+| `paused` | Facturación pausada (p. ej., después de un pago fallido cuando el producto está configurado para pausar). |
+| `cancelled` | Cancelada por el comerciante o el cliente. |
+| `expired` | Suscripción de plazo fijo finalizada o prueba convertida sin método de pago. |
+
+El comportamiento del **primer pago** se controla en el producto mediante `first_payment_type`:
+
+| Valor | Primer cargo en checkout |
+|-------|--------------------------|
+| `initial` | Precio recurrente completo (o monto prorrateado si se combina con reglas de prorrateo). |
+| `non_initial` | **$0** en el registro; primer cargo en la primera fecha de facturación. |
+| `prorated` | Monto parcial por el resto del período de facturación actual. |
+
+**Pruebas** (`trial_enabled` + `trial_period_days`): el cargo de registro es **$0**. El procesador de tarjetas guarda la tarjeta para facturación posterior; el dinero móvil puede completar el registro sin un cargo inmediato. Tras la prueba, el estado pasa a `active` y la facturación comienza en `next_billing_date`.
+
+Las **renovaciones** se ejecutan automáticamente para métodos de pago con tarjeta guardados. Si no hay ningún método registrado (común en dinero móvil), lomi. puede recurrir a un **enlace de checkout de renovación manual** para el cliente.
+
+---
+
+## Interfaz de facturación propiedad del comerciante
+
+Si los clientes gestionan suscripciones en **tu** aplicación (no en el portal de cliente de lomi.):
+
+1. Llama a las APIs de lomi. cuando cancelen, pausen, actualicen o reanuden (`POST /subscriptions/{id}/cancel`, `PATCH /subscriptions/{id}`, etc.).
+2. Escucha los webhooks **`SUBSCRIPTION_UPDATED`** y **`SUBSCRIPTION_CANCELLED`** (los mismos eventos tanto si el cambio proviene de tu API, del portal o de un cron).
+3. Reconcilia los derechos con `GET /subscriptions/{id}` cuando necesites el estado autoritativo.
+4. Para renovaciones fallidas, usa el endpoint sin interfaz [reintentar pago del portal de cliente](/build/billing/customer-portal#failed-payment-recovery) o redirige a los clientes a las páginas de facturación/suscripciones del portal alojado.
+
+lomi. es la fuente de verdad de facturación; tu aplicación no debe cancelar solo en tu base de datos sin llamar a la API.
+
+---
+
+## Cancelar una suscripción
+
+**Referencia de API:** [Cancelar suscripción](/api/subscriptions/SubscriptionsController_cancel)
+
+Pasa `cancel_at_period_end: true` para cancelar al final del período de facturación; omite o establece `false` para cancelar inmediatamente. `cancellation_reason` opcional para tus registros.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+// Cancelar inmediatamente
+const cancelled = await lomi.subscriptions.cancel('sub_abc123...');
+
+// Cancelar al final del período
+const scheduledCancel = await lomi.subscriptions.cancel('sub_abc123...', {
+  cancel_at_period_end: true,
+  cancellation_reason: 'Cliente solicitó la cancelación',
+});
+
+console.log(`La suscripción se cancelará en: ${scheduledCancel.cancel_at}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+# Cancelar inmediatamente
+cancelled = client.subscriptions.cancel('sub_abc123...')
+
+# Cancelar al final del período
+scheduled_cancel = client.subscriptions.cancel('sub_abc123...', {
+    "cancel_at_period_end": True,
+    "cancellation_reason": "Cliente solicitó la cancelación"
+})
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "cancel_at_period_end": true,
+    "cancellation_reason": "Cliente solicitó la cancelación"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Deshacer una cancelación programada
+
+**Referencia de API:** [Deshacer cancelación de suscripción](/api/subscriptions/SubscriptionsController_resume)
+
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../resume" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+---
+
+## Cambiar de plan
+
+**Referencia de API:** [Cambiar plan de suscripción](/api/subscriptions/SubscriptionsController_changePlan)
+
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../change-plan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"price_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}'
+```
+
+---
+
+## Webhooks
+
+Suscríbete a estos eventos en **SCREAMING_SNAKE_CASE** (igual que [Webhooks](/build/reliability)):
+
+| Evento | Descripción |
+|--------|-------------|
+| `SUBSCRIPTION_CREATED` | Nueva suscripción tras un registro exitoso (incluido el registro con prueba). |
+| `SUBSCRIPTION_UPDATED` | Suscripción modificada (pausa, reanudación, cambio de plan, cancelación programada, deshacer cancelación, etc.). El payload incluye `previous_attributes`. |
+| `SUBSCRIPTION_RENEWED` | Un ciclo de facturación se renovó correctamente. |
+| `SUBSCRIPTION_CANCELLED` | La suscripción fue cancelada o expiró. |
+
+Los fallos de **pago de renovación** no emiten un webhook de suscripción separado. Escucha **`PAYMENT_FAILED`** en la transacción de renovación fallida y monitorea el `status` de la suscripción (`past_due`, `paused`, etc.) mediante la API.
+
+lomi. no emite un webhook para la configuración de tarjeta de prueba (`setup_intent.succeeded`). Escucha **`SUBSCRIPTION_CREATED`** cuando se completa el registro, no cuando se carga por primera vez el formulario de tarjeta.
+
+**Notificaciones al cliente:** Los registros de prueba y de $0 (sin transacción de pago completada) activan un **correo de confirmación de registro de suscripción** cuando `customer_notifications.subscription_signups.email` está habilitado (predeterminado: activado). Los registros iniciales pagados reciben el recibo de transacción estándar en su lugar.
+
+---
+
+## API relacionada
+
+- [Listar suscripciones](/api/subscriptions/SubscriptionsController_findAll)
+- [Obtener suscripción](/api/subscriptions/SubscriptionsController_findOne)
+- [Suscripciones por cliente](/api/customers/CustomersController_getSubscriptions)
+- [Cancelar suscripción](/api/subscriptions/SubscriptionsController_cancel)
+- [Deshacer cancelación de suscripción](/api/subscriptions/SubscriptionsController_resume)
+- [Cambiar plan](/api/subscriptions/SubscriptionsController_changePlan)
+- [Actualizar suscripción](/api/subscriptions/SubscriptionsController_update)
+- [Comportamiento de Checkout: suscripciones](/build/accept/checkout-behavior#subscription-checkout)
+- [Portal de cliente](/build/billing/customer-portal)

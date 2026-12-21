@@ -1,0 +1,159 @@
+---
+title: "Claves de idempotencia"
+description: "La idempotencia garantiza que una solicitud a la API, si se reintenta debido a un error de red o tiempo de espera, no se ejecute accidentalmente varias veces. Esto es crucial para operaciones como crear pagos o reembolsos para evitar acciones duplicadas.
+"
+---
+
+## Cómo funciona
+
+Cuando realizas una solicitud a la API que puede modificar datos (como `POST`, `PATCH`, `DELETE`), puedes incluir un `Idempotency-Key` único en el encabezado de la solicitud.
+
+1.  **Generar una clave única:** Crea una cadena única (por ejemplo, un UUID) para cada operación distinta que quieras realizar. Esta clave representa la _intención_ de ejecutar la operación.
+2.  **Incluir el encabezado:** Envía la clave en el encabezado `Idempotency-Key` con tu solicitud.
+3.  **Primera solicitud:** lomi. procesa la solicitud normalmente y almacena el resultado asociado a tu clave.
+4.  **Solicitudes posteriores (misma clave):** Si lomi. recibe otra solicitud con la **misma clave** dentro de las 24 horas, no volverá a procesar la operación. En su lugar, devolverá la **misma respuesta** (éxito o error) que envió para la solicitud original.
+
+`Idempotency-Key` es **obligatorio** en las escrituras que mueven dinero: `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /settlements/instant` y `POST /charge/*`. Las claves faltantes devuelven `400` `idempotency_key_required`. `POST /checkout-sessions` acepta una clave opcional (recomendada para reintentos). Crear una página de pago alojada no captura fondos.
+
+Cuando la respuesta se sirve desde la caché de idempotencia, la API añade `Idempotency-Cache-Hit: true`. La misma clave con un cuerpo diferente devuelve `409` `idempotency_key_reused`. Un duplicado en curso devuelve `409` `idempotency_in_progress` (reintenta con la misma clave).
+
+## Uso de claves de idempotencia
+
+Incluye el encabezado `Idempotency-Key` en tus llamadas a la API. La mayoría de los SDKs de lomi. proporcionan una forma sencilla de pasarlo.
+
+```typescript filename="Using idempotency key with Node.js SDK"
+import { LomiSDK } from '@lomi./sdk';
+import { v4 as uuidv4 } from 'uuid';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+// Generate a unique key *before* making the request
+const idempotencyKey = uuidv4(); // e.g., 'f47ac10b-58cc-4372-a567-0e02b2c3d479'
+
+try {
+  const session = await lomi.checkoutSessions.createCheckoutSession(
+    {
+      merchant_id: 'your_merchant_id',
+      amount: 1000,
+      currency_code: 'XOF',
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      // ... other params
+    },
+    {
+      // Pass the key in the request options
+      idempotencyKey: idempotencyKey,
+    },
+  );
+  console.log(
+    'Checkout session created/retrieved:',
+    session.data.checkout_session_id,
+  );
+  // Store the key and the result (session ID) associated with your operation
+} catch (error) {
+  console.error('Failed to create checkout session:', error);
+  // Handle the error
+}
+```
+
+```typescript filename="Using idempotency key with direct API calls (fetch)"
+import { v4 as uuidv4 } from 'uuid';
+
+const idempotencyKey = uuidv4();
+const apiKey = process.env.LOMI_SECRET_KEY;
+const apiUrl = 'https://api.lomi.africa/checkout-sessions'; // Use correct endpoint
+
+async function createSessionDirectly() {
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Idempotency-Key': idempotencyKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        merchant_id: 'your_merchant_id',
+        amount: 1000,
+        currency_code: 'XOF',
+        success_url: 'https://example.com/success',
+        cancel_url: 'https://example.com/cancel',
+        // ... other params
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      // Handle API error (response.status, data.error)
+      console.error(`API Error (${response.status}):`, data.error);
+      return;
+    }
+
+    console.log(
+      'Checkout session created/retrieved:',
+      data.data.checkout_session_id,
+    );
+  } catch (networkError) {
+    console.error('Network error during request:', networkError);
+    // Implement retry logic here if appropriate, reusing the SAME idempotencyKey
+  }
+}
+
+createSessionDirectly();
+```
+
+## Generación de claves
+
+Las claves deben ser únicas para cada operación distinta.
+
+- **UUIDs:** Enfoque recomendado. Genera un UUID v4 estándar para cada intento de solicitud.
+  ```typescript
+  import { v4 as uuidv4 } from 'uuid';
+  const key = uuidv4();
+  ```
+- **Claves deterministas:** Puedes crear claves basadas en aspectos únicos de la operación (por ejemplo, ID de usuario + ID de pedido + marca de tiempo), pero asegúrate de que la clave resultante sea realmente única para cada operación _prevista_. Ten cuidado con las colisiones.
+
+## Ciclo de vida de las claves
+
+- lomi. almacena las claves de idempotencia y sus respuestas correspondientes durante **24 horas**.
+- Después de 24 horas, una clave expira y potencialmente puede reutilizarse, aunque usar claves únicas como UUIDs es generalmente más seguro.
+- Enviar una solicitud con una clave que se usó en las últimas 24 horas para un cuerpo de solicitud _diferente_ podría resultar en un error.
+
+## Manejo de errores
+
+Si reintentas una solicitud con una clave de idempotencia que ya se procesó exitosamente, recibirás la respuesta exitosa original (HTTP `200 OK`).
+
+Si la solicitud original falló (por ejemplo, HTTP `400 Bad Request`), reintentar con la misma clave devolverá la respuesta de error original. No podrás corregir la solicitud simplemente reintentando con la misma clave.
+
+Errores específicos relacionados con la idempotencia (aunque menos comunes si usas UUIDs correctamente):
+
+- **`409` `idempotency_key_reused`:** la clave se reutilizó con un cuerpo de solicitud diferente dentro de las 24 horas.
+- **`409` `idempotency_in_progress`:** una solicitud con esta clave aún se está ejecutando. Reintenta con la misma clave.
+- **`400` `idempotency_key_required`:** una escritura que mueve dinero omitió el encabezado.
+
+## Mejores prácticas
+
+1.  **Usar para solicitudes mutantes:** Principalmente usa claves de idempotencia para solicitudes `POST`, `PATCH` y `DELETE` donde las operaciones duplicadas podrían causar problemas.
+2.  **Generar claves correctamente:** Usa un método robusto como UUID v4 para garantizar la unicidad de cada intento de operación.
+3.  **Reintentar errores de red:** Cuando una solicitud falla debido a un error de red o tiempo de espera (donde no recibes un éxito o fracaso definitivo de lomi.), reintenta la solicitud usando la **misma clave de idempotencia exacta**.
+4.  **No reintentar errores de cliente:** No reintentes solicitudes que fallaron con un código de estado `4xx` (excepto potencialmente `429 Rate Limit Exceeded`) usando la misma clave de idempotencia. Corrige primero el problema subyacente en la solicitud y genera una _nueva_ clave para la solicitud corregida.
+5.  **Almacenar claves (opcional):** Podrías almacenar la clave de idempotencia junto con tu registro interno de la operación (por ejemplo, en tu base de datos de pedidos) para ayudar en el seguimiento y depuración de reintentos.
+
+## Escenarios comunes
+
+- **Creación de pagos/sesiones de pago:** Esencial para evitar cobrar a un cliente dos veces si tu solicitud inicial se agota el tiempo de espera pero realmente fue procesada por lomi.
+- **Creación de reembolsos:** Evita reembolsar accidentalmente una transacción varias veces.
+- **Creación de clientes/productos/webhooks:** Útil para evitar crear recursos duplicados debido a reintentos.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Reintentos y estados de fallo">
+    Manejo de errores
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="Verifica antes de analizar">
+    Manejo de webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Solicitudes y respuestas exactas">
+    Referencia de API
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,69 @@
+---
+title: "列出风险评估"
+description: "列出风险评估"
+full: true
+method: get
+path: /risk-assessments
+operationId: RadarController_listAssessments
+---
+
+## Overview
+
+列出风险评估
+
+返回传入费用的 Radar 筛查结果，支持按决策、支付通道和日期范围进行可选筛选。
+
+### 何时使用
+
+用于欺诈审核队列、导出以及关联 `PAYMENT_RISK_*` webhook 负载。
+
+### 另请参阅
+
+[获取风险评估](/api/risk-assessments/RadarController_findOne) · [lomi. Radar 指南](/build/money/radar)
+
+## Endpoint
+
+`GET /risk-assessments`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `pageSize` | query | No | - |  |
+| `page` | query | No | - |  |
+| `endDate` | query | No | - |  |
+| `startDate` | query | No | - |  |
+| `rail` | query | No | - |  |
+| `decision` | query | No | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥作为 Operator，请求针对连接的 Member Account。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 风险评估 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/risk-assessments?pageSize=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `RadarController_listAssessments`
+- **Operation**: `GET /risk-assessments`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

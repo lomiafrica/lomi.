@@ -1,0 +1,66 @@
+---
+title: "Anular uma fatura"
+description: "Anular uma fatura"
+full: true
+method: post
+path: /invoices/&#123;id&#125;/void
+operationId: InvoicesController_voidInvoice
+---
+
+## Visão geral
+
+Anular uma fatura
+
+Cancela uma fatura em rascunho, enviada ou vencida.
+
+### Quando usar
+
+Use este endpoint quando seu fluxo precisar de `POST /invoices/{id}/void` (Anular uma fatura).
+
+## Endpoint
+
+`POST /invoices/{id}/void`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/invoices/value/void" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `InvoicesController_voidInvoice`
+- **Operação**: `POST /invoices/{id}/void`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

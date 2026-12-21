@@ -1,0 +1,8 @@
+{
+  "title": "争议",
+  "pages": [
+    "DisputesController_findAll",
+    "DisputesController_findOne",
+    "DisputesController_submitEvidence"
+  ]
+}

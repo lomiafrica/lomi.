@@ -13,7 +13,6 @@ Partner firm coverage counts across Africa
 
 Public aggregate count per African country of distinct partner firms that replied, showed interest, are in talks, or are active partners, plus pan-African totals.
 
-
 ### When to use this
 
 Use to render a continent-wide partner coverage map without authenticating or exposing firm names.
@@ -26,39 +25,17 @@ Counts only; no firm names are returned and interest is not a signed agreement. 
 
 [All countries](/api/company-formations/listCompanyFormationCountries) · [Country offer](/api/company-formations/getCompanyFormationOffer)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/network/map`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

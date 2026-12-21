@@ -1,0 +1,62 @@
+---
+title: "Listar reglas de tarifas"
+description: "Listar reglas de tarifas"
+full: true
+method: get
+path: /network/fee-rules
+operationId: NetworkOperatorController_listFeeRules
+---
+
+## Overview
+
+Listar reglas de tarifas
+
+Devuelve todas las reglas de tarifas de operador de tu Network. `is_default` marca la regla aplicada a los miembros que no tienen ninguna propia.
+
+### When to use this
+
+Úsalo para mostrar o auditar lo que cada miembro paga a tu plataforma.
+
+### Good to know
+
+Clave secreta de operador **sin** `Lomi-Account`.
+
+### See also
+
+[Crear regla de tarifas](/api/network/NetworkOperatorController_createFeeRule) · [Reglas de tarifas](/build/platform/network#fee-rules)
+
+## Endpoint
+
+`GET /network/fee-rules`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Lista de objetos network_fee_rule |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/fee-rules" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_listFeeRules`
+- **Operation**: `GET /network/fee-rules`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

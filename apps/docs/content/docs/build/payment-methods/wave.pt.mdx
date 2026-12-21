@@ -1,0 +1,90 @@
+---
+title: 'Como aceitar Wave?'
+description: 'Wave mobile money via checkout hospedado ou POST /charge/wave, com comportamento assíncrono em produção e requisitos de XOF.'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Wave está na **Costa do Marfim**. A maioria das equipes deve usar primeiro [checkout hospedado](/build/accept/checkout) ou [links de pagamento](/build/accept/payment-links).
+
+## Visão geral
+
+| | |
+| --- | --- |
+| Aprovação | Redirecionar ou abrir URL (`wave_launch_url` / `checkout_url`) |
+| Liquidação | Teste: geralmente quando a cobrança é criada. Produção: após o cliente aprovar no Wave, depois `available_at` |
+| Direto vs hospedado | Hospedado e `POST /charge/wave` |
+| Reembolso | Transações Wave concluídas |
+| Mín / máx | Até 5 000 000 F CFA, e 5 000 000 é aceito |
+| Moeda | `XOF` |
+
+Mesmas colunas que [Métodos de pagamento](/build/payment-channels#channel-capabilities).
+
+Wave cobra no máximo 5 000 000 F CFA, e uma cobrança de exatamente 5 000 000 passa. Preços hospedados em EUR ou USD são convertidos para F CFA antes dessa verificação. Acima do limite, o checkout hospedado deixa Wave não selecionável e o cliente paga com cartão. `POST /charge/wave` usa o mesmo limite e retorna 400 quando o valor é maior.
+
+## Checkout hospedado (recomendado)
+
+1. Crie uma sessão de checkout com `currency_code: "XOF"`.
+2. O cliente seleciona **Wave** na página hospedada.
+3. O cliente aprova no aplicativo Wave.
+4. Confirme com webhooks ou `GET /transactions/{id}` antes de cumprir.
+
+Wave hospedado não requer um telefone na página. O cliente pode pagar com qualquer conta Wave. Um número digitado é validado; um campo em branco ainda abre o Wave. `POST /charge/wave` direto ainda requer `customer.phoneNumber` aninhado.
+
+## Cobrança direta
+
+`POST /charge/wave` requer **XOF** e um objeto `customer` aninhado com `name` e `phoneNumber` no formato E.164. A resposta inclui `wave_launch_url` ou `checkout_url`: redirecione ou crie um deep-link para o cliente.
+
+<Callout type="warn">
+  Wave deve estar conectado no dashboard com um **Aggregated Merchant ID**. Se estiver ausente, a API retorna `400` com `Wave provider not configured for this organization (missing Aggregated Merchant ID)`.
+</Callout>
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 1000,
+    "currency": "XOF",
+    "customer": {
+      "name": "Jane Doe",
+      "email": "customer@example.com",
+      "phoneNumber": "+2250707070707"
+    },
+    "successUrl": "https://example.com/success",
+    "errorUrl": "https://example.com/error"
+  }'
+```
+
+Veja [API de Cobranças](/api/charge/ChargesController_createWaveCharge) e [Cobranças diretas](/build/accept/direct-charges).
+
+## Teste vs produção
+
+| | Teste | Produção |
+| --- | --- | --- |
+| Crédito de saldo | Geralmente quando a sessão/cobrança é criada | Após o cliente aprovar no Wave |
+| Status | Geralmente `completed` rapidamente | Inicia como `pending` |
+
+<Callout type="info">
+  No modo de produção, nunca cumpra apenas no redirecionamento. Veja [Verificar pagamentos](/build/reliability/verify-payments).
+</Callout>
+
+## Pagamentos
+
+Pagamentos de **beneficiário** Wave requerem uma chave de produção e um telefone de destinatário válido. Auto-saques Wave são **apenas em produção** - chaves de teste retornam `400` para canais de pagamento Wave. Veja [Pagamentos em sandbox](/start/sandbox-payments#payouts-in-test-mode).
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="Cobertura por país">
+    Métodos de pagamento
+  </DocsNextStep>
+  <DocsNextStep href="/build/mobile-money" hint="Wave, MTN e SPI">
+    Mobile money
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="Carteiras de teste">
+    Pagamentos em sandbox
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,272 @@
+---
+title: MCP para clientes de IA
+description: Conecta Cursor, Claude Desktop u otros clientes MCP a la API de comerciantes de lomi.
+---
+
+<Callout type="info">
+Los pasos rápidos de conexión MCP se incluyen a continuación (fusionados desde connect-in-seconds).
+</Callout>
+import { McpOauthConnect } from '@/components/docs/mcp-oauth-connect';
+import { McpOperationIndex } from '@/components/docs/mcp-operation-index';
+import {
+  GROK_BOT_URL,
+  buildClaudeOauthInstallUrl,
+  buildVscodeOauthInstallUrl,
+} from '@/lib/mcp/oauth-connect';
+
+El **Model Context Protocol (MCP)** permite que los asistentes de IA (Cursor, Claude Desktop, agentes personalizados) llamen a la **API de comerciantes de lomi.** por ti: crear checkouts, listar pagos, depurar webhooks, sin escribir cada solicitud HTTP manualmente. La mayoría de los equipos usan el servidor alojado en `https://mcp.lomi.africa` o stdio local con `npx @lomi./mcp`. El acceso está limitado a tu organización, igual que tu clave API.
+
+## Conectar
+
+Recomendado: añade la URL MCP alojada **sin clave API**. Los clientes compatibles con OAuth abren **Conectar con lomi.** en el navegador, inicias sesión en el panel y el cliente almacena un token limitado (`lomi_oat_*`).
+
+Dos puntos de entrada, un producto:
+
+- **Tienes una cuenta de lomi. (o quieres una):** usa los botones de un clic a continuación. La página de consentimiento inicia sesión o registro, luego regresa para aprobar el acceso.
+- **Agente sin cuenta aún:** conecta `https://mcp.lomi.africa/mcp/guest`, llama a `lomi_register_agent`, luego `lomi_provision`. Una vez que `api_keys` devuelve una clave de prueba, la misma sesión obtiene las herramientas de comerciante. Ver [Bootstrap de agente en sandbox](#bootstrap-de-agente-en-sandbox-sin-clave).
+
+<McpOauthConnect />
+
+Revoca una aplicación conectada desde **Desarrolladores → Claves API → Conectar MCP → Aplicaciones conectadas**.
+
+### Primeros pasos
+
+1. Haz clic en **Añadir a Cursor**, <a href={GROK_BOT_URL}>**Añadir a Grok Bot**</a>, <a href={buildClaudeOauthInstallUrl()}>**Añadir a Claude**</a>, o <a href={buildVscodeOauthInstallUrl()}>**Añadir a VS Code**</a> arriba (o pega el JSON solo con URL a continuación). OpenCode y Codex permanecen en las secciones de CLI.
+2. En la primera conexión el cliente recibe un `401`, obtiene `https://mcp.lomi.africa/.well-known/oauth-protected-resource/mcp` y abre **Conectar con lomi.**
+3. Inicia sesión en el panel, elige tu organización y aprueba el acceso (solo lectura por defecto).
+4. El cliente puede llamar a las herramientas MCP inmediatamente.
+
+Más plantillas están en el repositorio: [`apps/mcp/examples/`](https://github.com/lomiafrica/lomi./tree/master/apps/mcp/examples) (`cursor-http-oauth.mcp.json`, `claude-desktop-http-oauth.mcp.json`, más variantes de clave API).
+
+También puedes empezar desde el [panel](https://dashboard.lomi.africa): **Configuración → Conectores**, luego **Desarrolladores → Claves API → Conectar MCP**.
+
+Gmail, Calendar, Sheets, Drive, Slack y las otras aplicaciones que conectas para el asistente son una lista separada. Ver [Aplicaciones conectadas](/build/mcp/connectors).
+
+## Autenticación
+
+### OAuth (recomendado)
+
+Los clientes MCP compatibles con OAuth (Cursor, Claude Desktop, VS Code, OpenCode, Codex y otros) se conectan sin pegar una clave secreta.
+
+1. Descubre el servidor de recursos en `GET https://mcp.lomi.africa/.well-known/oauth-protected-resource/mcp` (también devuelto en el desafío `WWW-Authenticate` al conectar sin credenciales).
+2. Registra (DCR opcional) en `POST https://api.lomi.africa/oauth/register`.
+3. Abre `GET https://api.lomi.africa/oauth/authorize` (PKCE + parámetro `resource`).
+4. Inicia sesión en `https://dashboard.lomi.africa/connect/agent-connect` y aprueba.
+5. Intercambia el código en `POST https://api.lomi.africa/oauth/token`.
+6. Conecta a MCP con `Authorization: Bearer <access_token>` (`lomi_oat_*`).
+
+El servidor MCP introspecciona el token y limita cada llamada de herramienta a tu organización.
+
+### Clave API (`LOMI_SECRET_KEY`)
+
+| Valor | Encabezado / env | Dónde obtenerlo |
+| --- | --- | --- |
+| **Clave secreta (`LOMI_SECRET_KEY`)** | `x-lomi-api-key` (HTTP) o `LOMI_SECRET_KEY` (stdio) | [Panel](https://dashboard.lomi.africa) → **Desarrolladores → Claves API**: cualquier clave **secreta** (`lomi_sk_…`) o una clave MCP (`lomi_mcp_…`) de **Conectar MCP** |
+
+Tu **`LOMI_SECRET_KEY`** desbloquea el endpoint MCP alojado de lomi. y limita cada llamada de herramienta a tu organización. Envíala en `x-lomi-api-key` y deja `Authorization` vacío.
+
+## MCP alojado (HTTP)
+
+| | URL |
+| --- | --- |
+| Endpoint MCP | `https://mcp.lomi.africa/mcp` |
+| Bootstrap de invitado (sin clave) | `https://mcp.lomi.africa/mcp/guest` |
+| Salud (opcional) | `https://mcp.lomi.africa/health` |
+| Verificación de listo (opcional) | `https://mcp.lomi.africa/ready` |
+
+Config solo con URL (OAuth):
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "url": "https://mcp.lomi.africa/mcp"
+    }
+  }
+}
+```
+
+Config con clave API (alternativa):
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "url": "https://mcp.lomi.africa/mcp",
+      "headers": {
+        "x-lomi-api-key": "YOUR_LOMI_SECRET_KEY"
+      }
+    }
+  }
+}
+```
+
+Reemplaza `YOUR_LOMI_SECRET_KEY` con tu clave API real, luego reinicia tu cliente MCP.
+
+### Bootstrap de agente en sandbox (sin clave)
+
+Si el cliente aún no tiene una clave de comerciante, conecta `https://mcp.lomi.africa/mcp/guest` (sin encabezados, sin OAuth). Llama a **`lomi_register_agent`**: el servidor resuelve una prueba de trabajo corta y esta sesión MCP adopta una clave solo sandbox `lomi_prov_*`.
+
+Los humanos se registran en `https://mcp.lomi.africa/mcp` (Conectar con lomi. en el navegador). No añadas `/mcp/guest` como segundo conector y apruebes OAuth en él. Guest no anuncia un servidor de autorización. OAuth en esa URL elimina la sesión MCP (`Sesión MCP desconocida`).
+
+Luego `lomi_provision action=create_account`, `upload_document`, `complete` y `api_keys`. Tan pronto como regresa una clave `lomi_sk_test_*`, la sesión de invitado se actualiza en el lugar: las herramientas de comerciante (`lomi_checkout`, `lomi_customers`, `lomi_webhooks`, ...) se registran en la sesión activa y el servidor envía `notifications/tools/list_changed`, así que el cliente actualiza su lista de herramientas sin reconectarse. Todo funciona en modo TEST.
+
+El dinero real aún requiere `lomi_provision action=request_live` y aprobación humana en [dashboard.lomi.africa/connect/go-live](https://dashboard.lomi.africa/connect/go-live). Las claves live solo se muestran en el panel, nunca por MCP.
+
+### Descubrimiento
+
+- MCP alojado: `https://mcp.lomi.africa/mcp`
+- Tarjeta del servidor: `https://mcp.lomi.africa/server-card`
+- Conexión pública: [lomi.africa/connect](https://lomi.africa/connect)
+- Config de listado Smithery está en el repositorio (`apps/mcp/smithery.yaml`). Buscar: [smithery.ai/search?q=lomi.africa](https://smithery.ai/search?q=lomi.africa)
+- ChatGPT: añade la misma URL MCP en modo desarrollador. Página de aplicación de primera parte: [lomi.africa/chatgpt](https://lomi.africa/chatgpt)
+- Briefing de agente: [lomi.africa/llms.txt](https://lomi.africa/llms.txt)
+
+### Sandbox vs live
+
+| Modo | `LOMI_API_URL` (stdio) | Claves API |
+| --- | --- | --- |
+| **Live** | `https://api.lomi.africa` | Claves secretas live del panel |
+| **Sandbox** | `https://sandbox.api.lomi.africa` | Claves secretas sandbox del panel |
+
+Para MCP HTTP con una clave secreta pegada, las llamadas de herramienta usan el entorno API al que pertenece esa `LOMI_SECRET_KEY`.
+
+Las conexiones OAuth que otorgaron **tanto** live como test registran **`lomi_environment`**. Las llamadas usan live hasta que pasas `environment` como `test` o de vuelta a `live`. Omite `environment` para ver cuál está activo y si se otorgaron ambas claves. Una conexión con solo una clave no registra esta herramienta.
+
+## Clientes
+
+### Claude Code
+
+```bash
+claude mcp add --transport http lomi https://mcp.lomi.africa/mcp
+```
+
+En el primer uso, Claude Code abre **Conectar con lomi.** en el navegador.
+
+### OpenCode
+
+```bash
+opencode mcp add lomi --url https://mcp.lomi.africa/mcp
+opencode mcp auth lomi
+```
+
+### Codex
+
+```bash
+codex mcp add lomi --url https://mcp.lomi.africa/mcp
+codex mcp login lomi
+```
+
+### Plugin de agente (Cursor, Codex, Copilot)
+
+Instala el plugin de lomi. desde el marketplace de tu cliente cuando esté disponible ([lomiafrica/agent-plugin](https://github.com/lomiafrica/agent-plugin)). Siempre puedes conectar directamente con la URL MCP alojada mostrada arriba; no necesitas el plugin.
+
+```bash
+codex plugin marketplace add lomiafrica/agent-plugin
+codex plugin add lomi@lomi
+```
+
+### Conectar con stdio (local)
+
+Ejecuta el servidor MCP en tu máquina, no se necesita token de transporte. Bueno para desarrollo local.
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "command": "npx",
+      "args": ["-y", "@lomi./mcp"],
+      "env": {
+        "LOMI_SECRET_KEY": "YOUR_LOMI_SECRET_KEY",
+        "LOMI_API_URL": "https://api.lomi.africa"
+      }
+    }
+  }
+}
+```
+
+O ejecuta directamente:
+
+```bash
+npx -y @lomi./mcp
+```
+
+Establece `LOMI_API_URL` en `https://sandbox.api.lomi.africa` cuando trabajes con datos de sandbox.
+
+## Herramientas
+
+- Las herramientas de comerciante son **herramientas de recurso** nombradas `lomi_<resource>` con una `action` requerida (por ejemplo `lomi_customers` con `action=list`, `lomi_invoices` con `action=pdf`). Los alias mecánicos `lomi_post_*` / `lomi_get_*` no están registrados. Las descripciones de acciones de escritura listan los campos del cuerpo JSON para esa acción (campos requeridos primero, luego opcionales). No marcan qué campos del cuerpo son requeridos.
+- **`lomi_environment`**: registrado solo cuando OAuth otorgó tanto live como test. Omite `environment` para ver `{ environment, live, test }`. Pasa `live` o `test` para cambiar esta sesión. Por defecto es live. No registrado para una clave API pegada, invitado, o una concesión con solo un entorno.
+- **`lomi_events`**: escritorio de reservas (`list`, `get`, `create`, `publish`, `scan`, `door_pin`, `add_type`, `invite`). Las reservas deben estar conectadas o las escrituras devuelven 403. `create` necesita `header_Idempotency-Key`. Ver [Reservas de eventos](/build/accept/events).
+- **`lomi_search_tools`**: busca en el catálogo de herramientas cuando tu cliente carga herramientas bajo demanda.
+- **`lomi_register_agent`**: acuña una clave de aprovisionamiento de sandbox (invitado o cualquier sesión).
+- **`lomi_support`**: presenta una queja. Las sesiones de invitado envían email (`action=file` con `email` + `message`). Una clave de comerciante abre un ticket de Configuración → Soporte (`list` / `get` / `close`). `action=status` devuelve la página de estado y `/ready`. Solo comerciante: `action=export` (paquete GDPR para la org actual) y `action=delete_account` (vista previa + `confirmation_token`).
+- **`lomi_organization`**: `create` y `use` acuña un secreto para una org nueva o existente y lo adopta en la sesión. El invitado permanece en `lomi_provision`.
+- **`lomi_team`** / **`lomi_settings`**: miembros e invitaciones; configuraciones de checkout y storefront (no sesiones de pago).
+- **`lomi_logs`**: `type` es requerido (`api_request`, `api_error`, `webhook_delivery`, `activity`). Depuración de webhooks: entregas/reintento de `lomi_webhooks` o `lomi_logs type=webhook_delivery`.
+- Herramientas de aplicación conectada en una clave de comerciante que no es solo lectura: **`lomi_mail`**, **`lomi_calendar`**, **`lomi_sms`**, **`lomi_domains`**, **`lomi_connectors`**, más herramientas de canal (`lomi_sheets`, `lomi_drive`, `lomi_telegram` y el resto). Las escrituras aún te piden confirmar. Ver [Aplicaciones conectadas](/build/mcp/connectors).
+- Aprovisionamiento: `lomi_provision` y `lomi_partners` (mismo patrón de `action`).
+- **Recursos**: `lomi://docs/getting-started`, `lomi://docs/authentication`, `lomi://docs/idempotency`, `lomi://docs/pagination`, `lomi://docs/webhooks`, `lomi://docs/money`, `lomi://docs/recipes`, `lomi://docs/finance`, `lomi://docs/errors`, `lomi://tools/index`.
+- **Prompts**: `provision_merchant_from_zero`, `onboard_merchant`, `debug_failed_payment`, `setup_webhook`, `setup_network_operator`, `month_end_close`.
+
+Cada acción MCP a continuación coincide con una operación REST. Las retenciones de tarjeta son `lomi_card_holds` (create, get, increment, capture, cancel). Wave, MTN, Switch y `POST /usage/events` no están expuestos por MCP.
+
+Lista completa de herramientas: [Conectores MCP](/build/mcp/connectors).
+
+## Incorporación impulsada por agente (0 a 1)
+
+Las herramientas de aprovisionamiento permiten que un agente cree una cuenta de comerciante, suba documentos KYC, complete la incorporación y recupere claves API de **prueba** antes de que exista cualquier secreto de comerciante. MCP expone esto como **`lomi_provision`** con `action` (`create_account`, `upload_document`, `extract`, `complete`, `status`, `api_keys`, `request_live`, `live_status`).
+
+**Enlace de reclamación humana.** `create_account` necesita `email`, `full_name`, `terms_accepted_at` y `terms_version`. Deja `password` fuera: el humano recibe un enlace de reclamación por email (`claim_delivery: email`, `dashboard.lomi.africa/connect/claim?token=...`, válido 48 horas, de un solo uso) y establece su propia contraseña; es dueño de la cuenta. Los enlaces de reclamación nunca se devuelven al agente. `status` reporta `human_claimed`. `request_live` también devuelve `human_claimed`: el humano debe reclamar antes de aprobar el modo live.
+
+| Valor | Encabezado / env | Propósito |
+| --- | --- | --- |
+| **Clave de aprovisionamiento (`LOMI_PROVISIONING_KEY`)** | `x-lomi-provisioning-key` | Credencial de bootstrap (`lomi_prov_*`) para `/provisioning/*` |
+| **Secreto de comerciante (`LOMI_SECRET_KEY`)** | `x-lomi-api-key` | Después de que complete la incorporación, usa claves de prueba de `GET /provisioning/merchants/{id}/api-keys` |
+
+Ejemplo HTTP alojado para un comerciante completamente nuevo (solo aprovisionamiento hasta que tengas `lomi_sk_test_*`):
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "url": "https://mcp.lomi.africa/mcp",
+      "headers": {
+        "x-lomi-provisioning-key": "YOUR_LOMI_PROVISIONING_KEY"
+      }
+    }
+  }
+}
+```
+
+Después de la incorporación, añade `x-lomi-api-key` (o cambia env a `LOMI_SECRET_KEY`) para herramientas de pago y catálogo. El modo **TEST** funciona inmediatamente; **LIVE** requiere autorización KYC (IA para cuentas iniciales, revisión de administrador para negocios registrados).
+
+La incorporación OAuth de autoservicio usa el mismo flujo **Conectar con lomi.** El servidor MCP introspecciona el token y aprovisiona un `lomi_prov_*` limitado para tu sesión. Las cuentas de autoservicio tienen límites (email verificado requerido, solo prueba, límites diarios bajos de comerciantes).
+
+### API de socios (integradores de plataforma)
+
+Las plataformas autorizadas reciben una clave de gestión **`lomi_partner_*`** del administrador de lomi. Acuñan claves **`lomi_prov_*`** por usuario final vía MCP **`lomi_partners`** (`action=mint_key`, `list_keys`, `revoke_key`, `usage`) o las rutas REST:
+
+| Endpoint | Propósito |
+| --- | --- |
+| `POST /partners/provisioning-keys` | Acuña una clave de aprovisionamiento limitada para un `external_user_ref` |
+| `GET /partners/provisioning-keys` | Lista claves |
+| `DELETE /partners/provisioning-keys/{id}` | Revoca una clave |
+| `GET /partners/usage` | Resumen de uso |
+
+Envía `x-lomi-partner-key: lomi_partner_*` (o `Authorization: Bearer lomi_partner_*`). Los usuarios finales pasan el `lomi_prov_*` devuelto a MCP o `/provisioning/*`.
+
+### Desplegar tu propio servidor MCP
+
+La mayoría de los integradores usan `https://mcp.lomi.africa` o stdio local. Desplegar una instancia MCP separada es **solo para ingeniería y operadores de lomi.** Ver [Mantener CLI y MCP](/resources/contributing/maintaining-cli-mcp).
+
+## Qué pasa
+
+1. Haz clic en un botón arriba para tu cliente.
+2. Tu cliente abre **Conectar con lomi.** en el navegador.
+3. Inicia sesión (o crea una cuenta), elige tu organización y aprueba el acceso.
+4. Las herramientas de comerciante están disponibles en ese cliente de inmediato.
+
+Los agentes sin una cuenta de lomi. aún pueden empezar en el endpoint de invitado y aprovisionar primero una clave de sandbox; ver la [guía MCP](/build/mcp) completa para ese camino y configuración más profunda.
+
+Para opciones de autenticación, URLs alojadas y el catálogo completo de herramientas, continúa en [MCP para clientes de IA](/build/mcp).

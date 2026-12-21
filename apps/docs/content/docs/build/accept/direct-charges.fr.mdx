@@ -11,10 +11,6 @@ Les charges directes sont pour une application qui doit verrouiller un seul rail
   Les charges Switch (`POST /charge/switch`) ne sont pas disponibles. Elles renvoient `503 service_unavailable`. Utilisez le [checkout hébergé](/build/accept/checkout) ou [lomi. Elements](/build/accept/payment-elements) pour les cartes.
 </Callout>
 
-<Callout type="warn">
-  Préférez le [checkout hébergé](/build/accept/checkout) ou les [liens de paiement](/build/accept/payment-links) sauf si vous avez besoin d’un flux mobile money sur mesure. Les charges directes exigent la gestion des états en attente et des webhooks.
-</Callout>
-
 ## Quand utiliser les charges directes
 
 Utilisez-les pour encaisser rapidement sans réutiliser un moyen de paiement enregistré, paiement ponctuel orchestré.

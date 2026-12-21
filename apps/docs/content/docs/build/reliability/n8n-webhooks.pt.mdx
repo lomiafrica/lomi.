@@ -1,0 +1,57 @@
+---
+title: 'Receita de webhook n8n'
+description: 'Receba um evento PAYMENT_SUCCEEDED assinado do lomi. no n8n e envie uma confirmação por WhatsApp ou e-mail.'
+---
+
+Este é o caminho sem código para o contrato de eventos assinados: o lomi. faz POST para o n8n, você verifica `X-Lomi-Signature` no corpo bruto e depois notifica o cliente. O mesmo padrão funciona para `REFUND_COMPLETED` assim que você se inscrever nesse evento.
+
+Você não precisa de um servidor personalizado. O n8n é o ouvinte.
+
+## 1. Crie o webhook no lomi.
+
+1. Dashboard → Desenvolvedores → Webhooks → Criar.
+2. URL: a URL de produção do seu nó **Webhook** do n8n (`https://<instance>/webhook/<path>`).
+3. Inscreva-se em `PAYMENT_SUCCEEDED` (adicione `REFUND_COMPLETED` se você reverter o cumprimento em reembolsos).
+4. Copie o segredo `whsec_…`. Armazene-o como uma credencial do n8n ou variável de ambiente. Nunca coloque-o em um JSON de workflow público.
+
+## 2. Nó Webhook no n8n
+
+- Método: `POST`
+- Resposta: `Immediately` com HTTP `200` para que o lomi. não tente novamente enquanto você envia o WhatsApp
+- Mantenha o **corpo bruto**. Não habilite a análise JSON antes da verificação de assinatura.
+
+## 3. Verifique a assinatura
+
+HMAC-SHA256 **hex** do corpo **bruto** com o segredo do endpoint. Compare com `X-Lomi-Signature`. Opcional: se `X-Lomi-Timestamp` (ISO-8601, igual ao `timestamp` do corpo) tiver mais de 300 segundos, pare o workflow (proteção contra replay). Não altere a entrada do HMAC para incluir o timestamp; a assinatura é apenas do corpo.
+
+Exemplo de nó Code do n8n:
+
+```javascript
+const crypto = require('crypto');
+const secret = $env.LOMI_WEBHOOK_SECRET;
+const raw = $input.first().json.bodyRaw ?? JSON.stringify($input.first().json);
+const expected = crypto.createHmac('sha256', secret).update(raw).digest('hex');
+const signature = $input.first().json.headers['x-lomi-signature'];
+if (expected !== signature) {
+  throw new Error('Assinatura de webhook do lomi. inválida');
+}
+return $input.all();
+```
+
+Se o seu nó Webhook já analisou o JSON, altere-o para o modo binário/bruto ou o HMAC não corresponderá.
+
+## 4. Envie WhatsApp ou e-mail
+
+Do objeto `data` do envelope (uma `Transaction` para `PAYMENT_SUCCEEDED`):
+
+- Valor e moeda
+- Telefone ou e-mail do cliente
+- `transaction_id` para suporte
+
+Mapeie esses campos para o seu modelo de WhatsApp ou corpo do e-mail. Deduplique pelo `id` do envelope para que uma nova tentativa não envie a mensagem duas vezes.
+
+## 5. Teste
+
+Use **Enviar teste** no dashboard ou conclua uma cobrança sandbox. Os logs de entrega devem mostrar `200`. Se você vir `401`, o n8n (ou um proxy na frente dele) está exigindo uma chave de API; o lomi. só envia `X-Lomi-Signature`, `X-Lomi-Event` e `X-Lomi-Timestamp`.
+
+Detalhes: [Tratamento de webhooks](/build/reliability/handling-webhooks).

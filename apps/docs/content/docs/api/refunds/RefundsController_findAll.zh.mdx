@@ -1,0 +1,68 @@
+---
+title: "列出退款"
+description: "列出退款"
+full: true
+method: get
+path: /refunds
+operationId: RefundsController_findAll
+---
+
+## Overview
+
+列出退款
+
+返回您组织的退款，支持可选的状态和日期筛选。
+
+### 何时使用
+
+用于对账、支持和仪表板。
+
+### 另请参阅
+
+[获取退款](/api/refunds/RefundsController_findOne)
+
+## Endpoint
+
+`GET /refunds`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `offset` | query | No | - |  |
+| `limit` | query | No | - |  |
+| `endDate` | query | No | - |  |
+| `startDate` | query | No | - |  |
+| `status` | query | No | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥作为 Operator，请求目标为关联的 Member Account。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/refunds?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `RefundsController_findAll`
+- **Operation**: `GET /refunds`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

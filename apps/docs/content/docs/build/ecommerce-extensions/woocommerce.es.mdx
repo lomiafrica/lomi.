@@ -1,0 +1,216 @@
+---
+title: WooCommerce
+description:
+  Descarga el plugin de lomi. para WooCommerce y conecta tu tienda en unos pocos pasos, sin necesidad de cuenta de GitHub.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Conecta tu tienda **WordPress / WooCommerce** al **checkout alojado de lomi.**. Los clientes pagan en una página segura de lomi.; los pedidos se actualizan automáticamente cuando el pago se completa con éxito.
+
+<Callout type="info" title="A quién va dirigido esta guía">
+  **Propietarios y administradores de tiendas**: solo necesitas WordPress, una cuenta de lomi. y esta página. **No** necesitas GitHub ni herramientas de línea de comandos.
+</Callout>
+
+## Antes de empezar
+
+| Requisito | Detalles |
+| --- | --- |
+| WordPress | **6.2+** |
+| WooCommerce | **9.6+** (instálalo desde **Plugins → Añadir nuevo** si es necesario) |
+| Moneda de la tienda | XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL |
+| Cuenta de lomi. | [Crea una gratis](https://dashboard.lomi.africa) |
+| HTTPS | Requerido en producción (para webhooks y URLs de retorno del checkout) |
+
+---
+
+## Paso 1, Obtén tus claves API de lomi.
+
+1. Inicia sesión en [dashboard.lomi.africa](https://dashboard.lomi.africa).
+2. Abre **Ajustes → Tokens de acceso** (o **Desarrolladores → Claves API**).
+3. Copia tu **Clave secreta de prueba** (`lomi_sk_test_…`), la pegarás en WooCommerce en el paso 4.
+
+<DocsScreenshot name="start/api-keys" alt="Claves API de prueba y producción en el panel de lomi." />
+
+Mantén el **Modo de prueba** activado en el panel mientras configuras. Consulta [Claves API](/start/api-keys) para más detalles.
+
+---
+
+## Paso 2, Descarga el plugin
+
+<DocsDownloadButton
+  id="step-2--download-the-plugin"
+  href="/downloads/woo-lomi.zip"
+  label="Descargar lomi. para WooCommerce"
+  version="1.003.1"
+  filename="woo-lomi.zip"
+/>
+
+El archivo es **`woo-lomi.zip`**. Guárdalo en tu ordenador (la carpeta Descargas está bien). Lo subirás en el siguiente paso.
+
+<Callout type="warn" title="¿No funciona la descarga?">
+  Si el botón devuelve un error, contacta con [soporte de lomi.](https://lomi.africa/contact) o tu gestor de cuenta, te enviaremos el zip actual. Los mantenedores también publican el mismo archivo en [GitHub Releases](https://github.com/lomiafrica/lomi./releases) (etiquetas `woo-v*`).
+</Callout>
+
+---
+
+## Paso 3, Instala en WordPress
+
+<Steps>
+
+### Abre la pantalla de subida
+
+En el administrador de WordPress: **Plugins → Añadir nuevo → Subir plugin**.
+
+<DocsScreenshot name="build/woocommerce-upload" alt="Pantalla de Plugins de WordPress con Subir plugin seleccionado" />
+
+### Sube el zip
+
+1. Haz clic en **Elegir archivo** y selecciona **`woo-lomi.zip`**.
+2. Haz clic en **Instalar ahora**, luego en **Activar plugin**.
+
+Deberías ver **lomi. para WooCommerce** en tu lista de plugins como **Activo**.
+
+</Steps>
+
+---
+
+## Paso 4, Habilita lomi. en WooCommerce
+
+<Steps>
+
+### Abre los ajustes de pago
+
+Ve a **WooCommerce → Ajustes → Pagos → lomi.** (haz clic en **Gestionar** o **Configurar**).
+
+<DocsScreenshot name="build/woocommerce-payments" alt="Ajustes de pago de lomi. en WooCommerce con el panel de estado de configuración" />
+
+### Configura el modo de prueba
+
+1. Activa **Habilitar lomi.**.
+2. Activa **Modo de prueba** mientras pruebas.
+3. Pega tu **Clave secreta de prueba** del paso 1.
+4. Haz clic en **Guardar cambios**.
+
+### Comprueba el estado de configuración
+
+El panel **Estado de configuración** debería mostrar:
+
+- **Clave secreta API**: Configurada
+- **Conexión API**: `GET /me` exitoso
+- **Moneda de la tienda**: XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, o ZAR
+
+Soluciona cualquier fila marcada como **Acción requerida** antes de continuar.
+
+</Steps>
+
+---
+
+## Paso 5, Conecta webhooks
+
+Los webhooks informan a WooCommerce cuando un cliente ha pagado (incluso si cierra el navegador antes de volver a tu tienda).
+
+<Steps>
+
+### Copia la URL del webhook desde WooCommerce
+
+En la parte superior de **WooCommerce → Ajustes → Pagos → lomi.**, copia la **URL del webhook** (usa el botón **Copiar URL**).
+
+<DocsScreenshot name="build/woocommerce-webhook-url" alt="Ajustes de lomi. en WooCommerce mostrando la URL del webhook y el botón de copiar" />
+
+### Crea el endpoint en lomi.
+
+1. Abre [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Desarrolladores → Webhooks** (o **Ajustes → Webhooks**).
+2. **Añadir endpoint**: pega la URL de WooCommerce.
+3. Habilita los eventos **`PAYMENT_SUCCEEDED`** y **`REFUND_COMPLETED`**.
+4. Copia el **secreto de firma** (`whsec_…`).
+
+<DocsScreenshot name="build/woocommerce-webhook-dashboard" alt="Endpoint de webhook en el panel de lomi. con PAYMENT_SUCCEEDED habilitado" />
+
+### Pega el secreto del webhook en WooCommerce
+
+Vuelve a **WooCommerce → Pagos → lomi.**, pega el secreto de firma en **Secreto del webhook de prueba**, luego **Guardar cambios**.
+
+La fila **Secreto de firma del webhook** en el estado de configuración debería mostrar **Configurado**.
+
+</Steps>
+
+---
+
+## Paso 6, Realiza un pago de prueba
+
+1. Añade un producto a tu tienda y ve a **Finalizar compra**.
+2. Selecciona **lomi.** como método de pago, deberías ver la **tarjeta de marca lomi.** (imagen de pago y iconos de pago).
+
+<DocsScreenshot name="build/woocommerce-checkout" alt="Finalización de compra de WooCommerce con la tarjeta de marca lomi. seleccionada" />
+
+3. Realiza el pedido, serás redirigido al **Checkout de lomi.** (sandbox mientras el modo de prueba esté activado).
+4. Paga con la tarjeta de prueba **`4242 4242 4242 4242`** (cualquier fecha de caducidad futura, cualquier CVC). Consulta [Pagos sandbox](/start/sandbox-payments).
+5. Confirma que el estado del pedido en WooCommerce es **Procesando** o **Completado**.
+
+Si el pedido permanece en **Pendiente de pago**, comprueba el secreto del webhook y que **`PAYMENT_SUCCEEDED`** esté habilitado en tu endpoint del panel.
+
+---
+
+## Pasar a producción
+
+Cuando estés listo para pagos reales:
+
+1. En WooCommerce, desactiva el **Modo de prueba**.
+2. Pega tu **Clave secreta de producción** y **Secreto del webhook de producción** (crea un endpoint de webhook de **producción** en el panel con la misma URL de WooCommerce).
+3. Realiza un pago real pequeño y confirma que el pedido se completa.
+
+Consulta también [Verificar pagos](/build/reliability/verify-payments).
+
+---
+
+## Reembolsos, suscripciones y webhooks (referencia)
+
+**Reembolsos**: Desde la pantalla de pedido de WooCommerce cuando el pago está vinculado; de lo contrario desde el [panel](https://dashboard.lomi.africa).
+
+**Suscripciones de WooCommerce**: Asigna cada producto de suscripción a un **ID de precio de lomi.** en la pestaña **lomi.** del editor de productos. Las renovaciones se facturan por lomi., no por WooCommerce.
+
+**Encabezados de webhook**: `X-Lomi-Event`, `X-Lomi-Signature` (HMAC-SHA256 hex del cuerpo sin procesar). Detalles: [Manejo de webhooks](/build/reliability/handling-webhooks).
+
+---
+
+## Compatibilidad de tema y checkout
+
+La **tarjeta de marca lomi.** (imagen de pago, iconos de pago, indicación de checkout seguro) es renderizada por el plugin. La **fila de opción de pago** que la rodea (botón de radio, borde, espaciado) es controlada por WooCommerce y tu tema de WordPress.
+
+### Lo que soportamos
+
+| Tipo de checkout | Nivel de soporte | Notas |
+| --- | --- | --- |
+| Checkout **WooCommerce Blocks** | **Recomendado** | WC 9.6–10.x; el plugin incluye correcciones de diseño para la fila de radio de pago |
+| Checkout WooCommerce **clásico** | Soportado | Usa estilos `.payment_method_lomi` en el CSS del plugin |
+
+### Temas probados antes del lanzamiento
+
+Probamos la tarjeta de marca en:
+
+| Tema | Checkout | Estado |
+| --- | --- | --- |
+| **Storefront** (predeterminado de WooCommerce) | Blocks + clásico | Probado |
+| **Twenty Twenty-Four** | Blocks | Probado |
+| **Temas de bloques** (FSE) | Blocks | Generalmente compatible |
+
+Los temas de constructores populares (Astra, Divi, Elementor, etc.) pueden añadir CSS de checkout que altera el espaciado. El plugin usa clases con espacio de nombres (`.wc-lomi-checkout-branding`) y anulaciones específicas para que la tarjeta permanezca legible en la mayoría de los casos.
+
+### Si la fila de pago se ve mal
+
+1. **Actualiza forzosamente** el checkout (o borra la caché) después de actualizar el plugin, los estilos están versionados (`checkout-branding.css?ver=…`).
+2. Confirma que estás en **checkout de bloques** (**Páginas → Finalizar compra** debería usar el bloque de Finalizar compra).
+3. Cambia temporalmente a **Storefront** o **Twenty Twenty-Four**: si lomi. se ve correcto allí, el problema es CSS específico del tema.
+4. Comprueba **Apariencia → Personalizar → CSS adicional** para reglas que apunten a `.wc-block-checkout` o `.payment_method_*`.
+5. Contacta con [soporte de lomi.](https://lomi.africa/contact) con el nombre de tu tema, la versión de WooCommerce y una captura de pantalla, incluye si usas Blocks o checkout clásico.
+
+---
+
+## Para desarrolladores
+
+GitHub, compilaciones de fuente e internos de API se documentan por separado:
+
+- [Centro de comercio electrónico](/build/ecommerce-extensions), contrato API compartido
+- [Repositorio woo](https://github.com/lomiafrica/woo), fuente del plugin
+- Compila el zip localmente: `pnpm run release` en el paquete woo (solo para colaboradores)

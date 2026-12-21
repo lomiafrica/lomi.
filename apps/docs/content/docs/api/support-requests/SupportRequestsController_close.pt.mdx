@@ -1,0 +1,58 @@
+---
+title: "Fechar ticket de suporte"
+description: "Fechar ticket de suporte"
+full: true
+method: post
+path: /support-requests/&#123;id&#125;/close
+operationId: SupportRequestsController_close
+---
+
+## Visão geral
+
+Fechar ticket de suporte
+
+Marca um ticket aberto como fechado. O criador ou um administrador da organização pode fechá-lo.
+
+### Quando usar
+
+Use quando o problema estiver resolvido e você não precisar mais de uma resposta.
+
+### Veja também
+
+[Obter ticket de suporte](/api/support-requests/SupportRequestsController_findOne)
+
+## Endpoint
+
+`POST /support-requests/{id}/close`
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Fechado |
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/support-requests/$TICKET_ID/close" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SupportRequestsController_close`
+- **Operação**: `POST /support-requests/{id}/close`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

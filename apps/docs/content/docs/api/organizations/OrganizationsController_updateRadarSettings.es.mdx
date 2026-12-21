@@ -1,0 +1,86 @@
+---
+title: "Actualizar configuración de Radar"
+description: "Actualizar configuración de Radar"
+full: true
+method: patch
+path: /organizations/radar-settings
+operationId: OrganizationsController_updateRadarSettings
+---
+
+## Overview
+
+Actualizar configuración de Radar
+
+Activa o desactiva el filtrado de Radar y actualiza el modo monitor/bloqueo o el passthrough de redes de tarjetas para la organización.
+
+### Cuándo usar esto
+
+Úselo al incorporar comercios al filtrado de fraude o al cambiar cómo se gestionan los cargos de riesgo.
+
+### Información útil
+
+Radar es optativo. Cuando `mode` es `block`, los cargos que coinciden con reglas de bloqueo se rechazan antes de completarse.
+
+### Ver también
+
+[Obtener configuración de Radar](/api/organizations/OrganizationsController_getRadarSettings) · [Listar evaluaciones de riesgo](/api/risk-assessments/RadarController_listAssessments)
+
+## Endpoint
+
+`PATCH /organizations/radar-settings`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | ID de cuenta de red lomi. opcional (`acct_...`). Cuando está presente, la clave API actúa como Operador y la solicitud apunta a la Cuenta Miembro conectada. |
+
+### Cuerpo de la solicitud
+
+Payload JSON de la solicitud.
+
+Esquema: `UpdateRadarSettingsDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `enabled` | No | `boolean` | - |
+| `mode` | No | `enum ("monitor", "block")` | - |
+| `stripe_radar_passthrough` | No | `boolean` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "enabled": true,
+  "mode": "monitor",
+  "stripe_radar_passthrough": true
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/organizations/radar-settings" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"mode":"monitor","stripe_radar_passthrough":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_updateRadarSettings`
+- **Operación**: `PATCH /organizations/radar-settings`
+
+Esquemas completos y **Probar**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

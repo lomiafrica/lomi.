@@ -1,0 +1,112 @@
+---
+title: Bubble
+description:
+  Adicione o plugin lomi. ao seu app Bubble.io e aceite pagamentos de checkout hospedado, sem necessidade de código.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Conecte seu app **Bubble.io** ao **checkout hospedado da lomi.**. Os compradores pagam em uma página segura da lomi. (redirecionamento ou modal incorporado); seus Things do Bubble são atualizados automaticamente quando o pagamento é bem-sucedido.
+
+<Callout type="info" title="Para quem é este guia">
+  **Criadores sem código**: você só precisa de um app Bubble, uma conta lomi. e esta página. As ações do servidor selecionam o host da API correto a partir da sua chave, portanto não há URL base para configurar.
+</Callout>
+
+## Antes de começar
+
+| Requisito | Detalhes |
+| --- | --- |
+| App Bubble | Qualquer plano pago que suporte plugins instalados |
+| Versão da API do plugin | **4** (definida na aba **Shared** do plugin) |
+| Moeda da loja | XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL |
+| Conta lomi. | [Crie uma gratuitamente](https://dashboard.lomi.africa) |
+| HTTPS | Apps Bubble são HTTPS por padrão (obrigatório para webhooks e URLs de retorno) |
+
+## Passo 1, Obtenha suas chaves de API da lomi.
+
+1. Entre em [dashboard.lomi.africa](https://dashboard.lomi.africa).
+2. Abra **Configurações → Tokens de acesso** (ou **Desenvolvedores → Chaves de API**).
+3. Copie sua **Chave secreta de teste** (`lomi_sk_test_…`); você a colará no Bubble no passo 3.
+4. Em **Desenvolvedores → Webhooks**, você também copiará um **segredo de assinatura** (`whsec_…`) no passo 6.
+
+Mantenha o **Modo de teste** ativado durante a integração. Veja [Chaves de API](/start/api-keys) para detalhes.
+
+## Passo 2, Adicione o plugin lomi. no Bubble
+
+1. No editor do Bubble, abra a aba **Plugins** → **Adicionar plugins**.
+2. Instale **lomi.** (ou, para uma build privada, sincronize o repositório [`lomiafrica/bubble`](https://github.com/lomiafrica/bubble) em **Plugins → Versão → Sincronizar com GitHub**).
+3. Abra a aba **Shared** do plugin e confirme que a **Versão da API do plugin** é **4**.
+
+## Passo 3, Insira suas chaves
+
+Abra **Plugins → lomi.** no seu app e preencha os campos específicos do ambiente:
+
+| Campo | Desenvolvimento (teste) | Produção (ao vivo) |
+| --- | --- | --- |
+| Chave secreta da API | `lomi_sk_test_…` | `lomi_sk_live_…` |
+| Segredo do webhook | `whsec_…` (endpoint de teste) | `whsec_…` (endpoint ao vivo) |
+
+As ações do servidor selecionam `sandbox.api.lomi.africa` ou `api.lomi.africa` automaticamente a partir do prefixo da chave, não há host para definir.
+
+## Passo 4, Construa o fluxo de checkout
+
+No seu botão **Pagar**, execute estas ações em ordem:
+
+1. **Criar sessão de checkout** (servidor): defina `amount` (francos XOF inteiros; unidades principais USD/EUR), `currency_code` e suas `success_url` / `cancel_url`. Defina `bubble_thing_type` e `bubble_thing_id` para que o webhook possa encontrar o Thing correto posteriormente.
+2. **Marcar redirecionamento de checkout** (cliente): chame antes de redirecionar (o elemento **Botão de pagamento lomi.** faz isso para você).
+3. **Redirecionar para checkout** (cliente) com a `checkout_url` retornada no passo 1, **ou** solte o elemento **Botão de pagamento lomi.** e vincule sua **URL de checkout** a esse resultado.
+
+Toda sessão criada desta forma é marcada automaticamente com `integration_source: bubble`.
+
+## Passo 5, Concluir ou abandonar na página de sucesso
+
+Na sua página `success_url`:
+
+1. Leia `session_id` da URL da página (**Obter dados da URL da página**).
+2. Execute **Completar se pago** com esse `session_id`.
+3. Se `paid` for **sim**, marque seu Thing como pago e mostre a confirmação.
+4. Se `paid` for **não**, execute **Abandonar checkout**. Um retorno do navegador após o redirecionamento também dispara `lomi:checkout-abandon` (tratado automaticamente), portanto nenhuma configuração extra é necessária para recuperação do carrinho.
+
+## Passo 6, Conectar webhooks
+
+Webhooks confirmam o pagamento mesmo que o comprador feche a aba antes de retornar.
+
+1. Exponha um fluxo de trabalho de backend como um endpoint de **API POST** no Bubble.
+2. Nesse fluxo de trabalho, execute **Verificar e analisar webhook** com o corpo **bruto** e o cabeçalho `X-Lomi-Signature`.
+3. Ramifique em **`PAYMENT_SUCCEEDED`** → marque o Thing como pago (torne-o idempotente para que um evento duplicado seja seguro).
+4. Ramifique em **`REFUND_COMPLETED`** → marque o Thing como reembolsado.
+5. Em [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Desenvolvedores → Webhooks**, adicione a URL do seu endpoint Bubble, habilite **`PAYMENT_SUCCEEDED`** e **`REFUND_COMPLETED`**, e cole o **segredo de assinatura** de volta em **Plugins → lomi.**.
+
+## Passo 7, Execute um pagamento de teste
+
+1. Visualize seu app e clique no botão **Pagar**.
+2. Você será enviado para o **Checkout da lomi.** (sandbox enquanto sua chave de teste estiver definida).
+3. Pague com o cartão de teste **`4242 4242 4242 4242`** (qualquer data de validade futura, qualquer CVC). Veja [Pagamentos sandbox](/start/sandbox-payments).
+4. Confirme que a página de sucesso mostra `paid = yes` e seu Thing está marcado como pago.
+5. Se o Thing permanecer não pago, verifique se o segredo do webhook corresponde e se **`PAYMENT_SUCCEEDED`** está habilitado no seu endpoint do dashboard.
+
+## Colocar em produção
+
+Quando estiver pronto para pagamentos reais:
+
+1. Alterne seu app para a versão **ao vivo** e use os campos de chave **Produção**.
+2. Cole sua **Chave secreta ao vivo** e **Segredo do webhook ao vivo** (crie um endpoint de webhook **ao vivo** no dashboard apontando para sua URL Bubble ao vivo).
+3. Execute um pequeno pagamento real e confirme que o Thing é concluído.
+
+Veja também [Verificar pagamentos](/build/reliability/verify-payments).
+
+## Reembolsos, modo incorporado e referência
+
+**Reembolsos**: emita a partir do [dashboard](https://dashboard.lomi.africa); o webhook `REFUND_COMPLETED` atualiza seu Thing.
+
+**Modo incorporado**: defina o **Botão de pagamento lomi.** (ou **Abrir incorporação de checkout**) como `embed` para manter os compradores no seu app; ouça `oncomplete` ou o evento de janela `lomi:checkout-complete`. Isso reutiliza o [widget de incorporação](/build/accept/embed-widget).
+
+**Cabeçalhos de webhook**: `X-Lomi-Event`, `X-Lomi-Signature` (HMAC-SHA256 hex do corpo bruto). Detalhes: [Tratamento de webhooks](/build/reliability/handling-webhooks) e [Webhooks](/build/reliability).
+
+## Para desenvolvedores
+
+GitHub, builds de ativos incorporados e APIs internas são documentados separadamente:
+
+- [Hub de e-commerce](/build/ecommerce-extensions), contrato de API compartilhado
+- [repositório bubble](https://github.com/lomiafrica/bubble), fonte do plugin e `docs/SETUP.md`
+- Cadeia de ativos incorporados: construa o IIFE `@lomi./embed`, depois execute `scripts/build-assets.mjs` (apenas para contribuidores)

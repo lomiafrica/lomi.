@@ -1,0 +1,69 @@
+---
+title: "Estado en vivo para el fundador"
+description: "Estado en vivo para el fundador"
+full: true
+method: get
+path: /company-formations/&#123;id&#125;/progress
+operationId: getCompanyFormationProgress
+---
+
+## Overview
+
+Estado en vivo para el fundador
+
+Estado orientado al socio (submitted, assigned, info_requested, filed, registered, delivered), un titular de una línea, la referencia del registro una vez presentado, hitos, cronograma, solicitudes de información abiertas y mensajes. Consulta locale=fr para la copia en francés. Nunca devuelve el contenido de los documentos; un NIN proporcionado como respuesta se muestra como [NIN sealed].
+
+### When to use this
+
+Utiliza este endpoint cuando tu flujo necesite `GET /company-formations/{id}/progress` (Estado en vivo para el fundador).
+
+## Endpoint
+
+`GET /company-formations/{id}/progress`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - |  |
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `locale` | query | No | - | Idioma del titular. Por defecto en. |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Fijación opcional de la versión del esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, o unknown_route. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | API key faltante o inválida. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (formación de empresas) no está habilitado para esta organización y entorno. El código es forbidden. El cuerpo es &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo create, envía una clave de idempotencia cuando tu flujo la admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value/progress?locale=en" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormationProgress`
+- **Operation**: `GET /company-formations/{id}/progress`
+
+Esquemas completos y **Try it**: [API reference](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

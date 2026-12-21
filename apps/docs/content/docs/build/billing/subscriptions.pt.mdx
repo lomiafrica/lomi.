@@ -1,0 +1,322 @@
+---
+title: Assinaturas
+description: Gerencie assinaturas recorrentes de clientes.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+A API de Assinaturas lista e recupera **instâncias de assinatura** (um cliente em um plano recorrente). Elas são tipicamente criadas quando os clientes compram produtos recorrentes através de sessões de Checkout ou links de pagamento.
+
+<TaskSurfaces task="bill-monthly" />
+
+<DocsScreenshot name="build/subscriptions" alt="Detalhe da assinatura no painel do lomi." />
+
+<Callout type="info">
+  Os SDKs expõem helpers **`/subscriptions`** para listar, recuperar, atualizar e cancelar assinaturas. Para exemplos específicos de rotas e transições de status, consulte **[Assinaturas](/api/subscriptions)**. Campos imutáveis e regras de cancelamento apenas seguem as descrições OpenAPI para cada operação.
+</Callout>
+
+## Como as assinaturas são criadas
+
+Instâncias de assinatura são criadas quando um cliente compra um **produto recorrente** através de:
+
+- [Checkout hospedado](/build/accept/checkout) ou [links de pagamento](/build/accept/payment-links) com um `product_id` recorrente
+- Seu fluxo de inscrição na loja
+
+Não existe uma API standalone de "criar assinatura" para cadastro, o fluxo de checkout ou link cria a instância após o primeiro pagamento bem-sucedido (ou regras de teste no produto).
+
+Monitore **eventos de webhook** para rastrear confirmações de pagamento para cada ciclo de cobrança. Ouça por `SUBSCRIPTION_RENEWED` e eventos `PAYMENT_FAILED` relacionados a renovações, consulte [Comportamento do Checkout: Checkout de assinatura](/build/accept/checkout-behavior#subscription-checkout).
+
+## Renovações e pagamentos falhados
+
+lomi. usa **dois caminhos de renovação**, dependendo de como o cliente paga:
+
+### Assinaturas de cartão (automáticas)
+
+Quando o cadastro salvou um método de pagamento de cartão (`provider_customer_id` + `provider_payment_method_id`), as renovações são executadas **fora da sessão** em `next_billing_date`. Um job diário cobra o cartão salvo e registra a transação de renovação.
+
+- Webhook: **`SUBSCRIPTION_RENEWED`** em caso de sucesso
+- Webhook: **`PAYMENT_FAILED`** em caso de falha na renovação (com retry/dunning do processador quando configurado)
+
+### Assinaturas Wave / MTN (checkout de renovação manual)
+
+Dinheiro móvel não expõe um token salvo fora da sessão como cartões. Quando não existe método de pagamento de cartão, lomi. **não debita automaticamente** a carteira. Em vez disso:
+
+1. **Crons de notificação** enviam por email ou mensagem um **link de checkout de renovação hospedado** antes de `next_billing_date`.
+2. O cliente paga nesse link; webhooks confirmam o ciclo.
+3. Se o cliente não pagar a tempo, o **processamento de atraso** pode definir a assinatura como `past_due`, `paused` ou `cancelled` conforme a `failed_payment_action` do produto.
+
+Isso corresponde a como os trilhos de dinheiro móvel assíncrono funcionam em produção (aprovação PIN, sem mandato permanente). É intencional, não uma funcionalidade de cartão ausente.
+
+Sua integração deve:
+
+1. **Ouvir por `SUBSCRIPTION_RENEWED`**: ciclo de cobrança bem-sucedido; estender acesso ou enviar um recibo.
+2. **Ouvir por `PAYMENT_FAILED`** em transações de renovação, o cliente pode precisar pagar o link de checkout de renovação ou atualizar um cartão no [portal do cliente](/build/billing/customer-portal).
+3. **Pesquisar ou listar assinaturas** via `GET /subscriptions` (opcionalmente com filtros `customer_id` ou `status`) quando webhooks estão atrasados; usar `status` e `next_billing_date` da resposta da API apenas.
+
+Cancele ou pause via `POST /subscriptions/{id}/cancel` ou `PATCH /subscriptions/{id}` conforme documentado na [API de Assinaturas](/api/subscriptions).
+
+Packs de uso pré-pago (chamadas de API, assentos ou outras unidades) estão documentados em **[Cobrança por uso](/build/billing/usage-billing)**. O cliente paga o pack no checkout. Eventos gastam as unidades. Esses packs permanecem separados das assinaturas de checkout recorrentes.
+
+## Listar assinaturas
+
+**Referência da API:** [Listar assinaturas](/api/subscriptions/SubscriptionsController_findAll), suporta `page` e `pageSize`.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const subscriptions = await lomi.subscriptions.list({
+  page: 1,
+  pageSize: 20,
+});
+
+subscriptions.forEach(sub => {
+  console.log(`${sub.id}: ${sub.status} - ${sub.amount} ${sub.currency_code}`);
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+subscriptions = client.subscriptions.list(page=1, pageSize=20)
+
+for sub in subscriptions:
+    print(f"{sub['id']}: {sub['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions?page=1&pageSize=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obter assinaturas de um cliente
+
+**Referência da API:** [Assinaturas por cliente](/api/customers/CustomersController_getSubscriptions)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const customerSubs = await lomi.customers.getSubscriptions('cus_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+customer_subs = client.subscriptions.get_by_customer('cus_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions/customer/cus_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obter uma assinatura
+
+**Referência da API:** [Obter assinatura](/api/subscriptions/SubscriptionsController_findOne)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const subscription = await lomi.subscriptions.get('sub_abc123...');
+console.log(`Status: ${subscription.status}`);
+console.log(`Próxima cobrança: ${subscription.current_period_end}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+subscription = client.subscriptions.get('sub_abc123...')
+print(f"Status: {subscription['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions/sub_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Ciclo de vida da assinatura
+
+As assinaturas são criadas quando um cliente completa o checkout para um produto **recorrente** (checkout hospedado, link de pagamento, fluxo de inscrição na loja ou sessão da API com `product_type: recurring`). Fluxo de status típico:
+
+| Status | Significado |
+|--------|-------------|
+| `pending` | Criada mas ainda não ativa (raro no cadastro). |
+| `trial` | Teste gratuito em andamento; sem cobrança até o teste terminar. |
+| `active` | Pago e renovando conforme o cronograma. |
+| `past_due` | Um pagamento de renovação falhou; retries ou ação do comerciante podem ser aplicados. |
+| `paused` | Cobrança pausada (ex: após pagamento falhado quando o produto está configurado para pausar). |
+| `cancelled` | Cancelada pelo comerciante ou cliente. |
+| `expired` | Assinatura de prazo fixo terminou ou teste convertido sem método de pagamento. |
+
+Comportamento do **primeiro pagamento** é controlado no produto via `first_payment_type`:
+
+| Valor | Primeira cobrança no checkout |
+|-------|-------------------------------|
+| `initial` | Preço recorrente completo (ou valor proporcional se combinado com regras de proporcionalidade). |
+| `non_initial` | **$0** no cadastro; primeira cobrança na primeira data de cobrança. |
+| `prorated` | Valor parcial para o restante do período de cobrança atual. |
+
+**Testes** (`trial_enabled` + `trial_period_days`): cobrança do cadastro é **$0**. o processador de cartão salva o cartão para cobrança posterior; dinheiro móvel pode completar o cadastro sem uma cobrança imediata. Após o teste, o status muda para `active` e a cobrança começa em `next_billing_date`.
+
+**Renovações** são executadas automaticamente para métodos de pagamento de cartão salvos. Se nenhum método estiver em arquivo (comum para dinheiro móvel), lomi. pode recorrer a um **link de checkout de renovação manual** para o cliente.
+
+---
+
+## Interface de cobrança de propriedade do comerciante
+
+Se os clientes gerenciam assinaturas no **seu** app (não no portal do cliente do lomi.):
+
+1. Chame as APIs do lomi. quando eles cancelarem, pausarem, atualizarem ou retomarem (`POST /subscriptions/{id}/cancel`, `PATCH /subscriptions/{id}`, etc.).
+2. Ouça por webhooks **`SUBSCRIPTION_UPDATED`** e **`SUBSCRIPTION_CANCELLED`** (mesmos eventos independentemente de a mudança ter vindo da sua API, do portal ou do cron).
+3. Reconcilie direitos com `GET /subscriptions/{id}` quando precisar de estado autoritativo.
+4. Para renovações falhadas, use o endpoint headless [retry payment do portal do cliente](/build/billing/customer-portal#failed-payment-recovery) ou redirecione clientes para as páginas de cobrança/assinaturas do portal hospedado.
+
+lomi. é a fonte de verdade da cobrança; seu app não deve cancelar apenas no seu banco de dados sem chamar a API.
+
+---
+
+## Cancelar uma assinatura
+
+**Referência da API:** [Cancelar assinatura](/api/subscriptions/SubscriptionsController_cancel)
+
+Passe `cancel_at_period_end: true` para cancelar no final do período de cobrança; omita ou defina `false` para cancelar imediatamente. `cancellation_reason` opcional para seus registros.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+// Cancelar imediatamente
+const cancelled = await lomi.subscriptions.cancel('sub_abc123...');
+
+// Cancelar no final do período
+const scheduledCancel = await lomi.subscriptions.cancel('sub_abc123...', {
+  cancel_at_period_end: true,
+  cancellation_reason: 'Cliente solicitou cancelamento',
+});
+
+console.log(`Assinatura será cancelada em: ${scheduledCancel.cancel_at}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+# Cancelar imediatamente
+cancelled = client.subscriptions.cancel('sub_abc123...')
+
+# Cancelar no final do período
+scheduled_cancel = client.subscriptions.cancel('sub_abc123...', {
+    "cancel_at_period_end": True,
+    "cancellation_reason": "Cliente solicitou cancelamento"
+})
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "cancel_at_period_end": true,
+    "cancellation_reason": "Cliente solicitou cancelamento"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Desfazer um cancelamento agendado
+
+**Referência da API:** [Desfazer cancelamento de assinatura](/api/subscriptions/SubscriptionsController_resume)
+
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../resume" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+---
+
+## Alterar plano
+
+**Referência da API:** [Alterar plano de assinatura](/api/subscriptions/SubscriptionsController_changePlan)
+
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../change-plan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"price_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}'
+```
+
+---
+
+## Webhooks
+
+Inscreva-se nestes eventos **SCREAMING_SNAKE_CASE** (mesmo que [Webhooks](/build/reliability)):
+
+| Evento | Descrição |
+|--------|-----------|
+| `SUBSCRIPTION_CREATED` | Nova assinatura após cadastro bem-sucedido (incluindo cadastro de teste). |
+| `SUBSCRIPTION_UPDATED` | Assinatura alterada (pausa, retomada, mudança de plano, cancelamento agendado, desfazer cancelamento, etc.). Payload inclui `previous_attributes`. |
+| `SUBSCRIPTION_RENEWED` | Um ciclo de cobrança foi renovado com sucesso. |
+| `SUBSCRIPTION_CANCELLED` | Assinatura foi cancelada ou expirou. |
+
+Falhas de **pagamento de renovação** não emitem um webhook de assinatura separado. Ouça por **`PAYMENT_FAILED`** na transação de renovação falhada, e monitore o `status` da assinatura (`past_due`, `paused`, etc.) via a API.
+
+lomi. não emite um webhook para configuração de cartão de teste (`setup_intent.succeeded`). Ouça por **`SUBSCRIPTION_CREATED`** quando o cadastro for completado, não quando o formulário de cartão for carregado pela primeira vez.
+
+**Notificações do cliente:** Testes e cadastros de $0 (sem transação de pagamento completada) disparam um **email de confirmação de cadastro de assinatura** quando `customer_notifications.subscription_signups.email` está habilitado (padrão: ligado). Cadastros iniciais pagos recebem o recibo de transação padrão.
+
+---
+
+## API relacionada
+
+- [Listar assinaturas](/api/subscriptions/SubscriptionsController_findAll)
+- [Obter assinatura](/api/subscriptions/SubscriptionsController_findOne)
+- [Assinaturas por cliente](/api/customers/CustomersController_getSubscriptions)
+- [Cancelar assinatura](/api/subscriptions/SubscriptionsController_cancel)
+- [Desfazer cancelamento de assinatura](/api/subscriptions/SubscriptionsController_resume)
+- [Alterar plano](/api/subscriptions/SubscriptionsController_changePlan)
+- [Atualizar assinatura](/api/subscriptions/SubscriptionsController_update)
+- [Comportamento do Checkout: assinaturas](/build/accept/checkout-behavior#subscription-checkout)
+- [Portal do cliente](/build/billing/customer-portal)

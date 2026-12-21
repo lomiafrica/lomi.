@@ -1,0 +1,58 @@
+---
+title: "Obtener estado del trabajo de exportación y URL de descarga"
+description: "Obtener estado del trabajo de exportación y URL de descarga"
+full: true
+method: get
+path: /exports/&#123;id&#125;
+operationId: MerchantExportsController_findOne
+---
+
+## Overview
+
+Obtener estado del trabajo de exportación y URL de descarga
+
+### When to use this
+
+Usa este endpoint cuando tu flujo necesite `GET /exports/{id}` (Obtener estado del trabajo de exportación y URL de descarga).
+
+## Endpoint
+
+`GET /exports/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/exports/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantExportsController_findOne`
+- **Operation**: `GET /exports/{id}`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

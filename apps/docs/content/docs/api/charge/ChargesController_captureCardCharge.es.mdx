@@ -1,0 +1,78 @@
+---
+title: "Capturar retención de tarjeta"
+description: "Capturar retención de tarjeta"
+full: true
+method: post
+path: /charge/card/&#123;id&#125;/capture
+operationId: ChargesController_captureCardCharge
+---
+
+## Overview
+
+Capturar retención de tarjeta
+
+Toma parte o la totalidad de una retención de tarjeta confirmada. Una cantidad menor libera el resto. La venta se completa cuando se registra la captura.
+
+### Cuándo usar esto
+
+Úselo después de que el cliente confirme una retención (`status` es `requires_capture`) y sepa cuánto conservar.
+
+### Advertencias
+
+Envíe `Idempotency-Key`. Omita `amount` para tomar la retención completa. La cantidad capturada debe cumplir con el mínimo de la tarjeta. Solo puede capturar una vez.
+
+### Ver también
+
+[Retenciones de tarjeta](/build/accept/card-holds) · [Cancelar cargo de tarjeta](/api/charge/ChargesController_cancelCardCharge)
+
+## Endpoint
+
+`POST /charge/card/{id}/capture`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | Id del pago con tarjeta (pi_...) |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Sí | - | Requerido para esta llamada de movimiento de dinero. Reutilice la misma clave al reintentar la misma captura. |
+| `Lomi-Account` | header | No | - | Id de cuenta de red lomi. opcional (`acct_...`). Cuando está presente, la clave API actúa como Operador y la solicitud apunta a la Cuenta Miembro conectada. |
+
+### Cuerpo de la solicitud
+
+| Campo | Requerido | Descripción |
+| --- | --- | --- |
+| `amount` | No | Cantidad a tomar, en la misma moneda que la retención. Omita para capturar la retención completa. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Retención de tarjeta capturada |
+
+## Errores
+
+Los errores siguen el formato JSON de error estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Envíe `Idempotency-Key` en cada captura.
+
+## Ejemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/pi_123/capture" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: capture-senoto-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":25000}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_captureCardCharge`
+- **Operación**: `POST /charge/card/{id}/capture`
+
+Esquemas completos y **Pruébelo**: [referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

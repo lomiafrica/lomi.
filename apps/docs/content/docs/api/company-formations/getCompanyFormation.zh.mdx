@@ -1,0 +1,68 @@
+---
+title: "获取公司文件"
+description: "获取公司文件"
+full: true
+method: get
+path: /company-formations/&#123;id&#125;
+operationId: getCompanyFormation
+---
+
+## Overview
+
+获取公司文件
+
+返回一个公司组建文件，包括其状态和已包含的文档。
+
+### When to use this
+
+在写入后刷新文件，或稍后再次打开文件时使用。
+
+### See also
+
+[列出公司文件](/api/company-formations/listCompanyFormations) · [获取报价](/api/company-formations/getCompanyFormationQuote)
+
+## Endpoint
+
+`GET /company-formations/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `400` | 验证失败，idempotency_key_required，idempotency_key_reused，invalid_transition，incomplete，checkout_blocked，variable_official_fee，payout_name_mismatch，或 unknown_route。正文为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `401` | 缺少或无效的 API 密钥。正文为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `403` | incorporate.africa（公司组建）未为此组织和环境启用。code 为 forbidden。正文为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `404` | 公司文件未找到。code 为 not_found。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormation`
+- **Operation**: `GET /company-formations/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读合同：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,133 @@
+---
+title: '配置'
+description: 'lomi. CLI 的全局 CLI 配置、项目环境变量、配置文件和 CI 设置。'
+---
+
+lomi. CLI 使用两层配置：**全局**（身份验证和配置文件）和**项目级**（SDK 密钥和应用设置）。
+
+## 全局 CLI 配置
+
+在执行 [`lomi login`](/build/cli/auth) 后存储：
+
+| 平台 | 路径 |
+| --- | --- |
+| macOS | `~/Library/Application Support/lomi/config.json` |
+| Linux | `~/.config/lomi/config.json` |
+
+使用以下命令覆盖：
+
+```bash filename="Terminal"
+export LOMI_CONFIG_DIR=/custom/path/lomi
+```
+
+### 配置文件结构
+
+```json filename="config.json"
+{
+  "version": 2,
+  "current_profile": "default",
+  "profiles": {
+    "default": {
+      "cli_token": "lomi_sk_...",
+      "api_url": "https://api.lomi.africa"
+    },
+    "sandbox": {
+      "cli_token": "lomi_sk_test_...",
+      "api_url": "https://sandbox.api.lomi.africa"
+    }
+  },
+  "settings": {
+    "has_seen_rules_install_prompt": true,
+    "last_rules_install_version": "1.0.0"
+  }
+}
+```
+
+使用 [`lomi list-profiles`](/build/cli/commands#lomi-list-profiles)、[`lomi switch`](/build/cli/commands#lomi-switch-profile) 和 [`lomi logout`](/build/cli/commands#lomi-logout) 管理配置文件。
+
+## 环境变量
+
+### CLI 身份验证
+
+| 变量 | 描述 |
+| --- | --- |
+| `LOMI_ACCESS_TOKEN` | 用于 CI/无头环境的 CLI 令牌（覆盖存储的配置文件令牌） |
+| `LOMI_CONFIG_DIR` | 覆盖全局配置目录 |
+| `LOMI_SUPABASE_ANON_KEY` | 覆盖用于设备身份验证的 Supabase 匿名密钥（可选） |
+
+### 项目 SDK（通过 `.env`）
+
+由 [`lomi init`](/build/cli/init) 在项目根目录中设置：
+
+| 变量 | 描述 |
+| --- | --- |
+| `LOMI_SECRET_KEY` | SDK 的密钥 API 密钥（`lomi_sk_test_…` / `lomi_sk_live_…`） |
+| `LOMI_WEBHOOK_SECRET` | 用于签名验证的 Webhook 签名密钥 |
+| `LOMI_API_URL` | API 基础 URL（`https://api.lomi.africa` 或沙箱环境） |
+
+<Callout type="warning" title="两种凭证类型">
+  **`LOMI_ACCESS_TOKEN`**：用于**CLI**身份验证（来自 `lomi login`）。
+
+  **`LOMI_SECRET_KEY`**：用于**应用 SDK**身份验证（来自商户门户，由 `lomi init` 存储在 `.env` 中）。
+</Callout>
+
+## 项目配置文件
+
+`lomi init` 创建 `lomi.config.ts` 用于示例和工具的项目级设置。
+
+## 全局 CLI 标志
+
+按命令覆盖配置：
+
+```bash filename="Terminal"
+lomi --profile sandbox status
+lomi -a https://sandbox.api.lomi.africa checkout create
+lomi --log-level debug dev
+```
+
+| 标志 | 描述 |
+| --- | --- |
+| `--profile` | 配置文件名称（默认：`default`） |
+| `-a, --api-url` | API 基础 URL 覆盖（必须使用 `https`，localhost 除外） |
+| `-l, --log-level` | 日志详细程度 |
+| `--skip-telemetry` | 选择退出遥测 |
+
+## API URL
+
+| 环境 | URL |
+| --- | --- |
+| 生产环境 | `https://api.lomi.africa` |
+| 沙箱环境 | `https://sandbox.api.lomi.africa` |
+
+配置文件 `sandbox` 和 `default` 在登录期间自动映射到相应的 URL。
+
+<Callout type="warning" title="仅限 HTTPS（localhost 除外）">
+  CLI 将存储的令牌附加到每个 API 请求。远程 `api_url` 值和 `-a` / `--api-url` 必须使用 **https**。`http` 仅允许用于回环主机：`localhost`、`127.0.0.1` 和 `[::1]`。任何其他 `http://` URL 将失败并显示 `The API URL must use https. Only localhost may use http.`
+</Callout>
+
+## CI 示例
+
+```bash filename="Terminal"
+export LOMI_ACCESS_TOKEN="${{ secrets.LOMI_CLI_TOKEN }}"
+export LOMI_SECRET_KEY="${{ secrets.LOMI_SECRET_KEY }}"
+
+lomi status
+lomi init --yes \
+  --environment sandbox \
+  --language ts \
+  --api-key "$LOMI_SECRET_KEY" \
+  --skip-package-install \
+  --skip-rules-install
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/auth" hint="登录和配置文件">
+    身份验证
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/init" hint="SDK 脚手架">
+    初始化项目
+  </DocsNextStep>
+  <DocsNextStep href="/api/authentication" hint="密钥发送方式">
+    身份验证参考
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,115 @@
+---
+title: 'Autenticación'
+description: "Todas las solicitudes a lomi. se autentican mediante claves API. Cualquier solicitud que no incluya una clave API válida devolverá un error de autenticación."
+---
+
+Para una ruta guiada desde tu primer `curl` hasta las páginas de OpenAPI, los SDK y las consideraciones de webhooks, consulta **[Integración de API](/start/first-payment)**.
+
+Existen dos tipos de claves API secretas que corresponden a los dos entornos de lomi.: Pruebas y Producción.
+
+## Claves API
+
+Todas las solicitudes API deben realizarse a través de HTTPS. Las solicitudes realizadas a través de HTTP simple fallarán. Las solicitudes API sin autenticación también fallarán.
+
+Envía tu clave **secreta** en cada solicitud REST del comerciante. Las claves publicables (`lomi_pk_test_...` / `lomi_pk_live_...`) son solo para flujos de tarjetas en navegador o móvil. No las envíes como `X-API-Key`.
+
+Encabezados aceptados (no distinguen mayúsculas/minúsculas):
+
+- `X-API-Key` (o `X-API-KEY`)
+- `X-Lomi-API-Key`
+- `Authorization: Bearer <secret>`
+
+```http filename="API request header"
+GET /accounts/balance HTTP/1.1
+Host: api.lomi.africa
+X-API-Key: your_api_key
+```
+
+Reemplaza `your_api_key` con tu clave API secreta.
+
+La tabla compacta de encabezados de solicitud (idempotencia, clave de escenario, Red) se encuentra en **[Claves API](/start/api-keys#request-headers)**.
+
+## Segmentación de cuentas de red
+
+Los Operadores de Red lomi. aprobados pueden segmentar una Cuenta de Miembro conectada añadiendo el encabezado opcional `Lomi-Account`.
+
+```http filename="Network request header"
+POST /checkout-sessions HTTP/1.1
+Host: api.lomi.africa
+X-API-Key: your_operator_api_key
+Lomi-Account: acct_1234567890
+```
+
+Cuando `Lomi-Account` está ausente, las solicitudes se comportan como llamadas API normales del comerciante。当存在时，API 密钥组织是 Operator，`acct_...` 账户是目标 Member Account。有关支持的端点和所需功能，请参阅 **[lomi. Network](/build/platform/network)**。
+
+## Entornos de Pruebas vs. Producción
+
+lomi. proporciona dos entornos distintos para separar el desarrollo y las pruebas de las operaciones de producción.
+
+### Entorno de Pruebas
+
+Utiliza el entorno de pruebas para desarrollar y probar tu integración sin procesar transacciones reales ni afectar datos en vivo. Refleja la funcionalidad del entorno de producción.
+
+- **Claves API:** Las claves API de pruebas comienzan con `lomi_sk_test_`.
+- **URL base:** `https://sandbox.api.lomi.africa`
+- **Datos:** Utiliza datos simulados. Las respuestas pueden incluir indicadores de entorno como `"environment": "test"`。
+
+Para simular pagos con tarjeta y dinero móvil (números de tarjeta de prueba, Wave, MTN), consulta **[Pagos en Sandbox](/start/sandbox-payments)**.
+
+### Entorno de Producción
+
+Utiliza el entorno de producción para operaciones de producción que involucren transacciones reales.
+
+- **Claves API:** Las claves API de producción comienzan con `lomi_sk_live_`.
+- **URL base:** `https://api.lomi.africa`
+- **Datos:** Procesa datos reales. Las respuestas pueden incluir indicadores de entorno como `"environment": "live"`。
+
+Para cambiar entre entornos, utiliza la clave API y la URL base correspondientes. Los límites de velocidad son los mismos en ambos entornos.
+
+## Límites de velocidad
+
+La misma política de limitación se aplica al sandbox y a producción:
+
+| Ámbito | Límite |
+| --- | --- |
+| Predeterminado | 5000 solicitudes por 15 minutos |
+| Escrituras (`POST /checkout-sessions`, `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /charge/*`) | 120 solicitudes por minuto |
+
+Las respuestas exitosas incluyen `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Window-Seconds` y `RateLimit` / `RateLimit-Policy` de IETF. Un `429` incluye `Retry-After` y `error.details.retry_after_seconds`. Consulta **[Errores](/api/errors)**.
+
+## Obtención de claves API
+
+1. Inicia sesión en el [panel de control](https://dashboard.lomi.africa).
+2. Abre **Configuración → Tokens de acceso**.
+3. Utiliza claves secretas separadas para los entornos de **Pruebas** y **Producción**.
+
+## Gestión y seguridad de claves
+
+Trata tus claves API como credenciales sensibles. Puedes gestionarlas (generar, revocar, ver uso) en el panel de control del comerciante.
+
+Mejores prácticas:
+
+- **Mantén las claves confidenciales:** No compartas tus claves secretas. Almacénalas de forma segura (por ejemplo, variables de entorno o un gestor de secretos).
+- **Nunca expongas las claves del lado del cliente:** No incrustes claves API secretas en código frontend.
+- **Evita el control de versiones:** No confirmes claves en tu base de código.
+- **Utiliza claves de prueba para el desarrollo:** Solo utiliza claves de producción para aplicaciones de producción.
+- **Rota las claves:** Rota las claves periódicamente o si sospechas de un compromiso.
+- **Limita el acceso:** Restringe el acceso a las claves API dentro de tu organización.
+
+## Solicitud
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON de error estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de velocidad. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.

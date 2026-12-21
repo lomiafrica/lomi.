@@ -1,0 +1,14 @@
+{
+  "title": "CLI",
+  "description": "安装并使用 lomi. 命令行工具进行身份验证、项目设置、webhook 和支付。",
+  "icon": "Terminal",
+  "pages": [
+    "auth",
+    "init",
+    "commands",
+    "dev",
+    "listen",
+    "install-rules",
+    "configuration"
+  ]
+}

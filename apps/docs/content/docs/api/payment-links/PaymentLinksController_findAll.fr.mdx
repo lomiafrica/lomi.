@@ -13,31 +13,11 @@ Lister les liens de paiement
 
 Renvoie tous les liens de l'organisation avec pagination et filtres optionnels (type, actif).
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /payment-links` (Lister les liens de paiement).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /payment-links`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -47,8 +27,6 @@ _Pas d’autre paramètre dans l’URL._
 | `limit` | query | Non | - | Nombre maximal de résultats |
 | `isActive` | query | Non | - | Filtrer par statut actif |
 | `linkType` | query | Non | - | Filtrer par type de lien |
-
-
 
 ## Réponses
 

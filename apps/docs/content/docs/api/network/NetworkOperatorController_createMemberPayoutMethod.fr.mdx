@@ -13,7 +13,6 @@ Ajouter un moyen de versement membre
 
 Operator API key, no Lomi-Account header. Only for accounts your enrollment created. Same body as POST /payout-methods: bank, spi, or mobile_money with mobile_provider wave or mtn.
 
-
 ### Quand l’utiliser
 
 Utilisez quand le membre donne à votre plateforme un nouveau compte où être payé.
@@ -26,19 +25,9 @@ Mobile money : `mobile_provider` `wave` ou `mtn` (MTN MoMo en live seulement). C
 
 [Moyens de versement d’un membre](/api/network/NetworkOperatorController_listMemberPayoutMethods)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/payout-methods`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `account` | Oui | - | Member Account id (acct_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -85,7 +69,6 @@ Exemple de corps :
   "account_number": "+221771234567"
 }
 ```
-
 
 ## Réponses
 

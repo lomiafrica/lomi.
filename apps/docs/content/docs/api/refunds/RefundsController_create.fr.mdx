@@ -13,7 +13,6 @@ Créer un remboursement
 
 Refunds a completed transaction (card, Wave, or MTN). Merchant balance updates immediately. Supports full and partial refunds. In test mode, MTN refunds are ledger-only (no MTN API call). In live mode, MTN requires a RequestToPay reference on the original transaction.
 
-
 ### Quand l’utiliser
 
 Pour annuler tout ou partie d’un paiement éligible déjà terminé (remboursement total ou partiel).
@@ -26,31 +25,11 @@ Pour annuler tout ou partie d’un paiement éligible déjà terminé (rembourse
 
 [Lister les remboursements](/api/refunds/RefundsController_findAll) · [Récupérer une transaction](/api/transactions/TransactionsController_findOne) · [Remboursements](/build/money/refunds)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /refunds`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -80,7 +59,6 @@ Exemple de corps :
   "amount": 0
 }
 ```
-
 
 ## Réponses
 

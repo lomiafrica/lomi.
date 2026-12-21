@@ -1,0 +1,410 @@
+---
+title: 'Referência de comandos'
+description: 'Referência completa para cada comando, subcomando e flag global da CLI do lomi.'
+---
+
+Todos os comandos suportam as flags globais documentadas em [Primeiros passos](/build/cli#global-options).
+
+## Autenticação
+
+### `lomi login`
+
+Autentica via fluxo de dispositivo no navegador. Armazena um token da CLI globalmente.
+
+```bash
+lomi login
+lomi login --no-browser
+lomi login --profile sandbox
+```
+
+### `lomi logout`
+
+Remove as credenciais armazenadas para um perfil.
+
+```bash
+lomi logout
+lomi logout --profile sandbox
+```
+
+### `lomi whoami`
+
+Mostra o perfil ativo e o contexto da conta.
+
+```bash
+lomi whoami
+```
+
+### `lomi status`
+
+Verifica o login e a conectividade com a API (`GET /me` + `GET /accounts/balance`).
+
+```bash
+lomi status
+```
+
+### `lomi list-profiles`
+
+Lista todos os perfis de autenticação salvos.
+
+```bash
+lomi list-profiles
+```
+
+### `lomi switch <profile>`
+
+Define o perfil ativo padrão.
+
+```bash
+lomi switch sandbox
+```
+
+---
+
+## Configuração de projeto
+
+### `lomi init`
+
+Gera o cliente SDK, exemplos e `.env`. Veja [Inicializar um projeto](/build/cli/init).
+
+```bash
+lomi init
+lomi init --yes -e sandbox -L ts --api-key lomi_sk_test_xxx
+```
+
+### `lomi update`
+
+Atualiza `@lomi./sdk` no projeto atual (executa seu gerenciador de pacotes).
+
+```bash
+lomi update
+```
+
+## Desenvolvimento
+
+### `lomi quickstart`
+
+Verificação de conectividade do caminho principal e próximos passos recomendados. Veja [Comando quickstart](/build/cli/quickstart-command).
+
+```bash
+lomi quickstart
+lomi quickstart --json
+lomi quickstart --skip-probe
+```
+
+### `lomi listen`
+
+Retransmissão de webhook na nuvem (prioridade sandbox). Encaminha o payload assinado sem sua chave de API da CLI. Veja [Ouvir webhooks](/build/cli/listen).
+
+```bash
+lomi listen
+lomi listen http://localhost:3000/webhooks
+lomi listen --allow-production
+```
+
+### `lomi probe`
+
+Executa verificações de saúde de integração somente leitura.
+
+```bash
+lomi probe
+lomi probe --send-test-webhook
+```
+
+### `lomi dev`
+
+Inicia um servidor de desenvolvimento de webhook local. Veja [Servidor de desenvolvimento local](/build/cli/dev).
+
+```bash
+lomi dev
+lomi dev --port 4242
+lomi dev --verify-signature
+lomi dev --env-file .env.local
+```
+
+| Flag | Padrão | Descrição |
+| --- | --- | --- |
+| `-p, --port` | `4242` | Porta HTTP |
+| `--env-file` | `.env` | Caminho para o arquivo dotenv |
+| `--verify-signature` | auto | Verificar cabeçalho `X-Lomi-Signature` |
+| `--skip-rules-install` | - | Pular prompt de regras do agente |
+
+**Endpoints:**
+
+- `POST /webhook`, recebe eventos de webhook
+- `GET /health`, verificação de saúde
+
+---
+
+## Webhooks
+
+### `lomi webhooks list`
+
+Lista os endpoints de webhook configurados.
+
+```bash
+lomi webhooks list
+```
+
+### `lomi webhooks test <id>`
+
+Envia um evento de teste para um endpoint de webhook.
+
+```bash
+lomi webhooks test wh_xxxxxxxx
+```
+
+---
+
+## Catálogo e transações
+
+### `lomi products list`
+
+Lista produtos e preços na sua organização.
+
+```bash
+lomi products list
+```
+
+### `lomi transactions list`
+
+Lista transações recentes.
+
+```bash
+lomi transactions list
+lomi transactions list --limit 25 --json
+```
+
+| Flag | Padrão | Descrição |
+| --- | --- | --- |
+| `--limit` | `10` | Máximo de transações a retornar |
+
+### `lomi transactions get <id>`
+
+Obtém uma transação pelo ID (`GET /transactions/{id}`).
+
+```bash
+lomi transactions get 123e4567-e89b-12d3-a456-426614174000
+lomi transactions get 123e4567-e89b-12d3-a456-426614174000 --json
+```
+
+### `lomi charges hold`
+
+Bloqueia um depósito de cartão (`POST /charge/card` com `hold` true). O cliente confirma o cartão no lomi. Elements com o `client_secret` retornado. Números de cartão nunca passam pela CLI.
+
+```bash
+lomi charges hold \
+  --amount 100000 \
+  --currency XOF \
+  --email client@example.com \
+  --name "Awa Ndiaye" \
+  --description "Depósito de veículo" \
+  --json
+```
+
+| Flag | Descrição |
+| --- | --- |
+| `--amount` | Valor a bloquear |
+| `--currency` | Enum de moeda da API pública (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL) |
+| `--customer-id` | Cliente existente. Caso contrário, passe `--email` e `--name` |
+| `--description` | Descrição opcional |
+
+### `lomi charges get <id>`
+
+Lê o bloqueio (`GET /charge/card/{id}`). Aguarde até `status` ser `requires_capture`. `can_increment` indica se o cartão pode aceitar um total maior.
+
+```bash
+lomi charges get pi_123 --json
+```
+
+### `lomi charges raise <id>`
+
+Aumenta o total bloqueado (`POST /charge/card/{id}/increment`). `--amount` é o novo total, não o aumento.
+
+```bash
+lomi charges raise pi_123 --amount 150000 --json
+```
+
+### `lomi charges capture <id>`
+
+Captura parte ou todo o bloqueio (`POST /charge/card/{id}/capture`). Omita `--amount` para capturar o bloqueio completo. Um valor menor libera o restante. Apenas uma captura.
+
+```bash
+lomi charges capture pi_123 --amount 25000 --json
+lomi charges capture pi_123 --json
+```
+
+### `lomi charges release <id>`
+
+Libera o bloqueio sem capturar o dinheiro (`POST /charge/card/{id}/cancel`).
+
+```bash
+lomi charges release pi_123 --json
+```
+
+### `lomi refunds create`
+
+Cria um reembolso para uma transação concluída (`POST /refunds`).
+
+```bash
+lomi refunds create
+lomi refunds create \
+  --transaction-id 123e4567-e89b-12d3-a456-426614174000 \
+  --amount 5000 \
+  --reason duplicate_charge \
+  --refund-type partial \
+  --json
+```
+
+| Flag | Descrição |
+| --- | --- |
+| `--transaction-id` | UUID da transação a reembolsar |
+| `--amount` | Valor do reembolso (mesma moeda da transação) |
+| `--reason` | Motivo opcional |
+| `--refund-type` | `full` ou `partial` |
+
+### `lomi refunds list`
+
+Lista reembolsos.
+
+```bash
+lomi refunds list
+lomi refunds list --status completed --limit 20 --json
+```
+
+### `lomi refunds get <id>`
+
+Obtém um reembolso pelo ID.
+
+```bash
+lomi refunds get ref_xxxxxxxx --json
+```
+
+---
+
+## Pagamentos
+
+Esses comandos exigem autenticação e usam seu token da CLI (sem ID de comerciante manual).
+
+### `lomi checkout create`
+
+Cria uma sessão de checkout hospedada via `POST /checkout-sessions`.
+
+```bash
+lomi checkout create
+lomi checkout create \
+  --amount 10000 \
+  --currency XOF \
+  --success-url https://example.com/success \
+  --cancel-url https://example.com/cancel \
+  --json
+```
+
+O modo interativo solicita: ID de preço ou valor, moeda, URLs de sucesso/cancelamento, email opcional do cliente.
+
+O modo headless exige `--currency`, `--success-url`, `--cancel-url` e `--amount` ou `--price-id`.
+
+Após a criação, imprime a URL de checkout e um trecho HTML pronto para colar usando `@lomi./embed`:
+
+```html
+<!-- npm install @lomi./embed -->
+<script type="module">
+  import { loadLomiCheckout } from '@lomi./embed';
+  document.getElementById('pay').addEventListener('click', () => {
+    loadLomiCheckout({
+      checkoutUrl: 'https://checkout.lomi.africa/checkout/cs_...',
+      mode: 'modal',
+      onComplete: (p) => console.log(p),
+    });
+  });
+</script>
+<button id="pay">Pagar</button>
+```
+
+Veja [Widget de checkout embed](/build/accept/embed-widget) para modo inline e `dist/lomi.js` auto-hospedado.
+
+### `lomi payments create`
+
+Cria um link de pagamento via a API de links de pagamento.
+
+```bash
+lomi payments create
+lomi payments create --title "Fatura #42" --amount 5000 --currency XOF --json
+```
+
+O modo interativo solicita: título, valor, moeda. O modo headless exige as três flags.
+
+---
+
+## Regras do agente de IA
+
+### `lomi install-rules`
+
+Instala a documentação do lomi. para ferramentas de codificação de IA. Veja [Instalar regras do agente](/build/cli/install-rules).
+
+```bash
+lomi install-rules
+lomi install-rules --target cursor --target llms.txt
+lomi install-rules --force
+```
+
+| Alvo | Saída |
+| --- | --- |
+| `cursor` | `.cursor/rules/lomi.*.mdc` |
+| `claude-code` | `CLAUDE.md` |
+| `codex` | `AGENTS.md` |
+| `vscode` | `.github/instructions/lomi-*.instructions.md` |
+| `llms.txt` | `llms.txt` na raiz do projeto |
+
+---
+
+## Fluxos de trabalho típicos
+
+### Nova integração do zero
+
+```bash
+npm install -g lomi.cli
+lomi login
+lomi quickstart
+mkdir my-store && cd my-store
+lomi init
+lomi listen http://localhost:3000/webhooks
+```
+
+### Perfis sandbox vs produção
+
+```bash
+lomi login --profile sandbox
+lomi login --profile production
+lomi switch sandbox
+lomi init --profile sandbox
+```
+
+### Pipeline de CI
+
+```bash
+export LOMI_ACCESS_TOKEN=$CLI_TOKEN
+lomi status
+lomi init --yes -e sandbox -L ts --api-key $LOMI_SECRET_KEY --skip-package-install --skip-rules-install
+```
+
+## Ajuda
+
+```bash
+lomi --help
+lomi login --help
+lomi init --help
+lomi dev --help
+lomi install-rules --help
+```
+
+---
+
+## Mantenedores
+
+Verificações de documentação não são um comando da CLI. De `apps/docs`:
+
+```bash
+pnpm lint && pnpm docs:drift && pnpm screenshots:verify
+```
+
+Veja [Escrevendo para a documentação do lomi.](/resources/contributing/writing-for-lomi-docs).

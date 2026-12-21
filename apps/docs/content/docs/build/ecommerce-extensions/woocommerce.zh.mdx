@@ -1,0 +1,216 @@
+---
+title: WooCommerce
+description:
+  下载 lomi. WooCommerce 插件，几步即可连接您的商店，无需 GitHub 账户。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+将您的 **WordPress / WooCommerce** 商店连接到 **lomi. 托管结账**。客户在安全的 lomi. 页面支付；支付成功后订单自动更新。
+
+<Callout type="info" title="本指南面向">
+  **商店所有者和管理员**：您只需要 WordPress、一个 lomi. 账户和本页面。您**不需要** GitHub 或命令行工具。
+</Callout>
+
+## 开始之前
+
+| 要求 | 详情 |
+| --- | --- |
+| WordPress | **6.2+** |
+| WooCommerce | **9.6+**（如需要，可从 **插件 → 安装新插件** 安装） |
+| 商店货币 | XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL |
+| lomi. 账户 | [免费创建一个](https://dashboard.lomi.africa) |
+| HTTPS | 生产环境必需（用于 webhook 和结账返回 URL） |
+
+---
+
+## 步骤 1，获取您的 lomi. API 密钥
+
+1. 登录 [dashboard.lomi.africa](https://dashboard.lomi.africa)。
+2. 打开 **设置 → 访问令牌**（或 **开发者 → API 密钥**）。
+3. 复制您的 **测试密钥**（`lomi_sk_test_…`），您将在步骤 4 中粘贴到 WooCommerce 中。
+
+<DocsScreenshot name="start/api-keys" alt="lomi. 仪表板中的测试和实时 API 密钥" />
+
+在设置过程中保持仪表板中的 **测试模式** 开启。详情请参阅 [API 密钥](/start/api-keys)。
+
+---
+
+## 步骤 2，下载插件
+
+<DocsDownloadButton
+  id="step-2--download-the-plugin"
+  href="/downloads/woo-lomi.zip"
+  label="下载 lomi. for WooCommerce"
+  version="1.003.1"
+  filename="woo-lomi.zip"
+/>
+
+文件名为 **`woo-lomi.zip`**。将其保存在您的计算机上（下载文件夹即可）。您将在下一步中上传它。
+
+<Callout type="warn" title="下载无法正常工作？">
+  如果按钮返回错误，请联系 [lomi. 支持](https://lomi.africa/contact) 或您的客户经理，我们将向您发送当前的 zip 文件。维护者也会在 [GitHub Releases](https://github.com/lomiafrica/lomi./releases) 上发布相同的文件（`woo-v*` 标签）。
+</Callout>
+
+---
+
+## 步骤 3，在 WordPress 中安装
+
+<Steps>
+
+### 打开上传界面
+
+在 WordPress 管理后台：**插件 → 安装新插件 → 上传插件**。
+
+<DocsScreenshot name="build/woocommerce-upload" alt="WordPress 插件界面，已选择上传插件" />
+
+### 上传 zip 文件
+
+1. 点击 **选择文件** 并选择 **`woo-lomi.zip`**。
+2. 点击 **立即安装**，然后点击 **激活插件**。
+
+您应该在插件列表中看到 **lomi. for WooCommerce** 显示为 **已激活**。
+
+</Steps>
+
+---
+
+## 步骤 4，在 WooCommerce 中启用 lomi.
+
+<Steps>
+
+### 打开支付设置
+
+前往 **WooCommerce → 设置 → 支付 → lomi.**（点击 **管理** 或 **设置**）。
+
+<DocsScreenshot name="build/woocommerce-payments" alt="WooCommerce lomi. 支付设置，带有设置健康面板" />
+
+### 配置测试模式
+
+1. 开启 **启用 lomi.**。
+2. 测试时开启 **测试模式**。
+3. 粘贴步骤 1 中的 **测试密钥**。
+4. 点击 **保存更改**。
+
+### 检查设置健康
+
+**设置健康** 面板应显示：
+
+- **API 密钥**：已配置
+- **API 连接**：`GET /me` 成功
+- **商店货币**：XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, 或 ZAR
+
+在继续之前修复任何标记为 **需要操作** 的行。
+
+</Steps>
+
+---
+
+## 步骤 5，连接 webhook
+
+Webhook 通知 WooCommerce 客户已付款（即使他们在返回商店之前关闭了浏览器）。
+
+<Steps>
+
+### 从 WooCommerce 复制 webhook URL
+
+在 **WooCommerce → 设置 → 支付 → lomi.** 顶部，复制 **Webhook URL**（使用 **复制 URL** 按钮）。
+
+<DocsScreenshot name="build/woocommerce-webhook-url" alt="lomi. WooCommerce 设置显示 webhook URL 和复制按钮" />
+
+### 在 lomi. 中创建端点
+
+1. 打开 [dashboard.lomi.africa](https://dashboard.lomi.africa) → **开发者 → Webhook**（或 **设置 → Webhook**）。
+2. **添加端点**：粘贴 WooCommerce 中的 URL。
+3. 启用事件 **`PAYMENT_SUCCEEDED`** 和 **`REFUND_COMPLETED`**。
+4. 复制 **签名密钥**（`whsec_…`）。
+
+<DocsScreenshot name="build/woocommerce-webhook-dashboard" alt="lomi. 仪表板 webhook 端点，已启用 PAYMENT_SUCCEEDED" />
+
+### 在 WooCommerce 中粘贴 webhook 密钥
+
+返回 **WooCommerce → 支付 → lomi.**，将签名密钥粘贴到 **测试 webhook 密钥** 中，然后点击 **保存更改**。
+
+设置健康中的 **Webhook 签名密钥** 行应显示 **已配置**。
+
+</Steps>
+
+---
+
+## 步骤 6，运行测试支付
+
+1. 在您的商店中添加一个产品并前往 **结账**。
+2. 选择 **lomi.** 作为支付方式，您应该看到 **lomi. 品牌卡片**（pay-with 图片和支付图标）。
+
+<DocsScreenshot name="build/woocommerce-checkout" alt="WooCommerce 结账，已选择 lomi. 品牌卡片" />
+
+3. 下单，您将被重定向到 **lomi. 结账**（测试模式开启时为沙箱环境）。
+4. 使用测试卡 **`4242 4242 4242 4242`** 支付（任意未来到期日期，任意 CVC）。请参阅 [沙箱支付](/start/sandbox-payments)。
+5. 确认 WooCommerce 订单状态为 **处理中** 或 **已完成**。
+
+如果订单保持 **待付款** 状态，请检查 webhook 密钥并确认您的仪表板端点已启用 **`PAYMENT_SUCCEEDED`**。
+
+---
+
+## 上线
+
+当您准备好进行真实支付时：
+
+1. 在 WooCommerce 中关闭 **测试模式**。
+2. 粘贴您的 **实时密钥** 和 **实时 webhook 密钥**（在仪表板中使用相同的 WooCommerce URL 创建一个**实时** webhook 端点）。
+3. 运行一次小额真实支付并确认订单完成。
+
+另请参阅 [验证支付](/build/reliability/verify-payments)。
+
+---
+
+## 退款、订阅和 webhook（参考）
+
+**退款**：当支付已关联时，从 WooCommerce 订单界面操作；否则从 [仪表板](https://dashboard.lomi.africa) 操作。
+
+**WooCommerce 订阅**：在产品编辑器的 **lomi.** 标签中将每个订阅产品映射到 **lomi 价格 ID**。续费由 lomi. 计费，而非 WooCommerce。
+
+**Webhook 标头**：`X-Lomi-Event`、`X-Lomi-Signature`（原始正文的 HMAC-SHA256 十六进制）。详情请参阅：[处理 webhook](/build/reliability/handling-webhooks)。
+
+---
+
+## 主题和结账兼容性
+
+lomi. **品牌卡片**（pay-with 图片、支付图标、安全结账提示）由插件渲染。其周围的 **支付选项行**（单选按钮、边框、间距）由 WooCommerce 和您的 WordPress 主题控制。
+
+### 我们支持的内容
+
+| 结账类型 | 支持级别 | 备注 |
+| --- | --- | --- |
+| **WooCommerce Blocks** 结账 | **推荐** | WC 9.6–10.x；插件为支付单选行提供布局修复 |
+| **经典** WooCommerce 结账 | 支持 | 使用插件 CSS 中的 `.payment_method_lomi` 样式 |
+
+### 发布前测试的主题
+
+我们在以下主题上对品牌卡片进行冒烟测试：
+
+| 主题 | 结账 | 状态 |
+| --- | --- | --- |
+| **Storefront**（WooCommerce 默认） | Blocks + 经典 | 已测试 |
+| **Twenty Twenty-Four** | Blocks | 已测试 |
+| **Block 主题**（FSE） | Blocks | 通常兼容 |
+
+流行的构建器主题（Astra、Divi、Elementor 等）可能会添加改变间距的结账 CSS。插件使用命名空间类（`.wc-lomi-checkout-branding`）和有针对性的覆盖，以便卡片在大多数情况下保持可读。
+
+### 如果支付行显示异常
+
+1. 更新插件后**强制刷新**结账（或清除缓存），样式已版本化（`checkout-branding.css?ver=…`）。
+2. 确认您使用的是 **block 结账**（**页面 → 结账** 应使用 Checkout block）。
+3. 临时切换到 **Storefront** 或 **Twenty Twenty-Four**：如果 lomi. 在那里显示正确，则问题是主题特定的 CSS。
+4. 检查 **外观 → 自定义 → 附加 CSS** 中是否有针对 `.wc-block-checkout` 或 `.payment_method_*` 的规则。
+5. 联系 [lomi. 支持](https://lomi.africa/contact)，提供您的主题名称、WooCommerce 版本和截图，包括您使用的是 Blocks 还是经典结账。
+
+---
+
+## 面向开发者
+
+GitHub、源代码构建和 API 内部细节单独记录：
+
+- [电子商务中心](/build/ecommerce-extensions)，共享 API 契约
+- [woo 仓库](https://github.com/lomiafrica/woo)，插件源代码
+- 本地构建 zip：woo 包中的 `pnpm run release`（仅限贡献者）

@@ -13,7 +13,6 @@ Get customer portal settings
 
 Returns what customers can do in the hosted customer portal (pause, resume, cancel, change plan, update payment method, edit invoices, change email, see metered usage), how they sign in, the allowed return URLs, and how long sessions last.
 
-
 ### When to use this
 
 Use before creating portal sessions, or when your agent explains to a customer what the portal lets them do.
@@ -22,39 +21,17 @@ Use before creating portal sessions, or when your agent explains to a customer w
 
 [Update customer portal settings](/api/settings/SettingsController_updateCustomerPortal) · [Create a portal session](/api/customers/CustomersController_createPortalSession)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /settings/customer-portal`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

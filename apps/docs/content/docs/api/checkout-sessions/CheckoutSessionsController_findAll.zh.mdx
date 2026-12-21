@@ -1,0 +1,61 @@
+---
+title: "列出结账会话"
+description: "列出结账会话"
+full: true
+method: get
+path: /checkout-sessions
+operationId: CheckoutSessionsController_findAll
+---
+
+## Overview
+
+列出结账会话
+
+根据您的集成需求，通过状态、时间范围和分页筛选列出结账会话。
+
+### When to use this
+
+用于对账、支持工具或导出最近的结账尝试。
+
+### See also
+
+[Retrieve checkout session](/api/checkout-sessions/CheckoutSessionsController_findOne)
+
+## Endpoint
+
+`GET /checkout-sessions`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `offset` | query | No | - | 分页偏移量 |
+| `limit` | query | No | - | 最大结果数 |
+| `status` | query | No | - | 按会话状态筛选（checkout_session_status 值） |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `401` | Invalid or missing API key |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/checkout-sessions?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CheckoutSessionsController_findAll`
+- **Operation**: `GET /checkout-sessions`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

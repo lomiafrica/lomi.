@@ -1,0 +1,239 @@
+---
+title: '注册公司'
+description: '通过 lomi. 结账从一份引导文件注册非洲公司，一次性支付并实时跟踪至交付。'
+---
+
+<Callout type="info">
+Incorporate API webhooks 汇总在此（合并自 api-webhooks）。
+</Callout>
+import { Callout } from '@/components/docs/docs-callout';
+
+**Incorporate** 是 lomi. 面向非洲的公司组建产品。创始人、运营者和平台可从一份引导文件在所选非洲国家注册公司，通过 lomi. 结账支付一笔预付价格，并实时跟踪每个里程碑直至注册局签发官方证书。
+
+备案由遍布 54 个非洲国家的本地持牌合作律所（律师、公证人和经认可的组建代理）实地执行。Incorporate 在单一流程中处理国家要求、加密身份文件接收、文件生成、付款收取、路由和实时状态更新。
+
+<Callout type="info">
+  Incorporate 可通过网页、lomi. 仪表板、REST API、TypeScript SDK 和 MCP 使用。定价和结账在官方注册局费用和活跃本地合作律所确认后按国家和法律形式开放。
+</Callout>
+
+## 可使用 Incorporate 的位置
+
+| 界面 | URL 或接口 | 使用者 |
+| --- | --- | --- |
+| 公共站点 | `https://incorporate.africa` | 创始人在创建账户前查看国家可用性、费用并启动备案。 |
+| 创始人工作区 | `https://web.incorporate.africa` | 创始人完成草稿、上传加密身份文件、回复律所请求并下载注册局证书。 |
+| 合作方门户 | `https://partners.incorporate.africa` | 持牌律所、公证人和组建代理加入网络、管理服务和定价并交付分配的备案。 |
+| lomi. 仪表板 | `https://dashboard.lomi.africa` | 现有 lomi. 商户在其组织内创建和跟踪公司文件。 |
+| REST API、SDK 和 MCP | `https://api.lomi.africa` 和 `https://mcp.lomi.africa` | 平台、金融科技和 AI 代理以编程方式嵌入公司组建。 |
+
+## 备案流程
+
+1. **选择国家和法律形式。** 选择 54 个非洲国家中的任意一个和支持的实体类型（如 SARL、SUARL/SARLU、SAS、SA、私人有限公司、商业名称或分支机构）。尚未开放的国家可接受覆盖请求。
+2. **完成一份引导文件。** 输入拟用公司名称、经营活动、注册地址、股本和创始人或经理详情，然后上传所需身份文件。敏感文件在存储前加密。
+3. **审核并签署。** Incorporate 根据文件生成公司章程草案和授权书。注册局接受电子签名时，创始人可直接签署；需要纸质原件或认证文件时，文件包含清晰的本地指引。
+4. **支付一笔预付价格。** 一次 lomi. 结账会话涵盖官方注册局费用和备案服务费，无隐藏附加费用。
+5. **跟踪里程碑至交付。** 文件路由至经审核的本地合作律所。创始人和平台可跟踪实时里程碑（注册局备案、RCCM 或公司证书、税号、社保登记、法律公告及适用的银行支持），并直接从文件库下载官方版本证书。
+
+## 备案生命周期
+
+每个公司文件通过严格的状态机从草稿到完成：
+
+| 状态 | 含义 |
+| --- | --- |
+| `draft` | 文件已创建，创始人或平台仍在编辑。 |
+| `documents_ready` | 所需公司详情和文件已完成；可生成公司章程和授权书草案。 |
+| `awaiting_signature` | 生成的文件已准备好供创始人签署。 |
+| `signed` | 签名证据已记录在文件上。 |
+| `awaiting_payment` | 准备结账；可为报价总额创建托管 lomi. 结账 URL。 |
+| `paid` | 结账付款成功。 |
+| `ready_for_filing` | 已排队等待合作方分配和本地备案。 |
+| `in_progress` | 已分配至本地合作律所并进入注册局里程碑流程。 |
+| `needs_founder` | 备案律所请求澄清或替换文件；回复后文件返回 `in_progress`。 |
+| `completed` | 所有必需的注册局里程碑和交付物已签发。 |
+| `rejected` | 备案被拒绝，如重新打开更正可返回 `draft`。 |
+
+## 选择指南
+
+- 为创始者构建或将公司创建嵌入产品？阅读 [面向创始人和平台](/build/incorporate/founders)。
+- 在非洲运营律所、公证处或组建代理？阅读 [面向合作律所](/build/incorporate/partners)。
+- 集成端点、`@lomi./sdk`、MCP 工具或 webhooks？阅读 [API、SDK 和 webhooks](/build/incorporate/api-webhooks)。
+
+
+## 认证和幂等性
+
+- **创始人和平台端点（`/company-formations/*`）：** 在 `X-API-KEY` 头中发送商户 API 密钥（`LOMI_SECRET_KEY`）。使用 `lomi_sk_test_...` 密钥对 `https://sandbox.api.lomi.africa` 进行端到端测试，然后切换至 `lomi_sk_live_...`。参见 [API 密钥](/start/api-keys)。
+- **公共网络地图（`GET /company-formations/network/map`）：** 无需 API 密钥，仅返回按国家匿名化的合作律所数量。
+- **合作方端点（`/company-formation-partner/*`）：** 使用作用域合作方密钥（`lomi_inc_...`）在 `X-Incorporate-Key` 中或已登录的合作方 Bearer 令牌进行认证。
+- **幂等性：** `POST /company-formations`、`POST /company-formations/:id/submit` 和 `POST /company-formations/:id/checkout` 需要 `Idempotency-Key` 头。重放相同密钥和正文返回带 `Idempotency-Cache-Hit: true` 的原始结果。重用密钥但正文不同返回 `409 idempotency_key_reused`。
+
+<Callout type="info">
+  lomi. API 上的金额始终以主要货币单位表示（`70000` 表示 `XOF` 中的 70,000 F CFA；`150` 表示 `USD` 中的 150 USD）。身份文件字节在服务端加密，绝不会在 API 响应中返回。
+</Callout>
+
+## 公共和创始人端点
+
+| 方法和路径 | 认证 | 用途 |
+| --- | --- | --- |
+| `GET /company-formations/pricing` | `X-API-KEY` | 覆盖地图数据：按国家和法律形式的状态（`open`、`quote_only`、`not_open`）、官方费用、预付总额、所需文件和结账可用性。 |
+| `GET /company-formations/network/map` | 公开（无需密钥） | 非洲各地已接入和活跃合作律所的按国家匿名化数量。 |
+| `GET /company-formations/requirements` | `X-API-KEY` | 特定 `country` 和 `legal_form` 的所需文件和报价。 |
+| `GET /company-formations/countries/:country/requirements` | `X-API-KEY` | 完整国家要求清单和根据创始人标志调整的报价（`foreign_national`、`founder_abroad`、`via_mandataire`、`married`、`corporate_shareholder`、`regulated_activity`）。 |
+| `POST /company-formations` | `X-API-KEY` + `Idempotency-Key` | 使用国家、法律形式和可选创始人预填创建新公司文件（`frm_...`）。 |
+| `PATCH /company-formations/:id` | `X-API-KEY` | 在 `draft`、`documents_ready` 或 `needs_founder` 状态下更新草稿字段（拟用名称、活动、地址、资本、人员、本地详情）。 |
+| `POST /company-formations/:id/documents` | `X-API-KEY` | 上传文件至草稿或回复 `needs_founder` 请求。身份文件写入时加密。 |
+| `POST /company-formations/:id/signature` | Session Bearer | 在网页和仪表板流程中记录生成的公司章程和授权书的电子签名证据（`/dashboard/organizations/:organizationId/company-formations/:id/signature`）。 |
+| `POST /company-formations/:id/submit` | `X-API-KEY` + `Idempotency-Key` | 商户 API 单步提交：准备生成的公司章程和授权书，记录 `signer_name` 和文件哈希，并将文件移至 `awaiting_payment`。 |
+| `POST /company-formations/:id/checkout` | `X-API-KEY` + `Idempotency-Key` | 为 `quote.total` 创建托管 lomi. 结账会话（`checkout.checkout_url`）。 |
+| `GET /company-formations/:id/progress` | `X-API-KEY` | 实时创始人进度：合作方阶段、英文或法文标题（`locale=en` 或 `locale=fr`）、注册局参考、里程碑、时间线、开放信息请求和消息。 |
+| `POST /company-formations/:id/info-requests/:requestId/answer` | `X-API-KEY` | 使用文本、上传的 `document_public_id` 或两者回复开放的律所请求。 |
+| `POST /company-formations/:id/messages` | `X-API-KEY` | 向分配的合作律所发送消息。 |
+| `POST /company-formations/:id/rating` | `X-API-KEY` | 公司文件达到 `completed` 后提交 1 至 5 星评分。 |
+
+在 [Company Formations API 参考](/api/company-formations/createCompanyFormation) 下浏览单个 REST 模式。
+
+## 端到端创始人流程
+
+<Tabs items={["TypeScript", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'sandbox',
+});
+
+// 1. 检查国家和法律形式的要求和报价
+const requirements = await lomi.companyFormations.getRequirements({
+  country: 'BJ',
+  legal_form: 'SARL',
+});
+
+// 2. 创建公司文件（需要 idempotencyKey）
+const file = await lomi.companyFormations.create(
+  {
+    country: 'BJ',
+    legal_form: 'SARL',
+    prefill: {
+      given_names: 'Awa',
+      family_name: 'Dossou',
+      email: 'awa@example.com',
+      phone: '+22961000000',
+      nationality: 'BJ',
+    },
+  },
+  { idempotencyKey: 'formation-bj-001-create' },
+);
+
+// 3. 完成草稿详情
+await lomi.companyFormations.update(file.id, {
+  names: ['Kora Logistics SARL', 'Kora Freight SARL'],
+  activity: 'Regional freight forwarding and logistics',
+  seat_line: 'Lot 124, Haie Vive',
+  seat_city: 'Cotonou',
+  seat_proof: 'lease',
+  capital_amount: 1000000,
+  nominal_value: 10000,
+  honour_declared: true,
+});
+
+// 4. 上传身份文件（服务端加密）
+await lomi.companyFormations.uploadDocument(file.id, {
+  kind: 'passport',
+  filename: 'passport.pdf',
+  mime: 'application/pdf',
+  text: '<base64-or-text-content>',
+});
+
+// 5. 生成公司章程、记录签名并推进至 awaiting_payment
+await lomi.companyFormations.submit(
+  file.id,
+  { signer_name: 'Awa Dossou' },
+  { idempotencyKey: 'formation-bj-001-submit' },
+);
+
+// 6. 为单一预付总额打开托管结账
+const ready = await lomi.companyFormations.createCheckout(
+  file.id,
+  { payout_account_name: 'Awa Dossou' },
+  { idempotencyKey: 'formation-bj-001-checkout' },
+);
+
+console.log('Checkout URL:', ready.checkout?.checkout_url);
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+# 1. 读取跨国家定价
+curl -sS "https://sandbox.api.lomi.africa/company-formations/pricing" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+
+# 2. 读取公共网络地图（无需密钥）
+curl -sS "https://api.lomi.africa/company-formations/network/map"
+
+# 3. 创建公司文件
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: formation-bj-001-create" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "country": "BJ",
+    "legal_form": "SARL",
+    "prefill": {
+      "given_names": "Awa",
+      "family_name": "Dossou",
+      "email": "awa@example.com",
+      "phone": "+22961000000",
+      "nationality": "BJ"
+    }
+  }'
+
+# 4. 更新草稿字段
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "names": ["Kora Logistics SARL"],
+    "activity": "Regional freight forwarding and logistics",
+    "seat_line": "Lot 124, Haie Vive",
+    "seat_city": "Cotonou",
+    "seat_proof": "lease",
+    "capital_amount": 1000000,
+    "nominal_value": 10000,
+    "honour_declared": true
+  }'
+
+# 5. 上传身份文件
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/documents" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "passport",
+    "filename": "passport.pdf",
+    "mime": "application/pdf",
+    "text": "<base64-or-text-content>"
+  }'
+
+# 6. 准备公司章程、签署并移至 awaiting_payment
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/submit" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: formation-bj-001-submit" \
+  -H "Content-Type: application/json" \
+  -d '{ "signer_name": "Awa Dossou" }'
+
+# 7. 创建单一结账链接
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/checkout" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: formation-bj-001-checkout" \
+  -H "Content-Type: application/json" \
+  -d '{ "payout_account_name": "Awa Dossou" }'
+
+# 8. 跟踪实时里程碑和标题
+curl -sS "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/progress?locale=en" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>

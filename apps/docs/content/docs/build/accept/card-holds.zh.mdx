@@ -1,0 +1,74 @@
+---
+title: '如何放置卡片预授权？'
+description: '在卡片上冻结一笔押金，然后部分扣款或释放剩余金额。'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+卡片预授权会冻结客户卡片上的金额，但不会立即扣款。您可以扣款保留的部分，其余金额将被释放。此功能适用于车辆押金或最终金额尚未确定的任何费用。
+
+预授权本身就是一笔卡片扣款。销售的其余部分（如租赁付款）可以留在其他收单机构。客户通过 lomi. Elements 输入押金卡片，无需实体终端。
+
+<Callout type="info">
+  预授权仅适用于通过 [lomi. Elements](/build/accept/payment-elements) 收取的卡片。Wave 和其他移动支付无法以此方式冻结卡片。
+</Callout>
+
+## 卡片类型、时效和费用
+
+Visa 和 Mastercard 支持预授权。部分借记卡会拒绝冻结或立即扣款。信用卡和国际卡是最可靠的选择。
+
+正常线上预授权在客户确认卡片后持续 7 天。当卡网络允许更长时间冻结时，最长可达 30 天（Visa 为 29 天 18 小时）。`GET /charge/card/{id}` 中的 `capture_before` 是截止时间。客户银行可能提前释放冻结。
+
+每笔预授权收取 1 000 F CFA（2 美元或 2 欧元）。无论释放预授权还是部分扣款，均收取此费用。扣款时仅对扣款金额收取正常卡费率。扣款金额至少为 1 000 F CFA（0.50 欧元或美元）。只能扣款一次。较低金额将释放剩余部分。如果扣款金额无法覆盖预授权费和卡费率，扣款将被拒绝，冻结仍保持。
+
+预授权费在「设置 → 费用」中的「其他费用」下列出，不在卡费率行中。交易详情显示「卡片预授权」和冻结结束时间。
+
+## 放置、扣款或释放
+
+1. `POST /charge/card`，设置 `hold` 为 `true`，并提供 amount、currency 和 `customer_id` 或（`customer_email` 和 `customer_name`）。发送 `Idempotency-Key`。
+2. 使用 lomi. Elements 和返回的 `client_secret` 确认卡片。
+3. `GET /charge/card/{id}` 直到 `status` 为 `requires_capture`。`amount_capturable` 是仍冻结的金额（以您的货币计）。当此卡可接受更高冻结金额时，`can_increment` 为 true。
+4. `POST /charge/card/{id}/increment`，在扣款前发送新的总金额（同一货币）。发送 `Idempotency-Key`。新总金额必须高于当前冻结金额。部分卡片无法提高。当 `can_increment` 为 false 时，扣款或释放当前冻结。拒绝将保持该冻结。
+5. `POST /charge/card/{id}/capture` 扣款。省略 `amount` 表示全额扣款，或发送同一货币的较低金额。发送 `Idempotency-Key`。
+6. `POST /charge/card/{id}/cancel` 释放预授权而不扣款。
+
+销售在记录扣款前保持待处理状态，之后变为已完成。释放或过期预授权不会计入您的余额。
+
+在仪表板中，待处理卡片预授权显示「扣款」、「提高」和「释放」。这些操作与 API 的 capture、increment 和 cancel 相同。
+
+代理可通过 MCP `lomi_card_holds`（`create`、`get`、`increment`、`capture`、`cancel`）或 CLI（`lomi charges hold`、`get`、`raise`、`capture`、`release`）使用相同调用。网络运营商传递 `Lomi-Account`（REST）或 `header_Lomi-Account`（MCP）以在成员账户上冻结卡片。参见 [lomi. Network](/build/platform/network)。
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: hold-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":100000,"currency_code":"XOF","hold":true,"customer_email":"client@example.com","customer_name":"Awa Ndiaye","description":"Vehicle deposit"}'
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "pi_123",
+    "status": "requires_capture",
+    "hold": true,
+    "can_increment": true,
+    "original_amount": 100000,
+    "original_currency": "XOF",
+    "amount_capturable": 100000,
+    "capture_before": "2026-10-07T12:00:00.000Z"
+  }
+}
+```
+
+| 响应 | 操作 |
+| --- | --- |
+| `This hold is not ready to capture` 或 `This hold is not ready to raise` | 等待 `status` 变为 `requires_capture`。 |
+| `This card cannot be raised` | 扣款或释放当前冻结。 |
+| `Raise amount must be higher than the current hold` | 发送新总金额，而非增量。 |
+| `This hold could not be raised. The current block is unchanged.` | 卡片被拒绝。现有冻结仍保持。 |
+| `Capture amount cannot exceed the hold` | 发送较低金额，或省略 `amount` 以全额扣款。 |
+| `This amount does not cover the hold fee and the card rate. The block is unchanged.` | 扣款更高金额，或释放预授权。 |
+| `This charge is not a card hold` | 此付款未创建时设置 `hold` 为 `true`。 |

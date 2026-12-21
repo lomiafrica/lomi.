@@ -1,0 +1,58 @@
+---
+title: "Listar enlaces de pago"
+description: "Listar enlaces de pago"
+full: true
+method: get
+path: /payment-links
+operationId: PaymentLinksController_findAll
+---
+
+## Overview
+
+Listar enlaces de pago
+
+Devuelve enlaces de pago con filtros opcionales por estado y propósito.
+
+### Cuándo usar esto
+
+Úselo para auditar qué enlaces siguen activos y sus montos o productos objetivo.
+
+## Endpoint
+
+`GET /payment-links`
+
+## Request
+
+### Parámetros de consulta
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `offset` | query | No | - | Desplazamiento para paginación |
+| `limit` | query | No | - | Número máximo de resultados |
+| `isActive` | query | No | - | Filtrar por estado activo |
+| `linkType` | query | No | - | Filtrar por tipo de enlace |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+| `401` | Clave API inválida o ausente |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/payment-links?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentLinksController_findAll`
+- **Operación**: `GET /payment-links`
+
+Esquemas completos y **Probarlo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

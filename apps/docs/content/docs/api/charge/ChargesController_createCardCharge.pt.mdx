@@ -1,0 +1,97 @@
+---
+title: "Criar cobrança de cartão incorporada"
+description: "Criar cobrança de cartão incorporada"
+full: true
+method: post
+path: /charge/card
+operationId: ChargesController_createCardCharge
+---
+
+## Visão geral
+
+Criar cobrança de cartão incorporada
+
+Cria uma cobrança de cartão para checkout incorporado e retorna `client_secret` para confirmação no lado do cliente. Use uma sessão de checkout, a menos que seu aplicativo precise bloquear este canal.
+
+### Quando usar
+
+Use para entrada de cartão no aplicativo onde você possui a interface do produto e o fluxo de tokenização.
+
+### Bom saber
+
+Nunca registre ou exponha `client_secret` publicamente; trate-o como uma capacidade de curta duração para o SDK do cliente.
+
+### Consulte também
+
+[Create checkout session](/api/checkout-sessions/CheckoutSessionsController_create) se preferir coleta de cartão hospedada.
+
+## Endpoint
+
+`POST /charge/card`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID da conta da rede lomi. opcional (`acct_...`). Quando presente, a chave da API atua como o Operador e a solicitação é direcionada para a Conta de Membro conectada. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreateCardChargeDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `amount` | Sim | `number` | Valor a ser cobrado na moeda original |
+| `currency_code` | Não | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | Código da moeda |
+| `currency` | Não | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | Alias retrocompatível para currency_code. Use currency_code em novas integrações. |
+| `customer_id` | Não | `string` | UUID interno do cliente (v4). Alternativa: envie customer_email + customer_name para criar/encontrar um cliente. |
+| `customer_email` | Não | `string` | Email do cliente, obrigatório junto com customer_name quando customer_id é omitido. |
+| `customer_name` | Não | `string` | Nome de exibição do cliente, obrigatório junto com customer_email quando customer_id é omitido. |
+| `customer_phone` | Não | `string` | Número de telefone do cliente |
+| `description` | Não | `string` | Descrição exibida nos provedores de pagamento e logs |
+| `payment_reference` | Não | `string` | Referência incluída nos metadados para reconciliação |
+| `product_id` | Não | `string` | UUID do produto opcional para metadados e reconciliação |
+| `subscription_id` | Não | `string` | UUID da assinatura opcional para metadados e reconciliação |
+| `quantity` | Não | `number` | Quantidade opcional para reconciliação interna |
+| `metadata` | Não | `object` | Metadados personalizados mesclados nos metadados do provedor |
+| `appearance_theme` | Não | `enum ("light", "dark", "flat")` | Tema opcional do Payment Element para a interface de cartão no lado do cliente: `light`, `dark` ou `flat`. |
+| `appearance_border_radius` | Não | `number` | Raio da borda opcional do Payment Element (px) retornado para renderização no lado do cliente. |
+| `appearance_billing_address` | Não | `enum ("auto", "never")` | Modo opcional de coleta de endereço de cobrança do Payment Element. Use `never` para ocultar o seletor de país/endereço na interface do Payment Element. |
+
+Exemplo de corpo:
+
+```json
+{
+  "amount": 10000
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Cobrança de cartão criada |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":10000}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createCardCharge`
+- **Operation**: `POST /charge/card`
+
+Esquemas completos e **Try it**: [API reference](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

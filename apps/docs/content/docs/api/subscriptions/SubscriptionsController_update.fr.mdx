@@ -13,29 +13,13 @@ Mettre à jour un abonnement
 
 Met à jour le statut ou les métadonnées (ex. pause). Les champs tarifaires restent gérés par le système.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `PATCH /subscriptions/&#123;id&#125;` (Mettre à jour un abonnement).
-
-
-
 ### Voir aussi
 
 [Retrieve subscription](/api/subscriptions/SubscriptionsController_findOne) · [Cancel subscription](/api/subscriptions/SubscriptionsController_cancel)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /subscriptions/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -45,15 +29,9 @@ URLs de base :
 | --- | --- | --- | --- |
 | `id` | Oui | - | UUID de l’abonnement |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### Corps de la requête
 
 _Pas de corps JSON pour cette opération._
-
 
 ## Réponses
 

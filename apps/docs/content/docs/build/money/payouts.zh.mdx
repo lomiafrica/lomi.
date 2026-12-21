@@ -1,0 +1,119 @@
+---
+title: 支付
+description: 提现至已注册账户或向受益人付款（`POST /payouts`）。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+使用 **`POST /payouts`** 进行所有出站资金转移。银行支付的定价方式和到账时间请参阅[银行支付](/build/money/bank-payouts)。
+
+<TaskSurfaces task="pay-out" />
+
+<DocsScreenshot name="build/payouts" alt="lomi. 仪表板中的支付和提现设置" />
+
+- **`destination: "self"`**：提现至您组织中已注册的支付方式（需要 `payout_method_id`）。支持 `bank`、`spi`、`wave` 和 `mtn`（移动支付）。
+- **`destination: "beneficiary"`**：通过**移动通道**（`wave` 或 `mtn`）向第三方付款。需要 `recipient.name` 和 `recipient.phone`（任意 E.164 格式手机号；**不**与 `payout_method_id` 绑定）。不支持向任意账户的银行支付。
+
+<Callout type="warn">
+  **Wave 和 MTN 支付需要有效的 API 密钥**（`lomi_sk_live_…`）。测试密钥对移动支付返回 `400`，不会发起真实提供商转账。
+</Callout>
+
+<Callout type="info">
+  您可以提现 XOF、USD、EUR、XAF、GHS、KES、MAD、ZAR、GBP、CAD、NGN、BWP、GMD、LSL、MGA、MWK、NAD、RWF、ZMW、BRL。银行将以其货币收款。西非货币联盟和移动支付以 F CFA 作为单一本地通道结算；欧元区以 EUR、英国以 GBP、加拿大以 CAD、美国以 USD，其他通道按目的地表结算。若货币不同，支付将按「设置 → 费用」中的汇率转换，费率为 2%。
+</Callout>
+
+## 按国家/地区划分的目的地
+
+### 您自己的账户（`destination: "self"`）
+
+| 目的地 | 国家/地区 | 货币 |
+| --- | --- | --- |
+| Wave | 科特迪瓦 | F CFA |
+| MTN | 您账户上已开通的 MTN 国家 | F CFA |
+| π-SPI / 本地银行 | 贝宁、布基纳法索、科特迪瓦、几内亚比绍、马里、尼日尔、塞内加尔、多哥 | F CFA |
+| 美国银行 | 美国 | USD |
+| 英国银行 | 英国 | GBP |
+| 加拿大银行 | 加拿大 | CAD |
+| 欧元区银行 | 奥地利、比利时、塞浦路斯、爱沙尼亚、芬兰、法国、德国、希腊、爱尔兰、意大利、拉脱维亚、立陶宛、卢森堡、马耳他、荷兰、葡萄牙、斯洛伐克、斯洛文尼亚、西班牙、克罗地亚 | EUR |
+| 其他 IBAN | 安道尔、保加利亚、瑞士、捷克、丹麦、直布罗陀、匈牙利、冰岛、列支敦士登、摩纳哥、挪威、波兰、罗马尼亚、瑞典 | EUR |
+| 其他银行 | 其余国家 | USD |
+
+### 他人账户（`destination: "beneficiary"`）
+
+使用 `recipient.name` 和 `recipient.phone` 通过 **Wave 或 MTN** 向第三方付款。不支持向任意第三方账户的银行支付。
+
+## 创建支付
+
+<Tabs items={["TypeScript", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY!, environment: 'live' });
+
+// 提现至已注册的 Wave 移动支付方式
+await lomi.payouts.create({
+  destination: 'self',
+  rail: 'wave',
+  amount: 50000,
+  currency_code: 'XOF',
+  payout_method_id: '550e8400-e29b-41d4-a716-446655440000',
+});
+
+// 通过 Wave 向承包商付款
+await lomi.payouts.create({
+  destination: 'beneficiary',
+  rail: 'wave',
+  amount: 10000,
+  currency_code: 'XOF',
+  recipient: { name: 'Ada Lovelace', phone: '+221771234567' },
+  reason: 'Invoice #12',
+});
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/payouts" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "destination": "beneficiary",
+    "rail": "wave",
+    "amount": 10000,
+    "currency_code": "XOF",
+    "recipient": { "name": "Ada Lovelace", "phone": "+221771234567" }
+  }'
+```
+</Tab>
+
+</Tabs>
+
+## 请求体参考
+
+| 字段 | 类型 | 必填 |
+| --- | --- | --- |
+| `destination` | `'self'` \| `'beneficiary'` | **是** |
+| `rail` | `'wave'` \| `'spi'` \| `'bank'` \| `'mtn'` | **是** |
+| `amount` | `number` | **是** |
+| `currency_code` | `string` | **是** |
+| `payout_method_id` | UUID | `self` 时**是**；受益人 `spi` 时必填 |
+| `recipient` | `{ name, phone }` | 受益人 `wave` 或 `mtn` 时**是** |
+| `reason` | `string` | 否 |
+
+## 列表与获取
+
+- `GET /payouts`，列出提现和受益人支付（每行包含 `kind`）。测试 API 密钥仅列出**测试提现**；实时受益人支付行将被省略。
+- `GET /payouts/{id}`，按 ID 解析商户提现和受益人支付（按组织范围）。
+
+## 成员提现（lomi. 网络）
+
+使用 Operator 密钥、`Lomi-Account: acct_...` 以及 `payout.request` 权限，`POST /payouts` 并设置 `destination: "self"` 可从成员账户余额提现至该成员已注册的银行或移动支付方式。首次调用（不带 `confirmation_token`）将返回预览。使用相同请求体、该令牌和相同的 `Idempotency-Key` 再次调用即可执行。详见 [lomi. 网络](/build/platform/network)。
+
+在 MCP 上，向 `lomi_payouts` 传递 `header_Lomi-Account`。目的地和受益人支付在不带该请求头的 Operator 密钥下进行。
+
+## 支付被平台风控拦截
+
+大额或高频提现可能被自动冻结。若 `POST /payouts` 因风控错误失败，请稍后重试或[联系支持](/start/support)。

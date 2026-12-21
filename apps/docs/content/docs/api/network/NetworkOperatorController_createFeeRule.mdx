@@ -13,7 +13,6 @@ Create fee rule
 
 Creates an operator fee rule. `fixed` uses `fixed_amount`, `percentage` uses `percent_bps` (250 = 2.5%), `blended` uses both, with optional `min_amount` and `max_amount`.
 
-
 ### When to use this
 
 Use when the platform sets or changes its take rate. Send `is_default: true` to apply it to every member without their own rule.
@@ -26,31 +25,11 @@ Rules apply to new payments only. Operator secret key **without** `Lomi-Account`
 
 [Set member fee rule](/api/network/NetworkOperatorController_setMemberFeeRule) · [Fee rules](/build/platform/network#fee-rules)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/fee-rules`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -84,7 +63,6 @@ Example body:
   "fee_type": "fixed"
 }
 ```
-
 
 ## Responses
 

@@ -1,0 +1,64 @@
+---
+title: "更新多个产品价格"
+description: "在一次请求中设置现有价格的金额。"
+full: true
+method: post
+path: /products/prices/batch
+operationId: ProductsController_updatePricesBatch
+---
+
+## Overview
+
+更新多个产品价格
+
+在一次请求中设置现有价格的金额。传递 `price_id` 或 `product_id`（默认活动价格）。已有结账记录的价格将保持锁定状态。
+
+### When to use this
+
+当目录导入或价格审查需要更改多个金额而不创建新的价格行时使用。
+
+### See also
+
+[Retrieve product](/api/products/ProductsController_findOne)
+
+## Endpoint
+
+`POST /products/prices/batch`
+
+## Request
+
+### Request body
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `updates` | Yes | array | 要更新的价格。每个项目需要 `amount` 加上 `price_id` 或 `product_id`。 |
+| `idempotency_key` | No | string | 同一批次的安全重试密钥。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 已更新的价格 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式。**401** 表示密钥缺失或无效。**404** 表示此组织缺少价格或产品。已锁定的价格（结账记录）将被拒绝。发送 `idempotency_key` 以安全地重试同一批次。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products/prices/batch" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"updates":[{"price_id":"price_example","amount":7500,"currency_code":"XOF"}]}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_updatePricesBatch`
+- **Operation**: `POST /products/prices/batch`
+
+完整架构和 **Try it**：[API reference](/api)。机器可读的契约：repo `apps/docs/openapi.json`。

@@ -3,7 +3,7 @@ title: "Smart legal-form recommendation and 4-bucket fee estimate"
 description: "Smart legal-form recommendation and 4-bucket fee estimate"
 full: true
 method: get
-path: /company-formations/countries/{country}/recommend
+path: /company-formations/countries/&#123;country&#125;/recommend
 operationId: recommendCompanyFormationLegalForm
 ---
 
@@ -13,24 +13,9 @@ Smart legal-form recommendation and 4-bucket fee estimate
 
 Recommends the most appropriate compliant legal form for a founder’s goal (solo, co_founders, investors, branch, lightweight) and computes 4-bucket statutory/notary/variable fees from optional capital and annual rent inputs.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/countries/&#123;country&#125;/recommend` (Smart legal-form recommendation and 4-bucket fee estimate).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/countries/{country}/recommend`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -55,8 +40,6 @@ URLs de base :
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

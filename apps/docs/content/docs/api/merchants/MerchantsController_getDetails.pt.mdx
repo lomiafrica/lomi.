@@ -1,0 +1,60 @@
+---
+title: "Obter detalhes do comerciante"
+description: "Obter detalhes do comerciante"
+full: true
+method: get
+path: /merchants/&#123;id&#125;
+operationId: MerchantsController_getDetails
+---
+
+## Visão geral
+
+Obter detalhes do comerciante
+
+Retorna os dados do perfil do comerciante e métricas de receita em nível de organização para o ID de comerciante fornecido.
+
+### Quando usar
+
+Use quando sua integração ainda referencia um ID de comerciante ou você precisa de leituras legadas com escopo de comerciante.
+
+### Consulte também
+
+[Organizações](/build/platform/organizations) · [ARR do comerciante](/api/merchants/MerchantsController_getArr)
+
+## Endpoint
+
+`GET /merchants/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do comerciante |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `403` | Incompatibilidade de ID do comerciante |
+| `404` | Comerciante não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/merchants/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantsController_getDetails`
+- **Operação**: `GET /merchants/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

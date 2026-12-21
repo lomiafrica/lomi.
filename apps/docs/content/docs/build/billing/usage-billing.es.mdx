@@ -1,0 +1,77 @@
+---
+title: Facturación por uso
+description: Vende un paquete prepago de uso y consume las unidades a medida que llegan los eventos.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+La facturación por uso vende un **paquete**. El precio es lo que paga el cliente. El paquete indica cuántas unidades compra ese pago. Cada evento consume esas unidades. Un saldo corto rechaza el evento. Un saldo bajo envía el mismo paquete de nuevo.
+
+<TaskSurfaces task="meter-usage" />
+
+<Callout type="info">
+  Para la configuración del producto (`product_type: usage_based`), consulta **[Productos](/build/billing/products)**. Tanto tarjetas como dinero móvil pagan el paquete en el checkout alojado.
+</Callout>
+
+## Flujo principal
+
+### 1. Crear el paquete
+
+Crea un producto con `product_type: usage_based`. Define el precio del paquete, cuántas unidades compra ese pago (`included_units`) y la etiqueta de la unidad. lomi. crea un medidor que suma `quantity`. El código del medidor es el nombre del medidor.
+
+### 2. Enviar el checkout
+
+Crea una sesión de checkout con ese producto. El cliente paga con tarjeta, Wave o MTN. Un pago completado acredita `included_units` multiplicado por la cantidad.
+
+Puedes inscribir primero a un cliente con `POST /usage/subscriptions`. El saldo comienza en cero y los eventos se rechazan hasta que pague.
+
+### 3. Registrar eventos
+
+Envía el uso a medida que ocurre. Usa un `transaction_id` estable por evento lógico.
+
+```bash
+curl -X POST "https://sandbox.api.lomi.africa/usage/events" \
+  -H "Authorization: Bearer $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "evt_unique_123",
+    "code": "api_calls",
+    "customer_id": "cus_...",
+    "subscription_id": "sub_...",
+    "quantity": 1
+  }'
+```
+
+Devuelve **202 Accepted**. El procesamiento consume el saldo cuando el evento cabe.
+
+→ [Registrar evento de uso](/api/usage/UsageEventsController_ingest)
+
+### 4. Leer las unidades restantes
+
+| Objetivo | Endpoint |
+|----------|----------|
+| Unidades restantes | [Obtener saldo del medidor](/api/meters/MetersController_getBalance) |
+| Uso en la suscripción | [Obtener uso de la suscripción](/api/subscriptions/SubscriptionsController_getUsage) |
+
+`balance` son las unidades aún disponibles (`credited_units` menos `consumed_units`). Controla el acceso con ese número.
+
+## Cuando se agota el paquete
+
+Si el evento es mayor que las unidades restantes, se guarda como `failed` con `insufficient_balance`. No se consume nada. Envía un nuevo evento después de que el cliente pague otro paquete.
+
+Un evento exitoso que deja el saldo por debajo del 20 % del último paquete abre una recarga del mismo paquete.
+
+- **Tarjeta.** Si el primer paquete se pagó con tarjeta, esa tarjeta guardada se carga sin que el cliente esté presente. Un cargo exitoso acredita otro paquete de inmediato.
+- **Wave y MTN.** El dinero móvil no se puede retirar. El cliente recibe el enlace de checkout del paquete y lo paga de la misma forma que el primer paquete. Completar ese checkout acredita las unidades.
+- Si el cargo de la tarjeta guardada falla, el cliente recibe ese mismo enlace.
+
+## Conciliación
+
+- **Lista u obtén eventos de uso** cuando necesites el estado de procesamiento: [Listar eventos de uso](/api/usage/UsageEventsController_findAll), [Obtener evento de uso](/api/usage/UsageEventsController_findOne).
+- **Informes de ingresos** en MRR, paquetes y pagos únicos: [Métricas combinadas de ingresos](/api/usage/UsageBillingController_getRevenue).
+
+## Relacionado
+
+- [Suscripciones](/build/billing/subscriptions): suscripciones recurrentes de checkout (distintas de los paquetes de uso)
+- [Productos](/build/billing/products): catálogo y configuración `usage_based`
+- [Verificar pagos](/build/reliability/verify-payments): confirma el pago del paquete antes de tratar las unidades como acreditadas

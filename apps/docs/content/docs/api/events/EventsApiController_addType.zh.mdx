@@ -1,0 +1,61 @@
+---
+title: "添加票种"
+description: "添加票种"
+full: true
+method: post
+path: /events/&#123;id&#125;/types
+operationId: EventsApiController_addType
+---
+
+## Overview
+
+添加一个命名的票种或套票。seats 表示一次销售发行的 QR 码数量。capacity 表示该票种可售出的数量。需要启用 Ticketing。
+
+## Endpoint
+
+`POST /events/{id}/types`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | `string` | 活动 ID |
+
+### Request body
+
+`seats` 表示一次销售发行的 QR 码数量。`capacity` 表示该票种可售出的数量。
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Yes | `string` | - |
+| `price_amount` | Yes | `integer` | - |
+| `capacity` | Yes | `integer` | - |
+| `currency` | No | `string` | - |
+| `seats` | No | `integer` | - |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `403` | Ticketing 已关闭 |
+
+## Errors
+
+**403** 表示 Ticketing 已关闭。**401** 表示 API 密钥缺失或无效。**404** 表示此活动不在组织中。**429** 表示请求过多。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/types" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"General","price_amount":5000,"capacity":100}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_addType`
+- **Operation**: `POST /events/{id}/types`

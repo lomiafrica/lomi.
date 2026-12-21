@@ -13,7 +13,6 @@ Request live access
 
 Asks the lomi. team to approve your Network for live payments. Track the decision with Get Network profile (`live_status`, `live_rejected_reason`).
 
-
 ### When to use this
 
 Use when your test integration works and the organization is verified.
@@ -26,31 +25,11 @@ Needs an active operator profile, acknowledged responsibilities, and a verified 
 
 [Get Network profile](/api/network/NetworkOperatorController_getProfile) · [Go live](/build/platform/network#go-live)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/live-requests`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -75,7 +54,6 @@ Example body:
   "note": "string"
 }
 ```
-
 
 ## Responses
 

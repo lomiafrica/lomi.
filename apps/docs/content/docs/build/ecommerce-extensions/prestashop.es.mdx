@@ -1,0 +1,92 @@
+---
+title: PrestaShop
+description:
+  Módulo para PrestaShop 1.7+, sesiones de pago alojadas, controlador de webhook del módulo,
+  webhooks firmados.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Módulo en el repositorio [`lomiafrica/prestashop`](https://github.com/lomiafrica/prestashop) bajo **`lomi/`**: pago alojado mediante `POST /checkout-sessions` y verificación mediante `GET /checkout-sessions/{id}`.
+
+<Callout type="info" title="Productos relacionados">
+  - **Claves API**: [Panel → Desarrolladores → Claves API](/start/api-keys)
+  - **Webhooks**: [Webhooks del panel](/build/reliability) — suscríbete a **`PAYMENT_SUCCEEDED`** y **`REFUND_COMPLETED`**
+  - **Pago alojado**: [Pago](/build/accept/checkout), donde los compradores pagan tras la redirección
+  - **Suscripciones**: [Suscripciones](/build/billing/subscriptions), productos recurrentes mediante pago
+</Callout>
+
+## Requisitos
+
+- PrestaShop **1.7+**
+- Moneda de la tienda **EUR**, **USD** o **XOF**
+
+## Paso 1, Obtén tus claves API de lomi.
+
+1. Inicia sesión en [dashboard.lomi.africa](https://dashboard.lomi.africa).
+2. Abre **Desarrolladores → Claves API** y copia tu **clave secreta de prueba**.
+
+## Paso 2, Instala el módulo
+
+1. Abre la carpeta **`lomi`** en [lomiafrica/prestashop](https://github.com/lomiafrica/prestashop/tree/main/lomi); la raíz del archivo debe ser `lomi/` e incluir `lomi.php`.
+2. Comprime **solo** esa carpeta (no un directorio superior).
+3. **Back office → Módulos → Administrador de módulos → Subir un módulo** → instala, luego **Activa** si es necesario.
+
+Pasos detallados: [README del módulo PrestaShop](https://github.com/lomiafrica/prestashop/blob/main/lomi/README.md)
+
+## Paso 3, Prepara las monedas
+
+1. **Internacional → Localización → Monedas**: activa **EUR**, **USD** o **XOF**.
+2. **Pago → Preferencias** (o **Métodos de pago**), permite **lomi.** para esas monedas.
+
+## Paso 4, Configura lomi.
+
+**Módulos → lomi. → Configurar**
+
+1. Activa el **Modo de prueba**.
+2. Pega la **Clave secreta de prueba** y el **Secreto del webhook de prueba**.
+3. Guarda.
+
+## Paso 5, Verifica el estado de la configuración
+
+El panel de **Estado de la configuración** debe mostrar:
+
+- **Clave secreta API**: Configurada
+- **Moneda de la tienda**: EUR, USD o XOF
+- **Conexión API**: `GET /me` exitoso
+
+Copia la **URL del webhook** del panel en el panel → **Webhooks**. Activa **`PAYMENT_SUCCEEDED`** y **`REFUND_COMPLETED`**.
+
+## Paso 6, Realiza un pago de prueba
+
+1. Añade un producto y ve al pago.
+2. Selecciona **Pagar con lomi.** y completa el pago de prueba en el pago alojado.
+3. Confirma que el pedido de PrestaShop esté validado.
+
+## Pasar a producción
+
+Desactiva el **Modo de prueba**, pega las claves de producción y el secreto del webhook de producción, luego realiza un pago real.
+
+## URL del webhook
+
+Apunta el webhook de tu panel de lomi. a:
+
+`https://TU-TIENDA/index.php?fc=module&module=lomi&controller=webhook`
+
+Tu tienda puede exponer una **URL amigable** para el mismo controlador, cualquiera funciona si llega al controlador frontal del módulo.
+
+## Flujo de pago
+
+1. El cliente elige **Pagar con lomi.** → POST al controlador **validation** crea la sesión de pago y redirige al Pago de lomi.
+2. El controlador **callback** verifica la sesión (id del carrito + clave segura del cliente), luego valida el pedido de PrestaShop cuando el estado es `completed` y el importe/moneda coinciden.
+
+Fuente: [`validation.php`](https://github.com/lomiafrica/prestashop/blob/main/lomi/controllers/front/validation.php), [`callback.php`](https://github.com/lomiafrica/prestashop/blob/main/lomi/controllers/front/callback.php), [`webhook.php`](https://github.com/lomiafrica/prestashop/blob/main/lomi/controllers/front/webhook.php)
+
+## Documentación compartida
+
+- [Contrato técnico compartido](/build/ecommerce-extensions)
+- [Verificar pagos](/build/reliability/verify-payments)
+
+## Más documentación
+
+- [Centro de comercio electrónico](/build/ecommerce-extensions)

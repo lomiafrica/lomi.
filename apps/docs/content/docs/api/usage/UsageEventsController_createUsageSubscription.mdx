@@ -13,7 +13,6 @@ Create a usage subscription
 
 Enrolls a customer on a usage pack. The balance starts at zero until they pay, and events are refused until then.
 
-
 ### When to use this
 
 After creating a usage pack. Send checkout so the customer pays before events can spend units.
@@ -22,36 +21,15 @@ After creating a usage pack. Send checkout so the customer pays before events ca
 
 [Usage billing guide](/build/billing/usage-billing) · [Products guide](/build/billing/products) · [Subscription usage](/api/subscriptions/SubscriptionsController_getUsage)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /usage/subscriptions`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

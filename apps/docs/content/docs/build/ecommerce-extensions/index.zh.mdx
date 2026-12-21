@@ -1,0 +1,94 @@
+---
+title: 概览
+description:
+  lomi. 官方维护的托管结账插件。WooCommerce、Magento 2、PrestaShop 和 Shopify 使用相同的公共 API 契约来处理结账会话和商户 Webhook。
+---
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+import { Callout } from '@/components/docs/docs-callout';
+
+无需自行编写结账逻辑即可在您的商店中安装 lomi.。这些模块会创建**托管结账会话**，将购物者重定向到 lomi. 结账页面，然后通过**返回 URL** 和**商户 Webhook** 确认付款。
+
+## 共享技术契约
+
+WooCommerce、Magento 2 和 PrestaShop 仅与 lomi. 的**公共 API**（`/checkout-sessions`）通信。它们**不**调用 Supabase RPC 或仅限内部的 Nest 端点。
+
+| 关注点 | 契约 |
+| --- | --- |
+| 基础 URL | `https://api.lomi.africa`（生产环境）或 `https://sandbox.api.lomi.africa`（测试环境） |
+| 认证 | `X-API-Key`，来自仪表板的商户**密钥** |
+| 创建会话 | `POST /checkout-sessions` |
+| 确认会话 | `GET /checkout-sessions/{id}` |
+| 已支付状态 | 会话 `status` 为 **`completed`**，并根据购物车/订单核对金额/货币 |
+| Webhook | `X-Lomi-Event`（例如 `PAYMENT_SUCCEEDED`）、`X-Lomi-Signature`，对**原始** JSON 正文进行 **HMAC-SHA256 hex** 签名 |
+
+有关与源代码一起维护的规范措辞，请参阅：
+
+- [共享技术契约](#shared-technical-contract)（本页）
+- [验证付款](/build/reliability/verify-payments) 和 [处理 Webhook](/build/reliability/handling-webhooks)
+
+上线前，还请阅读 [API 集成](/start/first-payment)、[身份验证](/api/authentication) 和 [Webhook](/build/reliability) 以进行出站订阅管理。
+
+## 各插件获取方式
+
+| 平台 | 安装文件 |
+| --- | --- |
+| WooCommerce | **[从文档下载](/build/ecommerce-extensions/woocommerce#step-2--download-the-plugin)**（`woo-lomi.zip`），带截图的逐步设置指南 |
+| Magento 2 | 通过 Composer VCS 从 [magento](https://github.com/lomiafrica/magento) 获取，或复制到 `app/code/Lomi/Payments/` |
+| PrestaShop | 将 [prestashop](https://github.com/lomiafrica/prestashop) 中的 `lomi/` 文件夹打包成 zip |
+| Shopify | [Dashboard](https://dashboard.lomi.africa) → **设置 → 支付方式 → 连接器**（自定义安装，无需 zip） |
+| Bubble | [Bubble editor](https://bubble.io/home/plugins) → **插件 → 添加插件 → lomi.**（或 GitHub 同步），逐步[设置](/build/ecommerce-extensions/bubble) |
+
+## 选择您的平台
+
+<Cards>
+  <Card
+    title="WooCommerce"
+    description="WordPress / WooCommerce 支付网关"
+    href="/build/ecommerce-extensions/woocommerce"
+  />
+  <Card
+    title="Magento 2"
+    description="Lomi_Payments 托管结账模块"
+    href="/build/ecommerce-extensions/magento"
+  />
+  <Card
+    title="PrestaShop"
+    description="PrestaShop 1.7+ 模块"
+    href="/build/ecommerce-extensions/prestashop"
+  />
+  <Card
+    title="Shopify"
+    description="自定义应用，使用移动支付和银行卡支付购物车"
+    href="/build/ecommerce-extensions/shopify"
+  />
+  <Card
+    title="Bubble"
+    description="无代码 Bubble.io 插件，重定向或嵌入式结账"
+    href="/build/ecommerce-extensions/bubble"
+  />
+</Cards>
+
+<Callout type="info">
+  **Shopify** 以**自定义安装应用**形式分发（非 App Store 支付）。请从 [dashboard.lomi.africa](https://dashboard.lomi.africa) → **设置 → 支付方式 → 连接器** 启用，然后通过 OAuth 安装到您的商店。
+</Callout>
+
+## 其他集成方式
+
+不在支持的平台上，或需要构建自定义流程？以下方式同样提供托管结账，无需商店插件：
+
+- **[嵌入小部件](/build/accept/embed-widget)**，适用于任何网站（包括 Bubble 和自定义 HTML）的即插即用结账按钮和模态框。
+- **[托管结账](/build/accept/checkout)**，您的插件将购物者重定向到的 lomi. 页面。
+- **[Storefront](https://store.lomi.africa)**，商户产品页面和订阅流程（目录产品上的 `display_on_storefront`）。
+- **[CLI](/build/cli)**，从终端创建和测试结账会话。
+- **[MCP](/build/mcp)**，从 AI 代理和 IDE 工作流驱动结账。
+
+## 插件、嵌入还是 API？
+
+| 您想要… | 使用 |
+| --- | --- |
+| 为支持的商店（Woo、Magento、PrestaShop、Shopify、Bubble）添加支付功能 | 该平台的**插件** |
+| 为自定义网站或无代码页面添加结账按钮 | **[嵌入小部件](/build/accept/embed-widget)** |
+| 从您自己的后端完全控制 | **[公共 API](/start/first-payment)**（`POST /checkout-sessions`） |
+| 从托管产品目录销售（无需商店插件） | **[Storefront](https://store.lomi.africa)** 与 [产品](/build/billing/products)（`display_on_storefront`） |
+| 从终端或 AI 代理自动化或测试 | **[CLI](/build/cli)** 或 **[MCP](/build/mcp)** |

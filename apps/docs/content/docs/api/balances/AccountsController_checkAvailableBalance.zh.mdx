@@ -1,0 +1,52 @@
+---
+title: "检查可用余额"
+description: "检查可用余额"
+full: true
+method: get
+path: /accounts/balance/&#123;currency&#125;
+operationId: AccountsController_checkAvailableBalance
+---
+
+## Overview
+
+检查可用余额
+
+在转出资金或预留余额前，检查请求货币中是否存在充足资金。
+
+### 使用场景
+
+在发起支付、受益人支付或任何需要确保可支出余额的流程前调用。
+
+### 另请参阅
+
+[账户余额](/api/balances/AccountsController_getBalance) · [支付](/api/payouts/PayoutsUnifiedController_create)
+
+## Endpoint
+
+`GET /accounts/balance/{currency}`
+
+## Request
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/accounts/balance/currency_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `AccountsController_checkAvailableBalance`
+- **Operation**: `GET /accounts/balance/{currency}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

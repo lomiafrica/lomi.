@@ -1,0 +1,50 @@
+---
+title: "Archivar enlace de pago"
+description: "Archivar enlace de pago"
+full: true
+method: delete
+path: /payment-links/&#123;id&#125;
+operationId: PaymentLinksController_archive
+---
+
+## Overview
+
+Archivar enlace de pago
+
+Désactive le lien.
+
+## Endpoint
+
+`DELETE /payment-links/{id}`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin de versión de esquema opcional. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/payment-links/ID" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentLinksController_archive`
+- **Operation**: `DELETE /payment-links/{id}`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

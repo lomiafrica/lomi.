@@ -1,0 +1,143 @@
+---
+title: 'Descripción general de los SDK'
+description: 'SDK oficiales de lomi. para integrar pagos en tu lenguaje preferido.'
+---
+
+<Callout type="info">
+Empieza aquí con los SDK. Este hub cubre instalación y primeras llamadas a la API por lenguaje.
+</Callout>
+import { Cards, Card } from 'fumadocs-ui/components/card';
+import { Callout } from '@/components/docs/docs-callout';
+
+SDK oficiales para la API de pagos de lomi. Elige el SDK que coincida con tu stack tecnológico y comienza a aceptar pagos en minutos.
+
+Primera llamada TypeScript: [Inicio rápido del SDK](/build/sdks). Esta página es la matriz de lenguajes y el mapa de servicios.
+
+## Instalación rápida
+
+| Lenguaje       | Paquete           | Instalación                                |
+| -------------- | ----------------- | ------------------------------------------ |
+| **TypeScript** | `@lomi./sdk`      | `npm install @lomi./sdk`                   |
+| **Embed**      | `@lomi./embed`    | `npm install @lomi./embed`                 |
+| **Python**     | `lomi-sdk`        | `pip install lomi-sdk`                     |
+| **Go**         | `lomi-go`         | `go get github.com/lomiafrica/lomi-go` |
+| **PHP**        | `lomi/lomi-sdk`   | Vía Composer (ver más abajo)               |
+| **React Native** | `@lomi./react-native` | `npm install @lomi./react-native`      |
+
+<Callout type="info">
+  El cliente TypeScript curado se genera a partir del contrato **OpenAPI público de comerciantes** más una lista de permitidos estricta `_expected-public-operations.json`. Otros SDK replican los mismos endpoints pero pueden diferir estilísticamente; siempre consulta **`openapi.json`** como fuente de verdad.
+</Callout>
+
+---
+
+## Servicios disponibles
+
+Todos los SDK proporcionan acceso a estos servicios de la API:
+
+| Servicio              | Descripción                         |
+| --------------------- | ----------------------------------- |
+| `customers`           | Crear y gestionar clientes          |
+| `checkoutSessions`    | Crear páginas de pago alojadas      |
+| `transactions`        | Ver historial de transacciones      |
+| `paymentLinks`        | Generar enlaces de pago compartibles|
+| `paymentRequests`     | Solicitar pagos a clientes          |
+| `products`            | Gestionar tu catálogo de productos  |
+| `prices`              | Configurar precios de productos     |
+| `subscriptions`       | Gestión de facturación recurrente   |
+| `refunds`             | Procesar reembolsos                 |
+| `coupons`             | Crear y gestionar cupones           |
+| `payouts`             | Retirar (propio) o pagar beneficiarios |
+| `charges`             | Cargos Wave, MTN y tarjetas integradas |
+| `webhooks`            | Configurar endpoints de webhook e inspeccionar entregas |
+| `organizations`       | Detalles y métricas de la organización |
+| `merchants`         | Perfil del comerciante y lecturas de ingresos |
+| `providers`         | Proveedores de pago habilitados     |
+
+---
+
+## Elige tu SDK
+
+<Cards>
+  <Card
+    title="TypeScript"
+    description="Para aplicaciones Node.js, Deno y de navegador"
+    href="/build/sdks/typescript"
+  />
+  <Card
+    title="Embed checkout"
+    description="Modal iframe y checkout en línea en tu sitio"
+    href="/build/accept/embed-widget"
+  />
+  <Card
+    title="Python"
+    description="Para Django, Flask, FastAPI y scripts"
+    href="/build/sdks/python"
+  />
+  <Card
+    title="Go"
+    description="Para servicios web y microservicios en Go"
+    href="/build/sdks/go"
+  />
+  <Card
+    title="PHP"
+    description="Para Laravel, Symfony y WordPress"
+    href="/build/sdks/php"
+  />
+  <Card
+    title="React Native"
+    description="Aplicaciones móviles para comerciantes"
+    href="/build/sdks/typescript"
+  />
+</Cards>
+
+---
+
+## Requisitos
+
+| SDK        | Versión mínima              |
+| ---------- | --------------------------- |
+| TypeScript | Node.js 18+                 |
+| Python     | Python 3.9+                 |
+| Go         | Go 1.18+                    |
+| PHP        | PHP 8.0+                    |
+
+---
+
+## ¿Necesitas ayuda?
+
+- **Correo electrónico**: [hello@lomi.africa](mailto:hello@lomi.africa)
+- **Discord**: [Únete a nuestra comunidad](https://discord.gg/yb4FnBmh)
+- **GitHub**: [lomiafrica/lomi.](https://github.com/lomiafrica/lomi.)
+
+
+## Qué construir a continuación
+
+| Objetivo | Referencia |
+| --- | --- |
+| API completa del SDK TypeScript | [SDK TypeScript](/build/sdks/typescript) |
+| Otros lenguajes | [Python](/build/sdks/python) · [Go](/build/sdks/go) · [PHP](/build/sdks/php) |
+| Checkout alojado | [Checkout](/build/accept/checkout) |
+| Facturación recurrente | [Suscripciones](/build/billing/subscriptions) |
+| Manejo de errores | [Manejo de errores](/build/reliability/error-handling) |
+
+## Dos tipos de credenciales
+
+<Callout type="info" title="Clave API vs token CLI">
+  El **SDK** utiliza tu **clave API secreta** (`LOMI_SECRET_KEY`) en el código de la aplicación.
+
+  La **CLI** utiliza un **token CLI** separado de `lomi login` para comandos de terminal como `checkout create` y `listen`.
+
+  Estas son credenciales diferentes para propósitos distintos.
+</Callout>
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="Rutas CLI y cURL">
+    Realizar un pago de prueba
+  </DocsNextStep>
+  <DocsNextStep href="/build/choose-integration" hint="Checkout, enlaces, suscripciones">
+    Elegir una integración
+  </DocsNextStep>
+  <DocsNextStep href="/start/go-live" hint="Claves de prueba a claves en vivo">
+    Pasar a producción
+  </DocsNextStep>
+</DocsNextSteps>

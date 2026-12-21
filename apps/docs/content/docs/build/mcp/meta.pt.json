@@ -1,0 +1,9 @@
+{
+  "title": "MCP",
+  "description": "Conecte clientes de IA como Cursor e Claude Desktop à API de comerciante do lomi.",
+  "icon": "Bot",
+  "pages": [
+    "index",
+    "connectors"
+  ]
+}

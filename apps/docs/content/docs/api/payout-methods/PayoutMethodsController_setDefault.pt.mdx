@@ -1,0 +1,74 @@
+---
+title: "Definir método de pagamento padrão"
+description: "Definir método de pagamento padrão"
+full: true
+method: post
+path: /payout-methods/&#123;id&#125;/default
+operationId: PayoutMethodsController_setDefault
+---
+
+## Visão geral
+
+Definir método de pagamento padrão
+
+Torna este método o destino padrão para pagamentos e limpa o padrão anterior.
+
+### Quando usar
+
+Use quando o comerciante alterna entre Wave, MTN MoMo e pagamentos bancários.
+
+### Bom saber
+
+Uma conta bancária ainda em verificação não pode ser a padrão.
+
+### Veja também
+
+[Listar métodos de pagamento](/api/payout-methods/PayoutMethodsController_list)
+
+## Endpoint
+
+`POST /payout-methods/{id}/default`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | payout_method_id |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payout-methods/value/default" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_setDefault`
+- **Operação**: `POST /payout-methods/{id}/default`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

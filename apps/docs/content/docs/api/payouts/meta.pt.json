@@ -1,0 +1,8 @@
+{
+  "title": "Pagamentos",
+  "pages": [
+    "PayoutsUnifiedController_create",
+    "PayoutsUnifiedController_findAll",
+    "PayoutsUnifiedController_findOne"
+  ]
+}

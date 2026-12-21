@@ -1,0 +1,84 @@
+---
+title: "添加支付方式"
+description: "添加支付方式"
+full: true
+method: post
+path: /payout-methods
+operationId: PayoutMethodsController_create
+---
+
+## 概览
+
+添加支付方式
+
+注册银行、SPI 或移动支付目的地用于收款。
+
+### 使用场景
+
+当商户需要新的提现目的地时使用。
+
+## 端点
+
+`POST /payout-methods`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求体
+
+JSON 请求负载。
+
+模式：`CreatePayoutMethodDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `account_name` | 是 | `string` | - |
+| `account_number` | 是 | `string` | - |
+| `bank_name` | 否 | `string` | - |
+| `country` | 否 | `string` | - |
+| `bank_code` | 否 | `string` | - |
+| `branch_code` | 否 | `string` | - |
+| `payout_method_type` | 否 | `enum ("spi", "bank", "mobile_money")` | - |
+| `mobile_provider` | 否 | `enum ("wave", "mtn")` | 仅移动支付：wave 或 mtn（MTN MoMo）。如果省略，lomi. 会从 bank_name 中读取。 |
+| `is_default` | 否 | `boolean` | - |
+
+请求体示例：
+
+```json
+{
+  "account_name": "Wave",
+  "account_number": "+221771234567"
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+| `409` | 已存在 |
+
+## 错误
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payout-methods" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account_name":"Wave","account_number":"+221771234567"}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_create`
+- **操作**: `POST /payout-methods`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,6 +1,6 @@
 /* @proprietary license */
 
-export type DocsSearchTag = 'start' | 'build' | 'api' | 'resources';
+export type DocsSearchTag = 'start' | 'build' | 'api' | 'products' | 'resources';
 
 /** Map the top-level docs section to the search-dialog filter chips. */
 export function searchTagFromSection(
@@ -10,6 +10,7 @@ export function searchTagFromSection(
     case 'start':
     case 'build':
     case 'api':
+    case 'products':
     case 'resources':
       return section;
     default:

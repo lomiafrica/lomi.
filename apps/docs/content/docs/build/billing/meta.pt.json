@@ -1,0 +1,12 @@
+{
+  "title": "Faturamento",
+  "description": "Produtos, assinaturas, faturamento por uso, portal do cliente e cupons.",
+  "icon": "Receipt",
+  "pages": [
+    "products",
+    "subscriptions",
+    "usage-billing",
+    "customer-portal",
+    "discount-coupons"
+  ]
+}

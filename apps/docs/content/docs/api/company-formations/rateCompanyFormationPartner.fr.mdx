@@ -3,7 +3,7 @@ title: "Rate the firm that delivered"
 description: "Rate the firm that delivered"
 full: true
 method: post
-path: /company-formations/{id}/rating
+path: /company-formations/&#123;id&#125;/rating
 operationId: rateCompanyFormationPartner
 ---
 
@@ -13,24 +13,9 @@ Rate the firm that delivered
 
 Once per company file, after it is completed. score is 1 to 5. Ratings feed the firm’s metrics.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `POST /company-formations/&#123;id&#125;/rating` (Rate the firm that delivered).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/rating`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -39,11 +24,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - |  |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -69,7 +49,6 @@ Exemple de corps :
   "score": 5
 }
 ```
-
 
 ## Réponses
 

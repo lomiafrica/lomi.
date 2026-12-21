@@ -1,0 +1,17 @@
+---
+index: true
+title: 'Confiabilidade'
+description: 'Webhooks, verificação de pagamentos, testes e as práticas operacionais que mantêm uma integração segura em produção.'
+---
+
+Use esta pasta para a camada operacional de uma integração lomi.: receber eventos, confirmar pagamentos e testar caminhos de falha.
+
+- **[Tratamento de webhooks](/build/reliability/handling-webhooks):** receber, verificar e assinar eventos.
+- **[Receita de webhook n8n](/build/reliability/n8n-webhooks):** verifique `X-Lomi-Signature` no n8n e envie WhatsApp ou e-mail.
+- **[Confiabilidade de webhooks](/build/reliability/webhook-reliability):** retentativas, duplicatas, tempos limite e logs de entrega.
+- **[Verificar pagamentos](/build/reliability/verify-payments):** confirme o status com a API e webhooks, nunca apenas pelo redirecionamento do navegador.
+- **[Ciclo de vida do pagamento](/build/reliability/payment-lifecycle):** como os status de entrada e saída de dinheiro se conectam.
+- **[Testes](/build/reliability/testing):** como estruturar testes em sandbox e produção.
+- **[Simular erros](/build/reliability/simulate-errors):** a matriz de cenários para recusas, Mobile Money pendente e falhas de webhook.
+
+Credenciais de teste e números de cartão estão disponíveis em [Pagamentos em sandbox](/start/sandbox-payments). Códigos de erro estão em [Erros](/api/errors).

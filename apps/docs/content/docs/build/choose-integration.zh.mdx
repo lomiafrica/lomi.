@@ -1,0 +1,79 @@
+---
+title: '选择哪种集成方式？'
+description: '在托管结账、支付链接、支付请求、直接扣款、订阅和电商扩展之间做出选择。'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+选择最简单的集成方式，为客户提供合适的支付体验。您可以稍后组合多个 lomi. 产品。
+
+## 从这里开始
+
+| 如果您需要 | 使用 | 原因 |
+| --- | --- | --- |
+| 完整的结账页面 | [托管结账](/build/accept/checkout) | 应用和商店最快的生产路径 |
+| 在您的网站上结账（iframe） | [嵌入结账小部件](/build/accept/embed-widget) | 完整的 lomi. 结账界面，无需离开您的页面 |
+| WhatsApp 社交销售 | [WhatsApp Commerce](/build/accept/whatsapp-commerce) | 在仪表板中连接 WhatsApp 并在聊天中分享支付链接 |
+| 可在任何地方分享的 URL | [支付链接](/build/accept/payment-links) | 适用于发票、服务、活动和无代码销售 |
+| 门票或预约 | [活动预订](/build/accept/events) | 连接 Booking 后的前台、访客邀请和门禁扫描 |
+| 后端创建的支付请求 | [支付请求](/build/accept/payment-requests) | 适用于您的应用控制订单流程时 |
+| 移动支付优先的收款 | [移动支付](/build/mobile-money) | 适用于 Wave、MTN 和 SPI 密集型流程 |
+| 嵌入式卡片收款 | [卡片](/build/payment-methods/cards) | 适用于您拥有 UI 且需要在应用内输入卡片信息时 |
+| 定期账单 | [订阅](/build/billing/subscriptions) | 适用于 SaaS、会员制和定期服务 |
+| 客户自助服务（账单、订阅） | [客户门户](/build/billing/customer-portal) | 用于支付历史、计划变更和取消的托管门户 |
+| 商店插件结账 | [电商扩展](/build/ecommerce-extensions) | 适用于 WooCommerce、Magento、PrestaShop、Shopify 和 Bubble |
+| 托管产品目录 | [产品](/build/billing/products) + [store.lomi.africa](https://store.lomi.africa) | 适用于您想要 lomi. 托管商店而无需第三方平台时 |
+| AI 助手/代理访问 | [MCP](/build/mcp) | Cursor、Claude Desktop 和其他 MCP 客户端调用商户 API |
+| 代码中的类型化 API 访问 | [SDKs](/build/sdks) | 带有类型化方法和错误处理的 TypeScript、Python、Go 和 PHP 客户端 |
+| 终端优先的设置和测试 | [CLI](/build/cli) | 身份验证、脚手架项目、创建沙盒结账和转发 webhook |
+| 按国家比较渠道 | [支付方式](/build/payment-channels) | 国家 × 货币 × 渠道矩阵 |
+| 服务器端 Wave / MTN / 卡片 | [直接扣款](/build/accept/direct-charges) | 当您完全拥有支付 UI 时 |
+
+<DocsScreenshot name="build/choose-integration" alt="托管结账支付方式选择（Wave、MTN、卡片等）" />
+
+## 产品对比
+
+| | 托管结账 | 嵌入小部件 | 支付链接 | 支付请求 | 直接扣款 | 订阅 | 电商插件 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **开发工作量** | 低 | 低 | 低 | 中 | 高 | 中 | 低 |
+| **UI 控制** | lomi. 托管 | 您网站上的 iframe | lomi. 托管 | 您的应用 + 托管支付步骤 | 完全（您构建 UI） | 托管注册 | 商店原生 |
+| **上市速度** | 高 | 高 | 高 | 中 | 低 | 中 | 高 |
+| **移动支付异步** | 在托管页面处理 | 与托管相同 | 相同 | 相同 | 您处理待处理 UX | 托管流程 | 插件依赖 |
+| **需要 Webhook** | 推荐 | 推荐 | 推荐 | 推荐 | 必需（生产环境） | 必需 | 推荐 |
+| **无代码仪表板** | 会话 + 目录 | - | 是 | 部分 | - | 计划 + 链接 | 是 |
+
+## 推荐的首选方案
+
+大多数团队应从托管结账开始。它将敏感的收款流程保留在 lomi. 上，支持多种支付方式，并为您提供无需从头构建支付 UI 的生产就绪客户流程。
+
+仅当您的产品需要完全控制支付界面时，才使用直接扣款或嵌入式元素。
+
+## 每个集成必须包含什么？
+
+每个正式的集成都应包含：
+
+- 测试和生产环境分离。
+- 服务器端密钥使用。
+- 客户可见的成功、取消、待处理和失败状态。
+- 用于最终对账的 Webhook 处理。
+- 当重试可能时，创建类支付操作的幂等性。
+
+上线前，在沙盒中运行 [模拟错误](/build/reliability/simulate-errors) 来测试失败和待处理状态。
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="沙盒中的第一笔资金">
+    进行测试支付
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/checkout" hint="推荐的首选路径">
+    托管结账
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/verify-payments" hint="永远不要信任客户端">
+    验证支付
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="确切的请求和响应">
+    API 参考
+  </DocsNextStep>
+</DocsNextSteps>

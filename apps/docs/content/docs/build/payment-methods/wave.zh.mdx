@@ -1,0 +1,90 @@
+---
+title: '如何接受 Wave？'
+description: '通过托管结账或 POST /charge/wave 接受 Wave 移动支付，具备异步实时行为和 XOF 要求。'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Wave 目前在**科特迪瓦**可用。大多数团队应优先使用[托管结账](/build/accept/checkout)或[支付链接](/build/accept/payment-links)。
+
+## 概览
+
+| | |
+| --- | --- |
+| 审批 | 重定向或启动 URL（`wave_launch_url` / `checkout_url`） |
+| 结算 | 测试：通常在创建扣款时。实时：在客户在 Wave 中批准后，然后是 `available_at` |
+| 直连与托管 | 托管和 `POST /charge/wave` |
+| 退款 | 已完成的 Wave 交易 |
+| 最小/最大 | 最高 5 000 000 F CFA，5 000 000 可接受 |
+| 货币 | `XOF` |
+
+与[支付方式](/build/payment-channels#channel-capabilities)列相同。
+
+Wave 最多收取 5 000 000 F CFA，恰好 5 000 000 的扣款可以成功。托管价格以 EUR 或 USD 显示时，会在检查前转换为 F CFA。超过上限时，托管结账会禁用 Wave 选项，客户需用银行卡支付。`POST /charge/wave` 使用相同上限，金额超限时返回 400。
+
+## 托管结账（推荐）
+
+1. 创建 `currency_code: "XOF"` 的结账会话。
+2. 客户在托管页面选择 **Wave**。
+3. 客户在 Wave 应用中批准。
+4. 在履行前通过 webhook 或 `GET /transactions/{id}` 确认。
+
+托管 Wave 不需要在页面上填写手机号。客户可以使用任意 Wave 账户支付。输入的号码会验证；留空仍会打开 Wave。直接 `POST /charge/wave` 仍需嵌套 `customer.phoneNumber`。
+
+## 直接扣款
+
+`POST /charge/wave` 需要 **XOF** 和嵌套的 `customer` 对象，包含 E.164 格式的 `name` 和 `phoneNumber`。响应包含 `wave_launch_url` 或 `checkout_url`，用于重定向或深链接客户。
+
+<Callout type="warn">
+  Wave 必须在仪表板中连接 **聚合商户 ID**。若缺失，API 将返回 `400`，错误信息为 `Wave provider not configured for this organization (missing Aggregated Merchant ID)`。
+</Callout>
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 1000,
+    "currency": "XOF",
+    "customer": {
+      "name": "Jane Doe",
+      "email": "customer@example.com",
+      "phoneNumber": "+2250707070707"
+    },
+    "successUrl": "https://example.com/success",
+    "errorUrl": "https://example.com/error"
+  }'
+```
+
+参见[扣款 API](/api/charge/ChargesController_createWaveCharge)和[直接扣款](/build/accept/direct-charges)。
+
+## 测试与实时
+
+| | 测试 | 实时 |
+| --- | --- | --- |
+| 余额入账 | 通常在创建会话/扣款时 | 客户在 Wave 中批准后 |
+| 状态 | 通常快速变为 `completed` | 初始为 `pending` |
+
+<Callout type="info">
+  在实时模式下，切勿仅凭重定向就履行订单。参见[验证支付](/build/reliability/verify-payments)。
+</Callout>
+
+## 提现
+
+Wave **受益人**提现需要实时密钥和有效的收款人手机号。Wave 自助提现仅限**实时**——测试密钥对 Wave 提现通道返回 `400`。参见[沙箱提现](/start/sandbox-payments#payouts-in-test-mode)。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="国家覆盖">
+    支付方式
+  </DocsNextStep>
+  <DocsNextStep href="/build/mobile-money" hint="Wave、MTN 和 SPI">
+    移动支付
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="测试钱包">
+    沙箱支付
+  </DocsNextStep>
+</DocsNextSteps>

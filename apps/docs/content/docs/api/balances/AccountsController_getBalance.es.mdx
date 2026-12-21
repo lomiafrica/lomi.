@@ -1,0 +1,54 @@
+---
+title: "Saldos de cuenta"
+description: "Saldos de cuenta"
+full: true
+method: get
+path: /accounts/balance
+operationId: AccountsController_getBalance
+---
+
+## Overview
+
+Saldos de cuenta
+
+Devuelve los saldos actuales en todas las monedas; opcionalmente filtra por una sola moneda para una interfaz más sencilla.
+
+### Cuándo usar este endpoint
+
+Úselo para interfaces de billetera, pantallas de “fondos disponibles” o para consultar saldos sin obtener cada objeto de cuenta.
+
+## Endpoint
+
+`GET /accounts/balance`
+
+## Request
+
+### Parámetros de consulta
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `currency` | query | No | - | Filtrar por código de moneda (XOF, USD, EUR) |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Información de saldos |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave ausente o inválida, **404** un recurso inexistente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/accounts/balance?currency=XOF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `AccountsController_getBalance`
+- **Operation**: `GET /accounts/balance`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

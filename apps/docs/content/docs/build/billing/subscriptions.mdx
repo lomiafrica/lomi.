@@ -16,10 +16,6 @@ The Subscriptions API lists and retrieves **subscription instances** (a customer
   SDKs expose **`/subscriptions`** helpers for listing, retrieving, updating, and canceling subscriptions. For route-specific examples and status transitions, see **[Subscriptions](/api/subscriptions)**. Immutable fields and cancel-only rules follow the OpenAPI descriptions for each operation.
 </Callout>
 
-<Callout type="info">
-  For signup flows (trials, first payment types, checkout session amounts), see **[Checkout behavior: Subscription checkout](/build/accept/checkout-behavior#subscription-checkout)**.
-</Callout>
-
 ## How subscriptions are created
 
 Subscription instances are created when a customer buys a **recurring product** through:
@@ -51,10 +47,6 @@ Mobile money does not expose a saved off-session token like cards. When no card 
 3. If the customer does not pay in time, **overdue processing** may set the subscription to `past_due`, `paused`, or `cancelled` per the product's `failed_payment_action`.
 
 This matches how async mobile-money rails work in production (PIN approval, no standing mandate). It is intentional, not a missing card feature.
-
-<Callout type="info">
-  **Support shortcut:** "Why didn't my Wave subscription auto-charge?" → Mobile money renewals require the customer to open the renewal checkout link and approve payment. Cards renew automatically when a payment method was saved at signup.
-</Callout>
 
 Your integration should:
 

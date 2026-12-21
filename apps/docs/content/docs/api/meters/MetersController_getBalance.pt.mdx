@@ -1,0 +1,52 @@
+---
+title: "Obter saldo do medidor para um cliente"
+description: "Obter saldo do medidor para um cliente"
+full: true
+method: get
+path: /meters/&#123;id&#125;/balances/&#123;customerId&#125;
+operationId: MetersController_getBalance
+---
+
+## Visão geral
+
+Obter saldo do medidor para um cliente
+
+Retorna as unidades creditadas, unidades consumidas e unidades ainda disponíveis para um cliente em um medidor. O saldo é credit_units menos consumed_units.
+
+### Quando usar
+
+Use para mostrar as unidades restantes do pacote ou antes de aceitar mais uso.
+
+### Consulte também
+
+[Registrar evento de uso](/api/usage/UsageEventsController_ingest) · [Guia de cobrança por uso](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /meters/{id}/balances/{customerId}`
+
+## Requisição
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/meters/id_value/balances/customerId_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MetersController_getBalance`
+- **Operação**: `GET /meters/{id}/balances/{customerId}`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

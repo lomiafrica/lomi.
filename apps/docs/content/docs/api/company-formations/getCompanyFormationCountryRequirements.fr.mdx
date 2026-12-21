@@ -3,7 +3,7 @@ title: "Founder form, document checklist and quote for a country"
 description: "Founder form, document checklist and quote for a country"
 full: true
 method: get
-path: /company-formations/countries/{country}/requirements
+path: /company-formations/countries/&#123;country&#125;/requirements
 operationId: getCompanyFormationCountryRequirements
 ---
 
@@ -13,24 +13,9 @@ Founder form, document checklist and quote for a country
 
 Generated from the country config. quote has the sourced official fees and the price of the firm that would take the file now; quote.blocks says why no total is shown (not_verified, no_official_fees, variable_official_fee, no_partner_price, currency_mismatch). not_researched for countries still unknown.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/countries/&#123;country&#125;/requirements` (Founder form, document checklist and quote for a country).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/countries/{country}/requirements`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -59,8 +44,6 @@ URLs de base :
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

@@ -3,7 +3,7 @@ title: "Déclarer le virement du capital social"
 description: "Upload wire transfer proof (avis de virement) and mark share capital wired"
 full: true
 method: post
-path: /company-formations/{id}/capital-deposit/transfer
+path: /company-formations/&#123;id&#125;/capital-deposit/transfer
 operationId: submitFounderCapitalTransfer
 ---
 
@@ -12,7 +12,6 @@ operationId: submitFounderCapitalTransfer
 Déclarer le virement du capital social
 
 Enregistre la preuve du virement du capital social (avis de virement) sur le dossier et marque le capital comme versé.
-
 
 ### Quand l’utiliser
 
@@ -26,19 +25,9 @@ Envoyez `document_id` après le téléversement de la preuve, ou `filename` avec
 
 [Instructions de dépôt](/api/company-formations/getFounderCapitalDeposit) · [Téléverser un document](/api/company-formations/uploadCompanyFormationDocument)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/capital-deposit/transfer`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | Path parameter "id" for `/company-formations/&#123;id&#125;/capital-deposit/transfer`. |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -62,7 +46,6 @@ _Aucun paramètre de requête._
 ### Corps de la requête
 
 _Pas de corps JSON pour cette opération._
-
 
 ## Réponses
 

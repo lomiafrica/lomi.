@@ -13,7 +13,6 @@ Update a meter
 
 Turns a meter on or off. Filter and aggregation are stored and do not change how units are spent.
 
-
 ### When to use this
 
 Deactivate a meter when historical usage must remain.
@@ -22,19 +21,9 @@ Deactivate a meter when historical usage must remain.
 
 [Get meter](/api/meters/MetersController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /meters/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,15 +33,9 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | Meter ID |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

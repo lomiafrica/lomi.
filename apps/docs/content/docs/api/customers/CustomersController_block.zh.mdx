@@ -1,0 +1,65 @@
+---
+title: "屏蔽客户"
+description: "屏蔽客户"
+full: true
+method: post
+path: /customers/&#123;id&#125;/block
+operationId: CustomersController_block
+---
+
+## Overview
+
+屏蔽客户
+
+将客户的电话、邮箱和已保存的卡指纹写入组织的 Radar 屏蔽列表。当 Radar 开启时，匹配的支付将被拒绝。
+
+### When to use this
+
+当您确定该买家不应再次向您付款时使用。可通过 Unblock 反向操作。Dashboard：客户详情页或 This was fraud。
+
+### See also
+
+[取消屏蔽客户](/api/customers/CustomersController_unblock) · [lomi. Radar](/build/money/radar)
+
+## Endpoint
+
+`POST /customers/{id}/block`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 客户 UUID |
+
+### Request body
+
+_无请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `400` | 该客户没有可屏蔽的电话、邮箱或卡 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需在创建类调用中安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers/value/block" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_block`
+- **Operation**: `POST /customers/{id}/block`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,404 @@
+---
+title: 产品
+description: 管理产品、价格和订阅配置。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+Products API 允许您管理产品目录。产品代表您销售的商品或服务，每个产品最多可以有 **3 个活跃价格**。
+
+## 创建产品
+
+创建包含一个或多个价格的产品。至少需要一个价格。
+
+**API 参考（完整请求模式）：** [创建产品](/api/products/ProductsController_create)
+
+**要点：**
+
+- `name`、`product_type`（`one_time`、`recurring`、`usage_based`）和 `prices` 数组是必需的。
+- 每个价格需要 `amount` 和 `currency_code`。定期产品还需要价格上的 `billing_interval`。
+- `amount` 是客户以 `currency_code` 支付的金额。`10000` 表示 `USD`、`EUR` 或 `XOF` 的 10,000。USD 和 EUR 可以使用两位小数，例如 `9.99`。XOF 是整数。不要转换为分。
+- 仅定期字段：`trial_enabled`、`trial_period_days`、`failed_payment_action`、`charge_day`、`first_payment_type`。试用需要 `trial_period_days`。客户现在输入卡片。试用结束时收取该卡片费用。`billing_interval: week` 和 `trial_period_days: 7` 会在一周后收费，然后每周收费。
+- 产品存在后，使用其 `product_id` 和默认 `price_id` 创建支付链接。托管页面是 `https://pay.lomi.africa/{link id}`。
+- 用量包：价格上的 `amount` 是客户支付的金额。`included_units` 是该付款购买的单位数量。`usage_unit` 是单位标签。lomi. 汇总一个计量器上的 `quantity`。留空 `billing_interval`。参见 [用量计费](/build/billing/usage-billing)。
+
+<Callout type="info">
+  **可选元数据** 用于定期产品（通过创建/更新时的 `metadata`）：`subscription_length`（默认为 `"automatic"`）和 `fixed_charges`（到期前计费周期的整数）。这些不是顶级 API 字段；将它们存储在 `metadata` 中。
+</Callout>
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// 一次性产品
+const product = await lomi.products.create({
+  name: 'E-book Bundle',
+  description: 'Complete guide collection',
+  product_type: 'one_time',
+  prices: [
+    {
+      amount: 25000,
+      currency_code: 'XOF',
+      is_default: true,
+    },
+  ],
+  display_on_storefront: true,
+});
+
+// 带试用的订阅产品
+const subscription = await lomi.products.create({
+  name: 'Premium Plan',
+  description: 'Monthly premium access',
+  product_type: 'recurring',
+  prices: [
+    {
+      amount: 10000,
+      currency_code: 'XOF',
+      billing_interval: 'month',
+      is_default: true,
+    },
+  ],
+  trial_enabled: true,
+  trial_period_days: 14,
+  failed_payment_action: 'continue',
+});
+
+// 周价格。客户现在输入卡片。该卡片在 7 天后收费，然后每周收费。
+const weeklyFeed = await lomi.products.create({
+  name: 'Feed',
+  description: '10 USD a week. First week is not charged.',
+  product_type: 'recurring',
+  prices: [
+    {
+      amount: 10,
+      currency_code: 'USD',
+      billing_interval: 'week',
+      is_default: true,
+    },
+  ],
+  trial_enabled: true,
+  trial_period_days: 7,
+});
+
+// 随意支付（仅一次性）
+const tipJar = await lomi.products.create({
+  name: 'Community tip jar',
+  product_type: 'one_time',
+  prices: [
+    {
+      pricing_model: 'pay_what_you_want',
+      amount: 1000,
+      minimum_amount: 500,
+      maximum_amount: 5000,
+      currency_code: 'XOF',
+      is_default: true,
+    },
+  ],
+});
+
+// 用量包：amount 是包价格，included_units 是该付款购买的数量
+const pack = await lomi.products.create({
+  name: 'API calls',
+  product_type: 'usage_based',
+  usage_unit: 'call',
+  prices: [
+    {
+      amount: 5000,
+      currency_code: 'XOF',
+      included_units: 1000,
+      is_default: true,
+    },
+  ],
+});
+
+console.log(`Product created: ${product.product_id}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+# 一次性产品
+product = client.products.create({
+    "name": "E-book Bundle",
+    "description": "Complete guide collection",
+    "product_type": "one_time",
+    "prices": [
+        {
+            "amount": 25000,
+            "currency_code": "XOF",
+            "is_default": True
+        }
+    ],
+    "display_on_storefront": True
+})
+
+# 随意支付（仅一次性）
+tip_jar = client.products.create({
+    "name": "Community tip jar",
+    "product_type": "one_time",
+    "prices": [
+        {
+            "pricing_model": "pay_what_you_want",
+            "amount": 1000,
+            "minimum_amount": 500,
+            "maximum_amount": 5000,
+            "currency_code": "XOF",
+            "is_default": True
+        }
+    ]
+})
+
+# 用量包：amount 是包价格，included_units 是该付款购买的数量
+pack = client.products.create({
+    "name": "API calls",
+    "product_type": "usage_based",
+    "usage_unit": "call",
+    "prices": [
+        {
+            "amount": 5000,
+            "currency_code": "XOF",
+            "included_units": 1000,
+            "is_default": True
+        }
+    ]
+})
+
+print(f"Product created: {product['product_id']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "E-book Bundle",
+    "description": "Complete guide collection",
+    "product_type": "one_time",
+    "prices": [
+      {
+        "amount": 25000,
+        "currency_code": "XOF",
+        "is_default": true
+      }
+    ],
+    "display_on_storefront": true
+  }'
+
+# 随意支付（仅一次性）
+curl -X POST "https://api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Community tip jar",
+    "product_type": "one_time",
+    "prices": [
+      {
+        "pricing_model": "pay_what_you_want",
+        "amount": 1000,
+        "minimum_amount": 500,
+        "maximum_amount": 5000,
+        "currency_code": "XOF",
+        "is_default": true
+      }
+    ]
+  }'
+
+# 用量包：amount 是包价格，included_units 是该付款购买的数量
+curl -X POST "https://api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "API calls",
+    "product_type": "usage_based",
+    "usage_unit": "call",
+    "prices": [
+      {
+        "amount": 5000,
+        "currency_code": "XOF",
+        "included_units": 1000,
+        "is_default": true
+      }
+    ]
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 列出产品
+
+**API 参考：** [列出产品](/api/products/ProductsController_findAll)，支持 `isActive`、`limit` 和 `offset`。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const products = await lomi.products.list({
+  isActive: true,
+  limit: 20,
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+products = client.products.list(isActive=True, limit=20)
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/products?isActive=true&limit=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 获取产品
+
+**API 参考：** [获取产品](/api/products/ProductsController_findOne)，返回包含所有价格的产品。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const product = await lomi.products.get('prod_abc123...');
+console.log(`Default price: ${product.prices.find(p => p.is_default)?.amount}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+product = client.products.get('prod_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/products/prod_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 向产品添加价格
+
+**API 参考：** [添加价格](/api/products/ProductsController_addPrice)
+
+<Callout type="warning">
+  产品最多可以有 **3 个活跃价格**。您不能修改现有价格，请创建新价格。
+</Callout>
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const price = await lomi.products.addPrice('prod_abc123...', {
+  amount: 50000,
+  currency_code: 'XOF',
+  billing_interval: 'year',
+});
+
+console.log(`New price added: ${price.price_id}`);
+
+// 随意支付价格
+const pwywPrice = await lomi.products.addPrice('prod_abc123...', {
+  pricing_model: 'pay_what_you_want',
+  amount: 1000,
+  minimum_amount: 500,
+  maximum_amount: 5000,
+  currency_code: 'XOF',
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+price = client.products.add_price('prod_abc123...', {
+    "amount": 50000,
+    "currency_code": "XOF",
+    "billing_interval": "year"
+})
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/products/prod_abc123.../prices" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 50000,
+    "currency_code": "XOF",
+    "billing_interval": "year"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 设置默认价格
+
+**API 参考：** [设置默认价格](/api/products/ProductsController_setDefaultPrice)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const product = await lomi.products.setDefaultPrice('prod_abc123...', 'price_def456...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+product = client.products.set_default_price('prod_abc123...', 'price_def456...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/products/prod_abc123.../prices/price_def456.../default" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 相关 API
+
+- [创建产品](/api/products/ProductsController_create)
+- [列出产品](/api/products/ProductsController_findAll)
+- [获取产品](/api/products/ProductsController_findOne)
+- [添加价格](/api/products/ProductsController_addPrice)
+- [设置默认价格](/api/products/ProductsController_setDefaultPrice)
+- [使用产品结账](/build/accept/checkout)

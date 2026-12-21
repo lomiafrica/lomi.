@@ -13,7 +13,6 @@ Set up Network
 
 Turns your organization into a Network operator: pick `platform_type` (marketplace, saas, other), `charge_model` (direct, destination, separate), who collects fees and absorbs losses, the member dashboard mode, and the onboarding mode. The Network starts in test.
 
-
 ### When to use this
 
 Use once, before your first invite, when a platform sets itself up without the dashboard.
@@ -26,31 +25,11 @@ Use once, before your first invite, when a platform sets itself up without the d
 
 [Update Network profile](/api/network/NetworkOperatorController_updateProfile) · [Request live access](/api/network/NetworkOperatorController_requestLive) · [lomi. Network guide](/build/platform/network#design-your-integration)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/profile`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -86,7 +65,6 @@ Example body:
   "acknowledge_responsibilities": true
 }
 ```
-
 
 ## Responses
 

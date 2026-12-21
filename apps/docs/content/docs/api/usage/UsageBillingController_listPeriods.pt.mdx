@@ -1,0 +1,60 @@
+---
+title: "Listar períodos de cobrança de uso"
+description: "Listar períodos de cobrança de uso"
+full: true
+method: get
+path: /usage/periods
+operationId: UsageBillingController_listPeriods
+---
+
+## Visão geral
+
+Listar períodos de cobrança de uso
+
+Retorna linhas de período de cobrança histórico para uma assinatura de uso. As cobranças de pacotes vêm do checkout e recargas.
+
+### Quando usar
+
+Use quando precisar ler o histórico de períodos que já armazenou. As unidades restantes e o próximo pacote estão no guia de cobrança de uso.
+
+### Consulte também
+
+[Obter saldo do medidor](/api/meters/MetersController_getBalance) · [Guia de cobrança de uso](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /usage/periods`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `page_size` | query | Não | - |  |
+| `page` | query | Não | - |  |
+| `subscription_id` | query | Não | - |  |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/periods?page_size=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageBillingController_listPeriods`
+- **Operação**: `GET /usage/periods`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

@@ -1,0 +1,13 @@
+{
+  "title": "E‑commerce",
+  "description": "Plugins de checkout hospedado para WooCommerce, Magento, PrestaShop, Shopify e Bubble.",
+  "icon": "Store",
+  "pages": [
+    "index",
+    "woocommerce",
+    "magento",
+    "prestashop",
+    "shopify",
+    "bubble"
+  ]
+}

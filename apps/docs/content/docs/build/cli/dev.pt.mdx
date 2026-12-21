@@ -1,0 +1,95 @@
+---
+title: 'Servidor de desenvolvimento local'
+description: 'Execute lomi dev para receber e inspecionar eventos de webhook na sua máquina durante o desenvolvimento.'
+---
+
+O comando `lomi dev` inicia um servidor HTTP local leve que recebe requisições POST de webhook e imprime os eventos no terminal.
+
+Para webhooks reais em sandbox sem ngrok, prefira [`lomi listen`](/build/cli/listen).
+
+Requer [`lomi login`](/build/cli/auth).
+
+## Uso
+
+```bash filename="Terminal"
+lomi dev
+```
+
+URL padrão: **`http://localhost:4242/webhook`**
+
+### Opções
+
+| Flag | Padrão | Descrição |
+| --- | --- | --- |
+| `-p, --port` | `4242` | Porta para o servidor HTTP |
+| `--env-file` | `.env` | Arquivo dotenv para carregar |
+| `--verify-signature` | automático quando `LOMI_WEBHOOK_SECRET` está definido | Verifica `X-Lomi-Signature` usando `LOMI_WEBHOOK_SECRET` |
+| `--skip-rules-install` | - | Pula o prompt de instalação de regras do agente |
+
+```bash filename="Terminal"
+lomi dev --port 3000
+lomi dev --verify-signature
+```
+
+## Endpoints
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `POST` | `/webhook` | Recebe payloads de eventos de webhook |
+| `GET` | `/health` | Retorna `ok` |
+
+## Testando localmente
+
+<Steps>
+
+### Iniciar o servidor de desenvolvimento
+
+```bash filename="Terminal"
+lomi dev
+```
+
+### Enviar um evento de teste
+
+```bash filename="Terminal"
+curl -X POST http://localhost:4242/webhook \
+  -H "Content-Type: application/json" \
+  -d '{"type":"test.event","data":{}}'
+```
+
+A CLI imprime o tipo do evento e o payload no terminal.
+
+### Receber eventos reais em sandbox (recomendado)
+
+```bash filename="Terminal"
+lomi listen http://localhost:4242/webhook
+```
+
+</Steps>
+
+## Verificação de assinatura
+
+Quando a verificação está habilitada, o servidor valida o cabeçalho `X-Lomi-Signature` contra `LOMI_WEBHOOK_SECRET` do seu arquivo `.env`.
+
+Certifique-se de que `LOMI_WEBHOOK_SECRET` esteja definido antes de habilitar a verificação:
+
+```dotenv filename=".env"
+LOMI_WEBHOOK_SECRET=whsec_your_secret_here
+```
+
+Para padrões de tratamento de webhook em produção, consulte [Tratamento de webhooks](/build/reliability/handling-webhooks) e [Referência de webhooks](/build/reliability).
+
+## Relacionamento com `lomi init`
+
+Executar `lomi dev` após [`lomi init`](/build/cli/init) carrega as credenciais do `.env` do projeto. O arquivo `examples/webhook-handler.ts` gerado mostra como implementar a verificação no código da sua própria aplicação.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="Verifique antes de analisar">
+    Tratamento de webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/webhook-reliability" hint="Tentativas e entrega">
+    Confiabilidade de webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="Inscrições de eventos">
+    Webhooks
+  </DocsNextStep>
+</DocsNextSteps>

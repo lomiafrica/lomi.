@@ -1,0 +1,69 @@
+---
+title: "Excluir método de pagamento"
+description: "Excluir método de pagamento"
+full: true
+method: delete
+path: /payout-methods/&#123;id&#125;
+operationId: PayoutMethodsController_remove
+---
+
+## Visão geral
+
+Excluir método de pagamento
+
+Exclui um método de pagamento. Quando era o padrão, o método mais recente restante se torna o padrão.
+
+### Quando usar
+
+Use quando o comerciante fecha uma conta ou carteira.
+
+### Bom saber
+
+Um método já usado por pagamentos retorna 409; remova-o do painel da lomi. em vez disso.
+
+### Veja também
+
+[Adicionar método de pagamento](/api/payout-methods/PayoutMethodsController_create)
+
+## Endpoint
+
+`DELETE /payout-methods/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | payout_method_id |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `409` | Usado por pagamentos existentes |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_remove`
+- **Operação**: `DELETE /payout-methods/{id}`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

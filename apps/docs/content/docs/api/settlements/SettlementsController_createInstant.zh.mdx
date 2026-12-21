@@ -1,0 +1,90 @@
+---
+title: "请求即时结算（Nitro）"
+description: "请求即时结算（Nitro）"
+full: true
+method: post
+path: /settlements/instant
+operationId: SettlementsController_createInstant
+---
+
+## Overview
+
+请求即时结算（Nitro）
+
+Rail 模式在现有支出上记录 Nitro 费用（1%，最低 500 XOF / 1 EUR / 1 USD）。Advance 模式释放组织上限内的持卡资金。需要 `Idempotency-Key`。当组织 KYB 通过审核时，Advance 默认开启。
+
+### When to use this
+
+在创建 Wave 或 SPI 支出后使用（rail），或在组织启用 Nitro 时释放持卡余额（advance）。
+
+### Good to know
+
+Rail 需要 `payout_id`。Advance 仅限实时，排除争议交易，超过组织上限时失败。不是贷款也不是保险。
+
+### See also
+
+[获取即时结算](/api/settlements/SettlementsController_getInstant) · [创建支出](/api/payouts/PayoutsUnifiedController_create)
+
+## Endpoint
+
+`POST /settlements/instant`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥作为 Operator，请求针对连接的 Member Account。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `object`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `mode` | Yes | `enum ("advance", "rail")` | - |
+| `amount` | Yes | `number` | - |
+| `currency_code` | Yes | `string` | - |
+| `payout_id` | No | `string` | rail 模式在支出创建后需要 |
+| `confirmation_token` | No | `string` | 首次调用返回的令牌（预览）。首次调用时省略以接收 `requires_confirmation: true` 和 `confirmation_token`；重新发送相同 body 并附带 `confirmation_token` 以执行。 |
+
+Example body:
+
+```json
+{
+  "mode": "advance",
+  "amount": 50000,
+  "currency_code": "XOF"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 即时结算已记录 |
+| `400` | 不符合条件或无效请求 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/settlements/instant" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"advance","amount":50000,"currency_code":"XOF"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SettlementsController_createInstant`
+- **Operation**: `POST /settlements/instant`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

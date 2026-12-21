@@ -1,0 +1,100 @@
+---
+title: "更新费用规则"
+description: "更新费用规则"
+full: true
+method: patch
+path: /network/fee-rules/&#123;id&#125;
+operationId: NetworkOperatorController_updateFeeRule
+---
+
+## Overview
+
+更新费用规则
+
+仅更改您发送的字段。将 `status` 设置为 `archived` 以停用规则，或将 `is_default: true` 设置为网络默认规则。
+
+### 何时使用
+
+当平台更改价格而不创建新规则时使用。
+
+### 注意事项
+
+更改仅适用于新付款。需要不带 `Lomi-Account` 的运营商密钥。
+
+### 另请参阅
+
+[列出费用规则](/api/network/NetworkOperatorController_listFeeRules) · [费用规则](/build/platform/network#fee-rules)
+
+## Endpoint
+
+`PATCH /network/fee-rules/{id}`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - | 费用规则 ID |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的 schema 版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求体
+
+JSON 请求负载。
+
+Schema: `UpdateNetworkFeeRuleDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `name` | 否 | `string` | - |
+| `fee_type` | 否 | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | 否 | `number` | - |
+| `percent_bps` | 否 | `number` | - |
+| `currency_code` | 否 | `string` | - |
+| `min_amount` | 否 | `number` | - |
+| `max_amount` | 否 | `number` | - |
+| `status` | 否 | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | 否 | `object` | - |
+| `is_default` | 否 | `boolean` | - |
+
+请求体示例：
+
+```json
+{
+  "name": "string",
+  "fee_type": "fixed",
+  "fixed_amount": 0
+}
+```
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 费用规则（对象：network_fee_rule） |
+| `404` | 费用规则未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/fee-rules/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"string","fee_type":"fixed","fixed_amount":0}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateFeeRule`
+- **Operation**: `PATCH /network/fee-rules/{id}`
+
+完整 schema 和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,36 @@
+---
+title: Productos digitales
+description: Sube archivos, entrega al instante tras el pago y permite que los clientes vuelvan a descargar desde su biblioteca.
+---
+
+Vende archivos descargables (PDF, plantillas, cursos) con cumplimiento automático tras el pago.
+
+## Configuración
+
+1. Abre **Catálogo** y crea o edita un producto.
+2. Establece **Cumplimiento** en **Digital** o **Híbrido**.
+3. Abre la pestaña **Archivos** y sube los entregables (hasta 500 MB por archivo).
+4. Comparte mediante enlace de pago, tienda o widget de incrustación.
+
+## Experiencia del comprador
+
+Tras un pago exitoso, los compradores reciben:
+
+- Enlaces de descarga en la página de éxito del pago
+- Un correo de entrega con los enlaces de los archivos
+- Una biblioteca permanente en [customers.lomi.africa](https://customers.lomi.africa) para volver a descargar sus compras
+
+## Webhooks
+
+Suscríbete a `PURCHASE_FULFILLED` para ejecutar automatizaciones cuando se conceden los derechos digitales.
+
+Campos del payload:
+
+- `transaction_id`, pago completado
+- `customer_id`, comprador
+- `product_ids`, productos digitales cumplidos
+- `entitlement_ids`, derechos de archivo concedidos
+
+## Actualización de archivos
+
+Cuando añadas o elimines archivos entregables en un producto con ventas anteriores, los compradores existentes reciben derechos actualizados y un correo con enlaces de descarga renovados.

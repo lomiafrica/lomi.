@@ -1,0 +1,68 @@
+---
+title: "Listar reembolsos"
+description: "Listar reembolsos"
+full: true
+method: get
+path: /refunds
+operationId: RefundsController_findAll
+---
+
+## Visão geral
+
+Listar reembolsos
+
+Retorna reembolsos da sua organização com filtros opcionais de status e data.
+
+### Quando usar
+
+Use para reconciliação, suporte e painéis.
+
+### Consulte também
+
+[Obter reembolso](/api/refunds/RefundsController_findOne)
+
+## Endpoint
+
+`GET /refunds`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `offset` | query | Não | - |  |
+| `limit` | query | Não | - |  |
+| `endDate` | query | Não | - |  |
+| `startDate` | query | Não | - |  |
+| `status` | query | Não | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID da conta lomi. Network opcional (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta de Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/refunds?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `RefundsController_findAll`
+- **Operação**: `GET /refunds`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

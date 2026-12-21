@@ -1,0 +1,31 @@
+{
+  "title": "公司设立",
+  "pages": [
+    "acceptFounderStatutoryAdjustment",
+    "answerCompanyFormationInfoRequest",
+    "createCompanyFormation",
+    "createCompanyFormationCheckout",
+    "getCompanyFormation",
+    "getCompanyFormationCountry",
+    "getCompanyFormationCountryRequirements",
+    "getCompanyFormationNetworkMap",
+    "getCompanyFormationOffer",
+    "getCompanyFormationProgress",
+    "getCompanyFormationQuote",
+    "getCompanyFormationRequirements",
+    "getFounderCapitalDeposit",
+    "listCompanyFormationCountries",
+    "listCompanyFormationPricing",
+    "listCompanyFormations",
+    "listFounderCaseMessages",
+    "listFounderStatutoryAdjustments",
+    "postCompanyFormationMessage",
+    "postFounderCaseMessage",
+    "rateCompanyFormationPartner",
+    "recommendCompanyFormationLegalForm",
+    "submitCompanyFormation",
+    "submitFounderCapitalTransfer",
+    "updateCompanyFormation",
+    "uploadCompanyFormationDocument"
+  ]
+}

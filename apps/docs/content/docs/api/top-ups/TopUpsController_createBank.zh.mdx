@@ -1,0 +1,60 @@
+---
+title: "创建银行充值"
+description: "创建银行充值"
+full: true
+method: post
+path: /top-ups
+operationId: TopUpsController_createBank
+---
+
+## Overview
+
+创建银行充值
+
+创建银行转账充值并返回电汇指令和参考代码。电汇确认后，余额将被记入。
+
+### 何时使用
+
+当您的流程需要 `POST /top-ups`（创建银行充值）时，请使用此端点。
+
+## Endpoint
+
+`POST /top-ups`
+
+## Request
+
+### Headers
+
+| 名称 | 位置 | 必需 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的 schema 版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+_此操作没有 application/json 请求体。_
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 充值已创建。 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/top-ups" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `TopUpsController_createBank`
+- **Operation**: `POST /top-ups`
+
+完整 schema 和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

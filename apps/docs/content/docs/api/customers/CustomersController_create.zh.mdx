@@ -1,0 +1,89 @@
+---
+title: "创建客户"
+description: "创建客户"
+full: true
+method: post
+path: /customers
+operationId: CustomersController_create
+---
+
+## Overview
+
+创建客户
+
+创建属于您组织的客户记录，用于重复购买和报告。
+
+### 何时使用
+
+当您的系统中有稳定的客户身份，并且需要保存卡信息、订阅或清晰的交易历史时使用。
+
+### 另请参阅
+
+[列出客户](/api/customers/CustomersController_findAll) · [更新客户](/api/customers/CustomersController_update)
+
+## Endpoint
+
+`POST /customers`
+
+## Request
+
+### Headers
+
+| 名称 | 位置 | 必需 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥作为 Operator，请求目标为关联的 Member Account。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `object`
+
+| 字段 | 必需 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `name` | Yes | `string` | - |
+| `email` | No | `string` | - |
+| `phone_number` | No | `string` | - |
+| `whatsapp_number` | No | `string` | - |
+| `country` | No | `string` | - |
+| `city` | No | `string` | - |
+| `address` | No | `string` | - |
+| `postal_code` | No | `string` | - |
+| `is_business` | No | `boolean` | - |
+| `metadata` | No | `object` | - |
+
+请求示例：
+
+```json
+{
+  "name": "Jane Doe"
+}
+```
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Jane Doe"}'
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_create`
+- **Operation**: `POST /customers`
+
+完整 schema 和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

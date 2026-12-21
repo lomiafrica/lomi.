@@ -1,0 +1,101 @@
+---
+title: "Crear cargo Switch"
+description: "Crear cargo Switch"
+full: true
+method: post
+path: /charge/switch
+operationId: ChargesController_createSwitchCharge
+---
+
+## Overview
+
+Crear cargo Switch
+
+Autoriza una tarjeta con credenciales proporcionadas por el servidor y la enruta a través de los rails de adquisición. Puede devolver una URL de redirección 3DS o indicar `retry_other_rail` para recurrir a otro rail. Utiliza una sesión de checkout a menos que tu aplicación deba bloquear este rail.
+
+### Cuándo usar
+
+Úsalo cuando tu integración sea compatible con PCI-DSS y envíe credenciales de tarjeta desde el servidor, en lugar de recopilar tarjetas a través de checkout alojado o Payment Elements integrados.
+
+### Información útil
+
+Enviar credenciales de tarjeta sin procesar requiere una integración compatible con PCI-DSS. Sigue `next_action` para redirecciones 3DS y `retry_other_rail` cuando el rail principal rechaza.
+
+### Ver también
+
+[Crear cargo de tarjeta](/api/charge/ChargesController_createCardCharge) · [Cargos directos](/build/accept/direct-charges)
+
+## Endpoint
+
+`POST /charge/switch`
+
+## Request
+
+### Headers
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | ID de cuenta de red lomi. opcional (`acct_...`). Cuando está presente, la clave API actúa como Operador y la solicitud se dirige a la Cuenta Miembro conectada. |
+
+### Request body
+
+Carga útil JSON de la solicitud.
+
+Esquema: `CreateSwitchChargeDto`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `amount` | Sí | `number` | Importe en francos XOF |
+| `currency_code` | No | `enum ("XOF")` | - |
+| `pan` | Sí | `string` | - |
+| `expiry` | Sí | `string` | MM/AA o AAMM |
+| `cvv` | Sí | `string` | - |
+| `customer_id` | No | `string` | - |
+| `customer_email` | No | `string` | - |
+| `customer_name` | No | `string` | - |
+| `customer_phone` | No | `string` | - |
+| `description` | No | `string` | - |
+| `payment_reference` | No | `string` | - |
+| `product_id` | No | `string` | - |
+| `subscription_id` | No | `string` | - |
+| `checkout_session_id` | No | `string` | - |
+| `quantity` | No | `number` | - |
+| `metadata` | No | `object` | - |
+| `ecom_ip` | No | `string` | IP del cliente para EComIp |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "amount": 10000,
+  "pan": "4221941234569109",
+  "expiry": "06/25",
+  "cvv": "123"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Cargo Switch creado |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo create, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/switch" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":10000,"pan":"4221941234569109","expiry":"06/25","cvv":"123"}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createSwitchCharge`
+- **Operation**: `POST /charge/switch`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

@@ -13,7 +13,6 @@ Récupérer un règlement instantané (demande Nitro)
 
 Renvoie une demande de règlement instantané Nitro par identifiant.
 
-
 ### Quand l’utiliser
 
 Utilisez après `POST /settlements/instant` ou depuis un webhook pour confirmer le statut, les frais et le montant net.
@@ -22,19 +21,9 @@ Utilisez après `POST /settlements/instant` ou depuis un webhook pour confirmer 
 
 [Demander un règlement instantané](/api/settlements/SettlementsController_createInstant) · [Lister les périodes de règlement](/api/settlements/SettlementsController_findAll)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /settlements/instant/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -44,18 +33,11 @@ URLs de base :
 | --- | --- | --- | --- |
 | `id` | Oui | - | Nitro request UUID |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | Non | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Réponses
 

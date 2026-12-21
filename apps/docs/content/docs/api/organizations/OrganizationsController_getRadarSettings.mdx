@@ -13,7 +13,6 @@ Get Radar settings
 
 Returns whether lomi. Radar screening is enabled for the organization, the monitor/block mode, and card-network passthrough preferences.
 
-
 ### When to use this
 
 Use before toggling Radar in your own settings UI or to confirm org configuration in support tools.
@@ -22,39 +21,17 @@ Use before toggling Radar in your own settings UI or to confirm org configuratio
 
 [Update Radar settings](/api/organizations/OrganizationsController_updateRadarSettings) · [lomi. Radar guide](/build/money/radar)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /organizations/radar-settings`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | No | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Responses
 

@@ -1,0 +1,107 @@
+---
+title: 结账行为
+description: 托管结账的会话、支付链接、金额、优惠券和过期规则。
+---
+
+结账结合了**结账会话**、**支付链接**、**产品/价格**、**优惠券**和**提供商**流程。本页说明跨资源规则；各端点详情保留在各自资源页面。
+
+## 结账会话
+
+- 会话通常**有时效限制**（默认过期窗口记录在[结账会话](/build/accept/checkout)）。
+- 状态随客户支付或时间到期而推进（例如 open → completed/expired）。
+- 会话上的 **`price_id`** 决定使用哪条产品价格；金额可从产品价格派生或校验。
+
+## 支付链接
+
+- **产品**链接从目录价格解析金额。设置 **`price_id`** 时，初始结账会话使用该价格行的建议 `amount`（而非仅产品默认值）。
+- **即时**链接使用你提供的固定金额。
+- 多行项目流程可在会话元数据中设置 **`has_line_items`**；总计汇总行项目、可选运费/税费及已配置的产品关联费用。
+- **随心付产品**必须使用**单产品**链接或会话。多商品购物车拒绝 PWYW 行项目（`line_items_pwyw_not_supported`）。
+
+## 随心付
+
+灵活定价仅适用于**一次性**产品（价格行的 `pricing_model: pay_what_you_want`）：
+
+- **按单位定价**：客户选择单价；总价 = 单价 × `quantity`。
+- **价格上的 `amount`**：结账时预填的建议单价（创建产品时若省略则默认 `minimum_amount`）。
+- **上下限**：`minimum_amount`（必填）和可选的 `maximum_amount` 限制客户每单位支付金额。API 与数据库**拒绝**建议 `amount` 不在 `[minimum_amount, maximum_amount]` 范围的价格。
+- **支付链接**：产品链接从关联的 `price_id`（或默认价格）预填建议金额；托管结账页允许买家在限额内调整后再支付。
+- **API 会话**：使用 `product_id`/`price_id` 创建结账会话时，传入 `amount` 作为产品小计，或省略以使用建议价格 × 数量。详见[结账会话](/build/accept/checkout)和[产品](/build/billing/products)。
+
+<Callout type="warning">
+  **请勿在多商品结账中包含随心付价格。** 捐赠或灵活定价请使用专用的单产品支付链接或结账会话。购物车 API 返回 `line_items_pwyw_not_supported`。
+</Callout>
+
+## 订阅结账
+
+周期性产品（`product_type: recurring`）在注册完成后创建**订阅实例**。此规则适用于托管结账、支付链接、商店订阅流程及使用周期性 `product_id` 创建的 API 会话。
+
+### 首次付款与试用
+
+产品字段控制**首次结账扣款**（见[产品](/build/billing/products)）：
+
+| 设置 | 注册扣款 |
+|---------|----------------|
+| `first_payment_type: initial` | 收取周期性价格（或按比例部分）。 |
+| `first_payment_type: non_initial` | 注册时 **$0**；首次扣款在 `next_billing_date`。 |
+| `first_payment_type: prorated` | 对当前账单周期剩余部分收取部分费用。 |
+| `trial_enabled: true` | **$0** 持续 `trial_period_days`；试用结束后开始计费。 |
+
+托管结账与商店从服务端注册条款解析显示总额。**结账会话 `amount`** 仍可反映**目录价格**，以便会话创建通过校验（`amount` 必须 &gt; 0），而客户实际支付 **$0** 或仅收集卡片设置（卡片试用）。
+
+### 注册时的支付方式
+
+| 提供商 | 试用 / $0 注册 |
+|----------|---------------------|
+| **卡片** | SetupIntent 保存卡片；试用结束或首次账单日前不扣款。 |
+| **Wave / MTN** | 当 `requires_payment` 为 false 时，注册完成且不立即扣款。 |
+| **付费注册** | 正常支付流程；首笔交易类型为 `instalment`，并关联新订阅。 |
+
+### 续费与失败
+
+lomi. 按支付通道使用不同续费机制：
+
+| 通道 | 续费行为 |
+| --- | --- |
+| **卡片** | 在 `next_billing_date` 对已保存卡片支付方式进行离会话扣款。 |
+| **Wave / MTN** | 无已保存离会话令牌。每周期前，lomi. 发送**手动续费结账链接**（邮件/WhatsApp）。客户需在手机上确认支付。 |
+
+**为何移动支付需手动：** Wave 和 MTN 要求每次支付均获客户批准。lomi. 不会在无卡片记录的情况下自动扣款钱包用于订阅周期。
+
+- 续费失败可能根据产品上的 `failed_payment_action`（`continue`、`pause`、`cancel`）将订阅状态设为 `past_due` 或 `paused`。
+- 逾期且始终未付款的订阅可能在宽限期后被计划催收流程标记为失败。
+- 监听 **`SUBSCRIPTION_RENEWED`** 和 **`PAYMENT_FAILED`**（续费交易），而非单独的 `subscription.payment_failed` 事件。
+
+完整模型见[订阅：续费与失败支付](/build/billing/subscriptions#renewals-and-failed-payments)。
+
+### 固定期限订阅
+
+可选产品**元数据**键（通过 API `metadata` 或仪表盘设置）：
+
+| 键 | 说明 |
+|-----|-------------|
+| `subscription_length` | `"automatic"`（默认）或固定期限策略。 |
+| `fixed_charges` | 订阅到期前的账单周期数。 |
+
+生命周期与 Webhook 详情见[订阅](/build/billing/subscriptions)。
+
+## 优惠券
+
+- 校验强制执行**日期**、**使用次数限制**、**客户类型**（新/回访）、**范围**（全组织或特定产品）和**数量**上限。
+- 多个优惠券（若支持）按顺序应用于运行中的金额，详见[折扣优惠券](/build/billing/discount-coupons)和[优惠券逻辑示例](/build/billing/discount-coupons)。
+
+## 跨币种
+
+当会话币种与产品价格币种不同时，服务端逻辑可能执行**转换**以便校验，使支付金额与另一币种的配置价格匹配。
+
+## 客户身份
+
+结账可在提供联系字段时**自动创建或合并**客户记录，以便下游 Webhook 与交易尽可能关联到稳定的 `customer_id`。
+
+## 相关页面
+
+- [结账会话](/build/accept/checkout)
+- [支付链接](/build/accept/payment-links)
+- [产品](/build/billing/products)
+- [订阅](/build/billing/subscriptions)
+- [支付与出款生命周期](/build/reliability/payment-lifecycle)

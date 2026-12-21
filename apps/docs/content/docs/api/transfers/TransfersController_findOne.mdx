@@ -13,7 +13,6 @@ Retrieve transfer
 
 Returns a single transfer (`tr_...`) with its status, settled amount, source transaction, and reversed amount.
 
-
 ### When to use this
 
 Use after create or from a `NETWORK_TRANSFER_CREATED` webhook to confirm the transfer landed on the member balance.
@@ -22,19 +21,9 @@ Use after create or from a `NETWORK_TRANSFER_CREATED` webhook to confirm the tra
 
 [List transfers](/api/transfers/TransfersController_findAll) · [Reverse transfer](/api/transfers/TransfersController_reverse)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /transfers/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,18 +33,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | Transfer id (tr_...) |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

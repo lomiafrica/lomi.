@@ -13,7 +13,6 @@ Set the support email
 
 Sets the customer-facing support email on invoices and receipts. Writes immediately. Does not change the login email and does not send a confirmation link.
 
-
 ### When to use this
 
 Use when a merchant asks to change the support email and should not wait on the dashboard confirmation link.
@@ -26,18 +25,9 @@ Requires permission to write organization settings. The id is an `org_` public i
 
 [Retrieve organization](/api/organizations/OrganizationsController_findOne)
 
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /organizations/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -46,10 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | `string` | Organization public id (`org_...`) or UUID |
-
-### Query parameters
-
-_No query parameters._
 
 ### Request body
 

@@ -1,0 +1,79 @@
+---
+title: "回复提交合作伙伴的请求"
+description: "回复提交合作伙伴的请求"
+full: true
+method: post
+path: /company-formations/&#123;id&#125;/info-requests/&#123;requestId&#125;/answer
+operationId: answerCompanyFormationInfoRequest
+---
+
+## Overview
+
+回复提交合作伙伴的请求
+
+文本、通过 POST /company-formations/&#123;id&#125;/documents 上传的文档，或两者兼有。当没有待处理的请求时，文件将返回给合作伙伴；对于 API 合作伙伴，答案会被发送回并重新提交申报（仅限 TEST 文件），或在无法映射时交给工作人员。NIN 请求文本中的 11 位 NIN 将作为密封文档存储，而非文本。
+
+### When to use this
+
+当您的流程需要 `POST /company-formations/{id}/info-requests/{requestId}/answer`（回复提交合作伙伴的请求）时，请使用此端点。
+
+## Endpoint
+
+`POST /company-formations/{id}/info-requests/{requestId}/answer`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `AnswerDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `text` | No | `string` | - |
+| `document_public_id` | No | `string` | 通过 POST /company-formations/&#123;id&#125;/documents 上传的文档。 |
+
+Example body:
+
+```json
+{
+  "text": "My father is Koffi Dossou.",
+  "document_public_id": "doc_7K2M9P4Q6R8S2T"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 验证失败，idempotency_key_required，idempotency_key_reused，invalid_transition，incomplete，checkout_blocked，variable_official_fee，payout_name_mismatch，或 unknown_route。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `401` | 缺少或无效的 API 密钥。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `403` | incorporate.africa（公司组建）未为此组织和环境启用。code 为 forbidden。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/id_value/info-requests/requestId_value/answer" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"My father is Koffi Dossou.","document_public_id":"doc_7K2M9P4Q6R8S2T"}'
+```
+
+## OpenAPI
+
+- **operationId**: `answerCompanyFormationInfoRequest`
+- **Operation**: `POST /company-formations/{id}/info-requests/{requestId}/answer`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

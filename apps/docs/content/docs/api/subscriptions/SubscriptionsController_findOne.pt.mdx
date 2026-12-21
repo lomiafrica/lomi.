@@ -1,0 +1,56 @@
+---
+title: "Recuperar assinatura"
+description: "Recuperar assinatura"
+full: true
+method: get
+path: /subscriptions/&#123;id&#125;
+operationId: SubscriptionsController_findOne
+---
+
+## Visão geral
+
+Recuperar assinatura
+
+Retorna uma assinatura por ID incluindo referências de ciclo e preço. Responde com **404** quando desconhecida ou inacessível.
+
+### Quando usar
+
+Use antes de upgrades, cancelamentos ou integração de faturamento.
+
+## Endpoint
+
+`GET /subscriptions/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID de l’abonnement |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/subscriptions/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_findOne`
+- **Operação**: `GET /subscriptions/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

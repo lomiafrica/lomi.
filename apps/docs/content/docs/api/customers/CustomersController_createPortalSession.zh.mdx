@@ -1,0 +1,85 @@
+---
+title: "创建客户门户会话"
+description: "创建客户门户会话"
+full: true
+method: post
+path: /customers/&#123;id&#125;/portal
+operationId: CustomersController_createPortalSession
+---
+
+## Overview
+
+创建客户门户会话
+
+返回一个短期 URL，客户可以在托管门户中管理订阅和支付方式。
+
+### When to use this
+
+当已登录的买家打开“管理账单”时使用，而无需自己构建门户 UI。
+
+### See also
+
+[门户审计日志](/api/customers/CustomersController_getPortalAudit) · [列出订阅](/api/subscriptions/SubscriptionsController_findAll)
+
+## Endpoint
+
+`POST /customers/{id}/portal`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 客户 UUID |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `object`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `return_url` | No | `string` | - |
+| `flow_type` | No | `enum ("portal_home", "subscription_cancel", "subscription_manage")` | - |
+| `flow_subscription_id` | No | `string` | - |
+| `flow_after_completion_url` | No | `string` | - |
+
+Example body:
+
+```json
+{
+  "return_url": "string",
+  "flow_type": "portal_home",
+  "flow_subscription_id": "string"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers/value/portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"return_url":"string","flow_type":"portal_home","flow_subscription_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_createPortalSession`
+- **Operation**: `POST /customers/{id}/portal`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

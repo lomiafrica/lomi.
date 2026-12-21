@@ -1,0 +1,85 @@
+---
+title: Visión general
+description: 'Utiliza la API pública de comerciantes de lomi. para aceptar pagos, gestionar objetos comerciales, mover dinero y manejar eventos operativos.'
+index: true
+---
+
+La referencia de la API documenta la API pública de comerciantes: los endpoints que un desarrollador debe usar desde una integración del lado del servidor. Intencionalmente no expone servicios internos de proveedores, organización, administrador de comerciantes ni agentes.
+
+Si estás eligiendo una ruta de integración, comienza con [Recorrido de integración](/start/integration-journey) o [¿Qué integración elegir?](/build/choose-integration).
+
+## URLs base
+
+| Entorno | URL base | Clave secreta |
+| --- | --- | --- |
+| Prueba | `https://sandbox.api.lomi.africa` | `lomi_sk_test_...` |
+| Producción | `https://api.lomi.africa` | `lomi_sk_live_...` |
+
+Envía tu clave secreta en el encabezado `X-API-Key` desde tu servidor.
+
+## Aceptar pagos
+
+| Objetivo | API |
+| --- | --- |
+| Pago alojado | [Sesiones de pago](/api/checkout-sessions/CheckoutSessionsController_create) |
+| URLs de pago compartibles | [Enlaces de pago](/api/payment-links/PaymentLinksController_create) |
+| Solicitudes de pago creadas desde el backend | [Solicitudes de pago](/api/payment-requests/PaymentRequestsController_create) |
+| Flujos de bajo nivel Wave, MTN y tarjetas | [Cargos directos avanzados](/api/charge) |
+
+## Gestionar comercio
+
+| Objetivo | API |
+| --- | --- |
+| Registros de clientes y sesiones de portal | [Clientes](/api/customers/CustomersController_create) |
+| Productos, precios y catálogos | [Productos](/api/products/ProductsController_create) |
+| Facturación recurrente y suscripciones de clientes | [Suscripciones](/api/subscriptions) |
+| Códigos de descuento y rendimiento de cupones | [Cupones](/api/coupons/DiscountCouponsController_create) |
+
+## Mover y conciliar dinero
+
+| Objetivo | API |
+| --- | --- |
+| Leer saldos disponibles y pendientes | [Saldos](/api/balances) |
+| Inspeccionar registros de pago | [Transacciones](/api/transactions/TransactionsController_findAll) |
+| Crear e inspeccionar reembolsos | [Reembolsos](/api/refunds/RefundsController_create) |
+| Crear e inspeccionar pagos | [Pagos](/api/payouts/PayoutsUnifiedController_create) |
+
+## Operar de forma confiable
+
+| Objetivo | API |
+| --- | --- |
+| Configurar endpoints, probar entrega, inspeccionar registros, reintentar fallos | [Webhooks](/api/webhooks) |
+
+## Convenciones de referencia
+
+- Las páginas de guía explican decisiones de producto y flujos completos.
+- Las páginas de API describen operaciones HTTP exactas.
+- Los cargos directos son avanzados; el pago alojado sigue siendo la recomendación predeterminada.
+- Usa sandbox para desarrollo y producción solo después de seguir [¿Qué verificar antes de producción?](/start/go-live).
+
+## Reglas del contrato
+
+- **Dinero:** un monto es el dinero en `currency_code`. `10000` son 10,000 XOF, 10,000 USD y 10,000 EUR. USD y EUR pueden usar dos decimales, como `11.99`. XOF es un número entero. No conviertas a centavos. Siempre envía `currency_code`.
+- **Idempotencia:** `Idempotency-Key` es obligatorio en `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /settlements/instant` y `POST /charge/*`. Es opcional en `POST /checkout-sessions`. Consulta [Claves de idempotencia](/build/reliability/idempotency-keys).
+- **Listas:** consulta con `cursor` y `limit` (predeterminado 20, máximo 100). Las respuestas usan `{ object: "list", data, has_more, next_cursor, limit }`.
+- **Errores:** `{ error: { code, message, details }, request_id }`. Consulta [Manejo de errores](/api/errors).
+- **Límites de tasa:** las respuestas exitosas incluyen `X-RateLimit-Remaining` y IETF `RateLimit` / `RateLimit-Policy`. `429` incluye `Retry-After`.
+- Las rutas permanecen sin versión. El `info.version` de OpenAPI es la versión del esquema. Envía `Lomi-Version` opcional para fijar un esquema conocido.
+
+## Solicitud
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | encabezado | No | - | Fijación opcional de versión del esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON de error estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.

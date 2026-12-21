@@ -13,7 +13,6 @@ Set default price
 
 Marks which price lomi. uses when a flow does not specify an explicit price ID.
 
-
 ### When to use this
 
 Use after adding multiple prices so checkout and links have a clear fallback.
@@ -22,19 +21,9 @@ Use after adding multiple prices so checkout and links have a clear fallback.
 
 [Add product price](/api/products/ProductsController_addPrice)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /products/{id}/prices/{priceId}/default`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -45,15 +34,9 @@ Base URLs:
 | `priceId` | Yes | - | UUID du prix |
 | `id` | Yes | - | UUID du produit |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

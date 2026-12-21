@@ -13,7 +13,6 @@ Vérifier le solde disponible
 
 Vérifie si le marchand dispose d’un solde disponible suffisant dans la devise indiquée
 
-
 ### Quand l’utiliser
 
 Appelez avant un retrait, un paiement bénéficiaire ou tout flux nécessitant un solde disponible garanti.
@@ -22,33 +21,11 @@ Appelez avant un retrait, un paiement bénéficiaire ou tout flux nécessitant u
 
 [Soldes de compte](/api/balances/AccountsController_getBalance) · [Retraits](/api/payouts/PayoutsUnifiedController_create)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /accounts/balance/{currency}`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
-
 
 ## Réponses
 

@@ -1,0 +1,437 @@
+---
+title: 'Guia de testes'
+description: 'Este guia aborda as melhores práticas para testar sua integração com a lomi., garantindo que seus fluxos de pagamento funcionem corretamente tanto em ambientes sandbox quanto em produção.'
+---
+
+<Callout type="info">
+A simulação de erros pertence aos testes (mesclado de simulate-errors).
+</Callout>
+Esta página é o guia de **estratégia de testes**: como configurar um app sandbox, webhooks localmente e CI. Números de cartão de teste e comportamento MoMo estão em [Pagamentos sandbox](/start/sandbox-payments). A matriz de caminhos de falha está em [Simular erros](/build/reliability/simulate-errors).
+
+## Configuração do ambiente de teste
+
+### 1. Chave de API de teste
+
+Sempre use sua **Chave de API de Teste** (`lomi_sk_test_...`) para desenvolvimento e testes. Obtenha esta chave no seu Dashboard lomi. em **Desenvolvedores -> Chaves de API**. Configure sua aplicação para usar esta chave, normalmente via variável de ambiente.
+
+```typescript filename="Configurando o SDK com chave de teste"
+import { LomiSDK } from '@lomi./sdk'; // Seu pacote SDK
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_TEST_SECRET_KEY, // Use a chave de TESTE da variável de ambiente
+  baseUrl: 'https://sandbox.api.lomi.africa', // Aponta para a URL sandbox
+});
+```
+
+### 2. Segredo de webhook de teste
+
+Ao testar webhooks localmente ou em um ambiente de staging, crie uma configuração de endpoint de webhook separada no Dashboard lomi. apontando para sua URL de teste (ex.: uma URL `ngrok`). Use o **Segredo de Assinatura** (`whsec_...`) único gerado para _aquele endpoint de teste específico_ na sua configuração de ambiente de teste (`LOMI_TEST_WEBHOOK_SECRET`).
+
+### 3. Arquivo de configuração de teste
+
+Considere centralizar as configurações específicas de teste.
+
+```typescript filename="Exemplo de configuração de teste"
+// test/config.ts
+export const testConfig = {
+  merchantId: process.env.TEST_MERCHANT_ID, // Seu ID de Comerciante de Teste específico
+  testWebhookUrl: process.env.TEST_WEBHOOK_URL, // Sua URL ngrok ou servidor de teste
+  webhookSecret: process.env.LOMI_TEST_WEBHOOK_SECRET,
+  defaultAmount: 100, // Menor valor válido para teste
+  defaultCurrency: 'XOF',
+};
+```
+
+## Simulação de pagamentos
+
+Para **números de cartão de teste**, comportamento sandbox **Wave** e **MTN**, saldos de teste e QA manual no checkout hospedado, consulte **[Pagamentos sandbox](/start/sandbox-payments)**. Esse guia é a referência canônica para simulação de pagamentos; esta página foca em automação, webhooks e CI.
+
+## Testes de integração
+
+Escreva testes automatizados que interagem com a API **sandbox** da lomi.
+
+### 1. Testes de fluxo de pagamento
+
+Teste a criação e recuperação de objetos principais como sessões de Checkout ou links de pagamento.
+
+```typescript filename="Testando a criação de sessão de checkout (exemplo Jest)"
+import { LomiSDK } from '@lomi./sdk';
+import { testConfig } from '../config'; // Sua configuração de teste
+
+describe('Fluxo de Sessão de Checkout', () => {
+  let lomi: LomiSDK;
+
+  beforeAll(() => {
+    lomi = new LomiSDK({
+      apiKey: process.env.LOMI_TEST_SECRET_KEY!,
+      baseUrl: 'https://sandbox.api.lomi.africa',
+    });
+  });
+
+  it('deve criar uma sessão de checkout com sucesso', async () => {
+    const sessionResponse = await lomi.checkoutSessions.createCheckoutSession({
+      merchant_id: testConfig.merchantId!,
+      amount: testConfig.defaultAmount,
+      currency_code: testConfig.defaultCurrency,
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      metadata: { test_order_id: `int_${Date.now()}` },
+    });
+
+    expect(sessionResponse.data.checkout_session_id).toMatch(/^cs_test_/);
+    expect(sessionResponse.data.status).toBe('pending');
+    expect(sessionResponse.data.url).toContain('sandbox.checkout.lomi.africa');
+  });
+
+  it('deve recuperar uma sessão de checkout existente', async () => {
+    // Assume que cs_test_known existe de uma etapa anterior ou setup
+    const knownSessionId = 'cs_test_xxxxxxxxxxxx';
+    const session =
+      await lomi.checkoutSessions.retrieveCheckoutSession(knownSessionId);
+
+    expect(session.data.checkout_session_id).toEqual(knownSessionId);
+    // Status pode ser pending, completed, expired, etc.
+  });
+});
+```
+
+### 2. Testes do manipulador de webhook
+
+Teste sua lógica de verificação de assinatura de webhook e processamento de eventos localmente, sem chamar a API lomi. em produção.
+
+```typescript filename="Testando a lógica de verificação de assinatura de webhook"
+import crypto from 'crypto';
+// Importe sua função verifySignature
+import { verifySignature } from '../../src/utils/security';
+
+describe('Verificação de Assinatura de Webhook', () => {
+  const testSecret = 'whsec_test_secret_string';
+  const testPayload = JSON.stringify({
+    id: 'evt_test',
+    event: 'PAYMENT_SUCCEEDED',
+    data: {},
+  });
+  const payloadBuffer = Buffer.from(testPayload, 'utf8');
+
+  it('deve retornar true para uma assinatura válida', () => {
+    const expectedSignature = crypto
+      .createHmac('sha256', testSecret)
+      .update(payloadBuffer)
+      .digest('hex');
+
+    const isValid = verifySignature(
+      payloadBuffer,
+      expectedSignature,
+      testSecret,
+    );
+    expect(isValid).toBe(true);
+  });
+
+  it('deve retornar false para uma assinatura inválida', () => {
+    const invalidSignature = 'invalid_signature_string';
+    const isValid = verifySignature(
+      payloadBuffer,
+      invalidSignature,
+      testSecret,
+    );
+    expect(isValid).toBe(false);
+  });
+
+  it('deve retornar false se o segredo estiver errado', () => {
+    const expectedSignature = crypto
+      .createHmac('sha256', testSecret)
+      .update(payloadBuffer)
+      .digest('hex');
+    const wrongSecret = 'whsec_wrong_secret';
+    const isValid = verifySignature(
+      payloadBuffer,
+      expectedSignature,
+      wrongSecret,
+    );
+    expect(isValid).toBe(false);
+  });
+});
+```
+
+### 3. Testes de tratamento de erros
+
+Teste como sua aplicação lida com erros específicos da API da lomi.
+
+```typescript filename="Testando o tratamento de erros da API (exemplo Jest)"
+describe('Tratamento de Erros da API', () => {
+  let lomi: LomiSDK;
+  beforeAll(() => {
+    /* configurar instância lomi */
+  });
+
+  it('deve tratar erros de requisição inválida (400)', async () => {
+    try {
+      await lomi.checkoutSessions.createCheckoutSession({
+        merchant_id: testConfig.merchantId!,
+        amount: -100, // Valor inválido
+        currency_code: 'XXX', // Moeda inválida
+        success_url: 'invalid-url', // URL inválida
+        cancel_url: 'invalid-url',
+      });
+      fail('A requisição deveria ter falhado');
+    } catch (error: any) {
+      expect(error.statusCode).toBe(400);
+      expect(error.message).toContain('Validation failed'); // Ou mensagem de erro específica da lomi.
+      // Opcionalmente verifique error.details para erros de campo específicos
+    }
+  });
+
+  it('deve tratar erros de autenticação (401)', async () => {
+    const invalidLomi = new LomiSDK({
+      apiKey: 'lomi_sk_test_invalidkey',
+      baseUrl: '...',
+    });
+    try {
+      await invalidLomi.providers.list();
+      fail('A requisição deveria ter falhado');
+    } catch (error: any) {
+      expect(error.statusCode).toBe(401);
+      expect(error.message).toContain('Invalid API key');
+    }
+  });
+});
+```
+
+## Testes end-to-end (E2E)
+
+Simule uma jornada completa do usuário envolvendo pagamento.
+
+### 1. Configurar ambiente de teste
+
+Use ferramentas como Playwright ou Cypress junto com um framework de testes. Seu script de setup deve:
+
+- Iniciar sua aplicação.
+- Iniciar um listener de webhook (ex.: usando `ngrok` e um servidor simples, ou um helper de teste dedicado).
+- Garantir que os dados de teste necessários existam no sandbox da lomi. (ex.: comerciante de teste, produtos).
+
+### 2. Simular fluxo de pagamento
+
+Seu script de teste E2E tipicamente:
+
+1.  Navega pela sua aplicação para iniciar um pagamento.
+2.  Dispara a criação de uma Sessão de Checkout lomi. via seu backend.
+3.  **(Desafio)** Interage com a página de checkout sandbox da lomi. Isso é frequentemente difícil/instável em testes E2E automatizados. Considere:
+    - Usar os [números de cartão de teste sandbox e regras de mobile money](/start/sandbox-payments) para fluxos manuais ou semi-automatizados.
+    - Ter um endpoint de API dedicado no seu _ambiente de teste_ que simula o callback de webhook que a lomi. enviaria ao concluir (ignorando a interação real com a UI sandbox). Isso é frequentemente mais confiável para automação.
+4.  Aguarda e verifica que sua aplicação recebeu o webhook esperado (`PAYMENT_SUCCEEDED`).
+5.  Verifica que o estado da sua aplicação foi atualizado corretamente (ex.: pedido marcado como pago, serviço provisionado).
+
+```typescript filename="Fluxo conceitual de teste E2E (usando um simulador de webhook)"
+describe('Fluxo de Pagamento E2E', () => {
+  it('deve completar o pagamento e atualizar o status do pedido', async () => {
+    // 1. Usuário inicia checkout na UI do app (simulado via ações de teste)
+    const { orderId, lomiCheckoutSessionId } = await initiateCheckoutInApp();
+
+    // 2. Simula callback de webhook de pagamento bem-sucedido
+    // (Em vez de interação com UI, chama seu endpoint de simulação de teste)
+    await simulateLomiWebhook(lomiCheckoutSessionId, 'PAYMENT_SUCCEEDED');
+
+    // 3. Aguarda o app processar o webhook
+    await waitForOrderStatusUpdate(orderId, 'PAID');
+
+    // 4. Afirma o estado final da aplicação
+    const orderStatus = await getOrderStatusFromApp(orderId);
+    expect(orderStatus).toBe('PAID');
+  });
+});
+```
+
+## Utilitários de teste
+
+### 1. Helper de listener de webhook
+
+Crie uma classe helper para capturar e aguardar eventos de webhook específicos durante os testes.
+
+```typescript filename="Helper de listener de eventos de webhook"
+import http from 'http';
+import express from 'express';
+
+interface RecordedEvent {
+  id: string;
+  type: string;
+  receivedAt: number;
+  payload: any;
+}
+
+export class TestWebhookListener {
+  private app = express();
+  private server: http.Server | null = null;
+  private receivedEvents: RecordedEvent[] = [];
+  private port = 9090; // Ou escolha dinamicamente
+
+  constructor() {
+    this.app.use(express.raw({ type: 'application/json' }));
+    this.app.post('/test-webhook', (req, res) => {
+      try {
+        // Validação básica - PRODUÇÃO precisa de verificação completa de assinatura!
+        const payload = JSON.parse(req.body.toString());
+        console.log(`Test listener recebeu evento: ${payload.event}`);
+        this.receivedEvents.push({
+          id: payload.id,
+          type: payload.event,
+          receivedAt: Date.now(),
+          payload,
+        });
+        res.status(200).json({ received: true });
+      } catch (e) {
+        console.error('Erro do test listener ao analisar body', e);
+        res.status(400).json({ error: 'Payload inválido' });
+      }
+    });
+  }
+
+  start() {
+    this.server = this.app.listen(this.port);
+    console.log(`Test webhook listener iniciado na porta ${this.port}`);
+    return `http://localhost:${this.port}/test-webhook`; // URL para configurar na lomi.
+  }
+
+  stop() {
+    this.server?.close();
+    console.log('Test webhook listener parado.');
+  }
+
+  async waitForEvent(
+    eventType: string,
+    timeoutMs = 10000,
+  ): Promise<RecordedEvent> {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const found = this.receivedEvents.find((e) => e.type === eventType);
+      if (found) return found;
+      await new Promise((r) => setTimeout(r, 200)); // Intervalo de polling
+    }
+    throw new Error(`Timeout aguardando evento de webhook do tipo: ${eventType}`);
+  }
+}
+```
+
+### 2. Gerador de dados de teste
+
+Gere dados de teste consistentes.
+
+```typescript filename="Utilitário de geração de dados de teste"
+export class TestDataFactory {
+  static createCheckoutData(overrides: Partial<any> = {}) {
+    return {
+      merchant_id: process.env.TEST_MERCHANT_ID!,
+      amount: 100,
+      currency_code: 'XOF',
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      metadata: { testId: `td_${Date.now()}` },
+      ...overrides,
+    };
+  }
+  // Adicione outros métodos de geração de dados...
+}
+```
+
+## Integração CI/CD
+
+Integre testes automatizados ao seu pipeline CI/CD (ex.: GitHub Actions).
+
+```yaml filename="Exemplo de workflow de testes do GitHub Actions"
+# .github/workflows/test.yml
+name: Executar Testes
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+      - name: Instalar Dependências
+        run: npm ci
+      - name: Executar Testes Unitários e de Integração
+        run: npm test
+        env:
+          LOMI_TEST_SECRET_KEY: ${{ secrets.LOMI_TEST_SECRET_KEY }}
+          LOMI_TEST_WEBHOOK_SECRET: ${{ secrets.LOMI_TEST_WEBHOOK_SECRET }}
+          TEST_MERCHANT_ID: ${{ secrets.TEST_MERCHANT_ID }}
+          # Adicione outras variáveis de ambiente de teste necessárias
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/ci-cd" hint="Automatize a suíte">
+    Integração CI/CD
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Retries e estados de falha">
+    Tratamento de erros
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Requisições e respostas exatas">
+    Referência da API
+  </DocsNextStep>
+</DocsNextSteps>
+
+## Matriz de cenários
+
+| Cenário | Como acionar | Resultado esperado | Saiba mais |
+| --- | --- | --- | --- |
+| Cartão aprovado | `4242 4242 4242 4242` no checkout hospedado | `completed`, crédito de saldo de teste | [Pagamentos sandbox: cartões](/start/sandbox-payments#testing-card-payments) |
+| Cartão recusado | PANs de teste de recusa na tabela sandbox | `failed` | Mesma seção |
+| 3D Secure / autenticação | Cartões de teste que exigem autenticação | `requires_action` ou UI de desafio | [Pagamentos sandbox](/start/sandbox-payments) |
+| Wave (teste) | Selecionar Wave no checkout sandbox | Frequentemente `completed` imediato | [Wave](/build/payment-methods/wave) |
+| MTN (teste) | `POST /charge/mtn` com MSISDN de teste | `completed` imediato na chave de teste | [MTN](/build/payment-methods/mtn-momo) |
+| MoMo direto `pending` (teste) | `X-Scenario-Key: pending` em `POST /charge/mtn` ou `/charge/wave` | Charge permanece `PENDING`; sem auto-complete | [Pagamentos sandbox: cenários](/start/sandbox-payments#testing-mobile-money) |
+| MoMo direto `failed` (teste) | `X-Scenario-Key: failed` em `POST /charge/mtn` ou `/charge/wave` | Resposta de erro `400` | Mesma seção |
+| MTN (produção) | MSISDN real, chave de produção | Inicia `PENDING` | [Verificar pagamentos](/build/reliability/verify-payments) |
+| Expiração de pendência | Aguardar além do TTL da sessão/transação | `expired` ou `failed` | [Ciclo de vida de pagamento e saque](/build/reliability/payment-lifecycle) |
+| Falha de assinatura de webhook | POST sem `X-Lomi-Signature` válido | Seu endpoint retorna 4xx; lomi. faz retry | [Tratamento de webhooks](/build/reliability/handling-webhooks) |
+| Webhook duplicado | Reproduzir mesmo `id` de evento | Seu handler deduplica; sem cumprimento duplo | [Confiabilidade de webhook](/build/reliability/webhook-reliability) |
+| Saldo insuficiente no saque | Regras de saque de teste no sandbox | `400` ou saque `failed` | [Saques em modo de teste](/start/sandbox-payments#payouts-in-test-mode) |
+| Chave de API inválida | Omitir ou `X-API-Key` errada | `401` | [Autenticação](/api/authentication) |
+| Limite de taxa | Requisições em burst no teste | `429` | [Tratamento de erros](/build/reliability/error-handling) |
+| Cartão 3DS via `X-Scenario-Key` | Não suportado | Usar PANs de teste | [Pagamentos sandbox](/start/sandbox-payments#testing-card-payments) |
+| MoMo redirect vs push via header | Não suportado | Wave é uma URL de lançamento; MTN é um push | [Mobile money](/build/mobile-money) |
+| Saque `insufficient_balance` via `X-Scenario-Key` | Não suportado | Seguir regras de teste de saque (Wave é apenas produção) | [Saques em modo de teste](/start/sandbox-payments#payouts-in-test-mode) |
+| Abrir uma disputa no sandbox | Não suportado | Eventos de rede de cartões apenas em produção | [Disputas](/build/money/disputes) |
+
+## Cenários de cobrança direta (apenas chave de teste)
+
+Em **`POST /charge/mtn`** e **`POST /charge/wave`**, envie `X-Scenario-Key` para sobrescrever o comportamento padrão de teste. Isso se aplica apenas a **cobranças diretas** - checkout hospedado e cobranças de cartão ainda não leem este header.
+
+| Valor do header | Comportamento |
+| --- | --- |
+| *(omitir)* | Padrão: cobrança de teste auto-completa e credita saldo de teste |
+| `pending` | Cobrança permanece `PENDING`; sem auto-complete (poll ou webhook) |
+| `failed` | Requisição falha com `400` |
+
+```bash
+# Manter cobrança pendente (CI / testes de dunning)
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: pending" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+
+# Simular falha do provedor
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: failed" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+```
+
+## Automação
+
+Para CI e testes de integração, consulte [Guia de testes](/build/reliability/testing) e use receitas `curl` do sandbox em [Pagamentos sandbox](/start/sandbox-payments#api-and-hosted-checkout-recipes).
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/integration-journey" hint="Sandbox para produção">
+    Jornada de integração
+  </DocsNextStep>
+  <DocsNextStep href="/start/go-live" hint="Quando os caminhos de falha funcionam">
+    Ir para produção
+  </DocsNextStep>
+</DocsNextSteps>

@@ -13,36 +13,11 @@ Create a company file
 
 Starts a company file. Idempotency-Key is required. Replaying the same key and body returns the original file and sets Idempotency-Cache-Hit: true. A different body with the same key returns 409 code idempotency_key_reused. Missing the header returns 400 code idempotency_key_required. Example body: &#123;"country":"BJ","legal_form":"SARL","prefill":&#123;"given_names":"Awa","family_name":"Dossou","email":"awa@example.com","phone":"+22961000000","nationality":"BJ"&#125;&#125;.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `POST /company-formations` (Create a company file).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -71,7 +46,6 @@ Exemple de corps :
   "legal_form": "SARL"
 }
 ```
-
 
 ## Réponses
 

@@ -1,0 +1,93 @@
+---
+title: "Revertir transferencia"
+description: "Revertir transferencia"
+full: true
+method: post
+path: /transfers/&#123;id&#125;/reversals
+operationId: TransfersController_reverse
+---
+
+## Overview
+
+Revertir transferencia
+
+Recupera fondos desde la cuenta del Miembro hacia tu saldo de Operador. Por defecto revierte el importe restante no revertido; pasa `amount` para una reversión parcial. Utiliza el mismo flujo de dos pasos con `confirmation_token` que la creación.
+
+### Cuándo usar esto
+
+Úsalo cuando una transferencia separada fue demasiado grande o un pedido se canceló después de pagar al miembro. Los reembolsos en destino y cargos separados revierten transferencias automáticamente (`reverse_transfer`).
+
+### Buenas prácticas
+
+El miembro debe tener suficiente saldo disponible para cubrir la reversión. `Idempotency-Key` es obligatorio. Emite `NETWORK_TRANSFER_REVERSED`.
+
+### Ver también
+
+[Crear transferencia](/api/transfers/TransfersController_create) · [Crear reembolso](/api/refunds/RefundsController_create) · [Guía de lomi. Network](/build/platform/network#refunds-and-liability)
+
+## Endpoint
+
+`POST /transfers/{id}/reversals`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | ID de la transferencia (tr_...) |
+
+### Encabezados
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Sí | - | Clave única obligatoria para esta escritura. Las repeticiones devuelven la respuesta original. |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Payload JSON de la solicitud.
+
+Esquema: `CreateTransferReversalDto`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `amount` | No | `number` | Importe a revertir, en la moneda de la transferencia. Por defecto el importe restante no revertido. |
+| `description` | No | `string` | - |
+| `metadata` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "amount": 4500,
+  "description": "Order 95 refunded",
+  "metadata": {}
+}
+```
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Transferencia de reversión creada |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente/inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers/value/reversals" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":4500,"description":"Order 95 refunded","metadata":{}}'
+```
+
+## OpenAPI
+
+- **operationId**: `TransfersController_reverse`
+- **Operación**: `POST /transfers/{id}/reversals`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

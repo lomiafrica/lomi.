@@ -1,0 +1,64 @@
+---
+title: '¿Cómo verifico un pago?'
+description: 'Confirma el estado del pago en el servidor con la API y webhooks; nunca confíes solo en la redirección del navegador.'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Un cliente puede cerrar el navegador, perder la conectividad de red o regresar a tu `success_url` antes de que lomi. termine de procesar, especialmente con **dinero móvil** y tarjetas **3D Secure**. Trata la redirección como una pista de UX, no como prueba de pago.
+
+<Callout type="warn" title="Nunca cumplas solo con la redirección">
+  No envíes mercancías, desbloquees contenido ni marques una factura como pagada basándote únicamente en los parámetros de consulta de `success_url` o en JavaScript del lado del cliente. Siempre verifica en tu servidor.
+</Callout>
+
+## Orden de verificación recomendado
+
+1. **Webhook**: lomi. hace POST a tu endpoint HTTPS cuando la transacción alcanza un estado final (preferido para flujos asíncronos).
+2. **Lectura de API**: `GET /transactions/{id}` o lista con filtros cuando tengas el ID de transacción de la sesión de pago o de la respuesta de cargo.
+3. **Panel de control**: operaciones manuales y soporte; no para automatización de cumplimiento en producción.
+
+## Pago alojado
+
+Después de que el cliente pague:
+
+1. Guarda tu `order_id` interno en los `metadata` de la sesión de pago al crearla.
+2. En `success_url`, muestra un estado “procesando”, no “pagado”, hasta que tu backend confirme.
+3. Cuando recibas `PAYMENT_SUCCEEDED`, coincide `metadata.order_id` y cumple solo después de que `GET /transactions/{id}` muestre `transaction_status` como `completed`.
+
+Consulta [Ciclo de vida de pagos y desembolsos](/build/reliability/payment-lifecycle) para el significado de los estados y [Gestión de webhooks](/build/reliability/handling-webhooks) para la verificación de firmas.
+
+## Cargos directos (Wave, MTN, tarjeta)
+
+| Rail | Cuándo verificar |
+| --- | --- |
+| **Wave (producción)** | Después de que el cliente apruebe en la app de Wave, webhook o consulta de transacción |
+| **MTN (producción)** | Comienza en `PENDING`; verifica antes de cumplir |
+| **MTN / Wave (prueba)** | Puede completarse inmediatamente; aun así verifica en el servidor en las pruebas de integración |
+| **Tarjeta** | Después de la confirmación de `client_secret`; observa `requires_action` |
+
+## Idempotencia en el cumplimiento
+
+Tu controlador de cumplimiento (trabajador de webhook o sondeador de API) debe ser **idempotente**: procesar el mismo `transaction_id` o el `id` del evento de webhook dos veces no debe generar envíos duplicados. Almacena los IDs de eventos procesados o usa restricciones de base de datos en `order_id` + `status = fulfilled`.
+
+## Confirma antes de cumplir
+
+- `success_url` muestra pendiente hasta que el servidor confirme
+- El endpoint de webhook verifica `X-Lomi-Signature` en el cuerpo crudo
+- El cumplimiento se ejecuta solo cuando `transaction_status` es `completed`
+- Reembolsos y contracargos tienen una ruta de reversión
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/integration-journey" hint="Sandbox a producción">
+    Recorrido de integración
+  </DocsNextStep>
+  <DocsNextStep href="/api/transactions/TransactionsController_findAll" hint="Consulta cuando los webhooks se retrasan">
+    Listar transacciones
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="Prueba tarjetas y billeteras">
+    Pagos en sandbox
+  </DocsNextStep>
+</DocsNextSteps>

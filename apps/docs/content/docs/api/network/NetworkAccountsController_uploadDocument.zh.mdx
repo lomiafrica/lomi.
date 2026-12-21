@@ -1,0 +1,95 @@
+---
+title: "上传 KYC 文档"
+description: "上传 KYC 文档"
+full: true
+method: post
+path: /network/accounts/&#123;account&#125;/documents
+operationId: NetworkAccountsController_uploadDocument
+---
+
+## Overview
+
+上传 KYC 文档
+
+将身份、商业登记或地址证明文档存储到会员账户，并返回 KYC 状态。身份上传会将尚未批准的 KYC 状态更改为待处理，并启动自动审核。
+
+### 使用场景
+
+当您的平台已收集卖家文档并通过创建注册创建账户时使用。
+
+### 注意事项
+
+仅接受您注册创建的账户的运营商上传；自行开通 lomi. 账户的会员会返回 403 `kyc_not_owned_by_operator`。以 base64 格式发送文件（PDF、JPEG、PNG、HEIC，最大 10 MB）。此操作不会批准 KYC。使用不带 `Lomi-Account` 的运营商密钥。
+
+### 另请参阅
+
+[获取 KYC 状态](/api/network/NetworkAccountsController_getKyc) · [激活会员账户](/api/network/NetworkAccountsController_activate)
+
+## Endpoint
+
+`POST /network/accounts/{account}/documents`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- |
+| `account` | 是 | - | 会员账户 ID (acct_...) |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的 schema 版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求体
+
+JSON 请求负载。
+
+Schema: `UploadNetworkDocumentDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `document_type` | 是 | `enum ("identity", "business_registration", "address_proof")` | - |
+| `content_base64` | 是 | `string` | Base64 编码的文件内容 |
+| `content_type` | 是 | `enum ("application/pdf", "image/jpeg", "image/png", ...)` | - |
+| `file_name` | 是 | `string` | - |
+
+请求体示例：
+
+```json
+{
+  "document_type": "identity",
+  "content_base64": "string",
+  "content_type": "application/pdf",
+  "file_name": "national-id.jpg"
+}
+```
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 文档已存储（对象：network_kyc_document）：&#123; account, document_type, storage_path, kyc_status &#125; |
+| `403` | kyc_not_owned_by_operator：会员自行开通了 lomi. 账户并在此管理其 KYC。只有您注册创建的账户才接受运营商上传。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/documents" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"document_type":"identity","content_base64":"string","content_type":"application/pdf","file_name":"national-id.jpg"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_uploadDocument`
+- **Operation**: `POST /network/accounts/{account}/documents`
+
+完整 schema 和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

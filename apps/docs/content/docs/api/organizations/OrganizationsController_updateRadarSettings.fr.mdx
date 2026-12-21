@@ -11,13 +11,6 @@ operationId: OrganizationsController_updateRadarSettings
 
 Update Radar settings
 
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `PATCH /organizations/radar-settings` (Update Radar settings).
-
-
-
-
 ### À savoir
 
 Radar est opt-in. Quand `mode` vaut `block`, les encaissements qui déclenchent une règle de blocage sont rejetés avant complétion.
@@ -26,30 +19,11 @@ Radar est opt-in. Quand `mode` vaut `block`, les encaissements qui déclenchent 
 
 [Get Radar settings](/api/organizations/OrganizationsController_getRadarSettings) · [List risk assessments](/api/risk-assessments/RadarController_listAssessments)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /organizations/radar-settings`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -78,7 +52,6 @@ Exemple de corps :
   "stripe_radar_passthrough": true
 }
 ```
-
 
 ## Réponses
 

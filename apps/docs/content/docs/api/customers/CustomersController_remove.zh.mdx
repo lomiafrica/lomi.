@@ -1,0 +1,60 @@
+---
+title: "删除客户"
+description: "删除客户"
+full: true
+method: delete
+path: /customers/&#123;id&#125;
+operationId: CustomersController_remove
+---
+
+## Overview
+
+删除客户
+
+停止在组织列表和详情视图中返回该客户。
+
+### When to use this
+
+用于 GDPR 式删除请求，或必须在商户面向的 API 中禁用买家记录时使用。
+
+### Good to know
+
+行为遵循平台对保留财务记录的规则；如有法律保留，请与合规团队确认。
+
+## Endpoint
+
+`DELETE /customers/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 客户 UUID |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需在创建类调用中安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/customers/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_remove`
+- **Operation**: `DELETE /customers/{id}`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

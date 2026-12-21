@@ -1,0 +1,61 @@
+---
+title: "Listar sessões de checkout"
+description: "Listar sessões de checkout"
+full: true
+method: get
+path: /checkout-sessions
+operationId: CheckoutSessionsController_findAll
+---
+
+## Visão geral
+
+Listar sessões de checkout
+
+Lista sessões de checkout com filtros por status, intervalo de tempo e paginação conforme as necessidades da sua integração.
+
+### Quando usar
+
+Use para reconciliação, ferramentas de suporte ou exportação de tentativas recentes de checkout.
+
+### Consulte também
+
+[Recuperar sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_findOne)
+
+## Endpoint
+
+`GET /checkout-sessions`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `offset` | query | Não | - | Deslocamento para paginação |
+| `limit` | query | Não | - | Número máximo de resultados |
+| `status` | query | Não | - | Filtrar por status da sessão (valor checkout_session_status) |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/checkout-sessions?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CheckoutSessionsController_findAll`
+- **Operação**: `GET /checkout-sessions`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

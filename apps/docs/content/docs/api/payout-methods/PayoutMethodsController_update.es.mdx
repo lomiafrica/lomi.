@@ -1,0 +1,90 @@
+---
+title: "Actualizar método de pago"
+description: "Actualizar método de pago"
+full: true
+method: patch
+path: /payout-methods/&#123;id&#125;
+operationId: PayoutMethodsController_update
+---
+
+## Overview
+
+Actualizar método de pago
+
+Cambia el nombre del titular de la cuenta o establece el método como predeterminado.
+
+### When to use this
+
+Úsalo para corregir el nombre del titular o cambiar dónde se envían los pagos.
+
+### Good to know
+
+Los números de cuenta no se pueden cambiar: agrega un nuevo método y elimina el anterior. Una cuenta bancaria que aún se está verificando no puede ser la predeterminada.
+
+### See also
+
+[Establecer método de pago predeterminado](/api/payout-methods/PayoutMethodsController_setDefault) · [Eliminar método de pago](/api/payout-methods/PayoutMethodsController_remove)
+
+## Endpoint
+
+`PATCH /payout-methods/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | payout_method_id |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión del esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Request body
+
+Carga útil JSON de la solicitud.
+
+Schema: `UpdatePayoutMethodDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `account_name` | No | `string` | Nombre del titular de la cuenta que se muestra en los pagos. |
+| `is_default` | No | `boolean` | true establece este método como el predeterminado. Una cuenta bancaria que aún se está verificando no puede ser la predeterminada. |
+
+Example body:
+
+```json
+{
+  "account_name": "string",
+  "is_default": true
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account_name":"string","is_default":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_update`
+- **Operation**: `PATCH /payout-methods/{id}`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

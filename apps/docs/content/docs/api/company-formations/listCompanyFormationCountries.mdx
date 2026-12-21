@@ -13,7 +13,6 @@ All 54 countries and how far each is researched
 
 One row per African country: status (unknown, researching, draft, verified), legal system, legal forms on file, filing channel, research coverage, Apostille status, and how many official fees are structured.
 
-
 ### When to use this
 
 Use to draw a coverage map or to pick a country before asking for its requirements.
@@ -26,39 +25,17 @@ draft means researched from sourced notes but not yet checked against the regist
 
 [Get one country](/api/company-formations/getCompanyFormationCountry) · [Country requirements](/api/company-formations/getCompanyFormationCountryRequirements)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/countries`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

@@ -13,24 +13,13 @@ Retrieve transaction
 
 Returns one transaction by ID. Responds with **404** when unknown or inaccessible.
 
-
 ### When to use this
 
 Use for receipt screens, support tickets, and webhook-triggered deep links.
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /transactions/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -40,18 +29,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de la transaction |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | No | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Responses
 

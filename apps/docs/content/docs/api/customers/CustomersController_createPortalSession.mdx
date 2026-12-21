@@ -13,7 +13,6 @@ Create customer portal session
 
 Returns a short-lived URL so the customer can manage subscriptions and payment methods in the hosted portal.
 
-
 ### When to use this
 
 Use from your app when a logged-in buyer opens “Manage billing” without building portal UI yourself.
@@ -22,19 +21,9 @@ Use from your app when a logged-in buyer opens “Manage billing” without buil
 
 [Portal audit log](/api/customers/CustomersController_getPortalAudit) · [List subscriptions](/api/subscriptions/SubscriptionsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /customers/{id}/portal`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,11 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du client |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
@@ -71,7 +55,6 @@ Example body:
   "flow_subscription_id": "string"
 }
 ```
-
 
 ## Responses
 

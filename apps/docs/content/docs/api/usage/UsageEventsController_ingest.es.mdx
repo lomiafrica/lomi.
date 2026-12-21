@@ -1,0 +1,62 @@
+---
+title: "Registrar un evento de uso"
+description: "Registrar un evento de uso"
+full: true
+method: post
+path: /usage/events
+operationId: UsageEventsController_ingest
+---
+
+## Overview
+
+Registrar un evento de uso
+
+Ingesta de uso idempotente. Los eventos se procesan de forma asíncrona y actualizan los saldos de los medidores cuando coinciden.
+
+### Cuándo usar esto
+
+Llama desde tu aplicación cada vez que ocurra un uso facturable; usa un `transaction_id` estable por evento lógico.
+
+### Buenas prácticas
+
+Devuelve `202 Accepted`. Confirma `processing_status` mediante webhooks o sondeando `GET /usage/events/&#123;id&#125;`.
+
+### Ver también
+
+[Guía de facturación por uso](/build/billing/usage-billing) · [Crear medidor](/api/meters/MetersController_create) · [Crear suscripción de uso](/api/usage/UsageEventsController_createUsageSubscription)
+
+## Endpoint
+
+`POST /usage/events`
+
+## Request
+
+### Cuerpo de la solicitud
+
+_No hay cuerpo application/json para esta operación._
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `202` | Aceptado |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/usage/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_ingest`
+- **Operación**: `POST /usage/events`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

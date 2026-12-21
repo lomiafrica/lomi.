@@ -1,0 +1,36 @@
+---
+title: Produtos digitais
+description: Faça upload de arquivos, entregue instantaneamente após o pagamento e permita que os clientes façam o download novamente pela biblioteca.
+---
+
+Venda arquivos para download (PDFs, modelos, cursos) com cumprimento automático após o pagamento.
+
+## Configuração
+
+1. Abra o **Catálogo** e crie ou edite um produto.
+2. Defina **Cumprimento** como **Digital** ou **Híbrido**.
+3. Abra a aba **Arquivos** e faça upload dos entregáveis (até 500 MB por arquivo).
+4. Compartilhe via link de pagamento, vitrine ou widget de incorporação.
+
+## Experiência do comprador
+
+Após um pagamento bem-sucedido, os compradores recebem:
+
+- Links de download na página de sucesso do checkout
+- Um e-mail de entrega com links dos arquivos
+- Uma biblioteca permanente em [customers.lomi.africa](https://customers.lomi.africa) para baixar novamente as compras
+
+## Webhooks
+
+Inscreva-se em `PURCHASE_FULFILLED` para executar automações quando as concessões digitais forem concedidas.
+
+Campos do payload:
+
+- `transaction_id`, pagamento concluído
+- `customer_id`, comprador
+- `product_ids`, produtos digitais cumpridos
+- `entitlement_ids`, concessões de arquivos concedidas
+
+## Atualizações de arquivos
+
+Quando você adiciona ou remove arquivos entregáveis em um produto com vendas anteriores, os compradores existentes recebem concessões atualizadas e um e-mail com links de download atualizados.

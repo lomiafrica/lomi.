@@ -13,7 +13,6 @@ Get a meter
 
 Returns one meter by ID. Events spend the sum of `quantity`. The stored aggregation does not change the balance.
 
-
 ### When to use this
 
 Use when you have a meter ID and need its name, product, or active status.
@@ -22,19 +21,9 @@ Use when you have a meter ID and need its name, product, or active status.
 
 [List meters](/api/meters/MetersController_findAll) · [Meter balance](/api/meters/MetersController_getBalance)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /meters/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,13 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Meter ID |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

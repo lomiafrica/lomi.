@@ -1,0 +1,59 @@
+---
+title: "Convidar um convidado"
+description: "Convidar um convidado"
+full: true
+method: post
+path: /events/&#123;id&#125;/invites
+operationId: EventsApiController_invite
+---
+
+## Visão geral
+
+Envia ingressos por e-mail sem cobrança. O convidado é salvo como cliente. Requer Ticketing. count varia de 1 a 20.
+
+## Endpoint
+
+`POST /events/{id}/invites`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | `string` | ID do evento |
+
+### Corpo da requisição
+
+`count` varia de 1 a 20.
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `name` | Sim | `string` | - |
+| `email` | Sim | `string` | - |
+| `count` | Não | `integer` | - |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `403` | Ticketing está desativado |
+
+## Erros
+
+**403** significa que Ticketing está desativado. **401** significa que a chave de API está ausente ou inválida. **404** significa que este evento não pertence à organização. **429** significa muitas requisições.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/invites" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Awa","email":"awa@example.com","count":1}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_invite`
+- **Operação**: `POST /events/{id}/invites`

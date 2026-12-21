@@ -1,0 +1,140 @@
+---
+title: '支持哪些支付方式？'
+description: '非洲及 MTN 市场托管结账与直接扣款的国家、货币和渠道矩阵。'
+---
+
+<Callout type="info">
+移动支付方式属于支付渠道（已从 mobile-money 合并）。
+</Callout>
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+使用本页可在选择集成路径前确认可提供的通道和货币。有关各渠道流程，请参阅[支付渠道指南](/build/payment-methods/wave)。有关决策树，请参阅[选择哪种集成方式？](/build/choose-integration)。
+
+## 渠道能力 [#channel-capabilities]
+
+每条通道页面列出相同列。空单元格（`-`）表示我们未公布数值，而非通道无限制。
+
+| 渠道 | 授权 | 结算 | 直接 vs 托管 | 退款 | 最小/最大 | 指南 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Wave | 重定向或启动 URL（`wave_launch_url` / `checkout_url`） | 测试：通常在创建扣款时。生产：客户在 Wave 中批准后，再到 `available_at` | 托管和 `POST /charge/wave` | 已完成的 Wave 交易 | 最高 5 000 000 F CFA（含） | [Wave](/build/payment-methods/wave) |
+| MTN | 向客户手机推送 / PIN（`next_action: await_webhook`） | 测试：通常立即 `completed`。生产：保持 `PENDING` 直至批准，然后到 `available_at` | 托管和 `POST /charge/mtn` | 已完成的 MTN 交易（生产退款异步） | - | [MTN](/build/payment-methods/mtn-momo) |
+| π-SPI | 付款人扫描二维码或确认别名请求 | 银行确认后，到 `available_at` | 托管结账、XOF 支付请求和 `POST /charge/spi` | 未在 `POST /refunds` 中列出 | - | [π-SPI](/build/payment-methods/spi) |
+| 卡 | 发卡行要求时托管 3DS | `completed` 后 3 天可用（`available_at`） | 托管、支付链接和使用 lomi. Elements 的 `POST /charge/card` | 已完成的卡交易 | 1 000 F CFA / 0.50 EUR/USD | [卡](/build/payment-methods/cards) |
+
+**默认：** 托管结账或支付链接。当您拥有支付 UI 并理解通道特定的异步行为时，可使用直接扣款。
+
+### 非 lomi. 通道
+
+| 渠道 | 状态 |
+| --- | --- |
+| Orange Money | 非 lomi. 通道 |
+| Djamo | 即将支持科特迪瓦和塞内加尔 |
+
+## 市场与货币
+
+泛非支付基础设施。下表按国家列出已上线的方式。SPI 仅限 UEMOA/XOF；Wave 已上线科特迪瓦；卡和钱包支持取决于发卡行和产品。
+
+| 国家 | 货币 | 已上线方式 |
+| --- | --- | --- |
+| 科特迪瓦 | `XOF` | Wave、卡、Apple Pay、Google Pay 和 π-SPI |
+| 贝宁 | `XOF` | 卡、Apple Pay、Google Pay 和 π-SPI |
+| 布基纳法索 | `XOF` | 卡、Apple Pay、Google Pay 和 π-SPI |
+| 几内亚比绍 | `XOF` | 卡、Apple Pay、Google Pay 和 π-SPI |
+| 马里 | `XOF` | 卡、Apple Pay、Google Pay 和 π-SPI |
+| 尼日尔 | `XOF` | 卡、Apple Pay、Google Pay 和 π-SPI |
+| 塞内加尔 | `XOF` | 卡、Apple Pay、Google Pay 和 π-SPI |
+| 多哥 | `XOF` | 卡、Apple Pay、Google Pay 和 π-SPI |
+| 国际卡 | 完整卡币种枚举（XOF、USD、EUR、XAF、GHS、KES、MAD、ZAR、GBP、CAD、NGN、BWP、GMD、LSL、MGA、MWK、NAD、RWF、ZMW、BRL，视产品而定） | 卡、Apple Pay 和 Google Pay |
+
+## MTN：目标环境 [#mtn-momo-supported-countries]
+
+托管结账和 `POST /charge/mtn` 可针对以下 MTN 环境：
+
+| 国家 | 拨号前缀 | MTN 目标环境 |
+| --- | --- | --- |
+| 科特迪瓦 (CI) | `+225` | `mtnivorycoast` |
+| 喀麦隆 (CM) | `+237` | `mtncameroon` |
+| 加纳 (GH) | `+233` | `mtnghana` |
+| 乌干达 (UG) | `+256` | `mtnuganda` |
+| 赞比亚 (ZM) | `+260` | `mtnzambia` |
+| 贝宁 (BJ) | `+229` | `mtnbenin` |
+| 刚果 (CG) | `+242` | `mtncongo` |
+| 斯威士兰 (SZ) | `+268` | `mtnswaziland` |
+| 几内亚 (GN) | `+224` | `mtnguineaconakry` |
+| 南非 (ZA) | `+27` | `mtnsouthafrica` |
+| 利比里亚 (LR) | `+231` | `mtnliberia` |
+| 尼日利亚 (NG) | `+234` | `mtnnigeria` |
+
+对直接 MTN 扣款，当付款人在 CI 境外时传入 `countryCode`（ISO 3166-1 alpha-2）。默认值为 `CI`。
+
+## Wave
+
+Wave 已在**科特迪瓦**上线。直接扣款需使用 **XOF**。客户通过 API 响应中的 `wave_launch_url` 或 `checkout_url` 在 Wave App 内完成支付。Wave 最高接受 5 000 000 F CFA（含该金额）。
+
+在**测试**模式下，会话创建时账本可能已贷记测试余额。在**生产**模式下，请等待 webhook 或轮询 `GET /transactions/{id}` 后再履行订单。
+
+## 卡
+
+托管卡结账支持 Visa、Mastercard、Amex、Apple Pay 和 Google Pay。沙箱测试卡号及 3D Secure 场景见[沙箱支付](/start/sandbox-payments)。仅在测试卡号时使用测试密钥。
+
+## 测试 vs 生产
+
+环境由您的 **API 密钥**（`lomi_sk_test_...` vs `lomi_sk_live_...`）决定，而非仅主机名。
+
+| | 测试 | 生产 |
+| --- | --- | --- |
+| API 基址 | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
+| MTN 直接扣款 | 立即 `status: completed` | `status: PENDING` 直至客户批准 |
+| Webhooks | `environment: "test"` | `environment: "live"` |
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/mobile-money" hint="Wave、MTN 和 SPI">
+    移动支付
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/direct-charges" hint="从您的服务器扣款">
+    直接扣款
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="测试卡和钱包">
+    沙箱支付
+  </DocsNextStep>
+  <DocsNextStep href="/api/providers/ProvidersController_findAll" hint="已连接通道">
+    Providers API
+  </DocsNextStep>
+</DocsNextSteps>
+
+## 要求
+
+集成移动支付前：
+
+1. 拥有 lomi. 账户及**测试**或**生产** API 密钥，见[API 密钥](/start/api-keys)。
+2. 生产模式下用于最终支付状态的 HTTPS **webhook** 端点，见[Webhooks](/build/reliability)。
+3. 用于 **MTN** 和**直接 Wave**（`POST /charge/wave`）的 E.164 格式客户**手机号**（例如 `+2250707070707`）。托管 Wave 结账页面无需手机号。
+
+## 移动支付如何工作
+
+客户选择移动支付时，通常会在其注册设备上收到提示。完成交易需：
+
+1. 在移动设备上打开通知或支付界面。
+2. 通过**输入 PIN** 或按提供商的认证流程授权支付。
+3. 授权后，支付即被处理，客户和商户均收到确认。
+
+授权后：
+
+- 客户移动钱包被扣款。
+- 交易进入最终状态时，lomi. 向您的服务器发送 webhook 通知。
+
+移动支付在**生产模式下是异步的**。请始终在 UI 中显示待处理状态，并通过 webhook 或 `GET /transactions/{id}` 对账。
+
+## 推荐路径
+
+| 路径 | 适用场景 |
+| --- | --- |
+| [托管结账](/build/accept/checkout) | 您的应用创建订单并重定向客户 |
+| [支付链接](/build/accept/payment-links) | 需要为发票、服务或非正式销售提供可分享 URL |
+| [支付请求](/build/accept/payment-requests) | 您的后端为应用控制的流程创建支付请求 |
+| [直接扣款 API](/build/accept/direct-charges) | 需要更底层的控制并理解提供商特定的 UX |
+
+大多数商户应首先使用**托管结账**或**支付链接**。

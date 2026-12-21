@@ -1,0 +1,11 @@
+{
+  "title": "Métodos de Pagamento",
+  "pages": [
+    "PayoutMethodsController_create",
+    "PayoutMethodsController_list",
+    "PayoutMethodsController_remove",
+    "PayoutMethodsController_retrieve",
+    "PayoutMethodsController_setDefault",
+    "PayoutMethodsController_update"
+  ]
+}

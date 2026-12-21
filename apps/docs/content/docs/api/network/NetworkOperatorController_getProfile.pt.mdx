@@ -1,0 +1,62 @@
+---
+title: "Obter perfil da Rede"
+description: "Obter perfil da Rede"
+full: true
+method: get
+path: /network/profile
+operationId: NetworkOperatorController_getProfile
+---
+
+## Visão geral
+
+Obter perfil da Rede
+
+Retorna como sua Rede está configurada e se está ativa: tipo de plataforma, modelo de cobrança, quem coleta taxas e absorve perdas, o modo do painel do membro, modo de onboarding, capacidades padrão, regra de taxa padrão e status ativo. `configured` é false até você configurar a Rede.
+
+### Quando usar
+
+Use quando seu agente ou backend iniciar, para saber se deve chamar Configurar Rede, Solicitar acesso ao vivo ou ir direto para convites.
+
+### Bom saber
+
+Chave secreta do Operador **sem** `Lomi-Account`.
+
+### Veja também
+
+[Configurar Rede](/api/network/NetworkOperatorController_setupProfile) · [Solicitar acesso ao vivo](/api/network/NetworkOperatorController_requestLive) · [Guia da Rede lomi.](/build/platform/network#design-your-integration)
+
+## Endpoint
+
+`GET /network/profile`
+
+## Solicitação
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de schema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Perfil (objeto: network_profile): &#123; configured, operator_status, live_status, live_requested_at, platform_type, charge_model, fees_collector, losses_collector, member_dashboard, onboarding_mode, default_capabilities, default_fee_rule_id, active_member_count &#125; |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_getProfile`
+- **Operação**: `GET /network/profile`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

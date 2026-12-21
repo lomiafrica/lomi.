@@ -1,0 +1,54 @@
+---
+title: "Desglose de saldo"
+description: "Desglose de saldo"
+full: true
+method: get
+path: /accounts/balance/breakdown
+operationId: AccountsController_getBalanceBreakdown
+---
+
+## Overview
+
+Desglose de saldo
+
+Devuelve los componentes del saldo (disponible, pendiente, totales) y puede convertir los importes a una divisa objetivo para informes.
+
+### When to use this
+
+Úselo cuando los equipos de finanzas o soporte necesiten una separación entre lo pendiente y lo disponible, no solo un único número.
+
+## Endpoint
+
+`GET /accounts/balance/breakdown`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `target_currency` | query | No | - | Divisa objetivo para la conversión (XOF, USD, EUR) |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave ausente/inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/accounts/balance/breakdown?target_currency=XOF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `AccountsController_getBalanceBreakdown`
+- **Operation**: `GET /accounts/balance/breakdown`
+
+Esquemas completos y **Try it**: [API reference](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

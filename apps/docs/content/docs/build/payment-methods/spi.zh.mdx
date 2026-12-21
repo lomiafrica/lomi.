@@ -1,0 +1,61 @@
+---
+title: '什么是 π-SPI？'
+description: 'π-SPI 在八个 UEMOA 国家的覆盖范围、结账、费用和 XOF 支付。'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+**π-SPI** 是 UEMOA 的 BCEAO 即时账户到账户通道。货币为 **XOF**。在 API 中标识符保持为 `SPI`。
+
+## 国家
+
+| 代码 | 国家 |
+| --- | --- |
+| BJ | 贝宁 |
+| BF | 布基纳法索 |
+| CI | 科特迪瓦 |
+| GW | 几内亚比绍 |
+| ML | 马里 |
+| NE | 尼日尔 |
+| SN | 塞内加尔 |
+| TG | 多哥 |
+
+这些国家中的银行账户是 π-SPI 目的地。欧元和美元支付仍通过国库通道进行。
+
+## 概览
+
+| | |
+| --- | --- |
+| 批准 | 付款人扫描商户二维码，或确认发送到其别名的请求 |
+| 结算 | 银行确认后，然后 `available_at` |
+| 直接与托管 | 托管结账，`POST /payment-requests`（XOF 返回 `qr_payload`），以及 `POST /charge/spi` |
+| 退款 | 未在 `POST /refunds` 中列出 |
+| 最小值 / 最大值 | - |
+
+与 [支付方式](/build/payment-channels#channel-capabilities) 相同的列。
+
+## 出现位置
+
+- **仪表板支付。** UEMOA 银行账户标记为 π-SPI。提款在银行确认时发送，而不是在几个工作日内。
+- **lomi.** 同一账户在提款屏幕上显示 π-SPI。二维码支付遵循组织的 π-SPI 状态。
+- **结账。** 当组织已连接且环境可以接受付款时提供 π-SPI。付款人输入其别名。
+- **发票。** 付款请求需要客户别名。发票显示该别名和二维码（当它们在付款详情中时）。
+
+## 支付
+
+使用 `rail: "bank"` 或 `rail: "spi"` 的 XOF 提款是向已注册支付方式的 π-SPI 信用转账。参见 [支付](/build/money/payouts)。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="国家覆盖">
+    支付方式
+  </DocsNextStep>
+  <DocsNextStep href="/build/mobile-money" hint="Wave、MTN 和 SPI">
+    移动支付
+  </DocsNextStep>
+  <DocsNextStep href="/api/providers/ProvidersController_findAll" hint="已连接通道">
+    提供商 API
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,93 @@
+---
+title: "创建注册"
+description: "创建注册"
+full: true
+method: post
+path: /network/enrollments
+operationId: NetworkAccountsController_createEnrollment
+---
+
+## Overview
+
+创建注册
+
+邀请成员。仅发送 `email` 可获取托管邀请 `url`，由接收人完成（账户、业务详情、收款方式、KYC）。同时发送 `legal_name`、`country`、`terms_accepted_at` 和 `terms_version` 可在此调用中创建成员账户，支持可选的业务标识符和银行、SPI 或移动支付收款方式（Wave 或 MTN MoMo）。
+
+### 使用场景
+
+当卖家或创作者在您的平台注册并需要接收款项时使用。
+
+### 注意事项
+
+若邮箱已存在 lomi. 账户，返回 409 `account_exists_requires_member_consent`；该账户不做任何修改，`error.details.invite_url` 为所有者接受邀请的链接。不返回密码或登录链接。触发 `NETWORK_ENROLLMENT_CREATED` 事件。使用不带 `Lomi-Account` 的操作员密钥。
+
+### 另请参阅
+
+[列出或查询注册](/api/network/NetworkAccountsController_lookupEnrollment) · [上传 KYC 文档](/api/network/NetworkAccountsController_uploadDocument) · [成员入驻](/build/platform/network#onboarding-members)
+
+## Endpoint
+
+`POST /network/enrollments`
+
+## Request
+
+### Headers
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的 schema 版本锁定。回显 OpenAPI info.version（当前 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CreateEnrollmentDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `email` | 是 | `string` | - |
+| `legal_name` | 否 | `string` | 法律或企业名称。提供 country 和 terms 时，操作员在此调用中创建成员账户。省略则仅返回托管邀请。 |
+| `country` | 否 | `string` | - |
+| `business_identifier` | 否 | `string` | - |
+| `tax_identifier` | 否 | `string` | - |
+| `registry_identifier` | 否 | `string` | - |
+| `contact_phone` | 否 | `string` | - |
+| `terms_accepted_at` | 否 | `string` | 接受 Network 条款的时间。发送 legal_name 时必填。 |
+| `terms_version` | 否 | `string` | - |
+| `payout` | 否 | `EnrollmentPayoutDto` | - |
+| `send_email` | 否 | `boolean` | 打开托管邀请（仅 email）时，通过邮件发送入驻链接。Resend 配置后默认 true。 |
+
+请求示例：
+
+```json
+{
+  "email": "string"
+}
+```
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | Enrollment（对象：network_enrollment）：&#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status, account_created &#125; |
+| `409` | account_exists_requires_member_consent：邮箱已存在 lomi. 账户。未创建或修改任何内容。error.details.invite_url 为所有者登录后接受邀请的链接；error.details.invite_email_sent 表示是否已发送邮件（send_email: false 跳过邮件）。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，若流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createEnrollment`
+- **Operation**: `POST /network/enrollments`
+
+完整 schema 及 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

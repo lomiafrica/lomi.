@@ -1,0 +1,83 @@
+---
+title: "创建产品"
+description: "创建产品"
+full: true
+method: post
+path: /products
+operationId: ProductsController_create
+---
+
+## Overview
+
+创建产品
+
+通过单个请求创建至少包含一个价格的目录产品。支持通过 pricing_model 使用 pay_what_you_want，以及在嵌套价格上设置 minimum_amount/maximum_amount。对于用量产品，价格金额为套餐价格，included_units 表示该付款购买的单位数量。
+
+### When to use this
+
+当为结账、订阅或基于 SKU 的支付链接导入目录数据时使用。
+
+### See also
+
+[列出产品](/api/products/ProductsController_findAll) · [支付链接](/api/payment-links/PaymentLinksController_create)
+
+## Endpoint
+
+`POST /products`
+
+## Request
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CreateProductDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Yes | `string` | 产品名称 |
+| `product_type` | Yes | `string` | `one_time`、`recurring` 或 `usage_based` |
+| `prices` | Yes | `array` | 至少一个价格。`amount` 是客户支付的金额。对于用量产品，`included_units` 表示该付款购买的单位数量。 |
+| `usage_unit` | No | `string` | 用量产品的单位标签 |
+| `meter_code` | No | `string` | 计量器名称。默认为产品名称的 slug。 |
+
+Example body:
+
+```json
+{
+  "name": "API calls",
+  "product_type": "usage_based",
+  "usage_unit": "call",
+  "prices": [
+    { "amount": 5000, "currency_code": "XOF", "included_units": 1000 }
+  ]
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"API calls","product_type":"usage_based","usage_unit":"call","prices":[{"amount":5000,"currency_code":"XOF","included_units":1000}]}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_create`
+- **Operation**: `POST /products`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

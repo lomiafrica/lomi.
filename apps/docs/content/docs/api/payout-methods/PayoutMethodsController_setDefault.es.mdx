@@ -1,0 +1,74 @@
+---
+title: "Establecer método de pago predeterminado"
+description: "Establecer método de pago predeterminado"
+full: true
+method: post
+path: /payout-methods/&#123;id&#125;/default
+operationId: PayoutMethodsController_setDefault
+---
+
+## Overview
+
+Establecer método de pago predeterminado
+
+Convierte este método en el destino predeterminado para los pagos y elimina el anterior.
+
+### When to use this
+
+Úselo cuando el comerciante cambie entre Wave, MTN MoMo y pagos bancarios.
+
+### Good to know
+
+Una cuenta bancaria que aún se esté verificando no puede ser la predeterminada.
+
+### See also
+
+[Listar métodos de pago](/api/payout-methods/PayoutMethodsController_list)
+
+## Endpoint
+
+`POST /payout-methods/{id}/default`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | payout_method_id |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+### Request body
+
+_No hay cuerpo application/json para esta operación._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Creado correctamente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de velocidad. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payout-methods/value/default" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_setDefault`
+- **Operation**: `POST /payout-methods/{id}/default`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

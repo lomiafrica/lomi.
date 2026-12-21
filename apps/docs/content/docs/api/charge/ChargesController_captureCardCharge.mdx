@@ -25,18 +25,9 @@ Send `Idempotency-Key`. Omit `amount` to take the full hold. The captured amount
 
 [Card holds](/build/accept/card-holds) · [Cancel card charge](/api/charge/ChargesController_cancelCardCharge)
 
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/card/{id}/capture`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -45,10 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Card payment id (pi_...) |
-
-### Query parameters
-
-_No query parameters._
 
 ### Headers
 

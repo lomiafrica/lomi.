@@ -2,22 +2,17 @@
 title: 'Comment utiliser le checkout ?'
 description: 'Créez une session de checkout, redirigez le client vers lomi., puis confirmez le résultat avec redirections, dashboard et webhooks.'
 ---
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
 
 <Callout type="info">
 Embed/widget checkout is covered on this page (formerly a separate embed-widget guide).
 </Callout>
-import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
-import { Callout } from '@/components/docs/docs-callout';
-
 Le checkout hébergé est l’intégration recommandée pour la plupart des équipes. Votre serveur crée une session, le client paie sur une page hébergée par lomi., puis votre système confirme le résultat.
 
 Ne traitez pas la réponse de création comme un paiement réussi. Le Mobile Money live est asynchrone.
 
 <TaskSurfaces task="take-a-payment" />
-
-<Callout type="info">
-  **À savoir :** les sessions expirent par défaut après **60 minutes**. Les clés test s’exécutent en [mode sandbox](/start/sandbox-payments). Règles transverses (codes promo, lignes, état du paiement) : **[Comportement du tunnel](/build/accept/checkout-behavior)**.
-</Callout>
 
 ## Quand utiliser le checkout hébergé ?
 
@@ -39,7 +34,7 @@ Votre serveur appelle `POST /checkout-sessions` et redirige le client vers `chec
 
 | Champ | Notes |
 | --- | --- |
-| `currency_code` | Obligatoire ; enum API publique (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL). Les charges Wave/SPI sont XOF uniquement. |
+| `currency_code` | Obligatoire ; une de XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. Les charges Wave/SPI sont XOF uniquement. |
 | `amount` | Obligatoire sauf si vous passez `product_id` ou `line_items` |
 | `product_id` / `price_id` | Checkout catalogue ; montant dérivé du tarif |
 | `success_url` / `cancel_url` | Redirection après paiement ou annulation |

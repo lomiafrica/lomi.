@@ -1,0 +1,56 @@
+---
+title: "Recuperar enlace de pago"
+description: "Recuperar enlace de pago"
+full: true
+method: get
+path: /payment-links/&#123;id&#125;
+operationId: PaymentLinksController_findOne
+---
+
+## Overview
+
+Recuperar enlace de pago
+
+Devuelve las URLs, visibilidad y estado de un enlace individual.
+
+### When to use this
+
+Úselo antes de volver a compartir un enlace o incrustarlo en mensajes.
+
+## Endpoint
+
+`GET /payment-links/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID del enlace de pago |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `401` | Invalid or missing API key |
+| `404` | Resource not found |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante o inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/payment-links/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentLinksController_findOne`
+- **Operation**: `GET /payment-links/{id}`
+
+Esquemas completos y **Try it**: [API reference](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

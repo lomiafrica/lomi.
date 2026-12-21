@@ -1,0 +1,58 @@
+---
+title: "Obter configurações do portal do cliente"
+description: "Obter configurações do portal do cliente"
+full: true
+method: get
+path: /settings/customer-portal
+operationId: SettingsController_getCustomerPortal
+---
+
+## Visão geral
+
+Obter configurações do portal do cliente
+
+Retorna o que os clientes podem fazer no portal do cliente hospedado (pausar, retomar, cancelar, alterar plano, atualizar método de pagamento, editar faturas, alterar e-mail, ver uso medido), como fazem login, as URLs de retorno permitidas e a duração das sessões.
+
+### Quando usar
+
+Use antes de criar sessões do portal, ou quando seu agente explica ao cliente o que o portal permite fazer.
+
+### Consulte também
+
+[Atualizar configurações do portal do cliente](/api/settings/SettingsController_updateCustomerPortal) · [Criar uma sessão do portal](/api/customers/CustomersController_createPortalSession)
+
+## Endpoint
+
+`GET /settings/customer-portal`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | customer_portal_settings: allow_pause, allow_resume, allow_cancel, allow_plan_change, collect_cancellation_reason, allow_payment_method_update, allow_invoice_edit, allow_email_change, show_metered_usage, allow_email_auth, allow_sms_auth, allow_trusted_launch, return_url_allowlist, portal_session_ttl_seconds, verification_max_attempts |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/settings/customer-portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SettingsController_getCustomerPortal`
+- **Operação**: `GET /settings/customer-portal`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

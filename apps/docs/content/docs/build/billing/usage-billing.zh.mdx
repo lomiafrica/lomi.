@@ -1,0 +1,77 @@
+---
+title: 用量计费
+description: 出售预付费用量包，然后在事件到来时消耗单位。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+用量计费出售一个**包**。价格是客户支付的金额。包是该笔付款购买的单位数量。每个事件都会消耗这些单位。余额不足时拒绝事件。余额较低时再次发送相同的包。
+
+<TaskSurfaces task="meter-usage" />
+
+<Callout type="info">
+  有关产品设置（`product_type: usage_based`），请参阅 **[产品](/build/billing/products)**。卡和移动支付均可在托管结账时支付包。
+</Callout>
+
+## 黄金路径
+
+### 1. 创建包
+
+使用 `product_type: usage_based` 创建产品。设置包价格、该笔付款购买的单位数量（`included_units`）以及单位标签。lomi. 会创建一个汇总 `quantity` 的计量表。计量表代码即计量表名称。
+
+### 2. 发送结账
+
+使用该产品创建结账会话。客户通过卡、Wave 或 MTN 支付。付款完成后，`included_units` 乘以数量即为已入账单位。
+
+您可以先使用 `POST /usage/subscriptions` 注册客户。余额从零开始，事件在客户付款前将被拒绝。
+
+### 3. 记录事件
+
+在事件发生时发送用量。每个逻辑事件使用稳定的 `transaction_id`。
+
+```bash
+curl -X POST "https://sandbox.api.lomi.africa/usage/events" \
+  -H "Authorization: Bearer $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "evt_unique_123",
+    "code": "api_calls",
+    "customer_id": "cus_...",
+    "subscription_id": "sub_...",
+    "quantity": 1
+  }'
+```
+
+返回 **202 Accepted**。处理成功后，当事件符合条件时消耗余额。
+
+→ [记录用量事件](/api/usage/UsageEventsController_ingest)
+
+### 4. 读取剩余单位
+
+| 目标 | 端点 |
+|------|----------|
+| 剩余单位 | [获取计量表余额](/api/meters/MetersController_getBalance) |
+| 订阅用量 | [获取订阅用量](/api/subscriptions/SubscriptionsController_getUsage) |
+
+`balance` 是仍可用的单位（`credited_units` 减去 `consumed_units`）。根据该数字控制访问。
+
+## 当包用完时
+
+如果事件大于剩余单位，则以 `failed` 状态存储并附带 `insufficient_balance`。不消耗任何单位。客户支付另一个包后发送新事件。
+
+成功事件使余额低于上次包的 20% 时，会打开同一包的一次充值。
+
+- **卡。** 如果第一个包通过卡支付，则无需客户在场即可对已保存的卡进行扣款。扣款成功后立即入账另一个包。
+- **Wave 和 MTN。** 无法拉取移动支付。客户会收到包的结账链接，并以与第一个包相同的方式支付。完成该结账后入账单位。
+- 如果已保存的卡扣款失败，客户会收到相同的链接。
+
+## 对账
+
+- 当需要处理状态时，**列出或获取用量事件**：[列出用量事件](/api/usage/UsageEventsController_findAll)，[获取用量事件](/api/usage/UsageEventsController_findOne)。
+- **跨 MRR、包和一次性付款的收入报告**：[综合收入指标](/api/usage/UsageBillingController_getRevenue)。
+
+## 相关
+
+- [订阅](/build/billing/subscriptions)：定期结账订阅（与用量包不同）
+- [产品](/build/billing/products)：目录和 `usage_based` 配置
+- [验证付款](/build/reliability/verify-payments)：在将单位视为已入账前确认包付款
