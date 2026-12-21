@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="monogramme-field" x1="0.08" y1="0" x2="0.92" y2="1"><stop offset="0" stop-color="{{background}}"/><stop offset="0.46" stop-color="{{backgroundMid}}"/><stop offset="1" stop-color="{{backgroundEnd}}"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#monogramme-field)"/><rect x="277.00" y="236.00" width="470.00" height="104.00" rx="0.00" fill="{{mark}}"/><rect x="428.00" y="362.00" width="168.00" height="300.00" rx="0.00" fill="{{mark}}"/><rect x="277.00" y="684.00" width="470.00" height="104.00" rx="0.00" fill="{{mark}}"/>
+</svg>

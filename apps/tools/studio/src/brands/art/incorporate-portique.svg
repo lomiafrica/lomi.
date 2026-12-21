@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="portique-field" x1="0.08" y1="0" x2="0.92" y2="1"><stop offset="0" stop-color="{{background}}"/><stop offset="0.46" stop-color="{{backgroundMid}}"/><stop offset="1" stop-color="{{backgroundEnd}}"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#portique-field)"/><path d="M232 340 L512 222 L792 340 Z" fill="{{mark}}"/><rect x="232.00" y="362.00" width="560.00" height="66.00" rx="0.00" fill="{{mark}}"/><rect x="268.00" y="450.00" width="92.00" height="262.00" rx="0.00" fill="{{mark}}"/><rect x="466.00" y="450.00" width="92.00" height="262.00" rx="0.00" fill="{{mark}}"/><rect x="664.00" y="450.00" width="92.00" height="262.00" rx="0.00" fill="{{mark}}"/><rect x="232.00" y="734.00" width="560.00" height="50.00" rx="0.00" fill="{{mark}}"/><rect x="192.00" y="806.00" width="640.00" height="50.00" rx="0.00" fill="{{mark}}"/>
+</svg>

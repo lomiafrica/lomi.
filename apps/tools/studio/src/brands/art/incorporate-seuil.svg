@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="seuil-field" x1="0.08" y1="0" x2="0.92" y2="1"><stop offset="0" stop-color="{{background}}"/><stop offset="0.5" stop-color="{{backgroundMid}}"/><stop offset="1" stop-color="{{backgroundEnd}}"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#seuil-field)"/><rect x="272.00" y="226.00" width="480.00" height="104.00" rx="0.00" fill="{{mark}}"/><rect x="272.00" y="352.00" width="104.00" height="396.00" rx="0.00" fill="{{mark}}"/><rect x="648.00" y="352.00" width="104.00" height="396.00" rx="0.00" fill="{{mark}}"/><rect x="236.00" y="748.00" width="552.00" height="64.00" rx="0.00" fill="{{accent}}"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="charte-field" x1="0.08" y1="0" x2="0.92" y2="1"><stop offset="0" stop-color="{{background}}"/><stop offset="0.5" stop-color="{{backgroundMid}}"/><stop offset="1" stop-color="{{backgroundEnd}}"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#charte-field)"/><path d="M292 206 L604 206 L732 334 L732 818 L292 818 Z" fill="{{mark}}"/><path d="M604 206 L604 334 L732 334 Z" fill="{{mark}}"/><rect x="356.00" y="406.00" width="312.00" height="34.00" rx="0.00" fill="{{backgroundMid}}"/><rect x="356.00" y="478.00" width="312.00" height="34.00" rx="0.00" fill="{{backgroundMid}}"/><rect x="356.00" y="550.00" width="200.00" height="34.00" rx="0.00" fill="{{backgroundMid}}"/><circle cx="636" cy="726" r="92" fill="{{accent}}"/><circle cx="636" cy="726" r="56" fill="none" stroke="{{backgroundEnd}}" stroke-width="14"/>
+</svg>
