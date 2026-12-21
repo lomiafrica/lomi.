@@ -6,7 +6,7 @@ import { Cookies } from '@lomi./shared';
 import { getDocsSiteOrigin } from '@/lib/utils/metadata';
 
 /** Legacy locale prefixes redirected away by `proxy.ts`. */
-export const DOCS_LEGACY_PREFIX_LOCALES = ['en', 'fr'] as const;
+export const DOCS_LEGACY_PREFIX_LOCALES = ['en', 'fr', 'es', 'pt', 'zh'] as const;
 
 export type DocsLegacyPrefixLocale =
   (typeof DOCS_LEGACY_PREFIX_LOCALES)[number];
@@ -116,8 +116,10 @@ type ParsedDocsLocalePath = {
  */
 export const DOCS_INTERNAL_LOCALE_PREFIX = '/l';
 
+const DOCS_LOCALES = new Set(['en', 'fr', 'es', 'pt', 'zh']);
+
 export function parseDocsLang(value: string | undefined | null): Language {
-  return value === 'en' || value === 'fr' ? value : 'en';
+  return value && DOCS_LOCALES.has(value) ? (value as Language) : 'en';
 }
 
 /** Best `en` or `fr` match in an Accept-Language header. Null when neither is listed. */
@@ -133,9 +135,15 @@ export function docsLocaleFromAcceptLanguage(
     const tag = tagRaw.trim().toLowerCase();
     const locale: Language | null = tag.startsWith('fr')
       ? 'fr'
-      : tag.startsWith('en')
-        ? 'en'
-        : null;
+      : tag.startsWith('es')
+        ? 'es'
+        : tag.startsWith('pt')
+          ? 'pt'
+          : tag.startsWith('zh')
+            ? 'zh'
+            : tag.startsWith('en')
+              ? 'en'
+              : null;
     if (!locale) continue;
     let q = 1;
     for (const param of params) {
@@ -160,7 +168,7 @@ export function docsLocaleForRequest(
   cookieValue: string | undefined | null,
   acceptLanguage: string | null | undefined,
 ): Language {
-  if (cookieValue === 'en' || cookieValue === 'fr') return cookieValue;
+  if (cookieValue && DOCS_LOCALES.has(cookieValue)) return cookieValue as Language;
   return docsLocaleFromAcceptLanguage(acceptLanguage) ?? 'en';
 }
 

@@ -5,7 +5,6 @@
   "pages": [
     "auth",
     "init",
-    "quickstart-command",
     "commands",
     "dev",
     "listen",

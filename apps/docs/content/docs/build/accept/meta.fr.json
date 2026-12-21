@@ -6,13 +6,12 @@
     "checkout",
     "payment-links",
     "payment-requests",
-    "embed-widget",
     "direct-charges",
     "card-holds",
+    "payment-elements",
+    "checkout-behavior",
     "whatsapp-commerce",
     "events",
-    "digital-products",
-    "checkout-behavior",
-    "payment-elements"
+    "digital-products"
   ]
 }

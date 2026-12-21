@@ -5,14 +5,12 @@
   "pages": [
     "handling-webhooks",
     "n8n-webhooks",
-    "webhook-reliability",
     "verify-payments",
     "payment-lifecycle",
     "error-handling",
     "idempotency-keys",
     "security-best-practices",
     "testing",
-    "simulate-errors",
     "ci-cd"
   ]
 }

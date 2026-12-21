@@ -3,6 +3,9 @@ title: 'Comment utiliser le checkout ?'
 description: 'Créez une session de checkout, redirigez le client vers lomi., puis confirmez le résultat avec redirections, dashboard et webhooks.'
 ---
 
+<Callout type="info">
+Embed/widget checkout is covered on this page (formerly a separate embed-widget guide).
+</Callout>
 import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
 import { Callout } from '@/components/docs/docs-callout';
 
@@ -36,7 +39,7 @@ Votre serveur appelle `POST /checkout-sessions` et redirige le client vers `chec
 
 | Champ | Notes |
 | --- | --- |
-| `currency_code` | Obligatoire, `XOF`, `USD` ou `EUR` |
+| `currency_code` | Obligatoire ; enum API publique (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL). Les charges Wave/SPI sont XOF uniquement. |
 | `amount` | Obligatoire sauf si vous passez `product_id` ou `line_items` |
 | `product_id` / `price_id` | Checkout catalogue ; montant dérivé du tarif |
 | `success_url` / `cancel_url` | Redirection après paiement ou annulation |

@@ -3,6 +3,9 @@ title: 'SDKs Overview'
 description: 'Official lomi. SDKs to integrate payments in your preferred language.'
 ---
 
+<Callout type="info">
+Start here for SDKs (start/sdk-quickstart merged into this hub).
+</Callout>
 import { Cards, Card } from 'fumadocs-ui/components/card';
 import { Callout } from '@/components/docs/docs-callout';
 
@@ -105,3 +108,36 @@ All SDKs provide access to these API services:
 - **Email**: [hello@lomi.africa](mailto:hello@lomi.africa)
 - **Discord**: [Join our community](https://discord.gg/yb4FnBmh)
 - **GitHub**: [lomiafrica/lomi.](https://github.com/lomiafrica/lomi.)
+
+
+## What to build next
+
+| Goal | Reference |
+| --- | --- |
+| Full TypeScript SDK API | [TypeScript SDK](/build/sdks/typescript) |
+| Other languages | [Python](/build/sdks/python) · [Go](/build/sdks/go) · [PHP](/build/sdks/php) |
+| Hosted checkout | [Checkout](/build/accept/checkout) |
+| Recurring billing | [Subscriptions](/build/billing/subscriptions) |
+| Error handling | [Error handling](/build/reliability/error-handling) |
+
+## Two kinds of credentials
+
+<Callout type="info" title="API key vs CLI token">
+  The **SDK** uses your **secret API key** (`LOMI_SECRET_KEY`) in application code.
+
+  The **CLI** uses a separate **CLI token** from `lomi login` for terminal commands like `checkout create` and `listen`.
+
+  These are different credentials for different purposes.
+</Callout>
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="CLI and cURL paths">
+    Make a test payment
+  </DocsNextStep>
+  <DocsNextStep href="/build/choose-integration" hint="Checkout, links, subscriptions">
+    Choose an integration
+  </DocsNextStep>
+  <DocsNextStep href="/start/go-live" hint="Test keys to live keys">
+    Go live
+  </DocsNextStep>
+</DocsNextSteps>

@@ -5,16 +5,18 @@
   "icon": "Blocks",
   "pages": [
     "choose-integration",
-    "---Canaux---",
-    "payment-channels",
-    "mobile-money",
-    "payment-methods",
-    "---Produits---",
+    "---Accepter---",
     "accept",
+    "---Méthodes---",
+    "payment-channels",
+    "payment-methods",
+    "---Facturation---",
     "billing",
-    "incorporate",
-    "sms",
+    "---Argent---",
     "money",
+    "---Plateforme---",
+    "platform",
+    "---Fiabilité---",
     "reliability",
     "---Comment utiliser lomi.---",
     "cli",
@@ -22,6 +24,7 @@
     "mcp",
     "---Apps---",
     "ecommerce-extensions",
-    "platform"
+    "incorporate",
+    "sms"
   ]
 }

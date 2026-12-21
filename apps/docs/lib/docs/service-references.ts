@@ -319,7 +319,7 @@ export function getTaskReferences(
   task: TaskGuideKey,
   locale: Language,
 ): readonly ServiceReference[] {
-  const t = copy[locale];
+  const t = copy[locale as 'en' | 'fr'] ?? copy.en;
 
   switch (task) {
     case 'take-a-payment':

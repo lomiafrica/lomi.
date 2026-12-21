@@ -90,7 +90,7 @@ function localizeTree(root: Root, locale: Language): Root {
 }
 
 export function generateStaticParams() {
-  return [{ lang: 'en' }, { lang: 'fr' }];
+  return [{ lang: 'en' }, { lang: 'fr' }, { lang: 'es' }, { lang: 'pt' }, { lang: 'zh' }];
 }
 
 export default async function Layout({
@@ -103,9 +103,9 @@ export default async function Layout({
   const { lang } = await params;
   const locale = parseDocsLang(lang);
   setDocsLocale(locale);
-  const htmlLang = locale === 'fr' ? 'fr' : 'en';
+  const htmlLang = locale;
   const requestedTree = source.getPageTree(locale);
-  const fallbackLocale: Language = locale === 'fr' ? 'en' : 'fr';
+  const fallbackLocale: Language = 'en';
   const treeLocale =
     requestedTree.children.length > 0 ? locale : fallbackLocale;
   const pageTree = localizeTree(source.getPageTree(treeLocale), treeLocale);
@@ -158,7 +158,7 @@ export default async function Layout({
         tree={pageTree}
         tabs={tabs}
         sidebar={{
-          defaultOpenLevel: 0,
+          defaultOpenLevel: 1,
           banner: (
             <div key="docs-mobile-chrome" className="contents">
               <DocsMobileSearchBanner />

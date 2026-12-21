@@ -356,14 +356,14 @@ export const dynamic = 'error';
 
 export function generateStaticParams() {
   const slugs = new Map<string, string[]>();
-  for (const locale of ['en', 'fr'] as const) {
+  for (const locale of ['en', 'fr', 'es', 'pt', 'zh'] as const) {
     for (const page of source.getPages(locale)) {
       if ((page.slugs?.length ?? 0) === 0) continue;
       slugs.set(page.slugs.join('/'), page.slugs);
     }
   }
   const params: { lang: Language; slug: string[] }[] = [];
-  for (const lang of ['en', 'fr'] as const) {
+  for (const lang of ['en', 'fr', 'es', 'pt', 'zh'] as const) {
     for (const slug of slugs.values()) {
       params.push({ lang, slug });
     }

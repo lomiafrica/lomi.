@@ -3,6 +3,7 @@
 import { source } from '@/lib/utils/source';
 import { generateOGImage } from '@/lib/og/mono';
 import type { Language } from '@/lib/i18n/config';
+import { parseDocsLang } from '@/lib/utils/docs-routing';
 
 export const revalidate = false;
 
@@ -12,7 +13,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   const [localeSegment, ...localizedSlug] = slug;
-  const locale: Language = localeSegment === 'fr' ? 'fr' : 'en';
+  const locale: Language = parseDocsLang(localeSegment);
   const page = source.getPage(localizedSlug.slice(0, -1), locale);
   if (!page) {
     return new Response('Not found', {
@@ -30,7 +31,7 @@ export async function GET(
 export function generateStaticParams(): {
   slug: string[];
 }[] {
-  return (['fr', 'en'] as const).flatMap((locale) =>
+  return (['en', 'fr', 'es', 'pt', 'zh'] as const).flatMap((locale) =>
     source.getPages(locale).map((page) => ({
       slug: [locale, ...page.slugs, 'image.png'],
     })),

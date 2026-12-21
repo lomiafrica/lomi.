@@ -2,5 +2,9 @@
   "title": "Incorporate",
   "description": "Créez des sociétés en Afrique depuis un dossier guidé, un portail partenaire, l'API, les SDK ou le MCP.",
   "icon": "Landmark",
-  "pages": ["index", "founders", "partners", "api-webhooks"]
+  "pages": [
+    "index",
+    "founders",
+    "partners"
+  ]
 }

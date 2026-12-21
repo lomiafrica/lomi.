@@ -1,0 +1,11 @@
+{
+  "title": "Products",
+  "description": "Nomad, Alizé, and Terminal — product surfaces on lomi. infrastructure.",
+  "root": true,
+  "icon": "Sparkles",
+  "pages": [
+    "nomad",
+    "alize",
+    "terminal"
+  ]
+}

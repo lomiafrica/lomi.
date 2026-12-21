@@ -3,6 +3,9 @@ title: 'How to contribute'
 description: 'This section provides guidelines and best practices to help you get started with contributing to lomi. project.'
 ---
 
+<Callout type="info">
+Contributor best practices are folded into this overview.
+</Callout>
 We're thrilled you're interested in helping improve lomi. Whether you're fixing bugs, adding new features, improving the documentation, or reporting issues, your contributions are valuable and we are grateful for your help.
 
 ## How to contribute
@@ -286,3 +289,92 @@ CI runs `.github/workflows/app-parity.yml` on API/docs/website changes; a weekly
     Code reviews
   </DocsNextStep>
 </DocsNextSteps>
+
+
+## Code style
+
+Maintain clean, readable code. We use Prettier and ESLint for automatic formatting and linting (`bun run lint:fix`).
+
+### Formatting and Readability
+
+```typescript filename="Code Style Example"
+// Good: Readable, consistent formatting, meaningful names
+function isValidAmount(amount: number, maxAmount: number = 1000000): boolean {
+  return amount > 0 && amount <= maxAmount;
+}
+
+// Bad: Poor formatting, short unclear names, magic numbers
+# function validate(a){return a>0&&a<=1000000}
+```
+
+## Code standards
+
+Maintain high code quality by following these standards:
+
+### TypeScript
+
+Use TypeScript for type safety and clarity.
+
+```typescript filename="TypeScript Example"
+// Good: Clear interface and types
+interface PaymentRequest {
+  amount: number; // The money in currency_code. 10000 USD = 10000. 11.99 EUR = 11.99. 10000 XOF = 10000 francs.
+  currency: string; // ISO 4217 currency code (e.g., 'XOF')
+  providerCode: string; // Unique identifier for the payment provider
+}
+
+async function processPayment(request: PaymentRequest): Promise<PaymentResult> {
+  // Implementation...
+  // Use types for return values as well
+}
+```
+
+## Security
+
+Security is paramount. Follow these guidelines to protect user data and system integrity.
+
+### Environment variables
+
+Never commit sensitive keys or secrets directly into the codebase. Use environment variables.
+
+```bash filename=".env.example"
+# .env.example - Provide a template for required variables
+LOMI_SECRET_KEY=
+LOMI_WEBHOOK_SECRET=
+NODE_ENV=development
+```
+
+```bash filename=".gitignore"
+# .gitignore - Ensure local environment files are not tracked
+.env
+.env.local
+*.log
+```
+
+Refer to the [API Environment documentation](/start/api-keys) for managing API keys.
+
+### Sensitive data handling
+
+Avoid logging sensitive information like API keys, passwords, or personal user data. If necessary, ensure it's properly redacted.
+
+```typescript filename="Redaction Example"
+// Example: Redact sensitive information in logs
+const sanitizeData = (data: any) => {
+  const masked = { ...data };
+  // Define sensitive keys specific to your context
+  const sensitiveKeys = [
+    'apiKey',
+    'secretKey',
+    'password',
+    'authorization',
+    'phoneNumber',
+  ];
+  sensitiveKeys.forEach((key) => {
+    if (masked[key]) masked[key] = '[REDACTED]';
+  });
+  return masked;
+};
+```
+
+Always validate and sanitize user input to prevent injection attacks.
+Consider practices like [Webhook Signature Verification](/build/reliability/handling-webhooks) to ensure data integrity.

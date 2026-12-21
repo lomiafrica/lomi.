@@ -3,6 +3,9 @@ title: 'How do I use checkout?'
 description: 'Create a checkout session, redirect the customer to lomi., then confirm the result with redirects, dashboard records, and webhooks.'
 ---
 
+<Callout type="info">
+Embed/widget checkout is covered on this page (formerly a separate embed-widget guide).
+</Callout>
 import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
 import { Callout } from '@/components/docs/docs-callout';
 
@@ -36,7 +39,7 @@ Your server calls `POST /checkout-sessions` and redirects the customer to `check
 
 | Field | Notes |
 | --- | --- |
-| `currency_code` | Required, `XOF`, `USD`, or `EUR` |
+| `currency_code` | Required; public API enum (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL). Wave/SPI charges are XOF-only. |
 | `amount` | Required unless you pass `product_id` or `line_items` |
 | `product_id` / `price_id` | Catalog-backed checkout; amount derived from the price |
 | `success_url` / `cancel_url` | Where to send the customer after pay or cancel |
@@ -276,3 +279,59 @@ There is **no** separate `` `checkout.session.*` `` event in the `` `webhook_eve
 - [Get checkout session](/api/checkout-sessions/CheckoutSessionsController_findOne)
 - [Checkout behavior](/build/accept/checkout-behavior)
 - [Webhooks](/build/reliability)
+
+
+## When to use embed vs redirect vs Payment Elements
+
+| Approach | Best for |
+| --- | --- |
+| **Redirect** ([hosted checkout](/build/accept/checkout)) | Simplest integration; customer leaves your site briefly |
+| **Embed** (this guide) | Same checkout UI, stays on your page |
+| **Payment Elements** | You own the UI; collect cards or mobile money in your layout |
+
+## Step 1: Create a checkout session
+
+Your server creates the session and returns `checkout_url` to the browser.
+
+**curl**
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+**TypeScript SDK**
+
+```typescript
+import { lomiApi } from './lib/lomi/client';
+
+const session = await lomiApi.createCheckoutSession({
+  success_url: 'https://example.com/success',
+  cancel_url: 'https://example.com/cancel',
+  amount: 10000,
+  currency_code: 'XOF',
+});
+
+// Pass session.checkout_url to the embed SDK
+```
+
+**CLI**
+
+```bash
+lomi checkout create
+```
+
+The CLI prints the redirect URL and a ready-to-paste embed snippet.
+
+## Step 2: Install @lomi./embed
+
+```bash
+npm install @lomi./embed
+```

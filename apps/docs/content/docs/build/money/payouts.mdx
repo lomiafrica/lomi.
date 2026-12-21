@@ -20,7 +20,7 @@ Use **`POST /payouts`** for all outbound money movement. How a bank payout is pr
 </Callout>
 
 <Callout type="info">
-  You can withdraw XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. The bank is paid in its currency (UEMOA and mobile money in F CFA, eurozone in EUR, the UK in GBP, Canada in CAD, the US in USD). If those differ, the payout converts at the rate in Settings → Fees, which is 2%.
+  You can withdraw XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL (public API enum; CHF is in the database list but not yet in the public API). The bank is paid in its currency. UEMOA and mobile money settle in F CFA as one local corridor; eurozone in EUR, the UK in GBP, Canada in CAD, the US in USD, and other corridors per the destinations table. If those differ, the payout converts at the rate in Settings → Fees, which is 2%.
 </Callout>
 
 ## Destinations by country
