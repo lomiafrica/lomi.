@@ -1,5 +1,5 @@
 name: Checkout app submodule
-description: Verify PAT access and checkout a lomi app repository at the submodule ref resolved from the monorepo or dispatch payload. Optionally keep the public umbrella (packages/) on disk for workspace builds.
+description: Verify PAT access and checkout a lomi app repository at its live branch (push/workflow_dispatch) or dispatch SHA (repository_dispatch). Optionally keep the public umbrella (packages/) on disk for workspace builds.
 
 outputs:
   app-path:
@@ -11,7 +11,7 @@ inputs:
     description: GitHub repository (owner/name)
     required: true
   submodule-path:
-    description: Submodule path in lomi. used to resolve SHAs on push events
+    description: Target checkout path in the workspace (e.g. apps/dashboard)
     required: true
   token:
     description: PAT with read access to the private repository
@@ -20,7 +20,7 @@ inputs:
     description: github.event_name for the calling workflow
     required: true
   workflow-ref:
-    description: Branch input for workflow_dispatch
+    description: Branch input for workflow_dispatch (defaults to main)
     required: false
     default: main
   dispatch-sha:
@@ -59,9 +59,9 @@ runs:
           exit 1
         fi
 
-    # Full umbrella when workspace packages are needed, or a pointer checkout on push to resolve the gitlink SHA.
+    # Full umbrella when workspace packages are needed.
     - name: Checkout monorepo
-      if: inputs.with-umbrella == 'true' || inputs.event-name == 'push'
+      if: inputs.with-umbrella == 'true'
       uses: actions/checkout@v5
 
     - name: Resolve app ref
@@ -69,17 +69,19 @@ runs:
       shell: bash
       env:
         EVENT_NAME: ${{ inputs.event-name }}
-        SUBMODULE_PATH: ${{ inputs.submodule-path }}
         WORKFLOW_REF: ${{ inputs.workflow-ref }}
         DISPATCH_SHA: ${{ inputs.dispatch-sha }}
       run: |
         set -euo pipefail
 
-        if [ "$EVENT_NAME" = "push" ]; then
-          REF="$(git rev-parse "HEAD:${SUBMODULE_PATH}")"
-          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-        elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-          echo "ref=refs/heads/${WORKFLOW_REF}" >> "$GITHUB_OUTPUT"
+        # Umbrella push events fire only when shared packages or deploy plumbing
+        # change (apps already deploy via repository_dispatch from their own
+        # repos). Always deploy the app's live main branch instead of the
+        # umbrella submodule gitlink, which can lag behind app main and silently
+        # roll production back.
+        if [ "$EVENT_NAME" = "push" ] || [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+          BRANCH="${WORKFLOW_REF:-main}"
+          echo "ref=refs/heads/${BRANCH}" >> "$GITHUB_OUTPUT"
         else
           if [ -z "$DISPATCH_SHA" ]; then
             echo "::error::repository_dispatch is missing client_payload.sha"
