@@ -601,4 +601,60 @@ export const FR_OPERATION_COPY = {
     related:
       '[Lire le portail client](/api/settings/SettingsController_getCustomerPortal)',
   },
+  getFounderCapitalDeposit: {
+    summary: 'Obtenir les instructions de dépôt du capital social',
+    body: 'Retourne les instructions de virement du capital social pour le dossier, avec le statut DNSV et le montant restant à verser.',
+    whenToUse:
+      'À utiliser quand le dossier arrive à l’étape du dépôt de capital et que le fondateur a besoin du compte bénéficiaire et du montant exact.',
+    caveats:
+      'Les instructions sont émises par l’équipe selon le pays du dossier. Tant qu’elles n’existent pas, le bloc de dépôt est absent plutôt que rempli de montants vides.',
+    related:
+      '[Déclarer le virement](/api/company-formations/submitFounderCapitalTransfer) · [Obtenir un dossier](/api/company-formations/getCompanyFormation)',
+  },
+  submitFounderCapitalTransfer: {
+    summary: 'Déclarer le virement du capital social',
+    body: 'Enregistre la preuve du virement du capital social (avis de virement) sur le dossier et marque le capital comme versé.',
+    whenToUse:
+      'À utiliser une fois le virement effectué et l’avis de la banque en main.',
+    caveats:
+      'Envoyez `document_id` après le téléversement de la preuve, ou `filename` avec `mime` et `sha256` pour un nouveau fichier. L’équipe confirme ensuite le crédit sur le relevé bancaire.',
+    related:
+      '[Instructions de dépôt](/api/company-formations/getFounderCapitalDeposit) · [Téléverser un document](/api/company-formations/uploadCompanyFormationDocument)',
+  },
+  listFounderCaseMessages: {
+    summary: 'Lister les messages du dossier',
+    body: 'Retourne la conversation du dossier : questions de l’équipe, réponses du fondateur et pièces jointes de chaque message.',
+    whenToUse:
+      'À utiliser pour afficher l’historique du dossier, ou pour vérifier ce que l’équipe a demandé avant de répondre.',
+    related:
+      '[Répondre dans le dossier](/api/company-formations/postFounderCaseMessage) · [Obtenir un dossier](/api/company-formations/getCompanyFormation)',
+  },
+  postFounderCaseMessage: {
+    summary: 'Répondre dans le dossier',
+    body: 'Publie un message dans la conversation du dossier, avec des pièces jointes si besoin.',
+    whenToUse:
+      'À utiliser pour répondre à une question de l’équipe, ou envoyer un document qui appartient à l’échange.',
+    caveats:
+      'Une réponse ne change pas le statut du dossier. Les documents qui doivent figurer sur le dossier passent par la route de téléversement.',
+    related:
+      '[Lister les messages](/api/company-formations/listFounderCaseMessages) · [Téléverser un document](/api/company-formations/uploadCompanyFormationDocument)',
+  },
+  listFounderStatutoryAdjustments: {
+    summary: 'Lister les ajustements de frais statutaires',
+    body: 'Liste les devis d’ajustement de frais statutaires ouverts sur le dossier, avec le montant et le motif de chacun.',
+    whenToUse:
+      'À utiliser pour montrer les frais statutaires supplémentaires d’un dossier avant que le fondateur en accepte un.',
+    related:
+      '[Accepter un ajustement](/api/company-formations/acceptFounderStatutoryAdjustment) · [Obtenir un devis](/api/company-formations/getCompanyFormationQuote)',
+  },
+  acceptFounderStatutoryAdjustment: {
+    summary: 'Accepter un ajustement de frais statutaires',
+    body: 'Accepte un devis d’ajustement de frais statutaires pour qu’il s’applique au dossier.',
+    whenToUse:
+      'À utiliser quand le fondateur accepte le montant proposé et que le dossier peut continuer.',
+    caveats:
+      'Passez l’`adjustmentId` reçu de la liste. Un devis non accepté ne change pas le solde du dossier.',
+    related:
+      '[Lister les ajustements](/api/company-formations/listFounderStatutoryAdjustments) · [Demander un devis](/api/company-formations/getCompanyFormationQuote)',
+  },
 };

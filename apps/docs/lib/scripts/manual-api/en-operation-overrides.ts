@@ -1308,6 +1308,62 @@ export const EN_OPERATION_COPY = {
     related:
       '[Update a company file](/api/company-formations/updateCompanyFormation)',
   },
+  getFounderCapitalDeposit: {
+    summary: 'Get share-capital deposit instructions',
+    body: 'Returns the share-capital deposit wiring instructions for the file, with the current DNSV status and the amount still to be wired.',
+    whenToUse:
+      'Use when the file reaches the capital-deposit step and the founder needs the receiving account and the exact amount.',
+    caveats:
+      'Instructions are issued by the team for the file’s country. Until then the deposit block is absent rather than empty amounts.',
+    related:
+      '[Upload wire proof](/api/company-formations/submitFounderCapitalTransfer) · [Get a company file](/api/company-formations/getCompanyFormation)',
+  },
+  submitFounderCapitalTransfer: {
+    summary: 'Record the share-capital wire',
+    body: 'Records proof of the share-capital wire (avis de virement) against the file and marks the capital as wired.',
+    whenToUse:
+      'Use once the founder has sent the wire and the bank proof is in hand.',
+    caveats:
+      'Send document_id after uploading the proof, or filename with mime and sha256 for a new file. The team still confirms the credit on the bank statement.',
+    related:
+      '[Get deposit instructions](/api/company-formations/getFounderCapitalDeposit) · [Upload a company document](/api/company-formations/uploadCompanyFormationDocument)',
+  },
+  listFounderCaseMessages: {
+    summary: 'List case thread messages',
+    body: 'Returns the conversation on the company file: team questions, founder replies and the attachments on each message.',
+    whenToUse:
+      'Use to show the file’s history, or to check whether the team has asked for something before replying.',
+    related:
+      '[Reply in the case thread](/api/company-formations/postFounderCaseMessage) · [Get a company file](/api/company-formations/getCompanyFormation)',
+  },
+  postFounderCaseMessage: {
+    summary: 'Reply in the case thread',
+    body: 'Posts a message into the case thread, optionally with attachments.',
+    whenToUse:
+      'Use to answer a team question or to send an extra document that belongs in the conversation.',
+    caveats:
+      'A reply does not change the file status. Documents that must count on the file still go through the upload route.',
+    related:
+      '[List case thread messages](/api/company-formations/listFounderCaseMessages) · [Upload a company document](/api/company-formations/uploadCompanyFormationDocument)',
+  },
+  listFounderStatutoryAdjustments: {
+    summary: 'List statutory fee adjustments',
+    body: 'Lists the statutory fee balance quotes raised on the file, with the amount and the reason for each.',
+    whenToUse:
+      'Use to show what extra statutory fees a file has, before the founder accepts one.',
+    related:
+      '[Accept an adjustment](/api/company-formations/acceptFounderStatutoryAdjustment) · [Get a quote](/api/company-formations/getCompanyFormationQuote)',
+  },
+  acceptFounderStatutoryAdjustment: {
+    summary: 'Accept a statutory fee adjustment',
+    body: 'Accepts one quoted statutory fee adjustment so it applies to the file.',
+    whenToUse:
+      'Use when the founder agrees to the quoted amount and the file can continue.',
+    caveats:
+      'Pass the adjustmentId from the list. A quote that is not accepted does not change the file balance.',
+    related:
+      '[List adjustments](/api/company-formations/listFounderStatutoryAdjustments) · [Quote a company file](/api/company-formations/getCompanyFormationQuote)',
+  },
   getCompanyFormationQuote: {
     summary: 'Quote a company file',
     body: 'Returns the price for submitting this company file.',
