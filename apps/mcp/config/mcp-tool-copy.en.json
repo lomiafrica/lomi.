@@ -799,6 +799,10 @@
     "title": "Get a country's checklist for one legal form",
     "description": "Return the document checklist, quote, filing rules, and deliverables for a country and legal_form. Optional flags (foreign_national, founder_abroad, via_mandataire, in_kind_contribution, regulated_activity, corporate_shareholder, married; each true or false) narrow the checklist. Each document carries its source and confidence. Amounts stay null until set. An unknown legal form returns unknown_route."
   },
+  "GET /company-formations/countries/{country}/recommend": {
+    "title": "Recommend a compliant legal form and 4-bucket fee estimate",
+    "description": "Recommend the most suitable compliant legal form for a founder's goal (solo, co_founders, investors, branch, or lightweight) in the given ISO 3166-1 alpha-2 country and compute statutory, notary, and variable fee estimates from optional capital_amount and annual_rent inputs."
+  },
   "GET /company-formations/network/map": {
     "title": "Get Africa partner network coverage counts",
     "description": "Return aggregate partner firm counts per African country (interested, in_talks, partner) plus pan-African totals. Counts only; no firm names are exposed."
