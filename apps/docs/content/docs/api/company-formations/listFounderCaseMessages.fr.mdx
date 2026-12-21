@@ -1,0 +1,82 @@
+---
+title: "Lister les messages du dossier"
+description: "List case thread messages for a company formation file"
+full: true
+method: get
+path: /company-formations/{id}/case-messages
+operationId: listFounderCaseMessages
+---
+
+## Aperçu
+
+Lister les messages du dossier
+
+Retourne la conversation du dossier : questions de l’équipe, réponses du fondateur et pièces jointes de chaque message.
+
+
+### Quand l’utiliser
+
+À utiliser pour afficher l’historique du dossier, ou pour vérifier ce que l’équipe a demandé avant de répondre.
+
+### Voir aussi
+
+[Répondre dans le dossier](/api/company-formations/postFounderCaseMessage) · [Obtenir un dossier](/api/company-formations/getCompanyFormation)
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/{id}/case-messages`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | Path parameter "id" for `/company-formations/&#123;id&#125;/case-messages`. |
+
+### Paramètres de requête
+
+_Aucun paramètre de requête._
+
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value/case-messages" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listFounderCaseMessages`
+- **Operation**: `GET /company-formations/{id}/case-messages`
+
+Schémas complets et **Try it** : [référence API](/api).

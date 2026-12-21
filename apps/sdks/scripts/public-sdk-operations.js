@@ -52,6 +52,15 @@ export const METHOD_NAME_BY_OP = {
   "POST /company-formations/{id}/info-requests/{requestId}/answer":
     "answerInfoRequest",
   "POST /company-formations/{id}/messages": "postMessage",
+  "GET /company-formations/{id}/capital-deposit": "getCapitalDeposit",
+  "POST /company-formations/{id}/capital-deposit/transfer":
+    "submitCapitalTransfer",
+  "GET /company-formations/{id}/case-messages": "listCaseMessages",
+  "POST /company-formations/{id}/case-messages": "postCaseMessage",
+  "GET /company-formations/{id}/statutory-adjustments":
+    "listStatutoryAdjustments",
+  "POST /company-formations/{id}/statutory-adjustments/{adjustmentId}/accept":
+    "acceptStatutoryAdjustment",
   "GET /company-formations/countries": "listCountries",
   "GET /company-formations/countries/{country}": "getCountry",
   "GET /company-formations/countries/{country}/offer": "getCountryOffer",
