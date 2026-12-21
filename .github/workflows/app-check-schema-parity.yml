@@ -18,13 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Checkout the API
+      - name: Checkout workspace packages and API
         env:
-          TOKEN: ${{ secrets.REPO_CHECKOUT_PAT }}
-        run: bash .github/scripts/init-submodules.sh apps/api
+          REPO_CHECKOUT_PAT: ${{ secrets.REPO_CHECKOUT_PAT }}
+        run: bash .github/scripts/init-submodules.sh packages apps/api
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 12.23.0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
