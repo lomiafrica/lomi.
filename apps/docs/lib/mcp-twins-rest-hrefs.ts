@@ -5,11 +5,10 @@ import path from 'node:path';
 
 /** Built at runtime so webpack does not treat `.mdx` as a module glob. */
 const MDX_EXT = `.${'mdx'}`;
-const FR_MDX_EXT = `.fr${MDX_EXT}`;
 
 export function restDocsHrefFromMdxFile(relativePath: string): string | null {
   const normalized = relativePath.replace(/\\/g, '/');
-  const match = /(?:^|\/)api\/([^/]+)\/([^/]+?)(?:\.fr)?\.mdx$/.exec(
+  const match = /(?:^|\/)api\/([^/]+)\/([^/]+?)(?:\.(?:fr|es|pt|zh))?\.mdx$/.exec(
     normalized,
   );
   if (!match || !match[1] || !match[2]) return null;
@@ -40,7 +39,7 @@ export function listRestDocsHrefs(): Map<string, string> {
     for (const file of fs.readdirSync(folderPath)) {
       if (
         !file.endsWith(MDX_EXT) ||
-        file.endsWith(FR_MDX_EXT) ||
+        /\.(?:fr|es|pt|zh)\.mdx$/.test(file) ||
         file === `index${MDX_EXT}`
       ) {
         continue;

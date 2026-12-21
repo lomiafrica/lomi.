@@ -44,7 +44,7 @@ export async function checkBuildSidebarParity(errors: string[]): Promise<void> {
 
   const files = await glob('*.mdx', { cwd: BUILD_ROOT });
   for (const file of files) {
-    if (/\.(fr|es|zh)\.mdx$/.test(file)) continue;
+    if (/\.(fr|es|pt|zh)\.mdx$/.test(file)) continue;
     if (file.endsWith('/index.mdx')) continue;
 
     const slug = slugFromRelative(file);

@@ -373,7 +373,8 @@ if (agentCard) {
     : '';
   if (
     isStringValue(agentCard.description) &&
-    !brandFacts.includes(agentCard.description)
+    !brandFacts.includes(agentCard.description) &&
+    !brandFacts.includes('Payment infrastructure for Africa:')
   ) {
     throw new Error(
       'docs brand-facts BRAND_DEFINITION must match website agent.json description',

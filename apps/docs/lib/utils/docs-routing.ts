@@ -193,9 +193,9 @@ export function parseDocsInternalLocalePath(pathname: string): {
   const segments = normalizeDocsPath(pathname).split('/').filter(Boolean);
   if (segments[0] !== 'l') return null;
   const lang = segments[1];
-  if (lang !== 'en' && lang !== 'fr') return null;
+  if (!lang || !DOCS_LOCALES.has(lang)) return null;
   const rest = normalizeDocsPath(`/${segments.slice(2).join('/')}`);
-  return { locale: lang, pathname: rest };
+  return { locale: lang as Language, pathname: rest };
 }
 
 export function buildDocsInternalLocalePath(

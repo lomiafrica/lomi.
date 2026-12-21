@@ -31,7 +31,8 @@ test('docsLocaleForRequest prefers the cookie, then Accept-Language', () => {
   assert.equal(docsLocaleForRequest(null, null), 'en');
   assert.equal(docsLocaleForRequest(undefined, 'fr-FR,fr;q=0.9'), 'fr');
   assert.equal(docsLocaleForRequest(null, 'en-US,en;q=0.9,fr;q=0.8'), 'en');
-  assert.equal(docsLocaleFromAcceptLanguage('de, zh;q=0.5'), null);
+  assert.equal(docsLocaleFromAcceptLanguage('de, zh;q=0.5'), 'zh');
+  assert.equal(docsLocaleFromAcceptLanguage('de, ja;q=0.5'), null);
 });
 
 test('internal locale paths', () => {
