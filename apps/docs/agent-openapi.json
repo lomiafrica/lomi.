@@ -1046,6 +1046,15 @@
               "type": "string",
               "example": "1.2.0"
             }
+          },
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"clientId\" for `/oauth/clients/{clientId}`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1101,7 +1110,7 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": ""
           }
         },
