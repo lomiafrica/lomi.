@@ -148,3 +148,7 @@
 	path = apps/focus
 	url = https://github.com/princemuichkine/focus.git
 	branch = main
+[submodule "apps/tools/x"]
+	path = apps/tools/x
+	url = https://github.com/lomiafrica/x.git
+	branch = main
