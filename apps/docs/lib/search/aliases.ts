@@ -74,7 +74,10 @@ export const DOCS_SEARCH_ALIASES = {
     'cards',
     'spi',
     'pi-spi',
-  ],
+    'om',
+    'orange money',
+    'async',
+    'mobile money',],
   '/build/payment-methods/mtn-momo': [
     'momo',
     'mtn',
@@ -90,15 +93,6 @@ export const DOCS_SEARCH_ALIASES = {
     'mastercard',
     'stripe',
     'gim',
-  ],
-  '/build/mobile-money': [
-    'momo',
-    'om',
-    'orange money',
-    'wave',
-    'mtn',
-    'async',
-    'ussd',
   ],
   '/build/reliability': [
     'webhook',
