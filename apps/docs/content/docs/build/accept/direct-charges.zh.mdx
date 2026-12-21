@@ -50,7 +50,7 @@ pnpm run dev
 2. 根据响应重定向或指示客户。
 3. 在提供价值前，通过 webhook 或 `GET /transactions/{id}` 确认交易的最终**状态**和**金额**。
 
-完整指南请参阅 [移动支付](/build/mobile-money)。
+完整指南请参阅 [移动支付](/build/payment-channels)。
 
 ### Wave 请求字段
 
@@ -90,7 +90,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
   -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
 ```
 
-托管结账和卡支付直接扣款**尚不支持**此标头。参阅 [模拟错误](/build/reliability/simulate-errors) 和 [沙箱支付](/start/sandbox-payments#testing-mobile-money)。
+托管结账和卡支付直接扣款**尚不支持**此标头。参阅 [模拟错误](/build/reliability/testing) 和 [沙箱支付](/start/sandbox-payments#testing-mobile-money)。
 
 ## lomi. 网络
 

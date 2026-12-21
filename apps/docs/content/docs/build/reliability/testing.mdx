@@ -6,7 +6,7 @@ description: 'This guide covers best practices for testing your lomi. integratio
 <Callout type="info">
 Error simulation belongs with testing (merged from simulate-errors).
 </Callout>
-This page is the **testing strategy** guide: how to set up a sandbox app, webhooks locally, and CI. Test card numbers and MoMo behavior live on [Sandbox payments](/start/sandbox-payments). The failure-path matrix lives on [Simulate errors](/build/reliability/simulate-errors).
+This page is the **testing strategy** guide: how to set up a sandbox app, webhooks locally, and CI. Test card numbers and MoMo behavior live on [Sandbox payments](/start/sandbox-payments). The failure-path matrix lives on [Simulate errors](/build/reliability/testing).
 
 ## Test environment setup
 
@@ -388,12 +388,12 @@ jobs:
 | MTN (live) | Real MSISDN, live key | Starts `PENDING` | [Verify payments](/build/reliability/verify-payments) |
 | Pending expiration | Wait beyond session/transaction TTL | `expired` or `failed` | [Payment and payout lifecycle](/build/reliability/payment-lifecycle) |
 | Webhook signature failure | POST without valid `X-Lomi-Signature` | Your endpoint returns 4xx; lomi. retries | [Handling webhooks](/build/reliability/handling-webhooks) |
-| Duplicate webhook | Replay same event `id` | Your handler dedupes; no double fulfill | [Webhook reliability](/build/reliability/webhook-reliability) |
+| Duplicate webhook | Replay same event `id` | Your handler dedupes; no double fulfill | [Webhook reliability](/build/reliability/handling-webhooks) |
 | Insufficient balance payout | Test payout rules in sandbox | `400` or `failed` payout | [Payouts in test mode](/start/sandbox-payments#payouts-in-test-mode) |
 | Invalid API key | Omit or wrong `X-API-Key` | `401` | [Authentication](/api/authentication) |
 | Rate limit | Burst requests in test | `429` | [Error handling](/build/reliability/error-handling) |
 | Card 3DS via `X-Scenario-Key` | Not supported | Use test PANs | [Sandbox payments](/start/sandbox-payments#testing-card-payments) |
-| MoMo redirect vs push via header | Not supported | Wave is a launch URL; MTN is a push | [Mobile money](/build/mobile-money) |
+| MoMo redirect vs push via header | Not supported | Wave is a launch URL; MTN is a push | [Mobile money](/build/payment-channels) |
 | Payout `insufficient_balance` via `X-Scenario-Key` | Not supported | Follow payout test rules (Wave is live-only) | [Payouts in test mode](/start/sandbox-payments#payouts-in-test-mode) |
 | Open a dispute in sandbox | Not supported | Live card-network events only | [Disputes](/build/money/disputes) |
 

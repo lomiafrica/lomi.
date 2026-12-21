@@ -8,7 +8,7 @@ Webhook 可靠性指南已整合到本 Webhook 指南中。
 </Callout>
 有关一般介绍和设置指南，请参阅 [设置 Webhook](/build/reliability)。
 
-操作行为（重试、重复事件、投递日志）：[Webhook 可靠性](/build/reliability/webhook-reliability)。
+操作行为（重试、重复事件、投递日志）：[Webhook 可靠性](/build/reliability/handling-webhooks)。
 
 ## 准备工作
 
@@ -239,7 +239,7 @@ async function markEventAsProcessed(eventId: string): Promise<void> {
 
 **先确认再处理的设计：** 将 Webhook `POST` 视为传输层。验证 `X-Lomi-Signature`，持久化或入队任何绝对不能丢失的信封内容，然后立即向 lomi. 返回 **`200`** / **`204`**。任何涉及外部供应商、重量级 SQL 或多步 saga 逻辑的操作都应在 HTTP 生命周期从 lomi. 的角度成功完成后执行。
 
-通过返回 `2xx` 状态码（例如 `200`）来确认收到 Webhook，**最坏情况下应在几秒内完成**：但**常规目标是亚秒级延迟**。原因：lomi. 的每个出站 POST 都受**约四秒**的客户端读取超时保护；超出该预算会将本次投递标记为失败，并可能消耗您有限的自动重试次数（[完整矩阵](/build/reliability/webhook-reliability)）。之后将繁重工作推迟到**您自己的**队列中执行。
+通过返回 `2xx` 状态码（例如 `200`）来确认收到 Webhook，**最坏情况下应在几秒内完成**：但**常规目标是亚秒级延迟**。原因：lomi. 的每个出站 POST 都受**约四秒**的客户端读取超时保护；超出该预算会将本次投递标记为失败，并可能消耗您有限的自动重试次数（[完整矩阵](/build/reliability/handling-webhooks)）。之后将繁重工作推迟到**您自己的**队列中执行。
 
 ```typescript filename="Responding quickly and processing asynchronously"
 async function handleWebhook(req: express.Request, res: express.Response) {
@@ -372,7 +372,7 @@ async function handleWebhook(req: express.Request, res: express.Response) {
 
 Webhook 订阅和 JSON 载荷使用 **SCREAMING_SNAKE_CASE** 事件名称（例如 `PAYMENT_SUCCEEDED`）。某些文档或 OpenAPI 工具可能会显示点分名称（例如 `payment.succeeded`）作为同一逻辑事件的人类可读别名。在配置端点和比较请求正文中的 `event` 时，请使用上方的枚举值。
 
-有关重试、幂等性和投递日志，请参阅 [Webhook 可靠性](/build/reliability/webhook-reliability)。
+有关重试、幂等性和投递日志，请参阅 [Webhook 可靠性](/build/reliability/handling-webhooks)。
 
 ## 测试 Webhook
 

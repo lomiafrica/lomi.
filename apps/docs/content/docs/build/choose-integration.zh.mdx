@@ -15,12 +15,12 @@ import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 | 如果您需要 | 使用 | 原因 |
 | --- | --- | --- |
 | 完整的结账页面 | [托管结账](/build/accept/checkout) | 应用和商店最快的生产路径 |
-| 在您的网站上结账（iframe） | [嵌入结账小部件](/build/accept/embed-widget) | 完整的 lomi. 结账界面，无需离开您的页面 |
+| 在您的网站上结账（iframe） | [嵌入结账小部件](/build/accept/checkout) | 完整的 lomi. 结账界面，无需离开您的页面 |
 | WhatsApp 社交销售 | [WhatsApp Commerce](/build/accept/whatsapp-commerce) | 在仪表板中连接 WhatsApp 并在聊天中分享支付链接 |
 | 可在任何地方分享的 URL | [支付链接](/build/accept/payment-links) | 适用于发票、服务、活动和无代码销售 |
 | 门票或预约 | [活动预订](/build/accept/events) | 连接 Booking 后的前台、访客邀请和门禁扫描 |
 | 后端创建的支付请求 | [支付请求](/build/accept/payment-requests) | 适用于您的应用控制订单流程时 |
-| 移动支付优先的收款 | [移动支付](/build/mobile-money) | 适用于 Wave、MTN 和 SPI 密集型流程 |
+| 移动支付优先的收款 | [移动支付](/build/payment-channels) | 适用于 Wave、MTN 和 SPI 密集型流程 |
 | 嵌入式卡片收款 | [卡片](/build/payment-methods/cards) | 适用于您拥有 UI 且需要在应用内输入卡片信息时 |
 | 定期账单 | [订阅](/build/billing/subscriptions) | 适用于 SaaS、会员制和定期服务 |
 | 客户自助服务（账单、订阅） | [客户门户](/build/billing/customer-portal) | 用于支付历史、计划变更和取消的托管门户 |
@@ -61,7 +61,7 @@ import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 - 用于最终对账的 Webhook 处理。
 - 当重试可能时，创建类支付操作的幂等性。
 
-上线前，在沙盒中运行 [模拟错误](/build/reliability/simulate-errors) 来测试失败和待处理状态。
+上线前，在沙盒中运行 [模拟错误](/build/reliability/testing) 来测试失败和待处理状态。
 
 <DocsNextSteps>
   <DocsNextStep href="/start/first-payment" hint="沙盒中的第一笔资金">

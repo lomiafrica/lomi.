@@ -6,7 +6,7 @@ description: '本指南涵盖测试 lomi. 集成的最佳实践，确保您的�
 <Callout type="info">
 错误模拟属于测试范畴（已从 simulate-errors 合并）。
 </Callout>
-本页是**测试策略**指南：如何设置沙盒应用、本地 webhooks 和 CI。测试卡号和 MoMo 行为请参阅 [沙盒支付](/start/sandbox-payments)。失败路径矩阵请参阅 [模拟错误](/build/reliability/simulate-errors)。
+本页是**测试策略**指南：如何设置沙盒应用、本地 webhooks 和 CI。测试卡号和 MoMo 行为请参阅 [沙盒支付](/start/sandbox-payments)。失败路径矩阵请参阅 [模拟错误](/build/reliability/testing)。
 
 ## 测试环境设置
 
@@ -388,12 +388,12 @@ jobs:
 | MTN（实时） | 真实 MSISDN，实时密钥 | 开始 `PENDING` | [验证支付](/build/reliability/verify-payments) |
 | 待处理过期 | 等待超过会话/交易 TTL | `expired` 或 `failed` | [支付和支付生命周期](/build/reliability/payment-lifecycle) |
 | Webhook 签名失败 | POST 缺少有效 `X-Lomi-Signature` | 您的端点返回 4xx；lomi. 重试 | [处理 webhooks](/build/reliability/handling-webhooks) |
-| 重复 webhook | 重放相同事件 `id` | 您的处理程序去重；不重复履行 | [Webhook 可靠性](/build/reliability/webhook-reliability) |
+| 重复 webhook | 重放相同事件 `id` | 您的处理程序去重；不重复履行 | [Webhook 可靠性](/build/reliability/handling-webhooks) |
 | 余额不足支付 | 沙盒中的测试支付规则 | `400` 或 `failed` 支付 | [测试模式下的支付](/start/sandbox-payments#payouts-in-test-mode) |
 | 无效 API 密钥 | 省略或错误的 `X-API-Key` | `401` | [认证](/api/authentication) |
 | 速率限制 | 测试中突发请求 | `429` | [错误处理](/build/reliability/error-handling) |
 | 通过 `X-Scenario-Key` 的卡片 3DS | 不支持 | 使用测试 PAN | [沙盒支付](/start/sandbox-payments#testing-card-payments) |
-| 通过标头的 MoMo 重定向 vs 推送 | 不支持 | Wave 是启动 URL；MTN 是推送 | [移动支付](/build/mobile-money) |
+| 通过标头的 MoMo 重定向 vs 推送 | 不支持 | Wave 是启动 URL；MTN 是推送 | [移动支付](/build/payment-channels) |
 | 通过 `X-Scenario-Key` 的支付 `insufficient_balance` | 不支持 | 遵循支付测试规则（Wave 仅实时） | [测试模式下的支付](/start/sandbox-payments#payouts-in-test-mode) |
 | 在沙盒中打开争议 | 不支持 | 仅实时卡网络事件 | [争议](/build/money/disputes) |
 

@@ -6,7 +6,7 @@ description: 'Este guia aborda as melhores práticas para testar sua integraçã
 <Callout type="info">
 A simulação de erros pertence aos testes (mesclado de simulate-errors).
 </Callout>
-Esta página é o guia de **estratégia de testes**: como configurar um app sandbox, webhooks localmente e CI. Números de cartão de teste e comportamento MoMo estão em [Pagamentos sandbox](/start/sandbox-payments). A matriz de caminhos de falha está em [Simular erros](/build/reliability/simulate-errors).
+Esta página é o guia de **estratégia de testes**: como configurar um app sandbox, webhooks localmente e CI. Números de cartão de teste e comportamento MoMo estão em [Pagamentos sandbox](/start/sandbox-payments). A matriz de caminhos de falha está em [Simular erros](/build/reliability/testing).
 
 ## Configuração do ambiente de teste
 
@@ -388,12 +388,12 @@ jobs:
 | MTN (produção) | MSISDN real, chave de produção | Inicia `PENDING` | [Verificar pagamentos](/build/reliability/verify-payments) |
 | Expiração de pendência | Aguardar além do TTL da sessão/transação | `expired` ou `failed` | [Ciclo de vida de pagamento e saque](/build/reliability/payment-lifecycle) |
 | Falha de assinatura de webhook | POST sem `X-Lomi-Signature` válido | Seu endpoint retorna 4xx; lomi. faz retry | [Tratamento de webhooks](/build/reliability/handling-webhooks) |
-| Webhook duplicado | Reproduzir mesmo `id` de evento | Seu handler deduplica; sem cumprimento duplo | [Confiabilidade de webhook](/build/reliability/webhook-reliability) |
+| Webhook duplicado | Reproduzir mesmo `id` de evento | Seu handler deduplica; sem cumprimento duplo | [Confiabilidade de webhook](/build/reliability/handling-webhooks) |
 | Saldo insuficiente no saque | Regras de saque de teste no sandbox | `400` ou saque `failed` | [Saques em modo de teste](/start/sandbox-payments#payouts-in-test-mode) |
 | Chave de API inválida | Omitir ou `X-API-Key` errada | `401` | [Autenticação](/api/authentication) |
 | Limite de taxa | Requisições em burst no teste | `429` | [Tratamento de erros](/build/reliability/error-handling) |
 | Cartão 3DS via `X-Scenario-Key` | Não suportado | Usar PANs de teste | [Pagamentos sandbox](/start/sandbox-payments#testing-card-payments) |
-| MoMo redirect vs push via header | Não suportado | Wave é uma URL de lançamento; MTN é um push | [Mobile money](/build/mobile-money) |
+| MoMo redirect vs push via header | Não suportado | Wave é uma URL de lançamento; MTN é um push | [Mobile money](/build/payment-channels) |
 | Saque `insufficient_balance` via `X-Scenario-Key` | Não suportado | Seguir regras de teste de saque (Wave é apenas produção) | [Saques em modo de teste](/start/sandbox-payments#payouts-in-test-mode) |
 | Abrir uma disputa no sandbox | Não suportado | Eventos de rede de cartões apenas em produção | [Disputas](/build/money/disputes) |
 

@@ -99,7 +99,7 @@ Veja também [Verificar pagamentos](/build/reliability/verify-payments).
 
 **Reembolsos**: emita a partir do [dashboard](https://dashboard.lomi.africa); o webhook `REFUND_COMPLETED` atualiza seu Thing.
 
-**Modo incorporado**: defina o **Botão de pagamento lomi.** (ou **Abrir incorporação de checkout**) como `embed` para manter os compradores no seu app; ouça `oncomplete` ou o evento de janela `lomi:checkout-complete`. Isso reutiliza o [widget de incorporação](/build/accept/embed-widget).
+**Modo incorporado**: defina o **Botão de pagamento lomi.** (ou **Abrir incorporação de checkout**) como `embed` para manter os compradores no seu app; ouça `oncomplete` ou o evento de janela `lomi:checkout-complete`. Isso reutiliza o [widget de incorporação](/build/accept/checkout).
 
 **Cabeçalhos de webhook**: `X-Lomi-Event`, `X-Lomi-Signature` (HMAC-SHA256 hex do corpo bruto). Detalhes: [Tratamento de webhooks](/build/reliability/handling-webhooks) e [Webhooks](/build/reliability).
 

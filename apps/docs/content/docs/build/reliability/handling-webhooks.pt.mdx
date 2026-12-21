@@ -8,7 +8,7 @@ As orientações de confiabilidade de webhooks estão integradas neste guia de w
 </Callout>
 Para uma introdução geral e guia de configuração, consulte [Configurando webhooks](/build/reliability).
 
-Comportamento operacional (tentativas, eventos duplicados, logs de entrega): [Confiabilidade de webhooks](/build/reliability/webhook-reliability).
+Comportamento operacional (tentativas, eventos duplicados, logs de entrega): [Confiabilidade de webhooks](/build/reliability/handling-webhooks).
 
 ## O que você precisa
 
@@ -239,7 +239,7 @@ async function markEventAsProcessed(eventId: string): Promise<void> {
 
 **Design de confirmação primeiro:** Trate o `POST` do webhook como um shim de transporte. Valide `X-Lomi-Signature`, persista ou enfileire o que você absolutamente precisa para não perder o rastro do envelope, depois retorne **`200`** / **`204`** para a lomi. imediatamente. Qualquer coisa que toque fornecedores externos, SQL pesado ou lógica de saga multi-etapa deve executar **após** o ciclo de vida HTTP completar com sucesso do ponto de vista da lomi..
 
-Confirme o recebimento do webhook retornando um código de status `2xx` (ex., `200`) **dentro de alguns segundos no pior caso**: mas **busque latência sub-segundo** rotineiramente. Razão: cada POST de saída da lomi. é protegido por timeout de leitura do cliente de **cerca de quatro segundos**; exceder esse orçamento marca a entrega como falha para aquela rodada e pode consumir uma das suas tentativas automáticas limitadas ([matriz completa](/build/reliability/webhook-reliability)). Adie trabalho pesado para sua própria fila depois.
+Confirme o recebimento do webhook retornando um código de status `2xx` (ex., `200`) **dentro de alguns segundos no pior caso**: mas **busque latência sub-segundo** rotineiramente. Razão: cada POST de saída da lomi. é protegido por timeout de leitura do cliente de **cerca de quatro segundos**; exceder esse orçamento marca a entrega como falha para aquela rodada e pode consumir uma das suas tentativas automáticas limitadas ([matriz completa](/build/reliability/handling-webhooks)). Adie trabalho pesado para sua própria fila depois.
 
 ```typescript filename="Responding quickly and processing asynchronously"
 async function handleWebhook(req: express.Request, res: express.Response) {
@@ -372,7 +372,7 @@ Reconcilie direitos de `data.object`. Use `previous_attributes` para ramificar l
 
 Assinaturas de webhook e payloads JSON usam nomes de evento **SCREAMING_SNAKE_CASE** (por exemplo `PAYMENT_SUCCEEDED`). Alguns documentos ou ferramentas OpenAPI podem mostrar nomes pontilhados (por exemplo `payment.succeeded`) como um alias legível para o mesmo evento lógico. Use os valores de enum acima ao configurar endpoints e ao comparar `event` em corpos de requisição.
 
-Para tentativas, idempotência e logs de entrega, veja [Confiabilidade de webhooks](/build/reliability/webhook-reliability).
+Para tentativas, idempotência e logs de entrega, veja [Confiabilidade de webhooks](/build/reliability/handling-webhooks).
 
 ## Testando webhooks
 

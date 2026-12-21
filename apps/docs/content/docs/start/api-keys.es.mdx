@@ -57,7 +57,7 @@ Envíalos en las llamadas REST de comerciante. Los nombres de encabezado no dist
 | `X-API-Key` (o `X-API-KEY`) | Sí | Cada solicitud de comerciante. Alias: `x-lomi-api-key`. `Authorization: Bearer <secret>` también se acepta. |
 | `Content-Type` | En cuerpos JSON | `application/json` para POST/PATCH con cuerpo |
 | `Idempotency-Key` | En escrituras que mueven dinero | Requerido en `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /settlements/instant` y `POST /charge/*`. Recomendado en `POST /checkout-sessions` (opcional para que las aplicaciones de comerciante existentes puedan crear una página alojada sin él). Consulta [Claves de idempotencia](/build/reliability/idempotency-keys). |
-| `X-Scenario-Key` | No | Sandbox **directo** Wave/MTN solo (`pending` o `failed`). El checkout alojado y las tarjetas lo ignoran. Consulta [Simular errores](/build/reliability/simulate-errors). |
+| `X-Scenario-Key` | No | Sandbox **directo** Wave/MTN solo (`pending` o `failed`). El checkout alojado y las tarjetas lo ignoran. Consulta [Simular errores](/build/reliability/testing). |
 | `Lomi-Account` | No | lomi. Network: clave de operador dirigida a un miembro `acct_...`. Consulta [Network](/build/platform/network). |
 
 Las respuestas incluyen `X-Request-Id` (también `request_id` en los cuerpos de error). No envías un encabezado de rastreo.

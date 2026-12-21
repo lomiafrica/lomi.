@@ -50,7 +50,7 @@ Los montos de tarjeta comienzan en 1 000 F CFA (0,50 EUR/USD). `currency` / `cur
 2. Redirige o indica al cliente según la respuesta.
 3. Antes de proporcionar valor, confirma el **estado** y **monto** final de la transacción mediante webhooks o `GET /transactions/{id}`.
 
-Consulta [Dinero móvil](/build/mobile-money) para la guía completa.
+Consulta [Dinero móvil](/build/payment-channels) para la guía completa.
 
 ### Campos de solicitud de Wave
 
@@ -90,7 +90,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
   -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
 ```
 
-El checkout alojado y los cargos directos de tarjeta **no** admiten aún este encabezado. Consulta [Simular errores](/build/reliability/simulate-errors) y [Pagos en sandbox](/start/sandbox-payments#testing-mobile-money).
+El checkout alojado y los cargos directos de tarjeta **no** admiten aún este encabezado. Consulta [Simular errores](/build/reliability/testing) y [Pagos en sandbox](/start/sandbox-payments#testing-mobile-money).
 
 ## lomi. Network
 

@@ -57,7 +57,7 @@ Envie-os nas chamadas REST do comerciante. Os nomes dos cabeçalhos não diferen
 | `X-API-Key` (ou `X-API-KEY`) | Sim | Toda requisição do comerciante. Alias: `x-lomi-api-key`. `Authorization: Bearer <secret>` também é aceito. |
 | `Content-Type` | Em corpos JSON | `application/json` para POST/PATCH com corpo |
 | `Idempotency-Key` | Em escritas que movem dinheiro | Obrigatório em `POST /payment-requests`, `POST /refunds`, `POST /payouts`, `POST /settlements/instant` e `POST /charge/*`. Recomendado em `POST /checkout-sessions` (opcional para que aplicativos de comerciante existentes possam criar uma página hospedada sem ele). Veja [Chaves de idempotência](/build/reliability/idempotency-keys). |
-| `X-Scenario-Key` | Não | Sandbox **direto** Wave/MTN apenas (`pending` ou `failed`). Checkout hospedado e cartões o ignoram. Veja [Simular erros](/build/reliability/simulate-errors). |
+| `X-Scenario-Key` | Não | Sandbox **direto** Wave/MTN apenas (`pending` ou `failed`). Checkout hospedado e cartões o ignoram. Veja [Simular erros](/build/reliability/testing). |
 | `Lomi-Account` | Não | lomi. Network: chave de operador direcionada a um membro `acct_...`. Veja [Network](/build/platform/network). |
 
 As respostas incluem `X-Request-Id` (também `request_id` nos corpos de erro). Você não envia um cabeçalho de rastreamento.

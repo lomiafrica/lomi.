@@ -6,7 +6,7 @@ description: 'Esta guía cubre las mejores prácticas para probar tu integració
 <Callout type="info">
 La simulación de errores pertenece a las pruebas (fusionado desde simulate-errors).
 </Callout>
-Esta página es la guía de **estrategia de pruebas**: cómo configurar una aplicación sandbox, webhooks localmente y CI. Los números de tarjeta de prueba y el comportamiento de MoMo están en [Pagos sandbox](/start/sandbox-payments). La matriz de rutas de fallo está en [Simular errores](/build/reliability/simulate-errors).
+Esta página es la guía de **estrategia de pruebas**: cómo configurar una aplicación sandbox, webhooks localmente y CI. Los números de tarjeta de prueba y el comportamiento de MoMo están en [Pagos sandbox](/start/sandbox-payments). La matriz de rutas de fallo está en [Simular errores](/build/reliability/testing).
 
 ## Configuración del entorno de pruebas
 
@@ -388,12 +388,12 @@ jobs:
 | MTN (en vivo) | MSISDN real, clave en vivo | Inicia `PENDING` | [Verificar pagos](/build/reliability/verify-payments) |
 | Expiración pendiente | Esperar más allá del TTL de sesión/transacción | `expired` o `failed` | [Ciclo de vida de pago y desembolso](/build/reliability/payment-lifecycle) |
 | Falla de firma de webhook | POST sin `X-Lomi-Signature` válido | Tu endpoint devuelve 4xx; lomi. reintenta | [Manejo de webhooks](/build/reliability/handling-webhooks) |
-| Webhook duplicado | Reproducir el mismo `id` de evento | Tu manejador deduplica; sin doble cumplimiento | [Confiabilidad de webhooks](/build/reliability/webhook-reliability) |
+| Webhook duplicado | Reproducir el mismo `id` de evento | Tu manejador deduplica; sin doble cumplimiento | [Confiabilidad de webhooks](/build/reliability/handling-webhooks) |
 | Desembolso con saldo insuficiente | Reglas de desembolso de prueba en sandbox | Desembolso `400` o `failed` | [Desembolsos en modo prueba](/start/sandbox-payments#payouts-in-test-mode) |
 | Clave API inválida | Omitir o `X-API-Key` incorrecta | `401` | [Autenticación](/api/authentication) |
 | Límite de tasa | Solicitudes en ráfaga en prueba | `429` | [Manejo de errores](/build/reliability/error-handling) |
 | Tarjeta 3DS vía `X-Scenario-Key` | No soportado | Usar PANs de prueba | [Pagos sandbox](/start/sandbox-payments#testing-card-payments) |
-| MoMo redirect vs push vía header | No soportado | Wave es una URL de lanzamiento; MTN es un push | [Dinero móvil](/build/mobile-money) |
+| MoMo redirect vs push vía header | No soportado | Wave es una URL de lanzamiento; MTN es un push | [Dinero móvil](/build/payment-channels) |
 | Desembolso `insufficient_balance` vía `X-Scenario-Key` | No soportado | Seguir reglas de prueba de desembolso (Wave es solo en vivo) | [Desembolsos en modo prueba](/start/sandbox-payments#payouts-in-test-mode) |
 | Abrir una disputa en sandbox | No soportado | Solo eventos de red de tarjetas en vivo | [Disputas](/build/money/disputes) |
 

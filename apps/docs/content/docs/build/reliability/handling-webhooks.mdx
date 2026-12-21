@@ -8,7 +8,7 @@ Webhook reliability guidance is folded into this webhooks guide.
 </Callout>
 For a general introduction and setup guide, see [Setting up webhooks](/build/reliability).
 
-Operational behavior (retries, duplicate events, delivery logs): [Webhook reliability](/build/reliability/webhook-reliability).
+Operational behavior (retries, duplicate events, delivery logs): [Webhook reliability](/build/reliability/handling-webhooks).
 
 ## What you need
 
@@ -239,7 +239,7 @@ async function markEventAsProcessed(eventId: string): Promise<void> {
 
 **Acknowledgment-first design:** Treat the webhook `POST` as a transport shim. Validate `X-Lomi-Signature`, persist or enqueue whatever you absolutely need so you cannot lose track of the envelope, then **`200`** / **`204`** back to lomi. immediately. Anything that touches external vendors, heavyweight SQL, or multi-step saga logic should execute **after** the HTTP lifecycle completes successfully from lomi.’s standpoint.
 
-Acknowledge webhook receipt by returning a `2xx` status code (e.g., `200`) **within a small number of seconds in the worst case**: but **aim for sub-second latency** routinely. Reason: each outbound POST from lomi. is guarded by **about a four-second** client read timeout; blowing that budget marks the delivery as failed for that round and may consume one of your limited automatic retries ([full matrix](/build/reliability/webhook-reliability)). Defer heavy work to **your own** queue afterward.
+Acknowledge webhook receipt by returning a `2xx` status code (e.g., `200`) **within a small number of seconds in the worst case**: but **aim for sub-second latency** routinely. Reason: each outbound POST from lomi. is guarded by **about a four-second** client read timeout; blowing that budget marks the delivery as failed for that round and may consume one of your limited automatic retries ([full matrix](/build/reliability/handling-webhooks)). Defer heavy work to **your own** queue afterward.
 
 ```typescript filename="Responding quickly and processing asynchronously"
 async function handleWebhook(req: express.Request, res: express.Response) {
@@ -372,7 +372,7 @@ Reconcile entitlements from `data.object`. Use `previous_attributes` to branch l
 
 Webhook subscriptions and JSON payloads use **SCREAMING_SNAKE_CASE** event names (for example `PAYMENT_SUCCEEDED`). Some docs or OpenAPI tooling may show dotted names (for example `payment.succeeded`) as a human-readable alias for the same logical event. Use the enum values above when configuring endpoints and when comparing `event` in request bodies.
 
-For retries, idempotency, and delivery logs, see [Webhook reliability](/build/reliability/webhook-reliability).
+For retries, idempotency, and delivery logs, see [Webhook reliability](/build/reliability/handling-webhooks).
 
 ## Testing webhooks
 

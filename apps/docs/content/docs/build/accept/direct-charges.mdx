@@ -50,7 +50,7 @@ Card amounts start at 1 000 F CFA (0.50 EUR/USD). Card `currency` / `currency_co
 2. Redirect or instruct the customer per the response.
 3. Before you provide value, confirm the transaction's final **status** and **amount** via webhooks or `GET /transactions/{id}`.
 
-See [Mobile money](/build/mobile-money) for the full guide.
+See [Mobile money](/build/payment-channels) for the full guide.
 
 ### Wave request fields
 
@@ -90,7 +90,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
   -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
 ```
 
-Hosted checkout and card direct charges do **not** support this header yet. See [Simulate errors](/build/reliability/simulate-errors) and [Sandbox payments](/start/sandbox-payments#testing-mobile-money).
+Hosted checkout and card direct charges do **not** support this header yet. See [Simulate errors](/build/reliability/testing) and [Sandbox payments](/start/sandbox-payments#testing-mobile-money).
 
 ## lomi. Network
 

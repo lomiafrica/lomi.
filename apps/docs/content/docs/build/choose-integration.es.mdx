@@ -15,12 +15,12 @@ Elige la integración más sencilla que ofrezca a tu cliente la experiencia de p
 | Si necesitas | Usa | Por qué |
 | --- | --- | --- |
 | Una página de pago completa | [Checkout alojado](/build/accept/checkout) | Ruta más rápida a producción para apps y tiendas |
-| Checkout en tu sitio (iframe) | [Widget de checkout embebido](/build/accept/embed-widget) | Interfaz completa de lomi. sin salir de tu página |
+| Checkout en tu sitio (iframe) | [Widget de checkout embebido](/build/accept/checkout) | Interfaz completa de lomi. sin salir de tu página |
 | Venta social en WhatsApp | [WhatsApp Commerce](/build/accept/whatsapp-commerce) | Conecta WhatsApp en el panel y comparte enlaces de pago en el chat |
 | Una URL para compartir en cualquier lugar | [Enlaces de pago](/build/accept/payment-links) | Ideal para facturas, servicios, eventos y ventas sin código |
 | Entradas o citas | [Reservas de eventos](/build/accept/events) | Escritorio, invitaciones de invitados y escaneos en puerta tras conectar Booking |
 | Una solicitud de pago creada en backend | [Solicitudes de pago](/build/accept/payment-requests) | Ideal cuando tu app controla el flujo de pedidos |
-| Cobro centrado en dinero móvil | [Dinero móvil](/build/mobile-money) | Ideal para flujos con Wave, MTN y SPI |
+| Cobro centrado en dinero móvil | [Dinero móvil](/build/payment-channels) | Ideal para flujos con Wave, MTN y SPI |
 | Cobro de tarjetas embebido | [Tarjetas](/build/payment-methods/cards) | Ideal cuando controlas la interfaz y necesitas entrada de tarjeta en tu app |
 | Facturación recurrente | [Suscripciones](/build/billing/subscriptions) | Ideal para SaaS, membresías y servicios recurrentes |
 | Autoservicio del cliente (facturación, suscripciones) | [Portal del cliente](/build/billing/customer-portal) | Portal alojado para historial de pagos, cambios de plan y cancelaciones |
@@ -61,7 +61,7 @@ Toda integración seria debe incluir:
 - Manejo de webhooks para la conciliación final.
 - Idempotencia en operaciones de pago de tipo creación cuando sean posibles reintentos.
 
-Antes de entrar en producción, ejecuta [Simular errores](/build/reliability/simulate-errors) en sandbox para probar estados de fallo y pendiente.
+Antes de entrar en producción, ejecuta [Simular errores](/build/reliability/testing) en sandbox para probar estados de fallo y pendiente.
 
 <DocsNextSteps>
   <DocsNextStep href="/start/first-payment" hint="Primer dinero en sandbox">

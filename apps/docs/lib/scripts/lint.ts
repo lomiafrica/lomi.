@@ -360,15 +360,36 @@ function collectOpenApiSecurityErrors(
   }
 }
 
-/** Manual REST pages may use EN headings or localized FR equivalents. */
+/** Manual REST pages: EN headings or localized FR/ES/PT/ZH equivalents.
+ * Authentication is rendered once by DocsApiChrome, not required in MDX. */
 const REST_API_HEADING_ALTERNATIVES = [
-  ['## Overview', '## Aperçu'],
-  ['## Authentication', '## Authentification'],
-  ['## Endpoint', '## Endpoint'],
-  ['## Request', '## Requête'],
-  ['## Responses', '## Réponses'],
-  ['## Errors', '## Erreurs'],
-  ['## Example', '## Exemple'],
+  [
+    '## Overview',
+    '## Aperçu',
+    '## Visão geral',
+    '## Visão Geral',
+    '## Resumen',
+    '## 概述',
+    '## 概览',
+  ],
+  ['## Endpoint', '## Endpoint', '## 端点'],
+  [
+    '## Request',
+    '## Requête',
+    '## Requisição',
+    '## Solicitud',
+    '## Solicitação',
+    '## 请求',
+  ],
+  [
+    '## Responses',
+    '## Réponses',
+    '## Respostas',
+    '## Respuestas',
+    '## 响应',
+  ],
+  ['## Errors', '## Erreurs', '## Erros', '## Errores', '## 错误', '## Erro'],
+  ['## Example', '## Exemple', '## Exemplo', '## Ejemplo', '## 示例'],
   ['## OpenAPI'],
 ] as const;
 
@@ -395,7 +416,7 @@ async function checkRestApiManualPages(): Promise<void> {
   );
 
   const docFiles = (await glob('content/docs/api/*/*.mdx')).filter(
-    (file) => !/\/index(?:\.fr)?\.mdx$/.test(file),
+    (file) => !/\/index(?:\.[a-z]{2})?\.mdx$/.test(file),
   );
   const documented = new Set<string>();
   const errors: string[] = [];

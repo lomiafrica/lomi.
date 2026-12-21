@@ -15,12 +15,12 @@ Choisissez l’intégration la plus simple qui donne au client la bonne expérie
 | Si vous avez besoin de | Utilisez | Pourquoi |
 | --- | --- | --- |
 | Une page de checkout complète | [Checkout hébergé](/build/accept/checkout) | Chemin le plus rapide vers la production pour apps et boutiques |
-| Checkout sur votre site (iframe) | [Widget checkout embarqué](/build/accept/embed-widget) | UI lomi. complète sans quitter votre page |
+| Checkout sur votre site (iframe) | [Widget checkout embarqué](/build/accept/checkout) | UI lomi. complète sans quitter votre page |
 | Une URL partageable | [Liens de paiement](/build/accept/payment-links) | Factures, services, événements, vente no-code |
 | Tickets ou rendez-vous | [Réservations d’événements](/build/accept/events) | Bureau, invitations et scans à l’entrée une fois Booking connecté |
 | Vente sur WhatsApp | [WhatsApp Commerce](/build/accept/whatsapp-commerce) | Connecter WhatsApp dans le dashboard et partager des liens de paiement |
 | Une demande créée par le backend | [Demandes de paiement](/build/accept/payment-requests) | Votre app contrôle le parcours commande |
-| Mobile money d’abord | [Mobile money](/build/mobile-money) | Flux Wave, MTN et SPI |
+| Mobile money d’abord | [Mobile money](/build/payment-channels) | Flux Wave, MTN et SPI |
 | Cartes embarquées | [Cartes](/build/payment-methods/cards) | Vous contrôlez l’UI et la saisie carte dans votre app |
 | Facturation récurrente | [Abonnements](/build/billing/subscriptions) | SaaS, adhésions et services récurrents |
 | Portail client (facturation, abonnements) | [Portail client](/build/billing/customer-portal) | Historique, changement de plan et résiliation hébergés |
@@ -61,7 +61,7 @@ Toute intégration sérieuse doit inclure :
 - Webhooks pour la réconciliation finale.
 - Idempotence sur les opérations de création lorsque des retries sont possibles.
 
-Avant le go-live, exécutez [Simuler des erreurs](/build/reliability/simulate-errors) en sandbox pour tester échecs et états en attente.
+Avant le go-live, exécutez [Simuler des erreurs](/build/reliability/testing) en sandbox pour tester échecs et états en attente.
 
 <DocsNextSteps>
   <DocsNextStep href="/start/first-payment" hint="Premier paiement en sandbox">

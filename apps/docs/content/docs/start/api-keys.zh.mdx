@@ -57,7 +57,7 @@ curl -sS \
 | `X-API-Key`（或 `X-API-KEY`） | 是 | 每个商户请求。别名：`x-lomi-api-key`。也接受 `Authorization: Bearer <secret>`。 |
 | `Content-Type` | JSON 请求体时 | `application/json` 用于带请求体的 POST/PATCH |
 | `Idempotency-Key` | 涉及资金移动的写入操作 | `POST /payment-requests`、`POST /refunds`、`POST /payouts`、`POST /settlements/instant` 和 `POST /charge/*` 必需。推荐用于 `POST /checkout-sessions`（可选，以便现有商户应用无需此字段即可创建托管页面）。参见 [幂等性密钥](/build/reliability/idempotency-keys)。 |
-| `X-Scenario-Key` | 否 | 沙箱**直接** Wave/MTN 模式（`pending` 或 `failed`）。托管结账和卡片忽略此字段。参见 [模拟错误](/build/reliability/simulate-errors)。 |
+| `X-Scenario-Key` | 否 | 沙箱**直接** Wave/MTN 模式（`pending` 或 `failed`）。托管结账和卡片忽略此字段。参见 [模拟错误](/build/reliability/testing)。 |
 | `Lomi-Account` | 否 | lomi. 网络：操作员密钥指向成员 `acct_...`。参见 [网络](/build/platform/network)。 |
 
 响应包含 `X-Request-Id`（错误响应体中也包含 `request_id`）。您无需发送追踪请求头。

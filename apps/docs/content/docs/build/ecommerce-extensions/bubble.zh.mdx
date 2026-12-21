@@ -99,7 +99,7 @@ import { Callout } from '@/components/docs/docs-callout';
 
 **退款**：从 [dashboard](https://dashboard.lomi.africa) 发起；`REFUND_COMPLETED` webhook 会更新您的 Thing。
 
-**嵌入模式**：将 **lomi. Pay button**（或 **Open checkout embed**）设置为 `embed` 以将购物者留在您的应用中；监听 `oncomplete` 或 `lomi:checkout-complete` 窗口事件。这会重用 [embed widget](/build/accept/embed-widget)。
+**嵌入模式**：将 **lomi. Pay button**（或 **Open checkout embed**）设置为 `embed` 以将购物者留在您的应用中；监听 `oncomplete` 或 `lomi:checkout-complete` 窗口事件。这会重用 [embed widget](/build/accept/checkout)。
 
 **Webhook 标头**：`X-Lomi-Event`、`X-Lomi-Signature`（原始正文的 HMAC-SHA256 十六进制）。详情： [Handling webhooks](/build/reliability/handling-webhooks) 和 [Webhooks](/build/reliability)。
 

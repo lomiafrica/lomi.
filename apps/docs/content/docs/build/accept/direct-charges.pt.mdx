@@ -50,7 +50,7 @@ Os valores de cartão começam em 1 000 F CFA (0,50 EUR/USD). `currency` / `curr
 2. Redirecione ou instrua o cliente conforme a resposta.
 3. Antes de fornecer valor, confirme o **status** e o **valor** finais da transação via webhooks ou `GET /transactions/{id}`.
 
-Consulte [Dinheiro móvel](/build/mobile-money) para o guia completo.
+Consulte [Dinheiro móvel](/build/payment-channels) para o guia completo.
 
 ### Campos da solicitação Wave
 
@@ -90,7 +90,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
   -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
 ```
 
-O checkout hospedado e as cobranças diretas de cartão **não** suportam este cabeçalho ainda. Consulte [Simular erros](/build/reliability/simulate-errors) e [Pagamentos em sandbox](/start/sandbox-payments#testing-mobile-money).
+O checkout hospedado e as cobranças diretas de cartão **não** suportam este cabeçalho ainda. Consulte [Simular erros](/build/reliability/testing) e [Pagamentos em sandbox](/start/sandbox-payments#testing-mobile-money).
 
 ## lomi. Network
 
