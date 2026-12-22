@@ -279,7 +279,7 @@ export function renderSvg(artwork: Artwork, colors: Colors, options: RenderOptio
   const pad = padding * short;
   const availW = canvasW - pad * 2;
   const availH = canvasH - pad * 2;
-  let placed = content;
+  let placed: string;
   if (artwork.lockup) {
     const k = Math.min(availW / contentW, availH / contentH) * scale;
     const tx = (canvasW - contentW * k) / 2;
