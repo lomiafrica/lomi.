@@ -9,6 +9,14 @@ import mdx from 'fumadocs-mdx/vite';
 import * as sourceConfig from './source.config';
 
 export default defineConfig(async () => ({
+  resolve: {
+    alias: [
+      // Runtime DynamicCodeBlock / fumadocs-core highlight only needs web languages;
+      // shiki's full bundle pulls ~200 grammars (emacs-lisp, cobol, etc.) into the
+      // Cloudflare Worker and pushes the 5-language docs bundle over the 63.9 MiB cap.
+      { find: /^shiki(\/bundle\/full)?$/, replacement: 'shiki/bundle/web' },
+    ],
+  },
   build: {
     // Worker uploads cap encoded sourcemaps at 60 MiB; the docs bundle alone exceeds that.
     sourcemap: false,

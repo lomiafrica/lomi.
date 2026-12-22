@@ -3,7 +3,7 @@
 'use client';
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock';
 import { useState } from 'react';
-import { bundledLanguages } from 'shiki';
+import { bundledLanguages } from 'shiki/bundle/web';
 
 export default function Example() {
   const [lang, setLang] = useState('js');
