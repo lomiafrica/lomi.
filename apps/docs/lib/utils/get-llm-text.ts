@@ -3,7 +3,6 @@
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
-import { remarkAutoTypeTable } from 'fumadocs-typescript';
 import { remarkInclude } from 'fumadocs-mdx/config';
 import { type Page } from '@/lib/utils/source';
 import { getDocsSiteOrigin } from '@/lib/utils/metadata';
@@ -17,12 +16,20 @@ import {
   type JsonObject,
 } from '@lomi./shared';
 
-const processor = remark()
-  .use(remarkMdx)
-  .use(remarkInclude)
-  .use(remarkGfm)
-  .use(remarkAutoTypeTable)
-  .use(remarkNpm);
+let cachedProcessor: ReturnType<typeof createProcessor> | null = null;
+
+function createProcessor() {
+  return remark()
+    .use(remarkMdx)
+    .use(remarkInclude)
+    .use(remarkGfm)
+    .use(remarkNpm);
+}
+
+function getProcessor() {
+  cachedProcessor ??= createProcessor();
+  return cachedProcessor;
+}
 
 function isMissingFile(error: unknown): error is Error | JsonObject {
   if (error instanceof Error) {
@@ -63,7 +70,7 @@ async function readPageMdx(filePath: string): Promise<string> {
 export async function getLLMText(page: Page) {
   try {
     const filePath = resolvePageFile(page);
-    const processed = await processor.process({
+    const processed = await getProcessor().process({
       path: filePath,
       value: await readPageMdx(filePath),
     });
