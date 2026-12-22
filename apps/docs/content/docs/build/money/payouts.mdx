@@ -20,7 +20,7 @@ Use **`POST /payouts`** for all outbound money movement. How a bank payout is pr
 </Callout>
 
 <Callout type="info">
-  You can withdraw XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. The bank is paid in its currency (UEMOA and mobile money in F CFA, eurozone in EUR, the UK in GBP, Canada in CAD, the US in USD). If those differ, the payout converts at the rate in Settings → Fees, which is 2%.
+  You can withdraw XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. The bank is paid in its currency. UEMOA and mobile money settle in F CFA as one local corridor; eurozone in EUR, the UK in GBP, Canada in CAD, the US in USD, and other corridors per the destinations table. If those differ, the payout converts at the rate in Settings → Fees, which is 2%.
 </Callout>
 
 ## Destinations by country
@@ -118,6 +118,3 @@ On MCP, pass `header_Lomi-Account` to `lomi_payouts`. Destination and beneficiar
 
 Large or high-velocity withdrawals may be held automatically. If `POST /payouts` fails with a risk-related error, wait and try again later or [contact support](/start/support).
 
-<Callout type="info">
-  For **incoming payment** risk screening (card and mobile money charges), see [lomi. Radar](/build/money/radar).
-</Callout>

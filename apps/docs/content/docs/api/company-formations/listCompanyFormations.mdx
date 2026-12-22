@@ -13,7 +13,6 @@ List company files
 
 Lists company-formation files for the organization on this API key. The list is cursor-paginated.
 
-
 ### When to use this
 
 Use to show the merchant’s company files or to resume one that is already open.
@@ -26,26 +25,11 @@ limit is 1 to 100 and defaults to 20. Pass next_cursor as cursor. An invalid cur
 
 [Create a company file](/api/company-formations/createCompanyFormation) · [Get requirements](/api/company-formations/getCompanyFormationRequirements)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -59,8 +43,6 @@ _No path parameters beyond the URL pattern._
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

@@ -1,0 +1,9 @@
+{
+  "title": "结算",
+  "pages": [
+    "SettlementsController_createInstant",
+    "SettlementsController_findAll",
+    "SettlementsController_findTransactions",
+    "SettlementsController_getInstant"
+  ]
+}

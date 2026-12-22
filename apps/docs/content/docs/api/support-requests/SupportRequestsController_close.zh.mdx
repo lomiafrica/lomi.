@@ -1,0 +1,58 @@
+---
+title: "关闭支持工单"
+description: "关闭支持工单"
+full: true
+method: post
+path: /support-requests/{id}/close
+operationId: SupportRequestsController_close
+---
+
+## Overview
+
+关闭支持工单
+
+将打开的工单标记为已关闭。创建者或组织管理员可以关闭工单。
+
+### 使用场景
+
+当问题已解决且不再需要回复时使用。
+
+### 另请参阅
+
+[获取支持工单](/api/support-requests/SupportRequestsController_findOne)
+
+## Endpoint
+
+`POST /support-requests/{id}/close`
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 已关闭 |
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/support-requests/$TICKET_ID/close" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SupportRequestsController_close`
+- **Operation**: `POST /support-requests/{id}/close`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

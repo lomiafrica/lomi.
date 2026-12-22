@@ -1,0 +1,14 @@
+{
+  "title": "CLI",
+  "description": "Instale e use a ferramenta de linha de comando lomi. para autenticação, configuração de projetos, webhooks e pagamentos.",
+  "icon": "Terminal",
+  "pages": [
+    "auth",
+    "init",
+    "commands",
+    "dev",
+    "listen",
+    "install-rules",
+    "configuration"
+  ]
+}

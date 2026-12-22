@@ -1,0 +1,17 @@
+{
+  "title": "接受付款",
+  "description": "托管结账、付款链接、付款请求和直接收费。",
+  "icon": "ShoppingBag",
+  "pages": [
+    "checkout",
+    "payment-links",
+    "payment-requests",
+    "direct-charges",
+    "card-holds",
+    "payment-elements",
+    "checkout-behavior",
+    "whatsapp-commerce",
+    "events",
+    "digital-products"
+  ]
+}

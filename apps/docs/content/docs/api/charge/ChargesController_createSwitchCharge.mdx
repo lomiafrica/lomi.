@@ -13,7 +13,6 @@ Create Switch charge
 
 Authorizes a card from server-supplied credentials and routes it across acquiring rails. May return a 3DS redirect URL or signal `retry_other_rail` to fall back to another rail. Use a checkout session unless your app must lock this rail.
 
-
 ### When to use this
 
 Use when your integration is PCI-DSS compliant and submits card credentials server-side, rather than collecting cards through hosted checkout or embedded Payment Elements.
@@ -26,31 +25,11 @@ Submitting raw card credentials requires a PCI-DSS-compliant integration. Follow
 
 [Create card charge](/api/charge/ChargesController_createCardCharge) · [Direct charges](/build/accept/direct-charges)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/switch`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -94,7 +73,6 @@ Example body:
   "cvv": "123"
 }
 ```
-
 
 ## Responses
 

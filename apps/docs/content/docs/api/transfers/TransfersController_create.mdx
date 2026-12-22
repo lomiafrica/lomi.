@@ -13,7 +13,6 @@ Create transfer
 
 Moves funds from your Operator balance to a connected Member Account (`acct_...`). Two-step confirmation: the first call returns `requires_confirmation: true` and a `confirmation_token`; repeat the same request with `confirmation_token` to execute. Balances move in XOF.
 
-
 ### When to use this
 
 Use for lomi. Network separate charges and transfers: charge on your own account first, then pay the member later (after delivery, at the end of the day, or in a batch).
@@ -26,31 +25,11 @@ Operator secret key **without** `Lomi-Account`. `Idempotency-Key` is required. T
 
 [List transfers](/api/transfers/TransfersController_findAll) · [Reverse transfer](/api/transfers/TransfersController_reverse) · [lomi. Network guide](/build/platform/network#transfers)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /transfers`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -84,7 +63,6 @@ Example body:
   "destination": "acct_1a2b3c4d5e6f7g8h"
 }
 ```
-
 
 ## Responses
 

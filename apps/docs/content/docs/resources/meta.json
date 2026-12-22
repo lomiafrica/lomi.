@@ -1,8 +1,14 @@
 {
   "title": "Resources",
   "description": "Open-source material, community, manifesto, and contributor documentation.",
+  "root": true,
   "pages": [
     "open-source",
+    "---Open source projects---",
+    "stellar",
+    "interledger",
+    "pi-spi-sdk",
+    "agent-plugin",
     "community",
     "manifesto",
     "contributing"

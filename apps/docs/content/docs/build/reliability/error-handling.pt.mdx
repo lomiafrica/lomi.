@@ -1,0 +1,133 @@
+---
+title: 'Tratamento de erros'
+description: "Ao integrar com a lomi., trate os erros da API para que os clientes recebam um resultado claro do pagamento e seus logs permaneçam úteis."
+---
+
+Esta página é um conselho de integração: como analisar erros da API em seu aplicativo. O envelope, os códigos de status e a lista estável de `error.code` estão em [Erros](/api/errors).
+
+A lomi. usa códigos de resposta HTTP convencionais. Use `error.code` para ramificação, `error.message` para logs e `request_id` quando entrar em contato com o suporte.
+
+## Tratando tipos comuns de erro
+
+O SDK TypeScript lança subclasses de `LomiError` (`LomiValidationError`, `LomiAuthError`, `LomiNotFoundError`, `LomiRateLimitError`). Não existe a classe `LomiApiError`.
+
+### Erros de validação (HTTP 400)
+
+Ocorrem quando os dados da solicitação são inválidos ou faltam campos obrigatórios.
+
+```typescript filename="Tratando erros de validação"
+import { LomiSDK, LomiValidationError, LomiError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+try {
+  await lomi.checkoutSessions.create({
+    amount: -100,
+    currency_code: 'INVALID',
+  });
+} catch (error) {
+  if (error instanceof LomiValidationError) {
+    console.error('Falha na validação:', error.message, error.details);
+  } else if (error instanceof LomiError) {
+    console.error('Erro da API:', error.statusCode, error.message);
+  }
+}
+```
+
+### Erros de autenticação (HTTP 401)
+
+Ocorrem quando a chave secreta está ausente, é inválida ou não possui as permissões necessárias.
+
+```typescript filename="Tratando erros de autenticação"
+import { LomiSDK, LomiAuthError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: 'invalid-key' });
+
+try {
+  await lomi.providers.list();
+} catch (error) {
+  if (error instanceof LomiAuthError) {
+    console.error('Falha na autenticação:', error.message, error.requestId);
+  }
+}
+```
+
+### Erros de limite de taxa (HTTP 429)
+
+Ocorrem quando você excede o número permitido de solicitações. O padrão é 5000 solicitações por 15 minutos; gravações de movimentação de dinheiro são 120 por minuto. Veja [Erros](/api/errors#rate-limits).
+
+```typescript filename="Tratando erros de limite de taxa"
+import { LomiSDK, LomiRateLimitError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+try {
+  await lomi.providers.list();
+} catch (error) {
+  if (error instanceof LomiRateLimitError) {
+    const details = error.body?.error?.details;
+    const retryAfterSeconds =
+      details &&
+      typeof details === 'object' &&
+      !Array.isArray(details) &&
+      typeof details.retry_after_seconds === 'number'
+        ? details.retry_after_seconds
+        : 60;
+    console.warn('Limite de taxa excedido. Tente novamente após', retryAfterSeconds, 's');
+  }
+}
+```
+
+### Erros de servidor (HTTP 5xx)
+
+Indicam um problema no lado da lomi.. Devem ser raros. Tente novamente após um atraso. Um `503` também pode significar um trilho silenciado como `POST /charge/switch`.
+
+## Melhores práticas
+
+1. **Degradação graciosa:** mostre uma mensagem amigável ao usuário, não o corpo bruto da API. Registre `request_id` em seu servidor.
+2. **Repetição com backoff exponencial e jitter** para erros de rede, `429` e `5xx`. Não repita outras respostas `4xx` até corrigir a solicitação. Combine repetições com [chaves de idempotência](/build/reliability/idempotency-keys) em gravações de movimentação de dinheiro.
+3. **Monitoramento:** acompanhe taxas de erro em produção e alerte sobre picos.
+
+```typescript filename="Repetições com backoff exponencial"
+import { LomiError } from '@lomi./sdk';
+
+async function withRetry<T>(
+  asyncFn: () => Promise<T>,
+  maxRetries = 3,
+  initialDelayMs = 1000,
+): Promise<T> {
+  let attempts = 0;
+  while (true) {
+    try {
+      return await asyncFn();
+    } catch (error) {
+      attempts++;
+      const isRetryable =
+        error instanceof LomiError &&
+        (error.statusCode === 429 || (error.statusCode ?? 0) >= 500);
+
+      if (!isRetryable || attempts >= maxRetries) {
+        throw error;
+      }
+
+      const delay = initialDelayMs * Math.pow(2, attempts - 1);
+      const jitter = delay * 0.2 * Math.random();
+      const waitTime = Math.max(100, delay + jitter);
+
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
+    }
+  }
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/idempotency-keys" hint="Repetições seguras">
+    Chaves de idempotência
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/security-best-practices" hint="Segredos e corpo bruto">
+    Melhores práticas de segurança
+  </DocsNextStep>
+  <DocsNextStep href="/api/errors" hint="Códigos de status e formatos">
+    Referência de erros
+  </DocsNextStep>
+</DocsNextSteps>

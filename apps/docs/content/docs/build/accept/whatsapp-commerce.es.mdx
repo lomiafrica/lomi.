@@ -1,0 +1,28 @@
+---
+title: '¿Cómo funciona WhatsApp?'
+description: 'Conecta WhatsApp en el panel, comparte enlaces de pago en el chat y envía notificaciones transaccionales cuando esté configurado.'
+---
+
+WhatsApp Commerce en lomi. combina **enlaces de pago**, **pago alojado** y la configuración opcional del **canal de WhatsApp** en el panel del comerciante. Está diseñado para comerciantes que ya venden a través de WhatsApp, Instagram y SMS en África.
+
+## Conectar WhatsApp en el panel
+
+1. Abre **Configuración → Canales → WhatsApp** en el [panel](https://dashboard.lomi.africa).
+2. Completa el registro integrado para conectar tu número de empresa a través de Kapso.
+3. Usa WhatsApp para **notificaciones de plantillas transaccionales** (recibos de pago, recordatorios de renovación) cuando esté habilitado en tu cuenta. lomi. no expone mensajería WhatsApp de formato libre a través de la API del comerciante.
+
+## Cobrar pagos en el chat
+
+- Crea un [enlace de pago](/build/accept/payment-links) desde el panel o la API y pega la URL en WhatsApp.
+- Los clientes pagan en **lomi. Checkout** con Wave, MTN, tarjetas y otros métodos habilitados para tu organización.
+- Guarda `whatsapp_number` en [clientes](/api/customers/CustomersController_create) para autocompletar el pago y seguimiento operativo.
+
+## Integraciones relacionadas
+
+- [Conectores](https://lomi.africa/relay) en lomi.africa cubre plugins de tienda más ventas sociales en una sola historia.
+- [Enlaces de pago](/build/accept/payment-links) para ventas sin código sin necesidad de sitio web.
+- [Pago alojado](/build/accept/checkout) cuando tu backend crea sesiones de pago para cada pedido.
+
+## Webhooks y cumplimiento
+
+Confirma el pago con webhooks y `GET /transactions/{id}` antes de enviar mercancías o conceder acceso. Consulta [Verificar pagos](/build/reliability/verify-payments).

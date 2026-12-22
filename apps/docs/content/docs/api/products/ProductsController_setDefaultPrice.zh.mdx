@@ -1,0 +1,67 @@
+---
+title: "设置默认价格"
+description: "设置默认价格"
+full: true
+method: post
+path: /products/{id}/prices/{priceId}/default
+operationId: ProductsController_setDefaultPrice
+---
+
+## Overview
+
+设置默认价格
+
+标记 lomi. 在流程未指定明确价格 ID 时使用的价格。
+
+### When to use this
+
+在添加多个价格后使用，以便结账和链接有明确的回退选项。
+
+### See also
+
+[添加产品价格](/api/products/ProductsController_addPrice)
+
+## Endpoint
+
+`POST /products/{id}/prices/{priceId}/default`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `priceId` | Yes | - | UUID du prix |
+| `id` | Yes | - | UUID du produit |
+
+### Request body
+
+_No application/json body for this operation._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `401` | Invalid or missing API key |
+| `404` | Produit ou prix introuvable |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products/value/prices/value/default" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_setDefaultPrice`
+- **Operation**: `POST /products/{id}/prices/{priceId}/default`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

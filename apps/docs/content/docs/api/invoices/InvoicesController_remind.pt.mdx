@@ -1,0 +1,66 @@
+---
+title: "Enviar um lembrete de fatura"
+description: "Enviar um lembrete de fatura"
+full: true
+method: post
+path: /invoices/{id}/remind
+operationId: InvoicesController_remind
+---
+
+## Visão geral
+
+Enviar um lembrete de fatura
+
+Coloca na fila um e-mail de lembrete para uma fatura enviada ou vencida.
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `POST /invoices/{id}/remind` (Enviar um lembrete de fatura).
+
+## Endpoint
+
+`POST /invoices/{id}/remind`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/invoices/value/remind" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `InvoicesController_remind`
+- **Operação**: `POST /invoices/{id}/remind`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

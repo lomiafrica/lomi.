@@ -1,0 +1,66 @@
+---
+title: "Recuperar um cliente"
+description: "Recuperar um cliente"
+full: true
+method: get
+path: /customers/{id}
+operationId: CustomersController_findOne
+---
+
+## Visão geral
+
+Recuperar um cliente
+
+Retorna um cliente pelo ID. Responde com **404** se o registro for desconhecido ou não visível para esta chave de API.
+
+### Quando usar
+
+Use em páginas de perfil ou antes de atualizar um cliente ou criar uma assinatura.
+
+### Consulte também
+
+[Transações do cliente](/api/customers/CustomersController_getTransactions)
+
+## Endpoint
+
+`GET /customers/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cliente |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta da rede lomi. (`acct_...`). Quando presente, a chave de API atua como o Operador e a solicitação é direcionada à Conta de Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/customers/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_findOne`
+- **Operação**: `GET /customers/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

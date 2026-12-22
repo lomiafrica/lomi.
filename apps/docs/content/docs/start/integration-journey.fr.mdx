@@ -59,7 +59,7 @@ Choisissez la surface qui correspond à votre façon de travailler.
   transport="sdk"
   title="Appeler lomi. depuis votre code"
   identifier="@lomi./sdk"
-  href="/start/sdk-quickstart"
+  href="/build/sdks"
   hrefLabel="Ouvrir le guide SDK"
 >
   Le **SDK lomi.** est le moyen le plus rapide d'appeler l'API lomi. depuis le code de votre application, créer des sessions de checkout, gérer les clients et abonnements, émettre des remboursements et vérifier les webhooks, avec des méthodes typées et une gestion d'erreurs intégrée.
@@ -78,14 +78,14 @@ Choisissez la surface qui correspond à votre façon de travailler.
   console.log('Rediriger vers :', session.checkout_url);
   ```
 
-  `lomi init` peut écrire automatiquement le client SDK, des fichiers d'exemple et votre `.env`. Parcours complet : [Démarrer avec le SDK](/start/sdk-quickstart). Références : [SDKs](/build/sdks).
+  `lomi init` peut écrire automatiquement le client SDK, des fichiers d'exemple et votre `.env`. Parcours complet : [Démarrer avec le SDK](/build/sdks). Références : [SDKs](/build/sdks).
 </IntegrationSurface>
 
 <IntegrationSurface
   transport="cli"
   title="Travailler depuis le terminal"
   identifier="lomi checkout create"
-  href="/start/cli-quickstart"
+  href="/build/cli"
   hrefLabel="Ouvrir le guide CLI"
 >
   Le **CLI lomi.** est le moyen le plus rapide de s’authentifier, créer des checkouts de test, écouter les webhooks sans ngrok et installer des règles pour agents IA, depuis le terminal.
@@ -104,7 +104,7 @@ Choisissez la surface qui correspond à votre façon de travailler.
     --json
   ```
 
-  Ouvrez le `checkout_url` de la réponse JSON. Relayer les webhooks avec `lomi listen http://localhost:3000/webhooks`. **`lomi login`** enregistre un jeton CLI. **`lomi init`** écrit votre clé API secrète (`LOMI_SECRET_KEY`) pour le SDK. Ce sont des identifiants distincts. Parcours complet : [Démarrer avec le CLI](/start/cli-quickstart). Référence : [CLI](/build/cli).
+  Ouvrez le `checkout_url` de la réponse JSON. Relayer les webhooks avec `lomi listen http://localhost:3000/webhooks`. **`lomi login`** enregistre un jeton CLI. **`lomi init`** écrit votre clé API secrète (`LOMI_SECRET_KEY`) pour le SDK. Ce sont des identifiants distincts. Parcours complet : [Démarrer avec le CLI](/build/cli). Référence : [CLI](/build/cli).
 </IntegrationSurface>
 
 <IntegrationSurface
@@ -152,7 +152,7 @@ lomi. propose plusieurs options d’intégration selon votre stack :
 | Besoin | Commencez par |
 | --- | --- |
 | Page checkout complète | [Checkout hébergé](/build/accept/checkout) |
-| Checkout intégré sur votre site | [Widget checkout](/build/accept/embed-widget) |
+| Checkout intégré sur votre site | [Widget checkout](/build/accept/checkout) |
 | URL partageable | [Liens de paiement](/build/accept/payment-links) |
 | Tickets ou rendez-vous | [Réservations d’événements](/build/accept/events) |
 | Demande de paiement créée côté backend | [Demandes de paiement](/build/accept/payment-requests) |
@@ -170,11 +170,11 @@ Testez votre intégration à fond avec les identifiants sandbox :
 
 1. [Comment tester un paiement ?](/start/first-payment) : checkout CLI ou API.
 2. [Paiements sandbox](/start/sandbox-payments): cartes, Wave, MTN
-3. Tester les échecs avec [Simuler des erreurs](/build/reliability/simulate-errors)
+3. Tester les échecs avec [Simuler des erreurs](/build/reliability/testing)
 4. [Gestion des erreurs](/build/reliability/error-handling) et [idempotence](/build/reliability/idempotency-keys)
 5. Cas limites checkout (abonnements, essais, mobile money en attente) : [Comportement checkout](/build/accept/checkout-behavior) et guides par canal sous [Moyens de paiement](/build/payment-channels#channel-capabilities).
 
-Le même premier checkout peut être créé depuis [REST](#call-api), le [SDK](#call-sdk), le [CLI](#call-cli) ou [MCP](#call-mcp). Les parcours CLI et cURL sont détaillés dans [Comment tester un paiement ?](/start/first-payment). SDK et MCP : [Démarrer avec le SDK](/start/sdk-quickstart) et [MCP](/build/mcp).
+Le même premier checkout peut être créé depuis [REST](#call-api), le [SDK](#call-sdk), le [CLI](#call-cli) ou [MCP](#call-mcp). Les parcours CLI et cURL sont détaillés dans [Comment tester un paiement ?](/start/first-payment). SDK et MCP : [Démarrer avec le SDK](/build/sdks) et [MCP](/build/mcp).
 
 ## Étape 4: Configurer les webhooks
 

@@ -1,0 +1,255 @@
+---
+title: Elementos de Pagamento lomi.
+description: Aceite pagamentos diretamente no seu app com a infraestrutura de pagamento white-label da lomi.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+Os Elementos de Pagamento lomi. permitem que você aceite pagamentos com cartão diretamente dentro do seu aplicativo sem redirecionar os usuários para uma página de checkout hospedada. Isso lhe dá controle total sobre a experiência do usuário enquanto a lomi. cuida da complexidade do processamento de pagamentos.
+
+<Callout type="info">
+  Os Elementos de Pagamento lomi. são alimentados por uma infraestrutura segura e compatível com PCI. Você
+  nunca toca em dados brutos de cartão.
+</Callout>
+
+## Visão Geral
+
+Existem três maneiras de integrar os Pagamentos lomi.:
+
+| Método                                      | Caso de Uso                                                   |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| **SDK TypeScript (`@lomi./sdk`)**            | Apps web (Vanilla JS, React, Vue, etc.) para Elementos de Pagamento |
+| **SDK React Native (`@lomi/react-native`)** | Apps móveis nativos para iOS e Android                     |
+| **Checkout Incorporado (`@lomi./embed`)**       | Integração baseada em iframe preservando a UI completa da lomi.         |
+
+---
+
+## Instalação
+
+<Tabs items={['Web (JS)', 'React Native', 'Embedded Checkout']}>
+  <Tab value="Web (JS)">```bash npm install @lomi./sdk ```</Tab>
+  <Tab value="React Native">```bash npm install @lomi/react-native ```</Tab>
+  <Tab value="Embedded Checkout">```bash npm install @lomi./embed ```</Tab>
+</Tabs>
+
+---
+
+## Apple Pay e Google Pay
+
+A mesma página pode exibir Apple Pay e Google Pay acima dos campos de cartão. Esses botões permanecem da Apple e do Google. `loadLomi` registra o domínio da página para você. Você não adiciona o domínio manualmente.
+
+```javascript
+import { loadLomi, mountLomiExpressCheckout, createLomiCardElements, mountLomiCardFields } from '@lomi./sdk';
+
+const lomi = await loadLomi('lomi_pk_test_...');
+mountLomiExpressCheckout(lomi, clientSecret, '#wallets');
+
+const elements = createLomiCardElements(lomi);
+mountLomiCardFields(elements, {
+  number: '#card-number',
+  expiry: '#card-expiry',
+  cvc: '#card-cvc',
+});
+```
+
+`clientSecret` vem de `POST /charge/card` com sua chave secreta. Apple Pay aparece no Safari e Google Pay no Chrome quando o registro do domínio está ativo. Localhost é ignorado.
+
+## Início Rápido
+
+### 1. Obtenha Suas Chaves de API
+
+Você precisará de duas chaves do seu [Painel lomi.](https://lomi.africa/dashboard/settings/api-keys):
+
+- **Chave Publicável** (`lomi_pk_...`): Usada no lado do cliente para inicializar o SDK
+- **Chave Secreta** (`lomi_sk_...`): Usada no lado do servidor para criar Payment Intents
+
+<Callout type="warning">
+  Nunca exponha sua Chave Secreta no código do lado do cliente!
+</Callout>
+
+### 2. Crie um Payment Intent (Lado do Servidor)
+
+Antes de coletar o pagamento, crie um Payment Intent no seu servidor:
+
+```javascript
+// Seu servidor (exemplo Node.js)
+const response = await fetch('https://api.lomi.africa/charge/card', {
+  method: 'POST',
+  headers: {
+    'X-API-KEY': process.env.LOMI_SECRET_KEY,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    amount: 10000, // 10000 XOF. O mesmo número é 10000 EUR ou 10000 USD. Não converta para centavos.
+    currency_code: 'XOF',
+    customer_email: 'customer@example.com',
+    customer_name: 'Ada Lovelace',
+  }),
+});
+
+const body = await response.json();
+const clientSecret = body.data.client_secret;
+// Passe clientSecret para seu frontend
+```
+
+Documentação detalhada do endpoint: [Criar cobrança com cartão](/api/charge/ChargesController_createCardCharge)
+
+### 3. Colete o Pagamento (Lado do Cliente)
+
+<Tabs items={['Web (JS)', 'React Native', 'Embedded Checkout']}>
+  <Tab value="Web (JS)">
+    ```javascript
+    import { loadLomi } from '@lomi./sdk';
+
+    // Inicialize a Lomi
+    const lomi = await loadLomi('lomi_pk_your_publishable_key');
+
+    // Crie os elementos de pagamento
+    const elements = lomi.elements({ clientSecret });
+    const paymentElement = elements.create('payment');
+    paymentElement.mount('#payment-element');
+
+    // Lide com o envio do formulário
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const { error } = await lomi.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: 'https://yoursite.com/success',
+        },
+      });
+
+      if (error) {
+        console.error(error.message);
+      }
+    });
+    ```
+
+  </Tab>
+
+  <Tab value="React Native">
+    ```tsx
+    import { LomiProvider, LomiCardField, useLomi } from '@lomi/react-native';
+
+    function App() {
+      return (
+        <LomiProvider publishableKey="lomi_pk_your_publishable_key">
+          <PaymentScreen />
+        </LomiProvider>
+      );
+    }
+
+    function PaymentScreen() {
+      const { confirmPayment } = useLomi();
+
+      const handlePay = async () => {
+        const { error } = await confirmPayment(clientSecret, {
+          paymentMethodType: 'Card',
+        });
+
+        if (error) {
+          console.error(error.message);
+        }
+      };
+
+      return (
+        <>
+          <LomiCardField
+            postalCodeEnabled={false}
+            style={{ width: '100%', height: 50 }}
+          />
+          <Button title="Pagar" onPress={handlePay} />
+        </>
+      );
+    }
+    ```
+
+  </Tab>
+
+  <Tab value="Embedded Checkout">
+    Veja o guia completo: [Widget de checkout incorporado](/build/accept/checkout).
+
+    ```javascript
+    import { loadLomiCheckout } from '@lomi./embed';
+
+    loadLomiCheckout({
+      checkoutUrl: session.checkout_url,
+      mode: 'modal',
+      onComplete: (payload) => {
+        console.log(payload.transactionId, payload.hasDigitalDeliverables);
+      },
+    });
+    ```
+
+    Para embeds inline declarativos, use `data-lomi-checkout-url` (ou `data-lomi-session-id`) em um elemento container, então carregue o bundle IIFE (`dist/lomi.js`) ou importe o pacote npm.
+
+  </Tab>
+</Tabs>
+
+---
+
+## Referência da API
+
+### Endpoint Payment Intent
+
+```
+POST https://api.lomi.africa/charge/card
+```
+
+| Parâmetro        | Tipo   | Obrigatório | Descrição                      |
+| ---------------- | ------ | -------- | -------------------------------- |
+| `amount`         | number | Sim      | O que o cliente paga. 10000 é 10000 em XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD e ZAR. |
+| `currency_code`  | string | Não       | Código da moeda (XOF, EUR, USD). Padrão para `XOF` |
+| `currency`       | string | Não       | Alias retrocompatível de `currency_code` |
+| `customer_email` | string | Não       | Endereço de e-mail do cliente         |
+| `customer_name`  | string | Não       | Nome completo do cliente             |
+| `description`    | string | Não       | Descrição exibida no recibo     |
+| `metadata`       | object | Não       | Pares chave-valor personalizados           |
+
+**Resposta:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "pi_abc123",
+    "client_secret": "pi_abc123_secret_xyz",
+    "amount": 152,
+    "currency": "eur",
+    "original_amount": 10000,
+    "original_currency": "XOF",
+    "status": "requires_payment_method"
+  }
+}
+```
+
+---
+
+## Webhooks
+
+Após um pagamento bem-sucedido, a lomi. envia um webhook para seu endpoint configurado:
+
+```json
+{
+  "event": "PAYMENT_SUCCEEDED",
+  "data": {
+    "transaction_id": "txn_abc123",
+    "amount": 10000,
+    "currency": "XOF",
+    "status": "completed",
+    "metadata": {}
+  }
+}
+```
+
+Consulte a [Documentação de Webhooks](/build/reliability) para detalhes de configuração.
+
+---
+
+## Testes
+
+Use suas chaves de API de teste (`lomi_pk_test_...` e `lomi_sk_test_...`) contra `https://sandbox.api.lomi.africa` para testar pagamentos sem processar transações reais.
+
+Para números de cartão de teste do sandbox, mobile money (Wave, MTN), QA de checkout hospedado e saldos de teste, consulte **[Pagamentos em sandbox](/start/sandbox-payments)**.

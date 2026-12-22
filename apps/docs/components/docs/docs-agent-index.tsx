@@ -30,7 +30,7 @@ export async function DocsAgentIndex({
   origin = DEFAULT_ORIGIN,
 }: DocsAgentIndexProps) {
   const locale = await getDocsLocale();
-  const copy = COPY[locale] ?? COPY.en;
+  const copy = (COPY as Record<string, (typeof COPY)['en']>)[locale] ?? COPY.en;
 
   return (
     <aside className="docs-agent-index not-prose" aria-label={copy.title}>

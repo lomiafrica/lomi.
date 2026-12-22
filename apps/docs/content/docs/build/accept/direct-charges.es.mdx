@@ -1,0 +1,128 @@
+---
+title: '¿Cómo uso los cargos?'
+description: 'Cargos iniciados por el servidor para una aplicación que debe bloquear un solo rail. El checkout alojado es el predeterminado.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Los cargos directos son para una aplicación que debe bloquear un solo rail. El checkout alojado es el predeterminado: crea una [sesión de checkout](/build/accept/checkout), el cliente elige el método y aparece un nuevo rail sin necesidad de cambiar código. `POST /charge/*` cobra el pago desde tu servidor y tú construyes el flujo orientado al cliente.
+
+<Callout type="warn">
+  Los cargos con Switch (`POST /charge/switch`) no están disponibles. Devuelven `503 service_unavailable`. Usa [checkout alojado](/build/accept/checkout) o [lomi. Elements](/build/accept/payment-elements) para tarjetas.
+</Callout>
+
+## Cuándo usar cargos directos
+
+Usa cargos directos cuando quieras cobrar rápidamente y no reutilizarás el mismo objeto de método de pago para cargos repetidos, similar a un pago orquestado de un solo uso.
+
+| Rail | Endpoint | Paso del cliente |
+| --- | --- | --- |
+| Wave | `POST /charge/wave` | Abre `wave_launch_url` o `checkout_url` de la respuesta |
+| MTN | `POST /charge/mtn` | Aprueba en su teléfono; el estado en vivo comienza en `PENDING` |
+| Card | `POST /charge/card` | Monta [lomi. Elements](/build/accept/payment-elements) con el `client_secret` devuelto |
+| Switch (tarjeta del lado del servidor) | `POST /charge/switch` | **No disponible**: usa [checkout alojado](/build/accept/checkout) |
+
+## Implementación de referencia
+
+El monorepo incluye un ejemplo ejecutable:
+
+- Ruta: `apps/plugins/references/direct-charge-integration-reference`
+- Rutas: Wave, MTN, tarjeta y verificación de webhooks
+- Scripts cURL: `curl/create-wave-charge.sh`, `curl/create-mtn-charge.sh`
+
+```bash
+cd apps/plugins/references/direct-charge-integration-reference
+pnpm install && cp .env.example .env
+pnpm run dev
+```
+
+## Flujo de tarjeta (resumen)
+
+1. `POST /charge/card` con monto, moneda e `customer_id` o (`customer_email` + `customer_name`).
+2. Monta [lomi. Elements](/build/accept/payment-elements) con `lomi_pk_test_…` o `lomi_pk_live_…` y el `client_secret` devuelto.
+3. Escucha los webhooks `PAYMENT_SUCCEEDED` para el cumplimiento.
+
+Los montos de tarjeta comienzan en 1 000 F CFA (0,50 EUR/USD). `currency` / `currency_code` de tarjeta acepta XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. Los cargos de Wave y SPI permanecen solo en XOF. Los números de tarjeta nunca llegan a tu servidor ni a la API de lomi.
+
+## Flujo de dinero móvil (resumen)
+
+1. `POST /charge/wave` o `POST /charge/mtn` con monto, moneda y teléfono del cliente en formato E.164.
+2. Redirige o indica al cliente según la respuesta.
+3. Antes de proporcionar valor, confirma el **estado** y **monto** final de la transacción mediante webhooks o `GET /transactions/{id}`.
+
+Consulta [Dinero móvil](/build/payment-channels) para la guía completa.
+
+### Campos de solicitud de Wave
+
+`POST /charge/wave`
+
+| Campo | Tipo | Requerido | Descripción |
+| --- | --- | --- | --- |
+| `amount` | `number` | Sí | Monto en XOF, desde 100 hasta 5 000 000 inclusive. |
+| `currency` | `string` | Sí | Debe ser `XOF`. |
+| `customer` | `object` | Sí | Detalles del cliente. |
+| `customer.name` | `string` | Sí | Nombre completo. |
+| `customer.email` | `string` | No | Correo electrónico. |
+| `customer.phoneNumber` | `string` | No | Teléfono E.164 (por ejemplo `+2250102030405`). |
+| `description` | `string` | No | Descripción del cargo. |
+| `successUrl` | `string` | No | Redirección tras éxito. |
+| `errorUrl` | `string` | No | Redirección tras fallo. |
+| `environment` | `string` | No | `live` o `test` (por defecto `live`). |
+
+Una respuesta `201` incluye `transactionId`, `checkoutUrl` y detalles de la sesión de Wave. `POST /charge/mtn` sigue el mismo patrón; consulta [Crear cargo MTN](/api/charge/ChargesController_createMtnCharge).
+
+Los endpoints de tarjeta (`POST /charge/card`, `GET /charge/card/{id}`, `POST /charge/card/{id}/increment`, `POST /charge/card/{id}/capture`, `POST /charge/card/{id}/cancel`) están en la referencia REST. Para bloquear un depósito sin tomarlo, establece `hold` en `true` y sigue [Retenciones de tarjeta](/build/accept/card-holds). Switch (`POST /charge/switch`) sigue devolviendo `503 service_unavailable`.
+
+## Escenarios de sandbox (solo clave de prueba)
+
+Con una clave de API de **prueba**, los cargos directos de Wave y MTN se completan automáticamente por defecto. Para probar rutas asíncronas o de fallo en CI, envía `X-Scenario-Key`:
+
+| Valor | Resultado |
+| --- | --- |
+| `pending` | El cargo permanece en `PENDING` (sin autocompletar) |
+| `failed` | Error `400` |
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: pending" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+```
+
+El checkout alojado y los cargos directos de tarjeta **no** admiten aún este encabezado. Consulta [Simular errores](/build/reliability/testing) y [Pagos en sandbox](/start/sandbox-payments#testing-mobile-money).
+
+## lomi. Network
+
+Los operadores pueden crear cargos directos en nombre de cuentas miembro conectadas:
+
+```http
+POST /charge/wave HTTP/1.1
+X-API-KEY: lomi_sk_live_operator_...
+Lomi-Account: acct_1234567890
+```
+
+Consulta [lomi. Network](/build/platform/network).
+
+## Solución de problemas
+
+Usa `GET /providers` para confirmar qué rails están conectados para la organización antes de llamar a los endpoints de cargo directo.
+
+| Síntoma | Causa probable | Solución |
+| --- | --- | --- |
+| El cargo de tarjeta devuelve `503 service_unavailable` | Los cargos directos de tarjeta no están configurados en el despliegue de la API | **Ops:** asegúrate de que las credenciales de pago con tarjeta de la plataforma estén configuradas en el servicio de API para el entorno objetivo. **Los comerciantes no configuran las claves de cuenta del procesador de tarjetas**: los cargos directos de tarjeta se ejecutan en la infraestructura de lomi. |
+| El cargo de Wave devuelve `400` sobre falta de ID de comerciante agregado | Wave no está completamente conectado en el panel | Conecta Wave en el panel y guarda el **ID de comerciante agregado** para la organización. |
+| El cargo de Wave devuelve `400` con un error de borde de Wave | Carga útil no válida o rechazo del lado de Wave | Envía `currency: "XOF"`, `customer.phoneNumber` anidado en E.164 y `successUrl` / `errorUrl` opcionales (camelCase). Consulta [Wave](/build/payment-methods/wave). |
+| El cargo de tarjeta devuelve `400` sobre campos de cliente | Faltan campos de reconciliación | Incluye `customer_id`, o ambos `customer_email` y `customer_name`. |
+| El checkout alojado funciona pero el cargo directo falla | Diferentes requisitos previos por rail | El checkout alojado usa la aplicación de checkout de lomi.; los cargos directos acceden a `/charge/*` y requieren la forma correcta de la carga útil más la conexión del proveedor. |
+
+<Callout type="info">
+  Los comerciantes solo necesitan `lomi_sk_...` (servidor) y `lomi_pk_...` (Payment Elements). Nunca configuran ellos mismos los secretos de pago con tarjeta de la plataforma.
+</Callout>
+
+## Relacionado
+
+- [Crear cargo Wave](/api/charge/ChargesController_createWaveCharge)
+- [Crear cargo MTN](/api/charge/ChargesController_createMtnCharge)
+- [Crear cargo de tarjeta](/api/charge/ChargesController_createCardCharge)
+- [Manejo de webhooks](/build/reliability/handling-webhooks)

@@ -1,0 +1,65 @@
+---
+title: "Obter liquidação instantânea (requisição Nitro)"
+description: "Obter liquidação instantânea (requisição Nitro)"
+full: true
+method: get
+path: /settlements/instant/{id}
+operationId: SettlementsController_getInstant
+---
+
+## Visão geral
+
+Obter liquidação instantânea (requisição Nitro)
+
+Retorna uma requisição de liquidação instantânea Nitro por UUID, restrita à organização da chave de API.
+
+### Quando usar
+
+Use após `POST /settlements/instant` ou a partir de um webhook para confirmar status, taxa e valor líquido.
+
+### Consulte também
+
+[Solicitar liquidação instantânea](/api/settlements/SettlementsController_createInstant) · [Listar períodos de liquidação](/api/settlements/SettlementsController_findAll)
+
+## Endpoint
+
+`GET /settlements/instant/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da requisição Nitro |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona-se à Conta de Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Requisição Nitro |
+| `404` | Não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/settlements/instant/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SettlementsController_getInstant`
+- **Operação**: `GET /settlements/instant/{id}`
+
+Esquemas completos e **Teste**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

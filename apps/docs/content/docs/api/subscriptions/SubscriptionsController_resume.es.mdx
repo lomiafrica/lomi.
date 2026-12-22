@@ -1,0 +1,64 @@
+---
+title: "Reanudar suscripción"
+description: "Reanudar suscripción"
+full: true
+method: post
+path: /subscriptions/{id}/resume
+operationId: SubscriptionsController_resume
+---
+
+## Overview
+
+Reanudar suscripción
+
+Elimina una cancelación programada al final del período para que la suscripción siga renovándose.
+
+### When to use this
+
+Úsalo cuando un cliente revierte una cancelación pendiente al final del período antes de que termine el ciclo de facturación.
+
+### See also
+
+[Cancelar suscripción](/api/subscriptions/SubscriptionsController_cancel)
+
+## Endpoint
+
+`POST /subscriptions/{id}/resume`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID de la suscripción |
+
+### Request body
+
+_No se requiere cuerpo application/json para esta operación._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/subscriptions/value/resume" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_resume`
+- **Operation**: `POST /subscriptions/{id}/resume`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

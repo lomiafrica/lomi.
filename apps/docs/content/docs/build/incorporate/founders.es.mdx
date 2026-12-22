@@ -1,0 +1,80 @@
+---
+title: 'Para fundadores y plataformas'
+description: 'Cómo funciona el flujo guiado de constitución de empresas desde la selección del país y las cargas KYC cifradas hasta el pago, el seguimiento de hitos y el almacén de documentos.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Los fundadores pueden iniciar un trámite directamente en `incorporate.africa` (antes de crear una cuenta), gestionar expedientes activos en `web.incorporate.africa` o hacerlo desde su panel de lomi. Las plataformas pueden gestionar el mismo ciclo de vida a través de la API REST, el SDK de TypeScript o MCP.
+
+## 1. Selección de país y forma jurídica
+
+Cada expediente comienza con un país africano (ISO 3166-1 alpha-2 en los 54 países) y una forma jurídica local como `SARL`, `SUARL`, `SARLU`, `SAS`, `SA`, `LTD`, `BUSINESS_NAME` o `BRANCH`.
+
+- **Rutas abiertas** muestran los documentos requeridos, las normas locales (fundadores remotos, reglas de firma electrónica, capital mínimo) y un precio único por adelantado en la moneda indicada.
+- **Rutas solo cotización** devuelven los requisitos de documentos mientras que las tasas oficiales dependen de variables como el tamaño del capital o las actividades reguladas.
+- **Países no abiertos** permiten a los visitantes de `incorporate.africa` enviar una solicitud de país para ampliar la cobertura donde la demanda sea mayor.
+
+Cuando un visitante inicia un trámite en `incorporate.africa`, al elegir un país se abre inmediatamente la hoja guiada, se guarda su correo electrónico en el primer paso y se crea la cuenta de lomi. al realizar el pago.
+
+## 2. Detalles guiados de la empresa y personas
+
+Mientras un expediente está en `draft` o `documents_ready`, los fundadores o plataformas completan cuatro secciones estructuradas:
+
+- **Detalles de la empresa:** hasta tres nombres propuestos para la empresa (por orden de preferencia), descripción de la actividad empresarial, dirección de la sede social (`seat_line`, `seat_city`), tipo de comprobante de domicilio (`lease` o `domiciliation`), capital social (`capital_amount`), valor nominal de las acciones (`nominal_value`) y duración.
+- **Personas:** cada fundador, accionista y administrador (`role`: `founder`, `shareholder` o `manager`) con nombres legales, nacionalidad, correo electrónico, teléfono, fecha de nacimiento, dirección residencial, tipo de documento de identidad (`passport` o `national_id`), número de acciones y importe de la aportación.
+- **Detalles específicos del país:** campos del registro local requeridos por la jurisdicción seleccionada (como estado civil, indicadores de nacional extranjero, accionistas corporativos o indicadores de actividad regulada).
+- **Declaración y apoderado:** declaración honorífica (`honour_declared`) y datos del abogado de presentación cuando se tramita mediante poder notarial.
+
+## 3. Identidad cifrada y documentos KYC
+
+Los documentos de identidad y personales cargados en un expediente de empresa están protegidos con cifrado a nivel de aplicación y controles de acceso estrictos:
+
+- **Cifrado en la recepción:** pasaportes, DNI, comprobantes de NIN, fotos de pasaporte, comprobantes de domicilio y antecedentes penales se cifran antes de almacenarse.
+- **Lecturas de API solo de metadatos:** al recuperar un expediente se devuelven metadatos del documento (`public_id`, `kind`, `filename`, `mime`, `sha256`, `encrypted: true`), nunca los bytes del documento en bruto.
+- **Registro completo de accesos:** cada vez que un despacho asociado asignado o un revisor autorizado abre un documento cifrado para tramitar el expediente, Incorporate registra el ID del documento, el actor, la acción, el propósito y la marca de tiempo en el registro de auditoría de acceso a documentos.
+- **Verificación compartida del comerciante:** los pasaportes y comprobantes de domicilio cargados para la constitución sirven como documentos de verificación de identidad de la organización en lomi. El KYC permanece pendiente hasta que finalice la revisión estándar; no existe un estado KYC de constitución independiente.
+
+<Callout type="info">
+  Si un país requiere un número de identificación nacional (como un NIN de 11 dígitos) durante una solicitud de seguimiento, Incorporate almacena ese número como un documento sellado en lugar de texto plano en mensajes o feeds de progreso.
+</Callout>
+
+## 4. Estatutos generados, poder notarial y firma electrónica
+
+Una vez que los detalles de la empresa, las personas y los documentos requeridos superan las comprobaciones de preparación, Incorporate prepara los borradores de los **estatutos** y el **poder notarial** para el país y la forma jurídica seleccionados.
+
+- **Firma electrónica:** los fundadores revisan los documentos generados y registran su nombre de firmante y el hash criptográfico (`documentHash` y `signedHash`). En `web.incorporate.africa` y el panel de lomi., esto se realiza en el paso de firma; en la API del comerciante, `POST /company-formations/:id/submit` prepara los documentos, registra la evidencia de la firma y avanza el expediente a `awaiting_payment`.
+- **Registros solo en papel:** cuando un registro nacional no acepta firmas electrónicas o requiere un poder notarial legalizado para fundadores que firman desde el extranjero, la respuesta de requisitos del país lo indica por adelantado para que los fundadores lo sepan antes de pagar.
+
+## 5. Precio único en el pago
+
+Tras la firma, el expediente pasa a `awaiting_payment` y genera una única sesión de pago alojada en lomi. por el importe total cotizado (`quote.total`), que combina las tasas oficiales del registro y la tarifa del servicio de tramitación.
+
+- Los fundadores pagan con los métodos de pago habilitados en el pago (Mobile Money, tarjetas, Apple Pay, Google Pay o π-SPI según la moneda y el país).
+- La creación del pago es idempotente (`Idempotency-Key` obligatorio): volver a llamarlo devuelve la misma `checkout_url` sin crear un cargo duplicado.
+- Cuando se proporciona `payout_account_name` en el pago, debe coincidir con un fundador, accionista o el abogado de presentación nombrado en el expediente; de lo contrario, la solicitud se rechaza con `payout_name_mismatch`.
+
+## 6. Seguimiento de hitos y solicitudes de información del despacho
+
+En cuanto el pago se realiza correctamente, el expediente pasa por `paid` y `ready_for_filing` a `in_progress` y se asigna a un despacho local asociado activo.
+
+La vista de progreso en vivo (`web.incorporate.africa`, panel o `GET /company-formations/:id/progress`) expone:
+
+- **Etapa orientada al despacho:** `submitted`, `assigned`, `info_requested`, `filed`, `registered` o `delivered`, junto con un titular en inglés o francés en lenguaje claro (`locale=en` o `locale=fr`).
+- **Referencia del registro:** el número oficial de trámite una vez que el despacho presenta el expediente al registro local.
+- **Hitos:** salidas individuales del registro rastreadas como `pending` o `issued` (por ejemplo, RCCM o certificado de constitución, NIF como IFU/TIN, registro de la seguridad social como CNSS, aviso legal y paso de cuenta bancaria cuando proceda).
+- **Cronología y mensajería directa:** un registro cronológico de cambios de estado y mensajes entre el fundador y el despacho de tramitación.
+
+### Responder a solicitudes de información del despacho
+
+Si el despacho local asociado o el registro necesita un escaneo más claro, una prueba adicional o una corrección ortográfica, el despacho abre una solicitud de información escrita (`field`, `document` o texto libre) y el expediente pasa a `needs_founder` (`info_requested`).
+
+1. El fundador ve la tarea exacta en `web.incorporate.africa`, el panel de lomi. o mediante el webhook `company_formation.status_changed`.
+2. Si se solicita un documento, el fundador carga el archivo de reemplazo en el expediente.
+3. El fundador envía su respuesta (texto, `document_public_id` recién cargado o ambos). Una vez que no quedan solicitudes abiertas, el expediente vuelve automáticamente a `in_progress` y notifica al despacho asociado.
+
+## 7. Almacén de documentos y valoración del despacho
+
+Todos los documentos oficiales emitidos por el registro y cargados por el despacho asociado (`rccm`, `ifu`, `cnss`, `legal_notice`, `registration_certificate`, `tax_id`, `statutes` y salidas específicas del país) se almacenan en el almacén de documentos del expediente con historial de versiones (`version: 1, 2, ...` y `uploaded_at`).
+
+Cuando todos los hitos requeridos se marcan como `issued`, el expediente alcanza el estado `completed` (`delivered`). Los fundadores conservan acceso permanente a todos los documentos del registro versionados en su almacén y pueden enviar una valoración del 1 al 5 de la experiencia de tramitación (`POST /company-formations/:id/rating`), que alimenta las métricas de tiempo de respuesta y calidad del despacho.

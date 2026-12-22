@@ -3,9 +3,12 @@ title: 'Traiter les webhooks'
 description: 'Les webhooks fournissent des mises à jour en temps réel sur les événements de votre compte lomi. Ce guide explique comment recevoir et traiter ces notifications en toute sécurité.'
 ---
 
+<Callout type="info">
+Webhook reliability guidance is folded into this webhooks guide.
+</Callout>
 Pour une introduction générale et la configuration, voir [Configurer les webhooks](/build/reliability).
 
-Comportement opérationnel (nouvelles tentatives, doublons, journaux de livraison) : [Fiabilité des webhooks](/build/reliability/webhook-reliability).
+Comportement opérationnel (nouvelles tentatives, doublons, journaux de livraison) : [Fiabilité des webhooks](/build/reliability/handling-webhooks).
 
 ## Ce qu'il vous faut
 
@@ -22,10 +25,6 @@ Comportement opérationnel (nouvelles tentatives, doublons, journaux de livraiso
   **Incorrect :** `app.post('/webhook', express.json(), …)` puis `JSON.stringify(req.body)` pour le MAC.
 
   **Correct :** `app.post('/webhook', express.raw({ type: 'application/json' }), …)` puis passer `req.body` (`Buffer`) au vérificateur, et `JSON.parse` seulement après validation.
-</Callout>
-
-<Callout type="info" title="Secret de signature ≠ clé API">
-  Les POST webhook utilisent **`X-Lomi-Signature`** (HMAC du corps brut avec le `whsec_…` de l’URL). lomi. n’envoie **pas** `X-API-Key` ni `Authorization: Bearer`. Un **401** dans les journaux vient souvent de votre middleware, voir [Secret de signature vs Authorization](#webhook-signing-vs-authorization).
 </Callout>
 
 ## Résumé de la configuration
@@ -240,7 +239,7 @@ async function markEventAsProcessed(eventId: string): Promise<void> {
 
 **Accusé‑réception d’abord :** voyez le `` `POST` `` webhook comme un transport minimal. Validez `` `X-Lomi-Signature` ``, conservez ou enfilez l’essentiel pour ne pas perdre le message, puis renvoyez tout de suite un **`200`** / **`204`** à lomi. Tout ce qui touche à des tiers, à une base lourde ou à des sagas multi‑étapes doit s’exécuter **après** que la boucle HTTP a réussi aux yeux de lomi.
 
-Répondez en **quelques secondes tout au plus** dans les cas extrêmes, mais visez **sous une seconde** en usage courant : chaque envoi HTTP sortant côté lomi est cadencé par un timeout de lecture **d’environ quatre secondes** ; le dépasser fait échouer la tentative et peut consommer une partie de vos relances automatiques ([matrice détaillée](/build/reliability/webhook-reliability)). Le travail lourd passe ensuite dans **votre** file interne.
+Répondez en **quelques secondes tout au plus** dans les cas extrêmes, mais visez **sous une seconde** en usage courant : chaque envoi HTTP sortant côté lomi est cadencé par un timeout de lecture **d’environ quatre secondes** ; le dépasser fait échouer la tentative et peut consommer une partie de vos relances automatiques ([matrice détaillée](/build/reliability/handling-webhooks)). Le travail lourd passe ensuite dans **votre** file interne.
 
 ```typescript filename="Réponse rapide et traitement asynchrone"
 async function handleWebhook(req: express.Request, res: express.Response) {
@@ -339,10 +338,6 @@ Lors de la création ou de la mise à jour d’un webhook, vous souscrivez à de
 | `DISPUTE_CLOSED` | Un litige a atteint un état terminal. | `Dispute` |
 | `test.webhook` | Événement de test envoyé via l’API. | `TestPayload` |
 
-<Callout type="info">
-  Les **échecs de paiement au renouvellement** émettent **`PAYMENT_FAILED`** sur la transaction concernée. Il n’existe pas de webhook dédié « échec abonnement ». Utilisez **`SUBSCRIPTION_RENEWED`** pour les cycles réussis. Voir [Abonnements](/build/billing/subscriptions) et [Comportement du tunnel: Abonnements](/build/accept/checkout-behavior#subscription-checkout).
-</Callout>
-
 ### Charge utile `SUBSCRIPTION_UPDATED`
 
 Les changements non terminaux utilisent une enveloppe d’événement structurée : état actuel dans `object`, ce qui a changé dans `previous_attributes`, et `context` optionnel pour le débogage.
@@ -377,7 +372,7 @@ Réconciliez les droits d’accès à partir de `data.object`. Utilisez `previou
 
 Les abonnements et les corps JSON utilisent des noms d’événement en **SCREAMING_SNAKE_CASE** (par ex. `PAYMENT_SUCCEEDED`). Certains outils peuvent afficher des alias avec des points (par ex. `payment.succeeded`). Utilisez les valeurs ci-dessus pour configurer vos URLs et comparer le champ `event`.
 
-Pour les relances, l’idempotence et les journaux, voir [Fiabilité des webhooks](/build/reliability/webhook-reliability).
+Pour les relances, l’idempotence et les journaux, voir [Fiabilité des webhooks](/build/reliability/handling-webhooks).
 
 ## Tester les webhooks
 

@@ -1,0 +1,69 @@
+---
+title: "检索会员账户"
+description: "检索会员账户"
+full: true
+method: get
+path: /network/accounts/{account}
+operationId: NetworkOperatorController_retrieveAccount
+---
+
+## Overview
+
+检索会员账户
+
+返回您网络中的一名会员。
+
+### 使用场景
+
+在对会员执行操作前使用，例如在转账前检查 `membership_status`。
+
+### 注意事项
+
+当账户不是您网络的会员时返回 404。操作员密钥**不带** `Lomi-Account`。
+
+### 另请参阅
+
+[限制、暂停或终止](/api/network/NetworkOperatorController_updateAccount) · [获取 KYC 状态](/api/network/NetworkAccountsController_getKyc)
+
+## Endpoint
+
+`GET /network/accounts/{account}`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `account` | 是 | - | 会员账户 ID (acct_...) |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 会员（对象：network_account）：&#123; account, name, legal_name, country, email, membership_status, capabilities, verification_status, onboarding_completed, has_payout_method, fee_rule_id &#125; |
+| `404` | 会员账户未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_retrieveAccount`
+- **Operation**: `GET /network/accounts/{account}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

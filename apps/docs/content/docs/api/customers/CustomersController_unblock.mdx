@@ -13,7 +13,6 @@ Unblock a customer
 
 Removes that customer’s phone, email, and saved card fingerprints from the organization Radar blocklist.
 
-
 ### When to use this
 
 Use after a mistaken block, or when you will accept this buyer again.
@@ -22,19 +21,9 @@ Use after a mistaken block, or when you will accept this buyer again.
 
 [Block a customer](/api/customers/CustomersController_block) · [lomi. Radar](/build/money/radar)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /customers/{id}/unblock`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,15 +33,9 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du client |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Request body
 
 _No request body._
-
 
 ## Responses
 

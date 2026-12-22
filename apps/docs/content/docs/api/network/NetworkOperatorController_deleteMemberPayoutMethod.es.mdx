@@ -1,0 +1,69 @@
+---
+title: "Eliminar método de pago del miembro"
+description: "Eliminar método de pago del miembro"
+full: true
+method: delete
+path: /network/accounts/{account}/payout-methods/{id}
+operationId: NetworkOperatorController_deleteMemberPayoutMethod
+---
+
+## Overview
+
+Eliminar método de pago del miembro
+
+Elimina un método de pago de una Cuenta de Miembro creada por tu inscripción. Si era el predeterminado, el método más reciente restante se convierte en el predeterminado.
+
+### Cuándo usar esto
+
+Úsalo cuando el miembro cierre la cuenta o billetera que estabas pagando.
+
+### Bueno saber
+
+Un método ya utilizado por pagos devuelve 409. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Agregar método de pago del miembro](/api/network/NetworkOperatorController_createMemberPayoutMethod)
+
+## Endpoint
+
+`DELETE /network/accounts/{account}/payout-methods/{id}`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | payout_method_id |
+| `account` | Sí | - | ID de Cuenta de Miembro (acct_...) |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Método de pago eliminado |
+
+## Errores
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de estilo create, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/network/accounts/value/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_deleteMemberPayoutMethod`
+- **Operación**: `DELETE /network/accounts/{account}/payout-methods/{id}`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

@@ -1,0 +1,119 @@
+---
+title: Pagamentos
+description: Saque para suas contas registradas ou pague beneficiários (`POST /payouts`).
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+Use **`POST /payouts`** para todo movimento de dinheiro de saída. Como um pagamento bancário é precificado e quando chega está em [Pagamentos bancários](/build/money/bank-payouts).
+
+<TaskSurfaces task="pay-out" />
+
+<DocsScreenshot name="build/payouts" alt="Configurações de pagamentos e saques no painel do lomi." />
+
+- **`destination: "self"`**: saque para um método de pagamento **registrado** na sua organização (`payout_method_id` obrigatório). Suporta `bank`, `spi`, `wave` e `mtn` (dinheiro móvel).
+- **`destination: "beneficiary"`**: pague um terceiro em **canais móveis** (`wave` ou `mtn`). Requer `recipient.name` e `recipient.phone` (qualquer número de celular E.164; **não** vinculado a `payout_method_id`). Pagamentos bancários para contas arbitrárias não são suportados.
+
+<Callout type="warn">
+  **Pagamentos Wave e MTN exigem uma chave de API ativa** (`lomi_sk_live_…`). Chaves de teste retornam `400` para pagamentos de dinheiro móvel, nenhuma transferência real do provedor é iniciada.
+</Callout>
+
+<Callout type="info">
+  Você pode sacar XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. O banco é pago na sua moeda. UEMOA e dinheiro móvel liquidam em F CFA como um corredor local; zona do euro em EUR, Reino Unido em GBP, Canadá em CAD, EUA em USD e outros corredores conforme a tabela de destinos. Se houver diferença, o pagamento é convertido à taxa em Configurações → Taxas, que é 2%.
+</Callout>
+
+## Destinos por país
+
+### Sua própria conta (`destination: "self"`)
+
+| Destino | Países | Moeda |
+| --- | --- | --- |
+| Wave | Costa do Marfim | F CFA |
+| MTN | Países MTN ativos na sua conta | F CFA |
+| π-SPI / banco local | Benin, Burkina Faso, Costa do Marfim, Guiné-Bissau, Mali, Níger, Senegal, Togo | F CFA |
+| Banco dos EUA | Estados Unidos | USD |
+| Banco do Reino Unido | Reino Unido | GBP |
+| Banco do Canadá | Canadá | CAD |
+| Banco da zona do euro | Áustria, Bélgica, Chipre, Estônia, Finlândia, França, Alemanha, Grécia, Irlanda, Itália, Letônia, Lituânia, Luxemburgo, Malta, Holanda, Portugal, Eslováquia, Eslovênia, Espanha, Croácia | EUR |
+| Outros IBAN | Andorra, Bulgária, Suíça, Tchéquia, Dinamarca, Gibraltar, Hungria, Islândia, Liechtenstein, Mônaco, Noruega, Polônia, Romênia, Suécia | EUR |
+| Outros bancos | Países restantes | USD |
+
+### Outra pessoa (`destination: "beneficiary"`)
+
+Pague um terceiro em **Wave ou MTN** com `recipient.name` e `recipient.phone`. Pagamentos bancários para uma conta de terceiro arbitrária não são suportados.
+
+## Criar um pagamento
+
+<Tabs items={["TypeScript", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY!, environment: 'live' });
+
+// Sacar para seu método de dinheiro móvel Wave registrado
+await lomi.payouts.create({
+  destination: 'self',
+  rail: 'wave',
+  amount: 50000,
+  currency_code: 'XOF',
+  payout_method_id: '550e8400-e29b-41d4-a716-446655440000',
+});
+
+// Pagar um contratado via Wave
+await lomi.payouts.create({
+  destination: 'beneficiary',
+  rail: 'wave',
+  amount: 10000,
+  currency_code: 'XOF',
+  recipient: { name: 'Ada Lovelace', phone: '+221771234567' },
+  reason: 'Invoice #12',
+});
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/payouts" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "destination": "beneficiary",
+    "rail": "wave",
+    "amount": 10000,
+    "currency_code": "XOF",
+    "recipient": { "name": "Ada Lovelace", "phone": "+221771234567" }
+  }'
+```
+</Tab>
+
+</Tabs>
+
+## Referência do payload
+
+| Campo | Tipo | Obrigatório |
+| --- | --- | --- |
+| `destination` | `'self'` \| `'beneficiary'` | **Sim** |
+| `rail` | `'wave'` \| `'spi'` \| `'bank'` \| `'mtn'` | **Sim** |
+| `amount` | `number` | **Sim** |
+| `currency_code` | `string` | **Sim** |
+| `payout_method_id` | UUID | **Sim** para `self`; obrigatório para `spi` de beneficiário |
+| `recipient` | `{ name, phone }` | **Sim** para `wave` ou `mtn` de beneficiário |
+| `reason` | `string` | Não |
+
+## Listar e obter
+
+- `GET /payouts`, saques e pagamentos de beneficiários (cada linha inclui `kind`). Chaves de API de teste listam **apenas saques de teste**; linhas de pagamento de beneficiários em produção são omitidas.
+- `GET /payouts/{id}`, resolve saques de comerciantes e pagamentos de beneficiários por ID (escopo da organização).
+
+## Saques de membros (Rede lomi.)
+
+Com uma chave secreta de Operador, `Lomi-Account: acct_...` e a capacidade `payout.request`, `POST /payouts` com `destination: "self"` saca do saldo da Conta de Membro para o método bancário ou de dinheiro móvel registrado desse membro. A primeira chamada sem `confirmation_token` retorna uma prévia. Repita o mesmo corpo com esse token e a mesma `Idempotency-Key` para executar. Veja [Rede lomi.](/build/platform/network).
+
+No MCP, passe `header_Lomi-Account` para `lomi_payouts`. Destino e pagamentos de beneficiários permanecem na chave de Operador sem esse cabeçalho.
+
+## Pagamento bloqueado por controles de risco da plataforma
+
+Saques grandes ou de alta velocidade podem ser retidos automaticamente. Se `POST /payouts` falhar com um erro relacionado a risco, aguarde e tente novamente mais tarde ou [contate o suporte](/start/support).

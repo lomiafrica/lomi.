@@ -1,0 +1,95 @@
+---
+title: "Enviar documento KYC"
+description: "Enviar documento KYC"
+full: true
+method: post
+path: /network/accounts/{account}/documents
+operationId: NetworkAccountsController_uploadDocument
+---
+
+## Visão geral
+
+Enviar documento KYC
+
+Armazena um documento de identidade, registro comercial ou comprovante de endereço em uma Conta de Membro e retorna o status KYC. Um envio de identidade move o KYC que ainda não foi aprovado para pendente e inicia a revisão automática.
+
+### Quando usar
+
+Use quando sua plataforma já coletou os documentos do vendedor e criou a conta com Criar matrícula.
+
+### Bom saber
+
+Apenas contas criadas pela sua matrícula aceitam envios do operador; membros que abriram sua própria conta lomi. retornam 403 `kyc_not_owned_by_operator`. Envie o arquivo como base64 (PDF, JPEG, PNG, HEIC, até 10 MB). Isso não aprova o KYC. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Veja também
+
+[Obter status KYC](/api/network/NetworkAccountsController_getKyc) · [Ativar Conta de Membro](/api/network/NetworkAccountsController_activate)
+
+## Endpoint
+
+`POST /network/accounts/{account}/documents`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | - | ID da Conta de Membro (acct_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `UploadNetworkDocumentDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `document_type` | Sim | `enum ("identity", "business_registration", "address_proof")` | - |
+| `content_base64` | Sim | `string` | Conteúdo do arquivo codificado em Base64 |
+| `content_type` | Sim | `enum ("application/pdf", "image/jpeg", "image/png", ...)` | - |
+| `file_name` | Sim | `string` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "document_type": "identity",
+  "content_base64": "string",
+  "content_type": "application/pdf",
+  "file_name": "national-id.jpg"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Documento armazenado (objeto: network_kyc_document): &#123; account, document_type, storage_path, kyc_status &#125; |
+| `403` | kyc_not_owned_by_operator: o membro abriu sua própria conta lomi. e gerencia seu KYC lá. Apenas contas criadas pela sua matrícula aceitam envios do operador. |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/documents" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"document_type":"identity","content_base64":"string","content_type":"application/pdf","file_name":"national-id.jpg"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_uploadDocument`
+- **Operação**: `POST /network/accounts/{account}/documents`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

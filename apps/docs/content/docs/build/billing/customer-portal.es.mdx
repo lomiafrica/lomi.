@@ -1,12 +1,227 @@
 ---
-title: Portal del cliente
-description: Portal alojado con sesiones de lanzamiento, autenticación OTP y acceso del cliente.
+title: Portal de clientes
+description: Crea un flujo de portal de clientes alojado con sesiones de lanzamiento, autenticación OTP/enlace mágico y acceso con alcance por cliente.
 ---
 
-Consulte la guía en inglés para los detalles completos de integración: [Customer portal (EN)](/build/billing/customer-portal).
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
 
-Resumen:
+El portal de clientes de lomi. proporciona un área de cuenta de cliente alojada en `customers.lomi.africa` donde los usuarios finales pueden:
 
-- URL por defecto: `https://customers.lomi.africa/o/{slug-de-su-org}`
-- Lanzamiento preautenticado: `POST /customers/{id}/portal` → `launch_url` (sin segundo OTP si hay `customer_id`)
-- Correos de recibo incluyen el enlace al portal de la organización
+<DocsScreenshot name="build/customer-portal" alt="Portal de clientes de lomi. para historial de pagos y suscripciones" />
+
+- Ver el historial de pagos y los recibos de facturas abiertas cuando estén disponibles
+- Ver y gestionar suscripciones (pausar, reanudar, cancelar al final del período, deshacer cancelación)
+- Añadir, eliminar y establecer tarjetas guardadas predeterminadas (cuando esté habilitado en la política del portal)
+- Reintentar pagos de suscripciones fallidos dentro del portal antes del fallback al checkout
+- Descargar compras digitales desde la biblioteca
+
+Esta guía describe la integración recomendada para producción.
+
+## Arquitectura (recomendada)
+
+1. Tu backend de comerciante crea una sesión de lanzamiento del portal de un solo uso.
+2. Rediriges/abres la `launch_url` devuelta.
+3. El portal alojado consume el token una vez y solicita al cliente que verifique mediante:
+   - Enlace mágico por email, o
+   - OTP por SMS
+4. Se establece la sesión del portal con alcance `(organization_id, customer_id, environment)`.
+5. El cliente solo ve sus propios registros.
+
+<Callout type="warn">
+  No generes sesiones de lanzamiento en código del navegador. Créalas únicamente desde tu backend.
+</Callout>
+
+## Crear una sesión de lanzamiento
+
+Usa `POST /customers/{id}/portal`:
+
+- `return_url` opcional
+- `flow_type` opcional (`portal_home`, `subscription_cancel`, `subscription_manage`)
+- `flow_subscription_id` opcional (obligatorio para `subscription_cancel`)
+- `flow_after_completion_url` opcional
+
+Consulta los detalles del endpoint y ejemplos de carga útil en [Customers](/api/customers/CustomersController_createPortalSession).
+
+## Modelo de elegibilidad
+
+Un cliente solo es elegible para el acceso al portal si:
+
+1. Pertenece a tu organización en el entorno solicitado, y
+2. Tiene al menos un registro de facturación (transacción o suscripción)
+
+Esto evita exponer un portal vacío a contactos que nunca han realizado transacciones.
+
+## Ejemplo completo
+
+<Tabs items={["TypeScript", "cURL"]}>
+<Tab value="TypeScript">
+```typescript
+import axios from "axios";
+
+const apiKey = process.env.LOMI_SECRET_KEY!;
+const customerId = "2d8f4f8b-1ea8-4de9-9fd8-f52f743bb265";
+
+const { data } = await axios.post(
+  `https://api.lomi.africa/customers/${customerId}/portal`,
+  {
+    return_url: "https://merchant.example.com/account",
+    flow_type: "subscription_cancel",
+    flow_subscription_id: "3d6236f9-2c3e-4f0c-b00d-e2d73d3f0d24",
+    flow_after_completion_url:
+      "https://merchant.example.com/account/subscription-cancelled",
+  },
+  {
+    headers: {
+      "X-API-KEY": apiKey,
+      "Content-Type": "application/json",
+    },
+  },
+);
+
+// Redirigir al cliente al portal alojado
+return data.launch_url;
+```
+</Tab>
+<Tab value="cURL">
+```bash
+curl -sS -X POST "https://api.lomi.africa/customers/2d8f4f8b-1ea8-4de9-9fd8-f52f743bb265/portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "return_url": "https://merchant.example.com/account",
+    "flow_type": "subscription_cancel",
+    "flow_subscription_id": "3d6236f9-2c3e-4f0c-b00d-e2d73d3f0d24",
+    "flow_after_completion_url": "https://merchant.example.com/account/subscription-cancelled"
+  }'
+```
+</Tab>
+</Tabs>
+
+## Dirigir a los clientes al portal
+
+Hay tres formas en que los clientes pueden acceder al portal:
+
+### 1. URL predeterminada de la organización (auto-servicio)
+
+```
+https://customers.lomi.africa/o/{your-org-slug}
+```
+
+Los clientes introducen el email o teléfono usado en el checkout. No se requiere llamada a la API del comerciante. Copia esta URL desde **Configuración → Checkout → Tienda → Portal de clientes**.
+
+### 2. Lanzamiento pre-autenticado (aplicación del comerciante)
+
+Cuando el cliente ya está identificado en tu aplicación, crea una sesión de lanzamiento desde el servidor y redirige a `launch_url`. Si la sesión incluye un `customer_id`, el portal **omite el segundo OTP** (lanzamiento de confianza).
+
+```typescript
+import { CustomersService } from "@lomi/sdk";
+
+const { launch_url } = await CustomersService.createPortalLaunchSession(customerId, {
+  return_url: "https://your-app.com/account",
+});
+redirect(launch_url);
+```
+
+Ejemplo de Next.js (`app/billing/route.ts`):
+
+```typescript
+import { redirect } from "next/navigation";
+import { CustomersService } from "@lomi/sdk";
+
+export async function GET() {
+  const customerId = await getLoggedInCustomerId();
+  const { launch_url } = await CustomersService.createPortalLaunchSession(customerId, {});
+  redirect(launch_url);
+}
+```
+
+### 3. Emails transaccionales
+
+Los emails de recibo del cliente incluyen la URL del portal de tu organización (`customers.lomi.africa/o/{slug}`) para que los compradores puedan volver desde su bandeja de entrada.
+
+## API sin interfaz (opcional)
+
+Para interfaces de portal personalizadas, usa el token de portador de la sesión del portal desde un lanzamiento de confianza o flujo OTP:
+
+- `GET /customer-portal/me`
+- `GET /customer-portal/transactions`
+- `GET /customer-portal/subscriptions`
+- `POST /customer-portal/subscriptions/{id}/actions`
+- `GET /customer-portal/payment-methods`
+- `POST /customer-portal/payment-methods/setup-intent`
+- `POST /customer-portal/payment-methods/{id}/default`
+- `DELETE /customer-portal/payment-methods/{id}`
+- `POST /customer-portal/subscriptions/{id}/retry-payment`
+
+Pasa `Authorization: Bearer <portal_session_token>`.
+
+### Métodos de pago
+
+Cuando `allow_payment_method_update` está habilitado en la política del portal (predeterminado: activado), los clientes pueden:
+
+1. Crear un setup intent de tarjeta mediante `POST /customer-portal/payment-methods/setup-intent`
+2. Confirmar el setup intent del lado del cliente con tu SDK de pago con tarjeta
+3. Persistir la tarjeta con tu flujo de adjuntar (el portal alojado llama a la función edge de adjuntar después de la confirmación)
+
+Usa `POST /customer-portal/payment-methods/{id}/default` para establecer la tarjeta predeterminada y sincronizar las suscripciones activas. Usa `DELETE /customer-portal/payment-methods/{id}` para eliminar una tarjeta (bloqueado cuando es la única tarjeta en una suscripción facturable).
+
+### Recuperación de pagos fallidos
+
+Para suscripciones con tarjeta en estado `past_due`, `POST /customer-portal/subscriptions/{id}/retry-payment` intenta un cargo fuera de sesión con la tarjeta guardada predeterminada. En caso de éxito, se registra la renovación y se limpia el dunning. En caso de fallo, la respuesta puede incluir un `checkout_url` de fallback (la misma ruta que el dunning de renovación automatizado).
+
+El portal alojado también expone **Reintentar pago** junto a **Pagar ahora** en las acciones de suscripción.
+
+## Integración con el panel
+
+Desde **Configuración → Checkout → Tienda**, configura el portal de clientes:
+
+- Permitir pausar / reanudar / cancelar
+- Inicio de sesión con enlace mágico por email y OTP por SMS
+- **Actualizaciones de métodos de pago**: permitir a los clientes añadir, eliminar y establecer tarjetas predeterminadas
+- **Lista de permitidos de URL de retorno**: obligatoria cuando se usa `return_url` o `flow_after_completion_url` desde tu backend
+
+Desde **Clientes**, abre un cliente con historial de facturación y haz clic en **Abrir portal de clientes** para lanzar el flujo alojado en una nueva pestaña (igual que la sesión de lanzamiento de la API).
+
+## Cancelación de suscripciones
+
+La cancelación iniciada por el cliente es **al final del período** por defecto: el acceso continúa hasta `next_billing_date`, luego la suscripción pasa a `cancelled`. Los clientes pueden **deshacer la cancelación** antes de esa fecha desde el portal.
+
+Programa `finalize_cancel_at_period_end_subscriptions()` diariamente (por ejemplo, pg_cron) para que las cancelaciones al final del período se apliquen automáticamente.
+
+## Controles de seguridad
+
+- Los tokens de lanzamiento son de un solo uso y de corta duración (15 min)
+- Los tokens se almacenan hasheados
+- Los desafíos OTP/enlace mágico se almacenan hasheados, expiran y tienen límite de intentos
+- Las sesiones del portal se almacenan hasheadas, son revocables y se renuevan con la actividad
+- Las solicitudes tienen alcance de organización/cliente a nivel de función SQL
+- Se registran eventos de auditoría para lanzamiento, desafío, sesión y acciones de suscripción
+
+## Configuración de producción
+
+**Obligatorio** para la aplicación del portal alojado (`apps/customers`):
+
+- `CUSTOMER_PORTAL_COOKIE_SECRET`, sella las cookies de traspaso y flujo (mínimo 16 caracteres)
+- `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SECRET_KEY`, acceso RPC y email de enlace mágico
+
+**Opcional**:
+
+- `CUSTOMER_PORTAL_SMS_WEBHOOK_URL`, POST `{ to, body }` a tu pasarela SMS. Sin ella, los OTP solo se registran en entornos no productivos.
+
+Las URLs de lanzamiento y los enlaces mágicos usan por defecto `https://customers.lomi.africa` y el origen de la solicitud respectivamente. No se requieren variables de entorno de URL base adicionales para producción.
+
+Además:
+
+- Asegúrate de que el backend del comerciante use almacenamiento de clave API del lado del servidor.
+- Añade las URLs de retorno del comerciante a la lista de permitidos del portal antes de usar `return_url` en las llamadas a la API.
+- Programa `finalize_cancel_at_period_end_subscriptions()` diariamente (incluido en el cron de `run_to_prod.sql`).
+- Monitorea fallos de lanzamiento/sesión/desafío y tasas de abuso.
+- Mantén la normalización de teléfono/email del cliente consistente en tu CRM.
+
+## Solución de problemas
+
+- **404 cliente no encontrado**: ID de cliente incorrecto o desajuste de organización.
+- **400 flujo inválido**: `flow_type` no soportado o falta `flow_subscription_id`.
+- **La URL de lanzamiento abre una página expirada**: token reutilizado o expirado.
+- **El cliente no puede continuar después de introducir el contacto**: no hay registros de facturación elegibles.

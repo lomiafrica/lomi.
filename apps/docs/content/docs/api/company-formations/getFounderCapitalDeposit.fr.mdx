@@ -13,7 +13,6 @@ Obtenir les instructions de dépôt du capital social
 
 Retourne les instructions de virement du capital social pour le dossier, avec le statut DNSV et le montant restant à verser.
 
-
 ### Quand l’utiliser
 
 À utiliser quand le dossier arrive à l’étape du dépôt de capital et que le fondateur a besoin du compte bénéficiaire et du montant exact.
@@ -26,19 +25,9 @@ Les instructions sont émises par l’équipe selon le pays du dossier. Tant qu�
 
 [Déclarer le virement](/api/company-formations/submitFounderCapitalTransfer) · [Obtenir un dossier](/api/company-formations/getCompanyFormation)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/{id}/capital-deposit`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -48,18 +37,11 @@ URLs de base :
 | --- | --- | --- | --- |
 | `id` | Oui | - | Path parameter "id" for `/company-formations/&#123;id&#125;/capital-deposit`. |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

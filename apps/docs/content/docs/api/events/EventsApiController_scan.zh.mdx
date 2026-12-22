@@ -1,0 +1,56 @@
+---
+title: "扫描票证"
+description: "扫描票证"
+full: true
+method: post
+path: /events/{id}/scan
+operationId: EventsApiController_scan
+---
+
+## 概览
+
+需要启用票务功能。首次扫描将核销该代码。第二次扫描则显示已使用。
+
+## 端点
+
+`POST /events/{id}/scan`
+
+## 请求
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | `string` | 活动 ID |
+
+### 请求体
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `code` | 是 | `string` | 票证代码 |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+| `403` | 票务功能已关闭 |
+
+## 错误
+
+**403** 表示票务功能已关闭。**401** 表示 API 密钥缺失或无效。**404** 表示该活动不属于此组织。**429** 表示请求过多。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/scan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-1" \
+  -d '{"code":"ticket-code"}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_scan`
+- **Operation**: `POST /events/{id}/scan`

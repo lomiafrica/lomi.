@@ -13,7 +13,6 @@ Envoyer un document KYC
 
 Operator API key, no Lomi-Account header. Stores an identity, business registration, or address document on the member and returns the KYC status. An identity upload moves a not-yet-approved KYC row to pending. This does not approve KYC.
 
-
 ### Quand l’utiliser
 
 Utilisez quand votre plateforme a déjà collecté les documents du vendeur et créé le compte avec Créer une inscription.
@@ -26,19 +25,9 @@ Seuls les comptes créés par votre inscription acceptent les envois de l’opé
 
 [Lire le statut KYC](/api/network/NetworkAccountsController_getKyc)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/documents`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `account` | Oui | - | Member Account id (acct_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -82,7 +66,6 @@ Exemple de corps :
   "file_name": "national-id.jpg"
 }
 ```
-
 
 ## Réponses
 

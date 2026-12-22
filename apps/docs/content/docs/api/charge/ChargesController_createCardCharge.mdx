@@ -13,7 +13,6 @@ Create embedded card charge
 
 Creates a card charge for embedded checkout and returns `client_secret` for client-side confirmation. Use a checkout session unless your app must lock this rail.
 
-
 ### When to use this
 
 Use for in-app card entry where you own the product UI and tokenization flow.
@@ -26,31 +25,11 @@ Never log or expose `client_secret` publicly; treat it like a short-lived capabi
 
 [Create checkout session](/api/checkout-sessions/CheckoutSessionsController_create) if you prefer hosted card collection.
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/card`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -90,7 +69,6 @@ Example body:
   "amount": 10000
 }
 ```
-
 
 ## Responses
 

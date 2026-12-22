@@ -1,0 +1,91 @@
+---
+title: "Criar regra de taxa"
+description: "Criar regra de taxa"
+full: true
+method: post
+path: /network/fee-rules
+operationId: NetworkOperatorController_createFeeRule
+---
+
+## Visão geral
+
+Criar regra de taxa
+
+Cria uma regra de taxa do operador. `fixed` usa `fixed_amount`, `percentage` usa `percent_bps` (250 = 2,5%), `blended` usa ambos, com `min_amount` e `max_amount` opcionais.
+
+### Quando usar
+
+Use quando a plataforma define ou altera sua taxa de participação. Envie `is_default: true` para aplicar a todos os membros sem regra própria.
+
+### Informações úteis
+
+As regras se aplicam apenas a novos pagamentos. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Consulte também
+
+[Definir regra de taxa do membro](/api/network/NetworkOperatorController_setMemberFeeRule) · [Regras de taxa](/build/platform/network#fee-rules)
+
+## Endpoint
+
+`POST /network/fee-rules`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão do esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreateNetworkFeeRuleDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `name` | Não | `string` | - |
+| `fee_type` | Sim | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | Não | `number` | Parte fixa, na unidade da moeda. |
+| `percent_bps` | Não | `number` | Parte percentual em pontos base (250 = 2,5%). |
+| `currency_code` | Não | `string` | - |
+| `min_amount` | Não | `number` | - |
+| `max_amount` | Não | `number` | - |
+| `status` | Não | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | Não | `object` | - |
+| `is_default` | Não | `boolean` | Torna esta a regra padrão para membros sem regra própria. |
+
+Exemplo de corpo:
+
+```json
+{
+  "fee_type": "fixed"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Regra de taxa (objeto: network_fee_rule) |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/fee-rules" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_type":"fixed"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_createFeeRule`
+- **Operação**: `POST /network/fee-rules`
+
+Esquemas completos e **Teste**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

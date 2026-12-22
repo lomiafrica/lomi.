@@ -1,0 +1,50 @@
+---
+title: "Listar exportações"
+description: "Listar exportações"
+full: true
+method: get
+path: /exports
+operationId: MerchantExportsController_findAll
+---
+
+## Visão Geral
+
+Listar exportações
+
+Jobs de exportação recentes para a organização.
+
+## Endpoint
+
+`GET /exports`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de schema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/exports" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantExportsController_findAll`
+- **Operação**: `GET /exports`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

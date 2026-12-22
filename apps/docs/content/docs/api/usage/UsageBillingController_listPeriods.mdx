@@ -13,7 +13,6 @@ List usage billing periods
 
 Returns historical billing-period rows for a usage subscription. Pack charges come from checkout and top-ups.
 
-
 ### When to use this
 
 Use when you need to read period history you already stored. Remaining units and the next pack are in the usage billing guide.
@@ -22,26 +21,11 @@ Use when you need to read period history you already stored. Remaining units and
 
 [Get meter balance](/api/meters/MetersController_getBalance) · [Usage billing guide](/build/billing/usage-billing)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /usage/periods`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -50,8 +34,6 @@ _No path parameters beyond the URL pattern._
 | `page_size` | query | No | - |  |
 | `page` | query | No | - |  |
 | `subscription_id` | query | No | - |  |
-
-
 
 ## Responses
 

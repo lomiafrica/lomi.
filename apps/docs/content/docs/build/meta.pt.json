@@ -1,0 +1,30 @@
+{
+  "title": "Construir",
+  "description": "Escolha um caminho de integração e construa checkout, assinaturas e ferramentas.",
+  "root": true,
+  "icon": "Blocks",
+  "pages": [
+    "choose-integration",
+    "---Aceitar---",
+    "accept",
+    "---Métodos---",
+    "payment-channels",
+    "payment-methods",
+    "---Faturamento---",
+    "billing",
+    "---Dinheiro---",
+    "money",
+    "---Plataforma---",
+    "platform",
+    "---Confiabilidade---",
+    "reliability",
+    "---Como usar o lomi.---",
+    "cli",
+    "sdks",
+    "mcp",
+    "---Aplicativos---",
+    "ecommerce-extensions",
+    "incorporate",
+    "sms"
+  ]
+}

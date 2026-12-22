@@ -13,7 +13,6 @@ List settlement periods
 
 Returns completed payment totals grouped by availability date (UTC) and currency. Each `settlement_id` uses `&#123;currency&#125;:&#123;YYYY-MM-DD&#125;`.
 
-
 ### When to use this
 
 Use for accounting reconciliation before requesting payouts or exporting withdrawable totals by day.
@@ -22,26 +21,11 @@ Use for accounting reconciliation before requesting payouts or exporting withdra
 
 [List settlement transactions](/api/settlements/SettlementsController_findTransactions)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /settlements`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -52,8 +36,6 @@ _No path parameters beyond the URL pattern._
 | `currency` | query | No | - |  |
 | `end_date` | query | No | - |  |
 | `start_date` | query | No | - |  |
-
-
 
 ## Responses
 

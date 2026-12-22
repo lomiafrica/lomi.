@@ -13,7 +13,6 @@ Resume subscription
 
 Removes a scheduled end-of-period cancellation so the subscription keeps renewing.
 
-
 ### When to use this
 
 Use when a customer reverses a pending cancel-at-period-end before the billing period ends.
@@ -22,19 +21,9 @@ Use when a customer reverses a pending cancel-at-period-end before the billing p
 
 [Cancel subscription](/api/subscriptions/SubscriptionsController_cancel)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /subscriptions/{id}/resume`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,15 +33,9 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de l’abonnement |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

@@ -13,7 +13,6 @@ Update Network profile
 
 Changes only the profile fields you send, for example `member_dashboard` or `fees_collector`.
 
-
 ### When to use this
 
 Use when the platform changes how members see lomi. or who pays fees.
@@ -26,31 +25,11 @@ Returns 404 until the Network is set up. Changing `charge_model` affects new pay
 
 [Get Network profile](/api/network/NetworkOperatorController_getProfile) · [lomi. Network guide](/build/platform/network#fees-and-settlement)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /network/profile`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -84,7 +63,6 @@ Example body:
   "fees_collector": "member"
 }
 ```
-
 
 ## Responses
 

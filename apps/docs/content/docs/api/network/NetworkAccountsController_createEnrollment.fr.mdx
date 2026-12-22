@@ -13,7 +13,6 @@ Créer une inscription
 
 Operator API key, no Lomi-Account header. Send &#123; email &#125; to open a hosted invite for transfer.receive and payout.request; the person finishes signup at url. Send legal_name, country, terms_accepted_at, and terms_version to create the member account in this call instead, with optional business identifiers and a bank, mobile money, or SPI payout method. account_created is true in that case. No password or sign-in link is returned. url is still the invite link.
 
-
 ### Quand l’utiliser
 
 Utilisez quand un vendeur ou créateur s’inscrit sur votre plateforme et doit pouvoir recevoir de l’argent.
@@ -26,31 +25,11 @@ Avec seulement `email`, vous recevez une invitation hébergée. Avec `legal_name
 
 [Lister ou retrouver les inscriptions](/api/network/NetworkAccountsController_lookupEnrollment) · [Envoyer un document KYC](/api/network/NetworkAccountsController_uploadDocument)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/enrollments`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -85,7 +64,6 @@ Exemple de corps :
   "email": "string"
 }
 ```
-
 
 ## Réponses
 

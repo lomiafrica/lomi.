@@ -11,10 +11,6 @@ Les charges directes sont pour une application qui doit verrouiller un seul rail
   Les charges Switch (`POST /charge/switch`) ne sont pas disponibles. Elles renvoient `503 service_unavailable`. Utilisez le [checkout hébergé](/build/accept/checkout) ou [lomi. Elements](/build/accept/payment-elements) pour les cartes.
 </Callout>
 
-<Callout type="warn">
-  Préférez le [checkout hébergé](/build/accept/checkout) ou les [liens de paiement](/build/accept/payment-links) sauf si vous avez besoin d’un flux mobile money sur mesure. Les charges directes exigent la gestion des états en attente et des webhooks.
-</Callout>
-
 ## Quand utiliser les charges directes
 
 Utilisez-les pour encaisser rapidement sans réutiliser un moyen de paiement enregistré, paiement ponctuel orchestré.
@@ -53,7 +49,7 @@ Le montant carte minimum est 1 000 F CFA (0,50 EUR/USD). Le numéro de carte n�
 2. Rediriger ou guider le client selon la réponse.
 3. Avant de livrer, confirmez le **statut** et le **montant** finaux via webhooks ou `GET /transactions/{id}`.
 
-Voir [Mobile money](/build/mobile-money).
+Voir [Mobile money](/build/payment-channels).
 
 ### Champs de requête Wave
 
@@ -93,7 +89,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
   -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
 ```
 
-Le checkout hébergé et les charges carte directes ne prennent **pas** encore en charge cet en-tête. Voir [Simuler les erreurs](/build/reliability/simulate-errors) et [Paiements en bac à sable](/start/sandbox-payments#testing-mobile-money).
+Le checkout hébergé et les charges carte directes ne prennent **pas** encore en charge cet en-tête. Voir [Simuler les erreurs](/build/reliability/testing) et [Paiements en bac à sable](/start/sandbox-payments#testing-mobile-money).
 
 ## lomi. Network
 

@@ -1,0 +1,320 @@
+---
+title: SDK Python
+description: SDK Python oficial para a API de pagamentos lomi.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+SDK Python oficial para a API de pagamentos lomi. Funciona com Django, Flask, FastAPI e qualquer aplicação Python 3.9+.
+
+## Instalação
+
+```bash
+pip install lomi-sdk
+```
+
+Ou com Poetry:
+
+```bash
+poetry add lomi-sdk
+```
+
+## Início rápido
+
+```python
+import os
+from lomi import LomiClient
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"  # 'test' para sandbox, 'live' para produção
+)
+```
+
+<Callout type="info">
+  **Ambientes:**
+  - `'test'` → `https://sandbox.api.lomi.africa`
+  - `'live'` → `https://api.lomi.africa`
+</Callout>
+
+---
+
+## Exemplos de Pagamento
+
+### Criar uma Sessão de Checkout
+
+```python
+session = client.checkout_sessions.create({
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Assinatura Premium",
+    "description": "Acesso mensal aos recursos premium",
+    "customer_email": "cliente@exemplo.com",
+    "success_url": "https://seusite.com/sucesso",
+    "cancel_url": "https://seusite.com/cancelar",
+    "metadata": {"order_id": "ORD-123"}
+})
+
+print(f"Redirecionar para: {session['checkout_url']}")
+```
+
+### Criar um Link de Pagamento
+
+```python
+link = client.payment_links.create({
+    "link_type": "product",
+    "title": "Plano Pro",
+    "currency_code": "XOF",
+    "product_id": "prod_abc123...",
+    "allow_coupon_code": True
+})
+
+print(f"Compartilhe este link: {link['url']}")
+```
+
+### Listar Transações com Filtros
+
+```python
+transactions = client.transactions.list(
+    status="completed",
+    provider="WAVE",
+    startDate="2024-01-01T00:00:00Z",
+    pageSize=50
+)
+
+for tx in transactions:
+    print(f"{tx['id']}: {tx['gross_amount']} {tx['currency_code']}")
+```
+
+---
+
+## Gerenciamento de Clientes
+
+### Criar um Cliente
+
+```python
+customer = client.customers.create({
+    "name": "Fatou Diop",
+    "email": "fatou@exemplo.com",
+    "phone_number": "+221771234567",
+    "country": "Senegal",
+    "city": "Dakar",
+    "metadata": {"source": "website"}
+})
+
+print(f"ID do Cliente: {customer['id']}")
+```
+
+### Obter Transações do Cliente
+
+```python
+transactions = client.customers.get_transactions("cus_abc123...")
+```
+
+---
+
+## Produtos e Assinaturas
+
+### Criar um Produto
+
+```python
+product = client.products.create({
+    "name": "Plano Premium",
+    "description": "Acesso total a todos os recursos",
+    "product_type": "recurring",
+    "prices": [
+        {
+            "amount": 15000,
+            "currency_code": "XOF",
+            "billing_interval": "month",
+            "is_default": True
+        }
+    ],
+    "trial_enabled": True,
+    "trial_period_days": 7
+})
+```
+
+### Adicionar um Novo Preço
+
+```python
+price = client.products.add_price("prod_abc123...", {
+    "amount": 150000,
+    "currency_code": "XOF",
+    "billing_interval": "year"
+})
+```
+
+### Cancelar uma Assinatura
+
+```python
+cancelled = client.subscriptions.cancel("sub_abc123...", {
+    "cancel_at_period_end": True,
+    "reason": "Solicitação do cliente"
+})
+```
+
+---
+
+## Pagamentos
+
+### Iniciar um Saque
+
+```python
+payout = client.payouts.create({
+    "amount": 100000,
+    "currency_code": "XOF",
+    "payout_method_id": "pm_abc123...",
+    "description": "Saque mensal"
+})
+```
+
+### Pagar um Beneficiário
+
+```python
+beneficiary_payout = client.beneficiary_payouts.create({
+    "amount": 50000,
+    "currency_code": "XOF",
+    "beneficiary_phone": "+221771234567",
+    "beneficiary_name": "Nome do Contratado",
+    "provider_code": "WAVE"
+})
+```
+
+---
+
+## Conta e Organização
+
+### Obter Saldo da Conta
+
+```python
+balances = client.accounts.get_balance()
+xof_balance = client.accounts.get_balance(currency="XOF")
+
+print(f"Disponível: {xof_balance['available']}")
+```
+
+### Obter Métricas da Organização
+
+```python
+metrics = client.organizations.get_metrics()
+
+print(f"MRR: {metrics['mrr']}")
+print(f"Total de Clientes: {metrics['total_customers']}")
+```
+
+---
+
+## Tratamento de Erros
+
+```python
+from lomi import LomiClient, LomiError, LomiNotFoundError
+
+try:
+    customer = client.customers.get("invalid_id")
+except LomiNotFoundError:
+    print("Cliente não encontrado")
+except LomiError as e:
+    print(f"Erro da API [{e.status_code}]: {e.message}")
+```
+
+---
+
+## Integração com Django
+
+```python
+# settings.py
+LOMI_SECRET_KEY = os.environ.get("LOMI_SECRET_KEY")
+LOMI_WEBHOOK_SECRET = os.environ.get("LOMI_WEBHOOK_SECRET")
+
+# views.py
+import hmac
+import hashlib
+import json
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
+
+@csrf_exempt
+def lomi_webhook(request):
+    signature = request.headers.get("x-lomi-signature")
+    expected = hmac.new(
+        settings.LOMI_WEBHOOK_SECRET.encode(),
+        request.body,
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(signature, expected):
+        return JsonResponse({"error": "Assinatura inválida"}, status=400)
+
+    event = json.loads(request.body)
+
+    if event["event"] == "PAYMENT_SUCCEEDED":
+        # Processar pagamento bem-sucedido
+        transaction = event["data"]
+        print(f"Pagamento recebido: {transaction['gross_amount']}")
+
+    return JsonResponse({"received": True})
+```
+
+---
+
+## Integração com Flask
+
+```python
+import hmac
+import hashlib
+import os
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    signature = request.headers.get("x-lomi-signature")
+    secret = os.environ["LOMI_WEBHOOK_SECRET"].encode()
+    expected = hmac.new(secret, request.data, hashlib.sha256).hexdigest()
+
+    if not hmac.compare_digest(signature, expected):
+        return jsonify({"error": "Assinatura inválida"}), 400
+
+    event = request.json
+
+    if event["event"] == "PAYMENT_SUCCEEDED":
+        # Processar pagamento
+        pass
+
+    return jsonify({"received": True})
+```
+
+---
+
+## Serviços Disponíveis
+
+| Serviço | Métodos |
+|---------|---------|
+| `accounts` | `list`, `get`, `get_balance`, `get_balance_breakdown`, `check_balance` |
+| `beneficiary_payouts` | `list`, `get`, `create` |
+| `checkout_sessions` | `list`, `get`, `create` |
+| `customers` | `list`, `get`, `create`, `update`, `delete`, `get_transactions` |
+| `discount_coupons` | `list`, `get`, `create`, `get_performance` |
+| `organizations` | `list`, `get`, `get_metrics` |
+| `payment_links` | `list`, `get`, `create` |
+| `payment_requests` | `list`, `get`, `create` |
+| `payouts` | `list`, `get`, `create` |
+| `products` | `list`, `get`, `create`, `add_price`, `set_default_price` |
+| `refunds` | `list`, `get`, `create` |
+| `subscriptions` | `list`, `get`, `get_by_customer`, `cancel` |
+| `transactions` | `list`, `get` |
+| `webhook_delivery_logs` | `list`, `get` |
+| `webhooks` | `list`, `get`, `create`, `update`, `delete` |
+
+---
+
+## Recursos
+
+- [Primeiros Passos](/start/create-account)
+- [Referência da API](/api)
+- [GitHub](https://github.com/lomiafrica/lomi.)
+- [Comunidade Discord](https://discord.gg/yb4FnBmh)

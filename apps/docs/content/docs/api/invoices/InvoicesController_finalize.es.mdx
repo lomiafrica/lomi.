@@ -1,0 +1,66 @@
+---
+title: "Finalizar un borrador de factura"
+description: "Finalizar un borrador de factura"
+full: true
+method: post
+path: /invoices/{id}/finalize
+operationId: InvoicesController_finalize
+---
+
+## Overview
+
+Finalizar un borrador de factura
+
+Marca la factura como enviada y crea una sesión de pago alojada. No envía un correo electrónico al cliente.
+
+### When to use this
+
+Utiliza este endpoint cuando tu flujo necesite `POST /invoices/{id}/finalize` (Finalizar un borrador de factura).
+
+## Endpoint
+
+`POST /invoices/{id}/finalize`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Request body
+
+_No application/json body for this operation._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Creado exitosamente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/invoices/value/finalize" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `InvoicesController_finalize`
+- **Operation**: `POST /invoices/{id}/finalize`
+
+Esquemas completos y **Try it**: [API reference](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

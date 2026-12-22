@@ -1,0 +1,76 @@
+---
+title: "创建登录链接"
+description: "创建登录链接"
+full: true
+method: post
+path: /network/accounts/{account}/login_links
+operationId: NetworkAccountsController_createLoginLink
+---
+
+## Overview
+
+创建登录链接
+
+生成一个一次性 URL，让成员账户（`acct_...`）的所有者以成员模式登录其 lomi. 仪表板。链接将在 5 分钟后过期。
+
+### 何时使用
+
+当成员在您的产品内点击"打开 lomi. 仪表板"，并希望直接跳转到其余额、付款或待办事项页面，而无需单独登录时使用。
+
+### 注意事项
+
+操作员密钥**不带** `Lomi-Account`。密钥环境需具备 `account.login_link` 能力，且成员资格必须处于活跃状态。请在点击时在服务端创建链接并重定向；切勿通过邮件发送、记录或嵌入到公开页面中。
+
+### 另请参阅
+
+[创建账户会话](/api/network/NetworkAccountsController_createAccountSession) · [lomi. Network 指南](/build/platform/network#member-dashboard-and-login-links)
+
+## Endpoint
+
+`POST /network/accounts/{account}/login_links`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `account` | Yes | - | 成员账户 ID（acct_...） |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+_此操作无 application/json 请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 登录链接已创建（对象：login_link）：&#123; account, url, created_at, expires_at &#125; |
+| `400` | 缺少能力、成员资格未激活，或发送了 Lomi-Account 头 |
+| `404` | 未找到成员账户 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/login_links" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createLoginLink`
+- **Operation**: `POST /network/accounts/{account}/login_links`
+
+完整模式和**试用**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -15,26 +15,11 @@ Daily cash in and out over a date range
 
 Use this endpoint when your flow needs `GET /finance/cashflow` (Daily cash in and out over a date range).
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /finance/cashflow`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -48,8 +33,6 @@ _No path parameters beyond the URL pattern._
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

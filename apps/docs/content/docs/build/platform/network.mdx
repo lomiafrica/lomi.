@@ -363,69 +363,6 @@ For a **direct** charge, add `Lomi-Account` (capability `refund.create`). The re
 
 Liability follows the merchant of record. On direct charges the member owns disputes and refund shortfalls; on destination and separate charges you do. `losses_collector` lets you change who covers a shortfall when the paying balance is empty: lomi. writes a `loss_cover` transfer so the customer is still refunded in full. Refunds emit `NETWORK_OPERATOR_FEE_REVERSED` and, when a transfer is pulled back, `NETWORK_TRANSFER_REVERSED`.
 
-## Member dashboard and login links
-
-A connected member keeps a full lomi. account. When an organization is only a Network member (not an Operator itself), its dashboard switches to **member mode**, a reduced console:
-
-- **Home**: balance available to withdraw, recent activity, and a "Connected to" block naming your platform, with the `acct_...` id and membership status.
-- **Balance**: payout methods and payouts. Delegated payments and transfers credit this balance directly.
-- **Transactions**: every payment, including those you created on the member's behalf.
-- **Settings**: business details, team, payout methods.
-
-Payment links, catalog, invoicing, and the Operator console are hidden for member-only organizations.
-
-To drop a member into that dashboard from your product, create a login link (capability `account.login_link`):
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/acct_1a2b3c4d5e6f7g8h/login_links" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY"
-```
-
-```json
-{ "url": "https://dashboard.lomi.africa/...", "expires_at": "2026-09-09T12:05:00.000Z" }
-```
-
-The URL is valid for 5 minutes and single use. Create it server-side when the member clicks, then redirect. Hand it to the member only; never email it or store it.
-
-## Embedded components
-
-Embedded components render member surfaces inside your own pages: `payments` (payment history), `payouts` (payout history; the member still withdraws from **Balance** in their dashboard), `balance`, `onboarding` (status, open requirements, and a link to the hosted enrollment), and `notification-banner` (open requirements and Restricted soon warnings).
-
-1. Server-side, create an account session for the member:
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/network/account-sessions" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{ "account": "acct_1a2b3c4d5e6f7g8h", "components": { "payments": { "enabled": true }, "payouts": { "enabled": true }, "notification_banner": { "enabled": true }, "onboarding": { "enabled": false }, "balance": { "enabled": false } } }'
-```
-
-```json
-{ "client_secret": "nas_...", "embed_base_url": "https://dashboard.lomi.africa/embed" }
-```
-
-2. In the browser, load the script and mount:
-
-```html
-<script src="https://dashboard.lomi.africa/embed/network.js"></script>
-<div id="member-payments"></div>
-<script>
-  LomiNetwork.mount({
-    container: document.getElementById('member-payments'),
-    component: 'payments',
-    clientSecret: 'nas_...',
-  });
-</script>
-```
-
-Or declaratively, one component per element:
-
-```html
-<div data-lomi-embed="payments" data-client-secret="nas_..."></div>
-```
-
-`components` limits what the `client_secret` can render (keys `payments`, `payouts`, `balance`, `onboarding`, `notification_banner`, each with `enabled`); omit it, or omit a key, to allow that component. The secret is short-lived and scoped to one member. Create a new session on each page load and never expose your Operator key to the browser.
-
 ## Webhooks
 
 Register webhook endpoints on the **Operator** organization and subscribe to the Network events. Payloads carry the member (`network_account_id`, `public_account_id`, member organization), the environment, and the object concerned.

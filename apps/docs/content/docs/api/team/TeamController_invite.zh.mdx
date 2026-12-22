@@ -1,0 +1,50 @@
+---
+title: "邀请团队成员"
+description: "邀请团队成员"
+full: true
+method: post
+path: /team/invitations
+operationId: TeamController_invite
+---
+
+## Overview
+
+通过邮箱或电话邀请。使用 `role_key`（`staff`、`cashier`、`manager`）或 `role_id`。旧版 `role` Admin/Member 仍可使用。电话邀请在被邀请人下次打开 lomi. POS 时领取。
+
+## Endpoint
+
+`POST /team/invitations`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/team/invitations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `TeamController_invite`
+- **Operation**: `POST /team/invitations`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

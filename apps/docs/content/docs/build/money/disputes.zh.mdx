@@ -1,0 +1,115 @@
+---
+title: 争议
+description: 读取卡支付争议（`GET /disputes`）并响应 `DISPUTE_*` Webhook。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+当卡网络针对**卡**支付发送 `charge.dispute.*` 事件时，争议会自动创建。使用读取 API 列出并检查您组织的争议，订阅商户 Webhook，或在 [仪表板](https://dashboard.lomi.africa) 中打开 **设置 → 支持 → 争议**。
+
+高拒付率可能会暂停付款。有关公布的争议费用，请参阅 [定价](/start/merchant-of-record/pricing)。
+
+<Callout type="info">
+  v1 提供**读取访问**和商户 Webhook（`DISPUTE_CREATED`、`DISPUTE_UPDATED`、`DISPUTE_CLOSED`）。目前不支持证据提交和 MoMo 争议。在产品内流程发布之前，请在您的卡处理器仪表板中提交争议证据。
+</Callout>
+
+<Callout type="warn">
+  沙盒无法开启争议。没有测试令牌。争议来自卡支付的实时卡网络事件。
+</Callout>
+
+## 何时使用此 API
+
+- **运营/支持**：列出未解决的争议并将其链接到客户和交易。
+- **自动化**：在 `DISPUTE_CREATED` 时暂停履行、通知 Slack 或打开工单。
+- **对账**：将 `stripe_dispute_id` 和 `transaction_id` 与您的内部订单匹配。
+
+## 列出争议
+
+```bash
+curl "https://api.lomi.africa/disputes?page=1&pageSize=50" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+### 查询参数
+
+| 参数 | 类型 | 描述 |
+| --- | --- | --- |
+| `page` | `number` | 页码（默认 `1`） |
+| `pageSize` | `number` | 页面大小（默认 `50`） |
+| `status` | `pending` \| `resolved` \| `closed` | 按 lomi. 争议状态筛选 |
+| `startDate` | ISO 8601 | 在此时间或之后创建的争议 |
+| `endDate` | ISO 8601 | 在此时间或之前创建的争议 |
+
+<Callout type="warn">
+  lomi. 存储简化的状态（`pending`、`resolved`、`closed`）。卡网络结果（如 `won` 或 `lost`）反映在 `resolution_details` 中，而状态通常为 `resolved`。即使存储的状态是 `resolved` 而非 `closed`，当网络关闭争议时，`DISPUTE_CLOSED` Webhook 仍可能触发。
+</Callout>
+
+### 响应字段（列表项）
+
+| 字段 | 描述 |
+| --- | --- |
+| `dispute_id` | lomi. 争议 ID |
+| `transaction_id` | 关联的支付交易 |
+| `customer_id` | 支付的客户 |
+| `amount`, `currency_code` | 争议金额 |
+| `fee_amount` | 向您的账户收取的争议费用（如有） |
+| `reason` | 卡网络争议原因（如 `fraudulent`、`duplicate`） |
+| `status` | `pending`、`resolved` 或 `closed` |
+| `stripe_dispute_id`, `stripe_charge_id` | 处理器引用 |
+| `resolution_date`, `resolution_details` | 解决时的结果（`won`、`lost` 等） |
+| `customer_name`, `customer_email` | 客户快照 |
+
+## 获取争议
+
+```bash
+curl "https://api.lomi.africa/disputes/{dispute_id}" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+单个争议响应包含相同字段以及 `evidence_details`、`transaction_gross_amount` 和 `transaction_status`。
+
+## Webhook
+
+在 [创建 Webhook](/build/reliability) 时订阅争议事件。推荐的处理程序模式：
+
+1. 在原始正文上验证 `X-Lomi-Signature`。
+2. 在 `DISPUTE_CREATED` 时，如有需要，使用 `GET /disputes/{id}` 获取权威状态。
+3. 将事件视为幂等（卡网络可能会重试；lomi. 对争议创建进行去重）。
+
+| 事件 | 触发时机 |
+| --- | --- |
+| `DISPUTE_CREATED` | 持卡人开启争议 |
+| `DISPUTE_UPDATED` | 处理器上的状态或证据发生变化 |
+| `DISPUTE_CLOSED` | 处理器发送 `charge.dispute.closed` |
+
+示例负载形状（字段可能包含其他元数据）：
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "event": "DISPUTE_CREATED",
+  "timestamp": "2026-06-19T12:00:00.000Z",
+  "data": {
+    "dispute_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "transaction_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "customer_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+    "amount": 15000,
+    "currency_code": "XOF",
+    "reason": "fraudulent",
+    "status": "pending",
+    "stripe_dispute_id": "dp_123",
+    "stripe_charge_id": "ch_456",
+    "organization_id": "org_789"
+  }
+}
+```
+
+## 仪表板
+
+在商户仪表板中，转到 **设置 → 支持 → 争议** 以浏览拒付、打开争议详情表并跳转到关联交易。需要您组织角色上的 `transaction.read` 权限。
+
+## 相关
+
+- [退款](/build/money/refunds)：争议前或争议后的自愿退款
+- [Webhook](/build/reliability)：事件类型和验证
+- [卡](/build/payment-methods/cards)：可能收到争议的卡支付

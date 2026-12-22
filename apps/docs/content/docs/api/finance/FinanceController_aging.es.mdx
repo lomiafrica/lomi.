@@ -1,0 +1,52 @@
+---
+title: "Cubos de antigüedad de cuentas por cobrar"
+description: "Cubos de antigüedad de cuentas por cobrar"
+full: true
+method: get
+path: /finance/aging
+operationId: FinanceController_aging
+---
+
+## Overview
+
+Cubos de antigüedad de cuentas por cobrar
+
+### When to use this
+
+Use this endpoint when your flow needs `GET /finance/aging` (Cubos de antigüedad de cuentas por cobrar).
+
+## Endpoint
+
+`GET /finance/aging`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/finance/aging" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `FinanceController_aging`
+- **Operation**: `GET /finance/aging`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

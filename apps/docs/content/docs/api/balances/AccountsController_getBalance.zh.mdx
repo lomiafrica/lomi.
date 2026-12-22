@@ -1,0 +1,54 @@
+---
+title: "账户余额"
+description: "账户余额"
+full: true
+method: get
+path: /accounts/balance
+operationId: AccountsController_getBalance
+---
+
+## Overview
+
+账户余额
+
+返回各币种的当前余额；可选择按单一币种筛选以简化界面。
+
+### When to use this
+
+适用于钱包界面、“可用资金”展示，或在不获取每个账户对象的情况下预先检查余额。
+
+## Endpoint
+
+`GET /accounts/balance`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `currency` | query | No | - | 按币种代码筛选 (XOF, USD, EUR) |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 余额信息 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织缺少资源，**429** 表示速率限制。如需在创建类调用中安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/accounts/balance?currency=XOF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `AccountsController_getBalance`
+- **Operation**: `GET /accounts/balance`
+
+完整模式和 **Try it**： [API reference](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

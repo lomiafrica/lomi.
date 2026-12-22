@@ -1,0 +1,7 @@
+{
+  "title": "风险评估",
+  "pages": [
+    "RadarController_findOne",
+    "RadarController_listAssessments"
+  ]
+}

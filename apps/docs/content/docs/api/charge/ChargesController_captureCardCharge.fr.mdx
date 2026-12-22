@@ -25,18 +25,9 @@ Envoyez `Idempotency-Key`. Omettez `amount` pour prendre tout le blocage. Le mon
 
 [Blocages carte](/build/accept/card-holds) · [Annuler un encaissement carte](/api/charge/ChargesController_cancelCardCharge)
 
-## Authentication
-
-Les routes marchand exigent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** sur `https://sandbox.api.lomi.africa` et une clé **live** sur `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/card/{id}/capture`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -45,10 +36,6 @@ URLs de base :
 | Nom | Requis | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | Identifiant de paiement carte (pi_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
 
 ### En-têtes
 

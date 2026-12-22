@@ -1,0 +1,52 @@
+---
+title: "Criar organização"
+description: "Criar organização"
+full: true
+method: post
+path: /organizations
+operationId: OrganizationsController_create
+---
+
+## Visão geral
+
+Criar organização
+
+Ouvre un nouvel espace et renvoie une clé secrète une fois.
+
+## Endpoint
+
+`POST /organizations`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/organizations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_create`
+- **Operação**: `POST /organizations`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

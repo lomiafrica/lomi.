@@ -1,0 +1,60 @@
+---
+title: "Recuperar sessão de checkout"
+description: "Recuperar sessão de checkout"
+full: true
+method: get
+path: /checkout-sessions/{id}
+operationId: CheckoutSessionsController_findOne
+---
+
+## Visão geral
+
+Recuperar sessão de checkout
+
+Retorna os detalhes da sessão, incluindo status e cliente associado e itens de linha quando aplicável.
+
+### Quando usar
+
+Consulte ou exiba após o redirecionamento do checkout, ou ao lidar com notificações assíncronas identificadas pelo ID da sessão.
+
+### Consulte também
+
+[Listar transações](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`GET /checkout-sessions/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da sessão |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/checkout-sessions/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CheckoutSessionsController_findOne`
+- **Operação**: `GET /checkout-sessions/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

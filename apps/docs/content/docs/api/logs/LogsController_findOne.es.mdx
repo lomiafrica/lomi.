@@ -1,0 +1,66 @@
+---
+title: "Recuperar entrada de registro"
+description: "Recuperar entrada de registro"
+full: true
+method: get
+path: /logs/{id}
+operationId: LogsController_findOne
+---
+
+## Overview
+
+Recuperar entrada de registro
+
+Devuelve una única entrada de registro por ID. Pasa `type` para seleccionar el flujo de registro. Responde con **404** cuando la entrada no existe o está fuera del alcance de la organización de la clave API.
+
+### When to use this
+
+Úsalo cuando profundices en una solicitud fallida, entrega de webhook o evento de actividad desde una vista de lista.
+
+### See also
+
+[Listar registros](/api/logs/LogsController_findAll)
+
+## Endpoint
+
+`GET /logs/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID de la entrada de registro |
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `type` | query | Yes | - | Flujo de registro a consultar |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Detalles de la entrada de registro |
+| `401` | Clave API inválida o faltante |
+| `404` | Registro no encontrado o acceso denegado |
+
+## Errors
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/logs/value?type=api_request" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `LogsController_findOne`
+- **Operation**: `GET /logs/{id}`
+
+Esquemas completos y **Pruébalo**: [referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

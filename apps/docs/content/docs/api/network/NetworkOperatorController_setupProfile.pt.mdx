@@ -1,0 +1,94 @@
+---
+title: "Configurar Rede"
+description: "Configurar Rede"
+full: true
+method: post
+path: /network/profile
+operationId: NetworkOperatorController_setupProfile
+---
+
+## Visão Geral
+
+Configurar Rede
+
+Transforma sua organização em um operador de Rede: escolha `platform_type` (marketplace, saas, other), `charge_model` (direct, destination, separate), quem coleta taxas e absorve perdas, o modo do dashboard do membro e o modo de onboarding. A Rede inicia em teste.
+
+### Quando usar
+
+Use uma vez, antes do seu primeiro convite, quando uma plataforma se configura sem o dashboard.
+
+### Informações Importantes
+
+`acknowledge_responsibilities` deve ser `true`: você aceita a responsabilidade do operador pelos membros, taxas e perdas. Chamar novamente em uma Rede configurada a atualiza. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Consulte também
+
+[Atualizar perfil da Rede](/api/network/NetworkOperatorController_updateProfile) · [Solicitar acesso ao modo live](/api/network/NetworkOperatorController_requestLive) · [Guia da Rede lomi.](/build/platform/network#design-your-integration)
+
+## Endpoint
+
+`POST /network/profile`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `SetupNetworkProfileDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `platform_type` | Sim | `enum ("marketplace", "saas", "other")` | - |
+| `charge_model` | Sim | `enum ("direct", "destination", "separate")` | - |
+| `fees_collector` | Não | `enum ("member", "operator")` | - |
+| `losses_collector` | Não | `enum ("member", "operator")` | - |
+| `member_dashboard` | Não | `enum ("full", "member_mode", "none")` | - |
+| `onboarding_mode` | Não | `enum ("hosted", "embedded")` | - |
+| `default_capabilities` | Não | `array<string>` | Capacidades solicitadas aos novos membros, ex.: transfer.receive e payout.request. |
+| `branding` | Não | `object` | Marca exibida no onboarding hospedado (logo, cores). |
+| `profile` | Não | `object` | - |
+| `acknowledge_responsibilities` | Sim | `boolean` | Deve ser true. Você aceita as responsabilidades do operador pelos membros, taxas e perdas. |
+
+Exemplo de corpo:
+
+```json
+{
+  "platform_type": "marketplace",
+  "charge_model": "direct",
+  "acknowledge_responsibilities": true
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Perfil (objeto: network_profile) |
+| `400` | platform_type ou charge_model inválido, organização não ativa, ou responsabilidades não reconhecidas |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform_type":"marketplace","charge_model":"direct","acknowledge_responsibilities":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setupProfile`
+- **Operação**: `POST /network/profile`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

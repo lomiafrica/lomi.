@@ -1,0 +1,239 @@
+---
+title: 'Incorporar'
+description: 'Registra una empresa en África desde un solo expediente guiado, pagado a un precio único a través del checkout de lomi. y con seguimiento en vivo hasta la entrega.'
+---
+
+<Callout type="info">
+Los webhooks de la API Incorporate se resumen aquí (fusionados desde api-webhooks).
+</Callout>
+import { Callout } from '@/components/docs/docs-callout';
+
+**Incorporate** es el producto de constitución de sociedades de lomi. para África. Fundadores, operadores y plataformas pueden registrar una empresa en el país africano que elijan desde un solo expediente guiado, pagar un precio único por adelantado a través del checkout de lomi. y seguir cada hito en vivo hasta que el registro emita los certificados oficiales.
+
+Las presentaciones las ejecutan sobre el terreno despachos locales autorizados (abogados, notarios y agentes de constitución acreditados) en los 54 países africanos. Incorporate gestiona los requisitos del país, la recepción cifrada de documentos de identidad, la generación de documentos, la recaudación de pagos, el enrutamiento y las actualizaciones de estado en vivo en un solo flujo.
+
+<Callout type="info">
+  Incorporate está disponible en la web, el panel de lomi., la API REST, el SDK de TypeScript y MCP. Los precios y el checkout se abren por país y forma jurídica una vez confirmadas las tasas oficiales del registro y un despacho local asociado activo.
+</Callout>
+
+## Dónde puedes usar Incorporate
+
+| Superficie | URL o interfaz | Quién lo usa |
+| --- | --- | --- |
+| Sitio público | `https://incorporate.africa` | Fundadores que consultan la disponibilidad por país, tarifas e inician una presentación antes de crear una cuenta. |
+| Espacio del fundador | `https://web.incorporate.africa` | Fundadores que completan borradores, cargan documentos de identidad cifrados, responden a solicitudes de los despachos y descargan los certificados del registro. |
+| Portal de socios | `https://partners.incorporate.africa` | Despachos de abogados, notarías y agentes de constitución autorizados que se incorporan a la red, gestionan servicios y precios y entregan las presentaciones asignadas. |
+| Panel de lomi. | `https://dashboard.lomi.africa` | Comerciantes existentes de lomi. que crean y siguen expedientes de empresa dentro de su organización. |
+| API REST, SDKs y MCP | `https://api.lomi.africa` y `https://mcp.lomi.africa` | Plataformas, fintechs y agentes de IA que integran la constitución de sociedades de forma programática. |
+
+## Cómo funciona una presentación
+
+1. **Elige un país y una forma jurídica.** Selecciona cualquiera de los 54 países africanos y un tipo de entidad admitido (como SARL, SUARL/SARLU, SAS, SA, Private Ltd, Business Name o Branch). Los países que aún no están abiertos aceptan una solicitud de cobertura.
+2. **Completa un solo expediente guiado.** Introduce los nombres propuestos de la empresa, la actividad empresarial, el domicilio social, el capital social y los datos de los fundadores o administradores, y carga los documentos de identidad requeridos. Los documentos confidenciales se cifran antes de almacenarse.
+3. **Revisa y firma.** Incorporate genera borradores de estatutos y un poder notarial a partir del expediente. Cuando el registro local acepta firmas electrónicas, los fundadores firman directamente; cuando se requieren originales en papel o documentos legalizados, el expediente incluye instrucciones locales claras.
+4. **Paga un precio único por adelantado.** Una sesión de checkout de lomi. cubre tanto las tasas oficiales del registro como la tarifa del servicio de presentación, sin complementos ocultos.
+5. **Sigue los hitos hasta la entrega.** El expediente se asigna a un despacho local verificado. Fundadores y plataformas siguen en vivo los hitos (presentación en el registro, certificado RCCM o de constitución, NIF, registro de la seguridad social, anuncio legal y apoyo bancario cuando proceda) y descargan los certificados oficiales versionados directamente desde la bóveda del expediente.
+
+## Ciclo de vida de la presentación
+
+Cada expediente de empresa avanza por una máquina de estados estricta desde el borrador hasta la finalización:
+
+| Estado | Significado |
+| --- | --- |
+| `draft` | Expediente creado y aún en edición por el fundador o la plataforma. |
+| `documents_ready` | Los datos y documentos de la empresa requeridos están completos; se pueden generar los borradores de estatutos y el poder notarial. |
+| `awaiting_signature` | Los documentos generados están listos para la firma del fundador. |
+| `signed` | La evidencia de la firma queda registrada en el expediente. |
+| `awaiting_payment` | Listo para el checkout; se puede crear una URL de checkout de lomi. alojada para el total cotizado. |
+| `paid` | El pago del checkout se realizó correctamente. |
+| `ready_for_filing` | En cola para la asignación al socio y la presentación local. |
+| `in_progress` | Asignado a un despacho local asociado y avanzando por los hitos del registro. |
+| `needs_founder` | El despacho solicitó aclaraciones o un documento de sustitución; responder devuelve el expediente a `in_progress`. |
+| `completed` | Se han emitido todos los hitos y entregables requeridos del registro. |
+| `rejected` | La presentación fue rechazada y puede volver a `draft` si se reabre para correcciones. |
+
+## Elige tu guía
+
+- ¿Desarrollas para fundadores o integras la creación de empresas en tu producto? Lee [Para fundadores y plataformas](/build/incorporate/founders).
+- ¿Diriges un despacho de abogados, una notaría o una agencia de constitución en África? Lee [Para despachos asociados](/build/incorporate/partners).
+- ¿Integras endpoints, `@lomi./sdk`, herramientas MCP o webhooks? Lee [API, SDKs y webhooks](/build/incorporate).
+
+
+## Autenticación e idempotencia
+
+- **Endpoints de fundadores y plataformas (`/company-formations/*`):** envía tu clave de API de comerciante en la cabecera `X-API-KEY` (`LOMI_SECRET_KEY`). Usa una clave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa` para probar de extremo a extremo antes de cambiar a `lomi_sk_live_...`. Consulta [Claves de API](/start/api-keys).
+- **Mapa público de la red (`GET /company-formations/network/map`):** no requiere clave de API y solo devuelve recuentos anónimos de despachos por país.
+- **Endpoints de socios (`/company-formation-partner/*`):** autentícate con una clave de socio con ámbito (`lomi_inc_...`) en `X-Incorporate-Key` o un token Bearer de socio con sesión iniciada.
+- **Idempotencia:** `POST /company-formations`, `POST /company-formations/:id/submit` y `POST /company-formations/:id/checkout` requieren una cabecera `Idempotency-Key`. Reproducir la misma clave y cuerpo devuelve el resultado original con `Idempotency-Cache-Hit: true`. Reutilizar una clave con un cuerpo diferente devuelve `409 idempotency_key_reused`.
+
+<Callout type="info">
+  Los importes en la API de lomi. siempre se expresan en unidades monetarias principales (`70000` significa 70 000 F CFA en `XOF`; `150` significa 150 USD en `USD`). Los bytes de los documentos de identidad se cifran en el servidor y nunca se devuelven en las respuestas de la API.
+</Callout>
+
+## Endpoints públicos y de fundadores
+
+| Método y ruta | Autenticación | Propósito |
+| --- | --- | --- |
+| `GET /company-formations/pricing` | `X-API-KEY` | Mapa de cobertura como datos: estado (`open`, `quote_only`, `not_open`), tasa oficial, total por adelantado, documentos requeridos y disponibilidad de checkout por país y forma jurídica. |
+| `GET /company-formations/network/map` | Público (sin clave) | Recuentos anónimos por país de despachos asociados comprometidos y activos en África. |
+| `GET /company-formations/requirements` | `X-API-KEY` | Documentos requeridos y cotización para un `country` y `legal_form` específicos. |
+| `GET /company-formations/countries/:country/requirements` | `X-API-KEY` | Lista de comprobación completa de requisitos del país y cotización ajustada según las banderas del fundador (`foreign_national`, `founder_abroad`, `via_mandataire`, `married`, `corporate_shareholder`, `regulated_activity`). |
+| `POST /company-formations` | `X-API-KEY` + `Idempotency-Key` | Crear un nuevo expediente de empresa (`frm_...`) con país, forma jurídica y prellenado opcional del fundador. |
+| `PATCH /company-formations/:id` | `X-API-KEY` | Actualizar campos del borrador (nombres propuestos, actividad, domicilio, capital, personas, datos locales) mientras está en `draft`, `documents_ready` o `needs_founder`. |
+| `POST /company-formations/:id/documents` | `X-API-KEY` | Cargar un documento en un borrador o responder a una solicitud `needs_founder`. Los documentos de identidad se cifran al escribir. |
+| `POST /company-formations/:id/signature` | Session Bearer | Registrar evidencia de firma electrónica en los estatutos y el poder notarial generados en el flujo web y del panel (`/dashboard/organizations/:organizationId/company-formations/:id/signature`). |
+| `POST /company-formations/:id/submit` | `X-API-KEY` + `Idempotency-Key` | Envío de un solo paso de la API de comerciante: prepara los estatutos y el poder notarial generados, registra `signer_name` y el hash del documento, y mueve el expediente a `awaiting_payment`. |
+| `POST /company-formations/:id/checkout` | `X-API-KEY` + `Idempotency-Key` | Crear una sesión de checkout de lomi. alojada (`checkout.checkout_url`) para `quote.total`. |
+| `GET /company-formations/:id/progress` | `X-API-KEY` | Progreso en vivo del fundador: etapa del socio, titular en inglés o francés (`locale=en` o `locale=fr`), referencia del registro, hitos, cronograma, solicitudes de información abiertas y mensajes. |
+| `POST /company-formations/:id/info-requests/:requestId/answer` | `X-API-KEY` | Responder a una solicitud abierta del despacho con texto, un `document_public_id` cargado o ambos. |
+| `POST /company-formations/:id/messages` | `X-API-KEY` | Enviar un mensaje al despacho asociado asignado. |
+| `POST /company-formations/:id/rating` | `X-API-KEY` | Enviar una calificación del 1 al 5 una vez que el expediente de empresa alcanza `completed`. |
+
+Consulta los esquemas REST individuales en la [referencia de la API de Company Formations](/api/company-formations/createCompanyFormation).
+
+## Flujo completo del fundador
+
+<Tabs items={["TypeScript", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'sandbox',
+});
+
+// 1. Consultar requisitos y cotización para un país y forma jurídica
+const requirements = await lomi.companyFormations.getRequirements({
+  country: 'BJ',
+  legal_form: 'SARL',
+});
+
+// 2. Crear un expediente de empresa (idempotencyKey requerido)
+const file = await lomi.companyFormations.create(
+  {
+    country: 'BJ',
+    legal_form: 'SARL',
+    prefill: {
+      given_names: 'Awa',
+      family_name: 'Dossou',
+      email: 'awa@example.com',
+      phone: '+22961000000',
+      nationality: 'BJ',
+    },
+  },
+  { idempotencyKey: 'formation-bj-001-create' },
+);
+
+// 3. Completar los detalles del borrador
+await lomi.companyFormations.update(file.id, {
+  names: ['Kora Logistics SARL', 'Kora Freight SARL'],
+  activity: 'Regional freight forwarding and logistics',
+  seat_line: 'Lot 124, Haie Vive',
+  seat_city: 'Cotonou',
+  seat_proof: 'lease',
+  capital_amount: 1000000,
+  nominal_value: 10000,
+  honour_declared: true,
+});
+
+// 4. Cargar un documento de identidad (cifrado en el servidor)
+await lomi.companyFormations.uploadDocument(file.id, {
+  kind: 'passport',
+  filename: 'passport.pdf',
+  mime: 'application/pdf',
+  text: '<base64-or-text-content>',
+});
+
+// 5. Generar estatutos, registrar firma y avanzar a awaiting_payment
+await lomi.companyFormations.submit(
+  file.id,
+  { signer_name: 'Awa Dossou' },
+  { idempotencyKey: 'formation-bj-001-submit' },
+);
+
+// 6. Abrir el checkout alojado para el total único por adelantado
+const ready = await lomi.companyFormations.createCheckout(
+  file.id,
+  { payout_account_name: 'Awa Dossou' },
+  { idempotencyKey: 'formation-bj-001-checkout' },
+);
+
+console.log('URL de checkout:', ready.checkout?.checkout_url);
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+# 1. Leer precios por países
+curl -sS "https://sandbox.api.lomi.africa/company-formations/pricing" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+
+# 2. Leer el mapa público de la red (no requiere clave)
+curl -sS "https://api.lomi.africa/company-formations/network/map"
+
+# 3. Crear un expediente de empresa
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: formation-bj-001-create" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "country": "BJ",
+    "legal_form": "SARL",
+    "prefill": {
+      "given_names": "Awa",
+      "family_name": "Dossou",
+      "email": "awa@example.com",
+      "phone": "+22961000000",
+      "nationality": "BJ"
+    }
+  }'
+
+# 4. Actualizar campos del borrador
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "names": ["Kora Logistics SARL"],
+    "activity": "Regional freight forwarding and logistics",
+    "seat_line": "Lot 124, Haie Vive",
+    "seat_city": "Cotonou",
+    "seat_proof": "lease",
+    "capital_amount": 1000000,
+    "nominal_value": 10000,
+    "honour_declared": true
+  }'
+
+# 5. Cargar un documento de identidad
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/documents" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "passport",
+    "filename": "passport.pdf",
+    "mime": "application/pdf",
+    "text": "<base64-or-text-content>"
+  }'
+
+# 6. Preparar estatutos, firmar y mover a awaiting_payment
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/submit" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: formation-bj-001-submit" \
+  -H "Content-Type: application/json" \
+  -d '{ "signer_name": "Awa Dossou" }'
+
+# 7. Crear el enlace único de checkout
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/checkout" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: formation-bj-001-checkout" \
+  -H "Content-Type: application/json" \
+  -d '{ "payout_account_name": "Awa Dossou" }'
+
+# 8. Seguir hitos y titular en vivo
+curl -sS "https://sandbox.api.lomi.africa/company-formations/frm_7K2M9P4Q6R8S2T/progress?locale=en" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>

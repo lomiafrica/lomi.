@@ -1,0 +1,56 @@
+---
+title: "Escanear un ticket"
+description: "Escanear un ticket"
+full: true
+method: post
+path: /events/{id}/scan
+operationId: EventsApiController_scan
+---
+
+## Overview
+
+Requiere Ticketing. El primer escaneo admite el código. Un segundo escaneo indica que ya ha sido utilizado.
+
+## Endpoint
+
+`POST /events/{id}/scan`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | `string` | ID del evento |
+
+### Request body
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `code` | Yes | `string` | Código del ticket |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `403` | Ticketing está desactivado |
+
+## Errors
+
+**403** indica que Ticketing está desactivado. **401** indica que la clave API falta o es inválida. **404** indica que este evento no pertenece a la organización. **429** indica demasiadas solicitudes.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/scan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-1" \
+  -d '{"code":"ticket-code"}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_scan`
+- **Operation**: `POST /events/{id}/scan`

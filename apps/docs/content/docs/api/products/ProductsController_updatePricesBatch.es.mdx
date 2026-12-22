@@ -1,0 +1,64 @@
+---
+title: "Actualizar varios precios de productos"
+description: "Establecer importes en precios existentes en una sola solicitud."
+full: true
+method: post
+path: /products/prices/batch
+operationId: ProductsController_updatePricesBatch
+---
+
+## Overview
+
+Actualizar varios precios de productos
+
+Establece importes en precios existentes en una sola solicitud. Envía `price_id` o `product_id` (el precio activo predeterminado). Los precios que ya tienen historial de checkout permanecen bloqueados.
+
+### When to use this
+
+Úsalo cuando una importación de catálogo o una revisión de precios necesite cambiar varios importes sin crear nuevas filas de precios.
+
+### See also
+
+[Recuperar producto](/api/products/ProductsController_findOne)
+
+## Endpoint
+
+`POST /products/prices/batch`
+
+## Request
+
+### Request body
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `updates` | Yes | array | Precios a actualizar. Cada elemento necesita `amount` más `price_id` o `product_id`. |
+| `idempotency_key` | No | string | Clave de reintento seguro para el mismo lote. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Precios actualizados |
+| `400` | Solicitud incorrecta, parámetros inválidos o faltantes |
+| `401` | Clave API inválida o faltante |
+| `404` | Recurso no encontrado |
+
+## Errors
+
+Los errores siguen el formato JSON estándar. **401** indica una clave faltante o inválida. **404** significa que falta un precio o producto para esta organización. Los precios bloqueados (con historial de checkout) son rechazados. Envía `idempotency_key` para reintentar el mismo lote de forma segura.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products/prices/batch" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"updates":[{"price_id":"price_example","amount":7500,"currency_code":"XOF"}]}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_updatePricesBatch`
+- **Operation**: `POST /products/prices/batch`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

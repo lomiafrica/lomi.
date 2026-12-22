@@ -1,0 +1,63 @@
+---
+title: "Listar logs de entrega de webhook"
+description: "Listar logs de entrega de webhook"
+full: true
+method: get
+path: /webhooks/deliveries
+operationId: WebhookDeliveryLogsController_findAll
+---
+
+## Visão geral
+
+Listar logs de entrega de webhook
+
+Retorna tentativas de entrega para um endpoint de webhook de saída, incluindo status HTTP e dicas de nova tentativa.
+
+### Quando usar
+
+Use ao depurar eventos perdidos ou comprovar entregas para auditores.
+
+### Consulte também
+
+[Recuperar webhook](/api/webhooks/WebhooksController_findOne)
+
+## Endpoint
+
+`GET /webhooks/deliveries`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `offset` | query | Não | - | Número de registros a pular (paginação) |
+| `limit` | query | Não | - | Número máximo de registros |
+| `failedOnly` | query | Não | - | Apenas entregas com falha |
+| `successOnly` | query | Não | - | Apenas entregas bem-sucedidas |
+| `webhookId` | query | Sim | - | Filtrar por ID do webhook |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/webhooks/deliveries?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WebhookDeliveryLogsController_findAll`
+- **Operação**: `GET /webhooks/deliveries`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

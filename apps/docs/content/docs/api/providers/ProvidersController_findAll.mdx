@@ -13,43 +13,25 @@ List payment providers
 
 Returns connection status for payment providers configured for your organization.
 
-
 ### When to use this
 
 Use to show which rails (card, Wave, MTN, SPI) are enabled before rendering checkout options.
 
 ### See also
 
-[Choose integration](/build/choose-integration) · [Mobile money](/build/mobile-money)
-
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
+[Choose integration](/build/choose-integration) · [Mobile money](/build/payment-channels)
 
 ## Endpoint
 
 `GET /providers`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `provider_code` | query | No | - | Filter by provider. Use CARD for card payments (Visa, Mastercard, Apple Pay, Google Pay). |
-
-
 
 ## Responses
 

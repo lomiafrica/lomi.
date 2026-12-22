@@ -1,0 +1,410 @@
+---
+title: '命令参考'
+description: 'lomi. CLI 所有命令、子命令和全局标志的完整参考。'
+---
+
+所有命令都支持 [入门指南](/build/cli#global-options) 中记录的全局标志。
+
+## 身份验证
+
+### `lomi login`
+
+通过浏览器设备流程进行身份验证。全局存储 CLI 令牌。
+
+```bash
+lomi login
+lomi login --no-browser
+lomi login --profile sandbox
+```
+
+### `lomi logout`
+
+移除某个配置文件的已存储凭据。
+
+```bash
+lomi logout
+lomi logout --profile sandbox
+```
+
+### `lomi whoami`
+
+显示当前配置文件和账户上下文。
+
+```bash
+lomi whoami
+```
+
+### `lomi status`
+
+验证登录状态和 API 连通性（`GET /me` + `GET /accounts/balance`）。
+
+```bash
+lomi status
+```
+
+### `lomi list-profiles`
+
+列出所有已保存的身份验证配置文件。
+
+```bash
+lomi list-profiles
+```
+
+### `lomi switch <profile>`
+
+设置默认活动配置文件。
+
+```bash
+lomi switch sandbox
+```
+
+---
+
+## 项目设置
+
+### `lomi init`
+
+搭建 SDK 客户端、示例和 `.env`。参见 [初始化项目](/build/cli/init)。
+
+```bash
+lomi init
+lomi init --yes -e sandbox -L ts --api-key lomi_sk_test_xxx
+```
+
+### `lomi update`
+
+更新当前项目中的 `@lomi./sdk`（运行你的包管理器）。
+
+```bash
+lomi update
+```
+
+## 开发
+
+### `lomi quickstart`
+
+黄金路径连通性检查和推荐的后续步骤。参见 [Quickstart 命令](/build/cli)。
+
+```bash
+lomi quickstart
+lomi quickstart --json
+lomi quickstart --skip-probe
+```
+
+### `lomi listen`
+
+云端 Webhook 中继（优先沙箱）。转发已签名的负载，不使用你的 CLI API 密钥。参见 [监听 Webhook](/build/cli/listen)。
+
+```bash
+lomi listen
+lomi listen http://localhost:3000/webhooks
+lomi listen --allow-production
+```
+
+### `lomi probe`
+
+运行只读集成健康检查。
+
+```bash
+lomi probe
+lomi probe --send-test-webhook
+```
+
+### `lomi dev`
+
+启动本地 Webhook 开发服务器。参见 [本地开发服务器](/build/cli/dev)。
+
+```bash
+lomi dev
+lomi dev --port 4242
+lomi dev --verify-signature
+lomi dev --env-file .env.local
+```
+
+| 标志 | 默认值 | 描述 |
+| --- | --- | --- |
+| `-p, --port` | `4242` | HTTP 端口 |
+| `--env-file` | `.env` | dotenv 文件路径 |
+| `--verify-signature` | auto | 验证 `X-Lomi-Signature` 头 |
+| `--skip-rules-install` | - | 跳过代理规则提示 |
+
+**端点：**
+
+- `POST /webhook`，接收 Webhook 事件
+- `GET /health`，健康检查
+
+---
+
+## Webhook
+
+### `lomi webhooks list`
+
+列出已配置的 Webhook 端点。
+
+```bash
+lomi webhooks list
+```
+
+### `lomi webhooks test <id>`
+
+向 Webhook 端点发送测试事件。
+
+```bash
+lomi webhooks test wh_xxxxxxxx
+```
+
+---
+
+## 目录与交易
+
+### `lomi products list`
+
+列出组织中的产品和价格。
+
+```bash
+lomi products list
+```
+
+### `lomi transactions list`
+
+列出最近的交易。
+
+```bash
+lomi transactions list
+lomi transactions list --limit 25 --json
+```
+
+| 标志 | 默认值 | 描述 |
+| --- | --- | --- |
+| `--limit` | `10` | 返回的最大交易数量 |
+
+### `lomi transactions get <id>`
+
+按 ID 获取交易（`GET /transactions/{id}`）。
+
+```bash
+lomi transactions get 123e4567-e89b-12d3-a456-426614174000
+lomi transactions get 123e4567-e89b-12d3-a456-426614174000 --json
+```
+
+### `lomi charges hold`
+
+冻结卡片存款（`POST /charge/card` 并设置 `hold` 为 true）。客户在 lomi. Elements 中使用返回的 `client_secret` 确认卡片。卡号不会经过 CLI。
+
+```bash
+lomi charges hold \
+  --amount 100000 \
+  --currency XOF \
+  --email client@example.com \
+  --name "Awa Ndiaye" \
+  --description "Vehicle deposit" \
+  --json
+```
+
+| 标志 | 描述 |
+| --- | --- |
+| `--amount` | 要冻结的金额 |
+| `--currency` | 公共 API 货币枚举（XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL） |
+| `--customer-id` | 现有客户。否则传递 `--email` 和 `--name` |
+| `--description` | 可选描述 |
+
+### `lomi charges get <id>`
+
+读取冻结（`GET /charge/card/{id}`）。等待 `status` 变为 `requires_capture`。`can_increment` 表示卡片是否可以接受更高的总额。
+
+```bash
+lomi charges get pi_123 --json
+```
+
+### `lomi charges raise <id>`
+
+提高冻结总额（`POST /charge/card/{id}/increment`）。`--amount` 是新总额，而非增量。
+
+```bash
+lomi charges raise pi_123 --amount 150000 --json
+```
+
+### `lomi charges capture <id>`
+
+提取部分或全部冻结金额（`POST /charge/card/{id}/capture`）。省略 `--amount` 将提取全部冻结金额。较低的金额将释放剩余部分。仅允许一次提取。
+
+```bash
+lomi charges capture pi_123 --amount 25000 --json
+lomi charges capture pi_123 --json
+```
+
+### `lomi charges release <id>`
+
+释放冻结而不提取资金（`POST /charge/card/{id}/cancel`）。
+
+```bash
+lomi charges release pi_123 --json
+```
+
+### `lomi refunds create`
+
+为已完成的交易创建退款（`POST /refunds`）。
+
+```bash
+lomi refunds create
+lomi refunds create \
+  --transaction-id 123e4567-e89b-12d3-a456-426614174000 \
+  --amount 5000 \
+  --reason duplicate_charge \
+  --refund-type partial \
+  --json
+```
+
+| 标志 | 描述 |
+| --- | --- |
+| `--transaction-id` | 要退款的交易 UUID |
+| `--amount` | 退款金额（与交易货币相同） |
+| `--reason` | 可选原因 |
+| `--refund-type` | `full` 或 `partial` |
+
+### `lomi refunds list`
+
+列出退款。
+
+```bash
+lomi refunds list
+lomi refunds list --status completed --limit 20 --json
+```
+
+### `lomi refunds get <id>`
+
+按 ID 获取退款。
+
+```bash
+lomi refunds get ref_xxxxxxxx --json
+```
+
+---
+
+## 支付
+
+这些命令需要身份验证并使用你的 CLI 令牌（无需手动提供商户 ID）。
+
+### `lomi checkout create`
+
+通过 `POST /checkout-sessions` 创建托管结账会话。
+
+```bash
+lomi checkout create
+lomi checkout create \
+  --amount 10000 \
+  --currency XOF \
+  --success-url https://example.com/success \
+  --cancel-url https://example.com/cancel \
+  --json
+```
+
+交互模式提示：价格 ID 或金额、货币、成功/取消 URL、可选的客户邮箱。
+
+无头模式需要 `--currency`、`--success-url`、`--cancel-url`，以及 `--amount` 或 `--price-id` 中的一个。
+
+创建后，打印结账 URL 和使用 `@lomi./embed` 的可直接粘贴的 HTML 嵌入代码片段：
+
+```html
+<!-- npm install @lomi./embed -->
+<script type="module">
+  import { loadLomiCheckout } from '@lomi./embed';
+  document.getElementById('pay').addEventListener('click', () => {
+    loadLomiCheckout({
+      checkoutUrl: 'https://checkout.lomi.africa/checkout/cs_...',
+      mode: 'modal',
+      onComplete: (p) => console.log(p),
+    });
+  });
+</script>
+<button id="pay">Pay</button>
+```
+
+参见 [嵌入结账组件](/build/accept/checkout) 了解内联模式和自托管的 `dist/lomi.js`。
+
+### `lomi payments create`
+
+通过支付链接 API 创建支付链接。
+
+```bash
+lomi payments create
+lomi payments create --title "Invoice #42" --amount 5000 --currency XOF --json
+```
+
+交互模式提示：标题、金额、货币。无头模式需要全部三个标志。
+
+---
+
+## AI 代理规则
+
+### `lomi install-rules`
+
+为 AI 编程工具安装 lomi. 文档。参见 [安装代理规则](/build/cli/install-rules)。
+
+```bash
+lomi install-rules
+lomi install-rules --target cursor --target llms.txt
+lomi install-rules --force
+```
+
+| 目标 | 输出 |
+| --- | --- |
+| `cursor` | `.cursor/rules/lomi.*.mdc` |
+| `claude-code` | `CLAUDE.md` |
+| `codex` | `AGENTS.md` |
+| `vscode` | `.github/instructions/lomi-*.instructions.md` |
+| `llms.txt` | 项目根目录的 `llms.txt` |
+
+---
+
+## 典型工作流
+
+### 从零开始的新集成
+
+```bash
+npm install -g lomi.cli
+lomi login
+lomi quickstart
+mkdir my-store && cd my-store
+lomi init
+lomi listen http://localhost:3000/webhooks
+```
+
+### 沙箱与生产配置文件
+
+```bash
+lomi login --profile sandbox
+lomi login --profile production
+lomi switch sandbox
+lomi init --profile sandbox
+```
+
+### CI 流水线
+
+```bash
+export LOMI_ACCESS_TOKEN=$CLI_TOKEN
+lomi status
+lomi init --yes -e sandbox -L ts --api-key $LOMI_SECRET_KEY --skip-package-install --skip-rules-install
+```
+
+## 帮助
+
+```bash
+lomi --help
+lomi login --help
+lomi init --help
+lomi dev --help
+lomi install-rules --help
+```
+
+---
+
+## 维护者
+
+文档检查不是 CLI 命令。从 `apps/docs` 执行：
+
+```bash
+pnpm lint && pnpm docs:drift && pnpm screenshots:verify
+```
+
+参见 [为 lomi. 文档撰写内容](/resources/contributing/writing-for-lomi-docs)。

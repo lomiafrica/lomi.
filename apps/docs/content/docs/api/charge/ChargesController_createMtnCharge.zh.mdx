@@ -1,0 +1,96 @@
+---
+title: "创建 MTN 扣款"
+description: "创建 MTN 扣款"
+full: true
+method: post
+path: /charge/mtn
+operationId: ChargesController_createMtnCharge
+---
+
+## 概览
+
+创建 MTN 扣款
+
+启动面向付款人的 MTN RequestToPay 扣款。使用**测试** API 密钥时，交易将在账本中完成，而不会调用 MTN 沙箱。响应包含 **`next_action`**（带有 `status` 的 `await_webhook`）以及 `data.status`。除非您的应用必须锁定此通道，否则请使用结账会话。
+
+### 何时使用
+
+当您**不**使用托管结账会话时，用于服务器发起的 MTN 收款。
+
+### 须知
+
+实时扣款需要您的组织已连接 MTN 且拥有有效的 MSISDN。实时 MTN 支付的退款通过 [创建退款](/api/refunds/RefundsController_create) 使用 Disbursement 退款 API。
+
+### 另请参阅
+
+[移动支付](/build/payment-channels) · [直接扣款](/build/accept/direct-charges) · [创建 Wave 扣款](/api/charge/ChargesController_createWaveCharge) · [创建退款](/api/refunds/RefundsController_create) · [交易](/api/transactions/TransactionsController_findAll)
+
+## 端点
+
+`POST /charge/mtn`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必需 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | 否 | - | 可选的 lomi. 网络账户 ID（`acct_...`）。存在时，API 密钥充当运营商，请求目标为已连接的成员账户。 |
+
+### 请求正文
+
+JSON 请求负载。
+
+模式：`CreateMtnChargeDto`
+
+| 字段 | 必需 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `amount` | 是 | `number` | - |
+| `currency` | 是 | `string` | - |
+| `organizationId` | 否 | `string` | - |
+| `merchantId` | 否 | `string` | - |
+| `customer` | 是 | `CustomerDto` | - |
+| `description` | 否 | `string` | - |
+| `countryCode` | 否 | `string` | - |
+| `productId` | 否 | `string` | - |
+| `subscriptionId` | 否 | `string` | - |
+| `quantity` | 否 | `number` | - |
+
+请求正文示例：
+
+```json
+{
+  "amount": 1000,
+  "currency": "XOF",
+  "customer": {
+    "name": "...",
+    "phoneNumber": "..."
+  }
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | MTN 扣款已发起 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer":{"name":"...","phoneNumber":"..."}}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createMtnCharge`
+- **操作**: `POST /charge/mtn`
+
+完整模式和**试用**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

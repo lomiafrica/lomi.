@@ -1,0 +1,107 @@
+---
+title: '安装代理规则'
+description: '使用 lomi install-rules 为 Cursor、Claude Code、Codex、VS Code 和 llms.txt 添加 lomi. SDK 和 API 文档。'
+---
+
+`lomi install-rules` 命令将版本化的 lomi. 文档安装到您的项目中，以便 AI 编程助手了解结账会话、Webhook、支付意图、订阅和 API 参考。
+
+受 Trigger.dev 等工具使用的代理规则模式启发，您的 AI 在您在仓库中工作时会自动读取这些文件。
+
+## 用法
+
+```bash filename="Terminal"
+lomi install-rules
+```
+
+交互模式显示多选向导：
+
+- **Cursor**：`.cursor/rules/lomi.*.mdc`
+- **Claude Code**：附加到 `CLAUDE.md`
+- **OpenAI Codex**：附加到 `AGENTS.md`
+- **VS Code**：`.github/instructions/lomi-*.instructions.md`
+- **llms.txt**：从 [docs.lomi.africa/llms.txt](https://docs.lomi.africa/llms.txt) 同步的项目根目录简报
+
+### 非交互模式
+
+```bash filename="Terminal"
+lomi install-rules --target cursor --target llms.txt
+lomi install-rules --target claude-code --target codex --target vscode
+lomi install-rules --force
+```
+
+| 标志 | 描述 |
+| --- | --- |
+| `--target <name>` | 为每个目标重复使用（`cursor`、`claude-code`、`codex`、`vscode`、`llms.txt`） |
+| `--force` | 即使已更新也重新安装 |
+
+在 CI 或非 TTY 环境中，当未指定目标时，默认使用 **Cursor + llms.txt**。
+
+## 规则主题
+
+每个目标都会收到以下内容的捆绑规则：
+
+| 主题 | 涵盖内容 |
+| --- | --- |
+| SDK 基础 | 客户端设置、身份验证、环境 |
+| 结账会话 | 托管结账流程 |
+| Webhooks | 签名验证、事件处理 |
+| 支付意图 | 卡片和 Elements 风格流程 |
+| 订阅 | 定期计费 |
+| API 参考 | 从 OpenAPI 生成 |
+| 文档编写 | docs.lomi.africa 的编辑约定 |
+
+Cursor 规则包含 YAML 前言（`description`、`globs`、`alwaysApply`），因此 Cursor 会自动获取它们。
+
+## 提供规则的时间
+
+- 直接运行 `lomi install-rules`
+- 首次运行 [`lomi init`](/build/cli/init)（除非使用 `--skip-rules-install`）
+- 首次运行 [`lomi dev`](/build/cli/dev)（除非使用 `--skip-rules-install`）
+
+CLI 在您的全局配置中跟踪已安装的规则版本，当新版本发布时可能会再次提示。
+
+## 示例：Cursor 设置
+
+```bash filename="Terminal"
+cd my-project
+lomi install-rules --target cursor
+```
+
+创建类似以下的文件：
+
+```
+.cursor/rules/
+  lomi.sdk-basics.mdc
+  lomi.checkout-sessions.mdc
+  lomi.webhooks.mdc
+  lomi.charges.mdc
+  lomi.subscriptions.mdc
+  lomi.api-reference.mdc
+```
+
+## 示例：完整 AI 堆栈
+
+```bash filename="Terminal"
+lomi install-rules \
+  --target cursor \
+  --target claude-code \
+  --target codex \
+  --target vscode \
+  --target llms.txt
+```
+
+## 相关文档
+
+有关不使用 CLI 的手动 AI 设置，请参阅 [API 集成：代理设置](/start/first-payment)。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli" hint="CLI 概览">
+    入门指南
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/init" hint="SDK 脚手架">
+    初始化项目
+  </DocsNextStep>
+  <DocsNextStep href="/build/sdks/typescript" hint="类型化客户端">
+    TypeScript SDK
+  </DocsNextStep>
+</DocsNextSteps>

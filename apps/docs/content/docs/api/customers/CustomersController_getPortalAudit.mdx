@@ -13,7 +13,6 @@ Customer portal audit log
 
 Returns portal activity for a customer (sign-ins, subscription changes, etc.) for support and compliance.
 
-
 ### When to use this
 
 Use when investigating billing disputes or verifying what the customer changed in the portal.
@@ -22,19 +21,9 @@ Use when investigating billing disputes or verifying what the customer changed i
 
 [Create portal session](/api/customers/CustomersController_createPortalSession)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /customers/{id}/portal-audit`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -51,8 +40,6 @@ Base URLs:
 | `eventType` | query | No | - | Filtre sur customer_portal_audit_events.event_type |
 | `pageSize` | query | No | - |  |
 | `page` | query | No | - |  |
-
-
 
 ## Responses
 

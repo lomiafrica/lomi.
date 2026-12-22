@@ -13,7 +13,6 @@ Update subscription
 
 Patches an organization subscription (metadata, price, or fields supported by the API).
 
-
 ### When to use this
 
 Use for plan changes initiated from your admin tools or customer portal backends.
@@ -22,19 +21,9 @@ Use for plan changes initiated from your admin tools or customer portal backends
 
 [Retrieve subscription](/api/subscriptions/SubscriptionsController_findOne) · [Cancel subscription](/api/subscriptions/SubscriptionsController_cancel)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /subscriptions/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,15 +33,9 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de l’abonnement |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

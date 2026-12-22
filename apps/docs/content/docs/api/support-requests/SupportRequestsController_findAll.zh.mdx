@@ -1,0 +1,59 @@
+---
+title: "列出支持工单"
+description: "列出支持工单"
+full: true
+method: get
+path: /support-requests
+operationId: SupportRequestsController_findAll
+---
+
+## Overview
+
+列出支持工单
+
+返回 API 密钥所属组织的「设置 → 支持工单」。
+
+### 何时使用
+
+在通过 MCP 或仪表盘提交工单后，用于检查状态和解决说明。
+
+### 另请参阅
+
+[创建支持工单](/api/support-requests/SupportRequestsController_create)
+
+## Endpoint
+
+`GET /support-requests`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `cursor` | query | No | - |  |
+| `limit` | query | No | - |  |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺少/无效的密钥，**404** 表示该组织缺少资源，**429** 表示速率限制。如需在创建类调用上安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/support-requests?limit=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SupportRequestsController_findAll`
+- **Operation**: `GET /support-requests`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

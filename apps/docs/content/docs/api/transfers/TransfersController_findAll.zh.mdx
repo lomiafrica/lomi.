@@ -1,0 +1,69 @@
+---
+title: "列出转账"
+description: "列出转账"
+full: true
+method: get
+path: /transfers
+operationId: TransfersController_findAll
+---
+
+## 概览
+
+列出转账
+
+返回由您的 Operator 组织创建的转账，包括目的地转账、单独转账、已结算的运营商费用和冲正。
+
+### 使用场景
+
+通过 `transfer_group` 或 `destination` 进行对账，或构建每个成员的对账单。通过 `transfer_type` 筛选以隔离费用或冲正。
+
+### 另请参阅
+
+[检索转账](/api/transfers/TransfersController_findOne) · [创建转账](/api/transfers/TransfersController_create)
+
+## 端点
+
+`GET /transfers`
+
+## 请求
+
+### 查询参数
+
+| 名称 | 位置 | 必填 | 架构 | 描述 |
+| --- | --- | --- | --- | --- |
+| `limit` | query | 否 | - |  |
+| `cursor` | query | 否 | - |  |
+| `transfer_type` | query | 否 | - | 逗号分隔：destination, separate, operator_fee, processing_fee_cover, fee_reversal, transfer_reversal, loss_cover |
+| `source_transaction_id` | query | 否 | - |  |
+| `transfer_group` | query | 否 | - |  |
+| `destination` | query | 否 | - |  |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 架构 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的架构版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 分页的转账列表 |
+
+## 错误
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/transfers?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TransfersController_findAll`
+- **操作**: `GET /transfers`
+
+完整架构和 **Try it**： [API 参考](/api)。机器可读的契约：仓库 `apps/docs/openapi.json`。

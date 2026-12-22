@@ -1,0 +1,43 @@
+---
+title: "列出事件"
+description: "列出事件"
+full: true
+method: get
+path: /events
+operationId: EventsApiController_list
+---
+
+## 概览
+
+每行是一个事件台：已售、剩余、已扫描和最近买家。
+
+## 端点
+
+`GET /events`
+
+## 请求
+
+无路径参数、查询参数或请求正文。
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+| `403` | 售票已关闭 |
+
+## 错误
+
+**403** 表示售票已关闭。**401** 表示 API 密钥缺失或无效。**429** 表示请求过多。
+
+## 示例
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_list`
+- **操作**: `GET /events`

@@ -13,7 +13,6 @@ Create payment link
 
 Creates a shareable link: product-backed links pull catalog amounts; instant links collect a fixed amount you specify. Pass single_use true to turn the link off after the first completed payment.
 
-
 ### When to use this
 
 Use for invoices, social selling, or lightweight payment pages without building full checkout.
@@ -22,31 +21,11 @@ Use for invoices, social selling, or lightweight payment pages without building 
 
 [List payment links](/api/payment-links/PaymentLinksController_findAll) · [Checkout sessions](/api/checkout-sessions/CheckoutSessionsController_create)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /payment-links`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
@@ -85,7 +64,6 @@ Example body:
   "currency_code": "XOF"
 }
 ```
-
 
 ## Responses
 

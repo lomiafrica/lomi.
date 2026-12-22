@@ -1,0 +1,60 @@
+---
+title: "Listar suscripciones del cliente"
+description: "Listar suscripciones del cliente"
+full: true
+method: get
+path: /customers/{id}/subscriptions
+operationId: CustomersController_getSubscriptions
+---
+
+## Overview
+
+Listar suscripciones del cliente
+
+Devuelve las suscripciones vinculadas a un ID de cliente. Responde con **404** cuando el cliente es desconocido.
+
+### Cuándo usar este endpoint
+
+Úselo en portales de clientes que muestren planes activos.
+
+### Ver también
+
+[Obtener cliente](/api/customers/CustomersController_findOne)
+
+## Endpoint
+
+`GET /customers/{id}/subscriptions`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | UUID del cliente |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+| `401` | Clave API inválida o ausente |
+| `404` | Recurso no encontrado |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave ausente o inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/customers/value/subscriptions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_getSubscriptions`
+- **Operación**: `GET /customers/{id}/subscriptions`
+
+Esquemas completos y **Probarlo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

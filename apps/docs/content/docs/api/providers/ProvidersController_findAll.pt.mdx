@@ -1,0 +1,58 @@
+---
+title: "Listar provedores de pagamento"
+description: "Listar provedores de pagamento"
+full: true
+method: get
+path: /providers
+operationId: ProvidersController_findAll
+---
+
+## Visão geral
+
+Listar provedores de pagamento
+
+Retorna o status de conexão dos provedores de pagamento configurados para sua organização.
+
+### Quando usar
+
+Use para mostrar quais rails (card, Wave, MTN, SPI) estão habilitados antes de renderizar as opções de checkout.
+
+### Consulte também
+
+[Escolher integração](/build/choose-integration) · [Mobile money](/build/payment-channels)
+
+## Endpoint
+
+`GET /providers`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `provider_code` | query | Não | - | Filtrar por provedor. Use CARD para pagamentos com cartão (Visa, Mastercard, Apple Pay, Google Pay). |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Configurações do provedor |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/providers?provider_code=CARD" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ProvidersController_findAll`
+- **Operação**: `GET /providers`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

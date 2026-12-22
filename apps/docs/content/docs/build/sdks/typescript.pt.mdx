@@ -1,0 +1,468 @@
+---
+title: SDK TypeScript
+description: SDK oficial TypeScript/JavaScript para a API de pagamentos lomi.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+SDK oficial Node.js/TypeScript para a API de pagamentos lomi. Funciona com Node.js, Deno, Bun e ambientes de navegador.
+
+## Instalação
+
+<Tabs items={['npm', 'pnpm', 'yarn', 'bun']}>
+  <Tab value="npm">```bash npm install @lomi./sdk ```</Tab>
+  <Tab value="pnpm">```bash pnpm add @lomi./sdk ```</Tab>
+  <Tab value="yarn">```bash yarn add @lomi./sdk ```</Tab>
+  <Tab value="bun">```bash bun add @lomi./sdk ```</Tab>
+</Tabs>
+
+## Antes de começar
+
+1. [Crie uma conta lomi.](https://dashboard.lomi.africa) e conclua o onboarding.
+2. Copie uma **chave secreta de teste** em **Configurações → Tokens de acesso** (`lomi_sk_test_…`). Veja [Tokens de acesso](/start/api-keys).
+3. Adicione-a a um arquivo `.env` (veja [Variáveis de ambiente](/start/api-keys)).
+4. Instale o SDK (abaixo), defina `environment: 'test'`, então execute o exemplo de [primeira chamada de API](#primeira-chamada-de-api-sandbox).
+
+## Ambientes e URLs base
+
+Use **`test`** enquanto desenvolve. O SDK mapeia `environment` para o host da API automaticamente:
+
+| `environment` | URL base da API | Prefixo da chave secreta |
+| --- | --- | --- |
+| `'test'` | `https://sandbox.api.lomi.africa` | `lomi_sk_test_…` |
+| `'live'` | `https://api.lomi.africa` | `lomi_sk_live_…` |
+
+Você pode sobrescrever o host com `baseUrl` se necessário, mas combinar **prefixo da chave** e **`environment`** é suficiente para a maioria das integrações.
+
+## Início rápido
+
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'test', // sandbox: use 'live' apenas em produção
+});
+```
+
+## Primeira chamada de API (sandbox)
+
+Exemplo executável para copiar e colar: instale o SDK, defina `LOMI_SECRET_KEY` no `.env`, então busque seu saldo no sandbox.
+
+```typescript
+import { LomiSDK, LomiAuthError, LomiNotFoundError } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'test',
+});
+
+async function main() {
+  try {
+    const balance = await lomi.accounts.getBalance();
+    console.log('Balance:', balance);
+  } catch (error) {
+    if (error instanceof LomiAuthError) {
+      console.error(`Auth failed [${error.statusCode}]: ${error.message}`);
+      if (error.requestId) console.error('request_id:', error.requestId);
+      process.exit(1);
+    }
+    throw error;
+  }
+}
+
+main();
+```
+
+```bash filename=".env"
+LOMI_SECRET_KEY=lomi_sk_test_xxxxxxxxxxxxxxxxxxxxxx
+```
+
+```bash filename="Terminal"
+npm install @lomi./sdk
+# carregue .env com sua ferramenta (dotenv, Next.js, etc.)
+npx tsx first-call.ts
+```
+
+Esperado: payload de saldo de `GET https://sandbox.api.lomi.africa/accounts/balance`. Para HTTP bruto sem o SDK, veja [Integração da API](/start/first-payment).
+
+---
+
+## Exemplos de pagamento
+
+### Criar uma sessão de checkout
+
+```typescript
+const session = await lomi.checkoutSessions.create({
+  amount: 10000,
+  currency_code: 'XOF',
+  title: 'Assinatura Premium',
+  description: 'Acesso mensal aos recursos premium',
+  customer_email: 'customer@example.com',
+  success_url: 'https://yoursite.com/success',
+  cancel_url: 'https://yoursite.com/cancel',
+  metadata: { order_id: 'ORD-123' },
+});
+
+console.log('Redirecionar para:', session.checkout_url);
+```
+
+### Criar um link de pagamento
+
+```typescript
+const link = await lomi.paymentLinks.create({
+  link_type: 'product',
+  title: 'Plano Pro',
+  currency_code: 'XOF',
+  product_id: 'prod_abc123...',
+  allow_coupon_code: true,
+});
+
+console.log('Compartilhe este link:', link.url);
+```
+
+### Listar transações com filtros
+
+```typescript
+const transactions = await lomi.transactions.list({
+  status: 'completed',
+  provider: 'WAVE',
+  startDate: '2024-01-01T00:00:00Z',
+  pageSize: 50,
+});
+
+for (const tx of transactions) {
+  console.log(`${tx.id}: ${tx.gross_amount} ${tx.currency_code}`);
+}
+```
+
+---
+
+## Gerenciamento de clientes
+
+### Criar um cliente
+
+```typescript
+const customer = await lomi.customers.create({
+  name: 'Amadou Ba',
+  email: 'amadou@example.com',
+  phone_number: '+221771234567',
+  country: 'Senegal',
+  city: 'Dakar',
+  metadata: { source: 'website' },
+});
+
+console.log('ID do cliente:', customer.id);
+```
+
+### Obter transações do cliente
+
+```typescript
+const transactions = await lomi.customers.getTransactions('cus_abc123...');
+```
+
+---
+
+## Produtos e assinaturas
+
+### Criar um produto
+
+```typescript
+const product = await lomi.products.create({
+  name: 'Plano Premium',
+  description: 'Acesso completo a todos os recursos',
+  product_type: 'recurring',
+  prices: [
+    {
+      amount: 15000,
+      currency_code: 'XOF',
+      billing_interval: 'month',
+      is_default: true,
+    },
+  ],
+  trial_enabled: true,
+  trial_period_days: 7,
+});
+```
+
+### Adicionar um novo preço
+
+```typescript
+const price = await lomi.products.addPrice('prod_abc123...', {
+  amount: 150000,
+  currency_code: 'XOF',
+  billing_interval: 'year',
+});
+```
+
+### Cancelar uma assinatura
+
+```typescript
+const cancelled = await lomi.subscriptions.cancel('sub_abc123...', {
+  cancellation_reason: 'Solicitação do cliente',
+});
+```
+
+---
+
+## Pagamentos e chamadas específicas de rails
+
+### Pagamento (`POST /payouts`)
+
+```typescript
+await lomi.payouts.create({
+  destination: 'beneficiary',
+  rail: 'wave',
+  amount: 10000,
+  currency_code: 'XOF',
+  recipient: { name: 'Aicha Diallo', phone: '+221771234567' },
+});
+```
+
+### Cobrança direta de dinheiro móvel (`POST /charge/wave`)
+
+```typescript
+await lomi.charges.createWaveCharge({
+  amount: 5000,
+  currency: 'XOF',
+  customer: {
+    name: 'Moussa Ndiaye',
+    phoneNumber: '+221771234567',
+    email: 'moussa@example.com',
+  },
+});
+```
+
+### Cobrança de cartão incorporado (`POST /charge/card`)
+
+```typescript
+const charge = await lomi.charges.createCardCharge({
+  amount: 2500,
+  currency_code: 'XOF',
+  customer_email: 'buyer@example.com',
+  customer_name: 'Nome do comprador',
+});
+
+// Use charge.data.client_secret com Payment Elements no seu frontend
+console.log(charge.data?.client_secret);
+```
+
+### Trocar cobrança, autorização de cartão no lado do servidor (`POST /charge/switch`)
+
+Para integrações fintech compatíveis com PCI que autorizam cartões no lado do servidor (não checkout hospedado):
+
+```typescript
+const result = await lomi.charges.createSwitchCharge(
+  {
+    amount: 10000,
+    currency_code: 'XOF',
+    pan: '4221941234569109',
+    expiry: '06/30',
+    cvv: '123',
+    card_holder_name: 'Amadou Ba',
+  },
+  { idempotencyKey: 'switch-attempt-001' },
+);
+
+if (result.status === 'redirect_3ds') {
+  console.log('Complete 3DS em:', result.three_ds_url);
+}
+```
+
+<Callout type="warning">
+  Switch requer uma integração compatível com PCI-DSS. Para a maioria dos comerciantes, use [Payment Elements](/build/sdks/typescript#payment-elements) ou [sessões de checkout](/api/checkout-sessions/CheckoutSessionsController_create) em vez disso.
+</Callout>
+
+---
+
+## Conta e organização
+
+### Obter saldo da conta
+
+```typescript
+const balances = await lomi.accounts.getBalance();
+const xofBalance = await lomi.accounts.getBalance({ currency: 'XOF' });
+
+console.log('Disponível:', xofBalance.available);
+```
+
+### Obter métricas da organização
+
+```typescript
+const metrics = await lomi.organizations.getMetrics();
+
+console.log('MRR:', metrics.mrr);
+console.log('Total de clientes:', metrics.total_customers);
+```
+
+---
+
+## Tratamento de erros
+
+O SDK lança subclasses `LomiError` tipadas com a mensagem da API, status HTTP, código de erro e `request_id`:
+
+```typescript
+import {
+  LomiSDK,
+  LomiAuthError,
+  LomiNotFoundError,
+  LomiValidationError,
+  LomiRateLimitError,
+} from '@lomi./sdk';
+
+try {
+  const customer = await lomi.customers.get('invalid_id');
+} catch (error) {
+  if (error instanceof LomiNotFoundError) {
+    console.error('Cliente não encontrado:', error.message);
+  } else if (error instanceof LomiValidationError) {
+    console.error('Solicitação inválida:', error.details);
+  } else if (error instanceof LomiRateLimitError) {
+    console.error('Limite de taxa atingido, tente mais tarde');
+  } else if (error instanceof LomiAuthError) {
+    console.error(`Erro de autenticação [${error.statusCode}]: ${error.message}`);
+  }
+  console.error('request_id:', error.requestId);
+}
+```
+
+---
+
+## Opções de configuração
+
+Cada instância `LomiSDK` é isolada, segura para workers multi-tenant e testes:
+
+```typescript
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'test',           // 'live' em produção
+  account: 'acct_connected_…',   // cabeçalho Lomi-Account padrão (modo operador)
+  timeout: 30_000,               // timeout da solicitação em ms (padrão: 30000)
+  retries: 2,                    // repetir GETs idempotentes + 429s com backoff
+  headers: { 'X-Custom': '1' },
+});
+```
+
+### Opções por solicitação
+
+Passe em qualquer chamada do tipo create:
+
+```typescript
+await lomi.checkoutSessions.create(body, {
+  idempotencyKey: 'checkout-001',  // cabeçalho Idempotency-Key
+  account: 'acct_other_…',         // sobrescrever Lomi-Account para esta chamada
+  signal: abortController.signal,  // AbortSignal
+});
+```
+
+---
+
+## Webhooks
+
+Verifique assinaturas de webhook recebidas sem implementar HMAC manualmente:
+
+```typescript
+const valid = lomi.webhooks.verifySignature(
+  rawBody,                          // string ou Buffer (use o corpo bruto, não JSON analisado)
+  req.headers['x-lomi-signature'],
+  process.env.LOMI_WEBHOOK_SECRET!,
+);
+
+if (!valid) return res.status(401).send('Assinatura inválida');
+```
+
+---
+
+## Paginação automática
+
+Endpoints de listagem expõem um iterador assíncrono via `listAll`:
+
+```typescript
+for await (const tx of lomi.transactions.listAll({ status: 'completed' })) {
+  console.log(tx.id, tx.gross_amount);
+}
+```
+
+---
+
+## Payment Elements
+
+```typescript
+import { loadLomi } from '@lomi./sdk';
+
+// Sua lomi_pk_… é validada; Elements executam na infraestrutura da plataforma PCI da lomi.
+const elements = await loadLomi('lomi_pk_test_…');
+```
+
+<Callout type="info">
+  Payment Elements inicializam na conta da plataforma da lomi. Sua chave publicável identifica seu contexto de comerciante; você nunca lida com números de cartão brutos.
+</Callout>
+
+---
+
+## Serviços disponíveis
+
+| Serviço | Métodos |
+|---------|---------|
+| `accounts` | `getBalance`, `getBalanceBreakdown`, `checkBalance` |
+| `charges` | `createWaveCharge`, `createMtnCharge`, `createCardCharge`, `createSwitchCharge`, `getCardCharge`, `cancelCardCharge` |
+| `checkoutSessions` | `list`, `listAll`, `get`, `create` |
+| `customers` | `list`, `listAll`, `get`, `create`, `update`, `delete`, `getTransactions`, `getSubscriptions`, `createPortalSession`, `getPortalAudit` |
+| `coupons` | `list`, `listAll`, `get`, `create`, `getPerformance` |
+| `disputes` | `list`, `listAll`, `get` |
+| `logs` | `list`, `listAll`, `get` |
+| `merchants` | `get`, `getArr`, `getBalance`, `getMrr` |
+| `meters` | `list`, `listAll`, `get`, `create`, `update`, `getCustomerBalance` |
+| `organizations` | `list`, `listAll`, `get`, `getMetrics`, `getRadarSettings`, `updateRadarSettings` |
+| `paymentLinks` | `list`, `listAll`, `get`, `create` |
+| `paymentRequests` | `list`, `listAll`, `get`, `create` |
+| `payouts` | `create`, `list`, `listAll`, `get` |
+| `products` | `list`, `listAll`, `get`, `create`, `addPrice`, `setDefaultPrice` |
+| `providers` | `list`, `listAll` |
+| `refunds` | `create`, `list`, `listAll`, `get` |
+| `riskAssessments` | `list`, `listAll`, `get` |
+| `settlements` | `findAll`, `findAllAll`, `findTransactions` |
+| `subscriptions` | `list`, `listAll`, `get`, `getUsage`, `cancel`, `resume`, `changePlan`, `update` |
+| `transactions` | `list`, `listAll`, `get` |
+| `usage` | `list`, `listAll`, `get`, `create`, `createSubscription`, `listPeriods`, `getRevenue`, `createEntitlement`, `checkEntitlement` |
+| `webhooks` | `list`, `listAll`, `get`, `create`, `update`, `delete`, `test`, `retryDelivery`, `listDeliveries`, `getDelivery`, `verifySignature` |
+
+---
+
+## Tipos TypeScript
+
+Corpos de solicitação e resposta são totalmente tipados a partir do esquema OpenAPI:
+
+```typescript
+import type {
+  CreateSwitchCharge,
+  SwitchChargeResponse,
+  components,
+  paths,
+} from '@lomi./sdk';
+
+// Aliases DTO (gerados de components.schemas)
+type SwitchBody = CreateSwitchCharge;
+
+// Ou referencie paths diretamente
+type CheckoutCreate =
+  paths['/checkout-sessions']['post']['requestBody']['content']['application/json'];
+```
+
+Tipos de linha de banco de dados também são fornecidos para integrações avançadas:
+
+```typescript
+import type { Database } from '@lomi./sdk';
+
+type Customer = Database['public']['Tables']['customers']['Row'];
+```
+
+---
+
+## Recursos
+
+- [Primeiros passos](/start/create-account)
+- [Referência da API](/api)
+- [GitHub](https://github.com/lomiafrica/lomi.)
+- [Comunidade Discord](https://discord.gg/yb4FnBmh)

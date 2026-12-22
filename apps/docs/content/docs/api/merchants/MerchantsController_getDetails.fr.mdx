@@ -13,29 +13,13 @@ Get merchant details
 
 Returns merchant profile and metrics (MRR, ARR, predicted per-customer LTV) for the organization linked to the API key. Metrics are refreshed daily and on subscription changes.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /merchants/&#123;id&#125;` (Get merchant details).
-
-
-
 ### Voir aussi
 
 [Organizations](/build/platform/organizations) · [Merchant ARR](/api/merchants/MerchantsController_getArr)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /merchants/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -44,13 +28,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | Merchant UUID |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
-
 
 ## Réponses
 

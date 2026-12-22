@@ -1,0 +1,30 @@
+{
+  "title": "构建",
+  "description": "选择集成路径并构建结账、订阅和工具。",
+  "root": true,
+  "icon": "Blocks",
+  "pages": [
+    "choose-integration",
+    "---接受---",
+    "accept",
+    "---方法---",
+    "payment-channels",
+    "payment-methods",
+    "---账单---",
+    "billing",
+    "---资金---",
+    "money",
+    "---平台---",
+    "platform",
+    "---可靠性---",
+    "reliability",
+    "---如何使用 lomi.---",
+    "cli",
+    "sdks",
+    "mcp",
+    "---应用---",
+    "ecommerce-extensions",
+    "incorporate",
+    "sms"
+  ]
+}

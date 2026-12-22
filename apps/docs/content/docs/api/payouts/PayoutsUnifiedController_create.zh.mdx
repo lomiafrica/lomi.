@@ -1,0 +1,63 @@
+---
+title: "创建支付"
+description: "创建支付"
+full: true
+method: post
+path: /payouts
+operationId: PayoutsUnifiedController_create
+---
+
+## 概览
+
+创建支付
+
+提现到已注册的支付方式（自有）或通过移动网络（wave/SPI）支付给受益人。
+
+### 使用场景
+
+用于从您的 lomi. 余额进行资金调度。
+
+### 注意事项
+
+自有支付需要 payout_method_id；受益人 wave 需要 recipient.name 和 recipient.phone（任意手机号，无需 payout_method_id）。Wave 通道（自有或受益人）在测试 API 密钥下返回 400，仅支持正式密钥。MTN 暂不支持，返回 400。
+
+### 相关接口
+
+[列出支付](/api/payouts/PayoutsUnifiedController_findAll) · [检查可用余额](/api/balances/AccountsController_checkAvailableBalance)
+
+## 端点
+
+`POST /payouts`
+
+## 请求
+
+### 请求体
+
+_此操作无 application/json 请求体。_
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 请求错误，参数无效或缺失 |
+
+## 错误
+
+错误遵循标准 JSON 格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织下资源不存在，**429** 表示触发限流。如需安全重试创建类请求，请在流程支持时发送幂等键。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payouts" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutsUnifiedController_create`
+- **操作**: `POST /payouts`
+
+完整模式及 **Try it**：请参阅 [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

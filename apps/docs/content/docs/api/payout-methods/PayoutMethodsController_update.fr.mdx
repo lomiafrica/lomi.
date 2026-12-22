@@ -13,7 +13,6 @@ Modifier un moyen de versement
 
 Renames the account holder or makes the method the default. Account numbers cannot change: add a new method and delete the old one.
 
-
 ### Quand l’utiliser
 
 Utilisez pour corriger le nom du titulaire ou changer la destination par défaut.
@@ -26,19 +25,9 @@ Le numéro ne change pas : ajoutez un nouveau moyen puis supprimez l’ancien. U
 
 [Moyen de versement par défaut](/api/payout-methods/PayoutMethodsController_setDefault)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /payout-methods/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | payout_method_id |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -78,7 +62,6 @@ Exemple de corps :
   "is_default": true
 }
 ```
-
 
 ## Réponses
 

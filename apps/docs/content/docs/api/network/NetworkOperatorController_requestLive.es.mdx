@@ -1,0 +1,83 @@
+---
+title: "Solicitar acceso en vivo"
+description: "Solicitar acceso en vivo"
+full: true
+method: post
+path: /network/live-requests
+operationId: NetworkOperatorController_requestLive
+---
+
+## Overview
+
+Solicitar acceso en vivo
+
+Solicita al equipo de lomi. que apruebe tu Network para pagos en vivo. Realiza seguimiento de la decisión con Obtener perfil de Network (`live_status`, `live_rejected_reason`).
+
+### Cuándo usar esto
+
+Úsalo cuando tu integración de prueba funcione y la organización esté verificada.
+
+### Es bueno saber
+
+Requiere un perfil de operador activo, responsabilidades reconocidas y una organización verificada; de lo contrario, 400 con `operator_not_active`, `responsibilities_not_acknowledged` u `organization_not_verified`. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Obtener perfil de Network](/api/network/NetworkOperatorController_getProfile) · [Ir en vivo](/build/platform/network#go-live)
+
+## Endpoint
+
+`POST /network/live-requests`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `RequestNetworkLiveDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `note` | No | `string` | Se muestra al equipo de lomi. que revisa la solicitud. |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "note": "string"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Solicitud en vivo (objeto: network_live_request): &#123; live_requested_at, live_status &#125; |
+| `400` | operator_not_active, responsibilities_not_acknowledged u organization_not_verified |
+
+## Errors
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/live-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"note":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_requestLive`
+- **Operación**: `POST /network/live-requests`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

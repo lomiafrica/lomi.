@@ -1,0 +1,78 @@
+---
+title: "Cambiar plan de suscripción"
+description: "Cambiar plan de suscripción"
+full: true
+method: post
+path: /subscriptions/{id}/change-plan
+operationId: SubscriptionsController_changePlan
+---
+
+## Overview
+
+Cambiar plan de suscripción
+
+Actualiza el `price_id` en una suscripción activa para actualizaciones o degradaciones.
+
+### When to use this
+
+Úselo cuando desee mover a un cliente a un precio recurrente diferente dentro de la misma línea de productos.
+
+### See also
+
+[Recuperar suscripción](/api/subscriptions/SubscriptionsController_findOne) · [Actualizar suscripción](/api/subscriptions/SubscriptionsController_update)
+
+## Endpoint
+
+`POST /subscriptions/{id}/change-plan`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID de l’abonnement |
+
+### Request body
+
+JSON request payload.
+
+Schema: `object`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `price_id` | Yes | `string` | - |
+
+Example body:
+
+```json
+{
+  "price_id": "string"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/subscriptions/value/change-plan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"price_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_changePlan`
+- **Operation**: `POST /subscriptions/{id}/change-plan`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

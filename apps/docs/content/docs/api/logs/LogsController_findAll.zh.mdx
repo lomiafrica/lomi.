@@ -1,0 +1,70 @@
+---
+title: "列出日志"
+description: "列出日志"
+full: true
+method: get
+path: /logs
+operationId: LogsController_findAll
+---
+
+## Overview
+
+列出日志
+
+返回组织的日志分页列表。`type` 查询参数用于选择要读取的日志流：`api_request`、`api_error`、`webhook_delivery` 或 `activity`。
+
+### 使用场景
+
+用于调试 API 错误、审计 webhook 投递或构建支持仪表板。
+
+### 另请参阅
+
+[获取日志条目](/api/logs/LogsController_findOne) · [Webhook 投递日志](/api/webhooks/WebhookDeliveryLogsController_findAll)
+
+## Endpoint
+
+`GET /logs`
+
+## Request
+
+### Query parameters
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `event` | query | 否 | - | 按事件类型筛选 activity 日志 |
+| `failed` | query | 否 | - | 仅失败的 webhook 投递 |
+| `success` | query | 否 | - | 仅成功的 webhook 投递 |
+| `webhook_id` | query | 否 | - | 按 webhook ID 筛选 webhook_delivery 日志 |
+| `severity` | query | 否 | - |  |
+| `status` | query | 否 | - | 逗号分隔的 HTTP 状态码（api_request、api_error）。示例：400,500 |
+| `end_date` | query | 否 | - | ISO 8601 结束时间戳（包含） |
+| `start_date` | query | 否 | - | ISO 8601 开始时间戳（包含） |
+| `offset` | query | 否 | - |  |
+| `limit` | query | 否 | - |  |
+| `type` | query | 是 | - | 要查询的日志流 |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 分页日志列表 |
+| `400` | 查询参数无效 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/logs?event=value&failed=true" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `LogsController_findAll`
+- **Operation**: `GET /logs`
+
+完整 schema 和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

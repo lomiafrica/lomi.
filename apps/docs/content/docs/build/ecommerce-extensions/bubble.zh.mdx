@@ -1,0 +1,112 @@
+---
+title: Bubble
+description:
+  将 lomi. 插件添加到您的 Bubble.io 应用并接受托管结账付款，无需编写代码。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+将您的 **Bubble.io** 应用连接到 **lomi. 托管结账**。购物者在安全的 lomi. 页面上支付（重定向或嵌入式模态框）；当支付成功时，您的 Bubble Things 会自动更新。
+
+<Callout type="info" title="本指南面向">
+  **无代码开发者**：您只需要一个 Bubble 应用、一个 lomi. 账户和本页面。服务器操作会根据您的密钥自动选择正确的 API 主机，因此无需配置基础 URL。
+</Callout>
+
+## 开始之前
+
+| 要求 | 详情 |
+| --- | --- |
+| Bubble 应用 | 支持安装插件的任意付费计划 |
+| 插件 API 版本 | **4**（在插件 **Shared** 标签页中设置） |
+| 商店货币 | XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL |
+| lomi. 账户 | [免费创建](https://dashboard.lomi.africa) |
+| HTTPS | Bubble 应用默认使用 HTTPS（webhook 和返回 URL 必需） |
+
+## 步骤 1，获取您的 lomi. API 密钥
+
+1. 登录 [dashboard.lomi.africa](https://dashboard.lomi.africa)。
+2. 打开 **Settings → Access tokens**（或 **Developers → API keys**）。
+3. 复制您的 **Test secret key**（`lomi_sk_test_…`）；您将在步骤 3 中将其粘贴到 Bubble 中。
+4. 从 **Developers → Webhooks**，您还将在步骤 6 中复制一个 **signing secret**（`whsec_…`）。
+
+在集成期间保持 **Test mode** 开启。详情请参阅 [API 密钥](/start/api-keys)。
+
+## 步骤 2，在 Bubble 中添加 lomi. 插件
+
+1. 在 Bubble 编辑器中，打开 **Plugins** 标签页 → **Add plugins**。
+2. 安装 **lomi.**（或者，对于私有构建，从 **Plugins → Version → Synchronize with GitHub** 同步 [`lomiafrica/bubble`](https://github.com/lomiafrica/bubble) 仓库）。
+3. 打开插件 **Shared** 标签页并确认 **Plugin API version** 为 **4**。
+
+## 步骤 3，输入您的密钥
+
+在您的应用中打开 **Plugins → lomi.** 并填写特定环境字段：
+
+| 字段 | 开发（测试） | 生产（实时） |
+| --- | --- | --- |
+| API secret key | `lomi_sk_test_…` | `lomi_sk_live_…` |
+| Webhook secret | `whsec_…`（测试端点） | `whsec_…`（实时端点） |
+
+服务器操作会根据密钥前缀自动选择 `sandbox.api.lomi.africa` 或 `api.lomi.africa`，无需设置主机。
+
+## 步骤 4，构建结账工作流
+
+在您的 **Pay** 按钮上，按顺序运行这些操作：
+
+1. **Create checkout session**（服务器）：设置 `amount`（XOF 整法郎；USD/EUR 主要单位）、`currency_code` 以及您的 `success_url` / `cancel_url`。设置 `bubble_thing_type` 和 `bubble_thing_id`，以便 webhook 稍后可以找到正确的 Thing。
+2. **Mark checkout redirect**（客户端）：在重定向前调用（**lomi. Pay button** 元素会为您执行此操作）。
+3. **Redirect to checkout**（客户端）使用步骤 1 中返回的 `checkout_url`，**或者** 放置 **lomi. Pay button** 元素并将其 **Checkout URL** 绑定到该结果。
+
+以这种方式创建的每个会话都会自动标记为 `integration_source: bubble`。
+
+## 步骤 5，在成功页面上完成或放弃
+
+在您的 `success_url` 页面上：
+
+1. 从页面 URL 读取 `session_id`（**Get data from page URL**）。
+2. 使用该 `session_id` 运行 **Complete if paid**。
+3. 如果 `paid` 为 **yes**，将您的 Thing 标记为已支付并显示确认信息。
+4. 如果 `paid` 为 **no**，运行 **Abandon checkout**。重定向后的浏览器返回也会触发 `lomi:checkout-abandon`（开箱即用地处理），因此购物车恢复无需额外配置。
+
+## 步骤 6，连接 webhook
+
+即使购物者在返回前关闭标签页，webhook 也会确认支付。
+
+1. 在 Bubble 中将后端工作流公开为 **POST API** 端点。
+2. 在该工作流中，使用 **raw** 正文和 `X-Lomi-Signature` 标头运行 **Verify and parse webhook**。
+3. 在 **`PAYMENT_SUCCEEDED`** 上分支 → 将 Thing 标记为已支付（使其具有幂等性，以便重复事件安全）。
+4. 在 **`REFUND_COMPLETED`** 上分支 → 将 Thing 标记为已退款。
+5. 在 [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Developers → Webhooks** 中，添加您的 Bubble 端点 URL，启用 **`PAYMENT_SUCCEEDED`** 和 **`REFUND_COMPLETED`**，并将 **signing secret** 粘贴回 **Plugins → lomi.**。
+
+## 步骤 7，运行测试支付
+
+1. 预览您的应用并点击 **Pay** 按钮。
+2. 您将被发送到 **lomi. Checkout**（设置测试密钥时为沙盒）。
+3. 使用测试卡 **`4242 4242 4242 4242`** 支付（任何未来到期日期，任何 CVC）。请参阅 [Sandbox payments](/start/sandbox-payments)。
+4. 确认成功页面显示 `paid = yes` 且您的 Thing 被标记为已支付。
+5. 如果 Thing 保持未支付状态，请检查 webhook secret 是否匹配且 **`PAYMENT_SUCCEEDED`** 在您的仪表板端点上已启用。
+
+## 上线
+
+当您准备好进行真实支付时：
+
+1. 将您的应用切换到 **live** 版本并使用 **Production** 密钥字段。
+2. 粘贴您的 **Live secret key** 和 **Live webhook secret**（在仪表板中创建一个指向您的实时 Bubble URL 的 **live** webhook 端点）。
+3. 运行一次小额真实支付并确认 Thing 已完成。
+
+另请参阅 [Verify payments](/build/reliability/verify-payments)。
+
+## 退款、嵌入模式和参考
+
+**退款**：从 [dashboard](https://dashboard.lomi.africa) 发起；`REFUND_COMPLETED` webhook 会更新您的 Thing。
+
+**嵌入模式**：将 **lomi. Pay button**（或 **Open checkout embed**）设置为 `embed` 以将购物者留在您的应用中；监听 `oncomplete` 或 `lomi:checkout-complete` 窗口事件。这会重用 [embed widget](/build/accept/checkout)。
+
+**Webhook 标头**：`X-Lomi-Event`、`X-Lomi-Signature`（原始正文的 HMAC-SHA256 十六进制）。详情： [Handling webhooks](/build/reliability/handling-webhooks) 和 [Webhooks](/build/reliability)。
+
+## 面向开发者
+
+GitHub、嵌入式资源构建和 API 内部结构分别记录：
+
+- [E‑commerce hub](/build/ecommerce-extensions)，共享 API 合同
+- [bubble repository](https://github.com/lomiafrica/bubble)，插件源代码和 `docs/SETUP.md`
+- 嵌入式资源链：构建 `@lomi./embed` IIFE，然后运行 `scripts/build-assets.mjs`（仅贡献者）

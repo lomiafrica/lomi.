@@ -1,0 +1,61 @@
+---
+title: "Baixar PDF do recibo"
+description: "Baixar PDF do recibo"
+full: true
+method: get
+path: /transactions/{id}/receipt.pdf
+operationId: TransactionsController_receiptPdf
+---
+
+## Visão geral
+
+Baixar PDF do recibo
+
+Retorna hosted_url e download_url para o PDF do recibo da transação.
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `GET /transactions/{id}/receipt.pdf` (Baixar PDF do recibo).
+
+## Endpoint
+
+`GET /transactions/{id}/receipt.pdf`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da transação |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta Membro conectada. |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/transactions/value/receipt.pdf" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TransactionsController_receiptPdf`
+- **Operação**: `GET /transactions/{id}/receipt.pdf`
+
+Schemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

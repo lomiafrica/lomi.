@@ -1,0 +1,58 @@
+---
+title: "获取商户 MRR"
+description: "获取商户 MRR"
+full: true
+method: get
+path: /merchants/{id}/mrr
+operationId: MerchantsController_getMrr
+---
+
+## Overview
+
+获取商户 MRR
+
+返回给定 ID 所关联商户的月度经常性收入。
+
+### When to use this
+
+当使用商户范围的标识符进行操作时，用于订阅分析。
+
+### See also
+
+[Organization metrics](/api/organizations/OrganizationsController_getMetrics)
+
+## Endpoint
+
+`GET /merchants/{id}/mrr`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 商户 UUID |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/merchants/value/mrr" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantsController_getMrr`
+- **Operation**: `GET /merchants/{id}/mrr`
+
+完整模式和 **Try it**：[API reference](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,437 @@
+---
+title: '测试指南'
+description: '本指南涵盖测试 lomi. 集成的最佳实践，确保您的支付流程在沙盒和生产环境中都能正常工作。'
+---
+
+<Callout type="info">
+错误模拟属于测试范畴（已从 simulate-errors 合并）。
+</Callout>
+本页是**测试策略**指南：如何设置沙盒应用、本地 webhooks 和 CI。测试卡号和 MoMo 行为请参阅 [沙盒支付](/start/sandbox-payments)。失败路径矩阵请参阅 [模拟错误](/build/reliability/testing)。
+
+## 测试环境设置
+
+### 1. 测试 API 密钥
+
+开发和测试时请始终使用**测试 API 密钥**（`lomi_sk_test_...`）。从 lomi. 控制台的 **Developers -> API Keys** 获取该密钥。通过环境变量配置您的应用使用此密钥。
+
+```typescript filename="Configuring the SDK with test key"
+import { LomiSDK } from '@lomi./sdk'; // Your SDK package
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_TEST_SECRET_KEY, // Use the TEST key from environment
+  baseUrl: 'https://sandbox.api.lomi.africa', // Point to the sandbox URL
+});
+```
+
+### 2. 测试 webhook 密钥
+
+在本地或暂存环境测试 webhooks 时，请在 lomi. 控制台创建一个指向测试 URL（例如 `ngrok` URL）的 webhook 端点配置。使用为该特定测试端点生成的唯一**签名密钥**（`whsec_...`），并在测试环境配置（`LOMI_TEST_WEBHOOK_SECRET`）中使用。
+
+### 3. 测试配置文件
+
+考虑集中管理测试专用配置。
+
+```typescript filename="Example test configuration"
+// test/config.ts
+export const testConfig = {
+  merchantId: process.env.TEST_MERCHANT_ID, // Your specific Test Merchant ID
+  testWebhookUrl: process.env.TEST_WEBHOOK_URL, // Your ngrok or test server URL
+  webhookSecret: process.env.LOMI_TEST_WEBHOOK_SECRET,
+  defaultAmount: 100, // Smallest valid amount for testing
+  defaultCurrency: 'XOF',
+};
+```
+
+## 支付模拟
+
+有关**测试卡号**、**Wave** 和 **MTN** 沙盒行为、测试余额以及托管结账的手动 QA，请参阅 **[沙盒支付](/start/sandbox-payments)**。该指南是支付模拟的权威参考；本页重点介绍自动化、webhooks 和 CI。
+
+## 集成测试
+
+编写与 lomi. **沙盒** API 交互的自动化测试。
+
+### 1. 支付流程测试
+
+测试创建和检索核心对象，如 Checkout 会话或支付链接。
+
+```typescript filename="Testing checkout session creation (Jest example)"
+import { LomiSDK } from '@lomi./sdk';
+import { testConfig } from '../config'; // Your test config
+
+describe('Checkout Session Flow', () => {
+  let lomi: LomiSDK;
+
+  beforeAll(() => {
+    lomi = new LomiSDK({
+      apiKey: process.env.LOMI_TEST_SECRET_KEY!,
+      baseUrl: 'https://sandbox.api.lomi.africa',
+    });
+  });
+
+  it('should create a checkout session successfully', async () => {
+    const sessionResponse = await lomi.checkoutSessions.createCheckoutSession({
+      merchant_id: testConfig.merchantId!,
+      amount: testConfig.defaultAmount,
+      currency_code: testConfig.defaultCurrency,
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      metadata: { test_order_id: `int_${Date.now()}` },
+    });
+
+    expect(sessionResponse.data.checkout_session_id).toMatch(/^cs_test_/);
+    expect(sessionResponse.data.status).toBe('pending');
+    expect(sessionResponse.data.url).toContain('sandbox.checkout.lomi.africa');
+  });
+
+  it('should retrieve an existing checkout session', async () => {
+    // Assume cs_test_known exists from a previous step or setup
+    const knownSessionId = 'cs_test_xxxxxxxxxxxx';
+    const session =
+      await lomi.checkoutSessions.retrieveCheckoutSession(knownSessionId);
+
+    expect(session.data.checkout_session_id).toEqual(knownSessionId);
+    // Status could be pending, completed, expired, etc.
+  });
+});
+```
+
+### 2. Webhook 处理程序测试
+
+在本地测试 webhook 签名验证和事件处理逻辑，而不调用实时 lomi. API。
+
+```typescript filename="Testing webhook signature verification logic"
+import crypto from 'crypto';
+// Import your verifySignature function
+import { verifySignature } from '../../src/utils/security';
+
+describe('Webhook Signature Verification', () => {
+  const testSecret = 'whsec_test_secret_string';
+  const testPayload = JSON.stringify({
+    id: 'evt_test',
+    event: 'PAYMENT_SUCCEEDED',
+    data: {},
+  });
+  const payloadBuffer = Buffer.from(testPayload, 'utf8');
+
+  it('should return true for a valid signature', () => {
+    const expectedSignature = crypto
+      .createHmac('sha256', testSecret)
+      .update(payloadBuffer)
+      .digest('hex');
+
+    const isValid = verifySignature(
+      payloadBuffer,
+      expectedSignature,
+      testSecret,
+    );
+    expect(isValid).toBe(true);
+  });
+
+  it('should return false for an invalid signature', () => {
+    const invalidSignature = 'invalid_signature_string';
+    const isValid = verifySignature(
+      payloadBuffer,
+      invalidSignature,
+      testSecret,
+    );
+    expect(isValid).toBe(false);
+  });
+
+  it('should return false if the secret is wrong', () => {
+    const expectedSignature = crypto
+      .createHmac('sha256', testSecret)
+      .update(payloadBuffer)
+      .digest('hex');
+    const wrongSecret = 'whsec_wrong_secret';
+    const isValid = verifySignature(
+      payloadBuffer,
+      expectedSignature,
+      wrongSecret,
+    );
+    expect(isValid).toBe(false);
+  });
+});
+```
+
+### 3. 错误处理测试
+
+测试您的应用如何处理来自 lomi. 的特定 API 错误。
+
+```typescript filename="Testing API error handling (Jest example)"
+describe('API Error Handling', () => {
+  let lomi: LomiSDK;
+  beforeAll(() => {
+    /* setup lomi instance */
+  });
+
+  it('should handle invalid request errors (400)', async () => {
+    try {
+      await lomi.checkoutSessions.createCheckoutSession({
+        merchant_id: testConfig.merchantId!,
+        amount: -100, // Invalid amount
+        currency_code: 'XXX', // Invalid currency
+        success_url: 'invalid-url', // Invalid URL
+        cancel_url: 'invalid-url',
+      });
+      fail('Request should have failed');
+    } catch (error: any) {
+      expect(error.statusCode).toBe(400);
+      expect(error.message).toContain('Validation failed'); // Or specific lomi. error message
+      // Optionally check error.details for specific field errors
+    }
+  });
+
+  it('should handle authentication errors (401)', async () => {
+    const invalidLomi = new LomiSDK({
+      apiKey: 'lomi_sk_test_invalidkey',
+      baseUrl: '...',
+    });
+    try {
+      await invalidLomi.providers.list();
+      fail('Request should have failed');
+    } catch (error: any) {
+      expect(error.statusCode).toBe(401);
+      expect(error.message).toContain('Invalid API key');
+    }
+  });
+});
+```
+
+## 端到端 (E2E) 测试
+
+模拟涉及支付的完整用户旅程。
+
+### 1. 设置测试环境
+
+使用 Playwright 或 Cypress 等工具以及测试框架。您的设置脚本应：
+
+- 启动您的应用。
+- 启动 webhook 监听器（例如，使用 `ngrok` 和简单服务器，或专用测试助手）。
+- 确保 lomi. 沙盒中存在必要的测试数据（例如，测试商户、产品）。
+
+### 2. 模拟支付流程
+
+您的 E2E 测试脚本通常会：
+
+1.  在应用中导航以发起支付。
+2.  通过后端触发 lomi. Checkout Session 的创建。
+3.  **（挑战）** 与 lomi. 沙盒结账页面交互。这在自动化 E2E 测试中通常困难/不稳定。考虑：
+    - 使用 [沙盒测试卡号和移动支付规则](/start/sandbox-payments) 进行手动或半自动化流程。
+    - 在您的_测试环境_中设置专用 API 端点，模拟 lomi. 在完成时发送的 webhook 回调（绕过实际沙盒 UI 交互）。这通常对自动化更可靠。
+4.  等待并验证您的应用收到预期的 webhook（`PAYMENT_SUCCEEDED`）。
+5.  验证您的应用状态是否正确更新（例如，订单标记为已支付、服务已提供）。
+
+```typescript filename="Conceptual E2E test flow (using a webhook simulator)"
+describe('E2E Payment Flow', () => {
+  it('should complete payment and update order status', async () => {
+    // 1. User initiates checkout in the app UI (simulated via test actions)
+    const { orderId, lomiCheckoutSessionId } = await initiateCheckoutInApp();
+
+    // 2. Simulate successful payment webhook callback
+    // (Instead of UI interaction, call your test simulation endpoint)
+    await simulateLomiWebhook(lomiCheckoutSessionId, 'PAYMENT_SUCCEEDED');
+
+    // 3. Wait for app to process webhook
+    await waitForOrderStatusUpdate(orderId, 'PAID');
+
+    // 4. Assert final application state
+    const orderStatus = await getOrderStatusFromApp(orderId);
+    expect(orderStatus).toBe('PAID');
+  });
+});
+```
+
+## 测试工具
+
+### 1. Webhook 监听器助手
+
+创建辅助类以在测试期间捕获和等待特定 webhook 事件。
+
+```typescript filename="Webhook event listener helper"
+import http from 'http';
+import express from 'express';
+
+interface RecordedEvent {
+  id: string;
+  type: string;
+  receivedAt: number;
+  payload: any;
+}
+
+export class TestWebhookListener {
+  private app = express();
+  private server: http.Server | null = null;
+  private receivedEvents: RecordedEvent[] = [];
+  private port = 9090; // Or choose dynamically
+
+  constructor() {
+    this.app.use(express.raw({ type: 'application/json' }));
+    this.app.post('/test-webhook', (req, res) => {
+      try {
+        // Basic validation - PRODUCTION needs full signature verification!
+        const payload = JSON.parse(req.body.toString());
+        console.log(`Test listener received event: ${payload.event}`);
+        this.receivedEvents.push({
+          id: payload.id,
+          type: payload.event,
+          receivedAt: Date.now(),
+          payload,
+        });
+        res.status(200).json({ received: true });
+      } catch (e) {
+        console.error('Test listener error parsing body', e);
+        res.status(400).json({ error: 'Invalid payload' });
+      }
+    });
+  }
+
+  start() {
+    this.server = this.app.listen(this.port);
+    console.log(`Test webhook listener started on port ${this.port}`);
+    return `http://localhost:${this.port}/test-webhook`; // URL to configure in lomi.
+  }
+
+  stop() {
+    this.server?.close();
+    console.log('Test webhook listener stopped.');
+  }
+
+  async waitForEvent(
+    eventType: string,
+    timeoutMs = 10000,
+  ): Promise<RecordedEvent> {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const found = this.receivedEvents.find((e) => e.type === eventType);
+      if (found) return found;
+      await new Promise((r) => setTimeout(r, 200)); // Poll interval
+    }
+    throw new Error(`Timeout waiting for webhook event type: ${eventType}`);
+  }
+}
+```
+
+### 2. 测试数据生成器
+
+生成一致的测试数据。
+
+```typescript filename="Test data generation utility"
+export class TestDataFactory {
+  static createCheckoutData(overrides: Partial<any> = {}) {
+    return {
+      merchant_id: process.env.TEST_MERCHANT_ID!,
+      amount: 100,
+      currency_code: 'XOF',
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      metadata: { testId: `td_${Date.now()}` },
+      ...overrides,
+    };
+  }
+  // Add other data generation methods...
+}
+```
+
+## CI/CD 集成
+
+将自动化测试集成到您的 CI/CD 管道中（例如，GitHub Actions）。
+
+```yaml filename="GitHub Actions testing workflow example"
+# .github/workflows/test.yml
+name: Run Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Run Unit & Integration Tests
+        run: npm test
+        env:
+          LOMI_TEST_SECRET_KEY: ${{ secrets.LOMI_TEST_SECRET_KEY }}
+          LOMI_TEST_WEBHOOK_SECRET: ${{ secrets.LOMI_TEST_WEBHOOK_SECRET }}
+          TEST_MERCHANT_ID: ${{ secrets.TEST_MERCHANT_ID }}
+          # Add other necessary test env vars
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/ci-cd" hint="Automate the suite">
+    CI/CD 集成
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Retries and fail states">
+    错误处理
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Exact requests and responses">
+    API 参考
+  </DocsNextStep>
+</DocsNextSteps>
+
+## 场景矩阵
+
+| 场景 | 如何触发 | 预期结果 | 了解更多 |
+| --- | --- | --- | --- |
+| 卡片批准 | 托管结账使用 `4242 4242 4242 4242` | `completed`，测试余额入账 | [沙盒支付：卡片](/start/sandbox-payments#testing-card-payments) |
+| 卡片拒绝 | 沙盒表中的拒绝测试 PAN | `failed` | 同上 |
+| 3D Secure / 认证 | 需要认证的测试卡 | `requires_action` 或挑战 UI | [沙盒支付](/start/sandbox-payments) |
+| Wave（测试） | 在沙盒结账选择 Wave | 通常立即 `completed` | [Wave](/build/payment-methods/wave) |
+| MTN（测试） | 使用测试 MSISDN `POST /charge/mtn` | 测试密钥立即 `completed` | [MTN](/build/payment-methods/mtn-momo) |
+| 直接 MoMo `pending`（测试） | 在 `POST /charge/mtn` 或 `/charge/wave` 使用 `X-Scenario-Key: pending` | 扣款保持 `PENDING`；不自动完成 | [沙盒支付：场景](/start/sandbox-payments#testing-mobile-money) |
+| 直接 MoMo `failed`（测试） | 在 `POST /charge/mtn` 或 `/charge/wave` 使用 `X-Scenario-Key: failed` | `400` 错误响应 | 同上 |
+| MTN（实时） | 真实 MSISDN，实时密钥 | 开始 `PENDING` | [验证支付](/build/reliability/verify-payments) |
+| 待处理过期 | 等待超过会话/交易 TTL | `expired` 或 `failed` | [支付和支付生命周期](/build/reliability/payment-lifecycle) |
+| Webhook 签名失败 | POST 缺少有效 `X-Lomi-Signature` | 您的端点返回 4xx；lomi. 重试 | [处理 webhooks](/build/reliability/handling-webhooks) |
+| 重复 webhook | 重放相同事件 `id` | 您的处理程序去重；不重复履行 | [Webhook 可靠性](/build/reliability/handling-webhooks) |
+| 余额不足支付 | 沙盒中的测试支付规则 | `400` 或 `failed` 支付 | [测试模式下的支付](/start/sandbox-payments#payouts-in-test-mode) |
+| 无效 API 密钥 | 省略或错误的 `X-API-Key` | `401` | [认证](/api/authentication) |
+| 速率限制 | 测试中突发请求 | `429` | [错误处理](/build/reliability/error-handling) |
+| 通过 `X-Scenario-Key` 的卡片 3DS | 不支持 | 使用测试 PAN | [沙盒支付](/start/sandbox-payments#testing-card-payments) |
+| 通过标头的 MoMo 重定向 vs 推送 | 不支持 | Wave 是启动 URL；MTN 是推送 | [移动支付](/build/payment-channels) |
+| 通过 `X-Scenario-Key` 的支付 `insufficient_balance` | 不支持 | 遵循支付测试规则（Wave 仅实时） | [测试模式下的支付](/start/sandbox-payments#payouts-in-test-mode) |
+| 在沙盒中打开争议 | 不支持 | 仅实时卡网络事件 | [争议](/build/money/disputes) |
+
+## 直接扣款场景（仅测试密钥）
+
+在 **`POST /charge/mtn`** 和 **`POST /charge/wave`** 上，发送 `X-Scenario-Key` 以覆盖默认测试行为。这仅适用于**直接扣款**——托管结账和卡片扣款尚不支持读取此标头。
+
+| 标头值 | 行为 |
+| --- | --- |
+| *(省略)* | 默认：测试扣款自动完成并入账测试余额 |
+| `pending` | 扣款保持 `PENDING`；不自动完成（轮询或 webhook） |
+| `failed` | 请求失败，返回 `400` |
+
+```bash
+# Keep charge pending (CI / dunning tests)
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: pending" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+
+# Simulate provider failure
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: failed" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+```
+
+## 自动化
+
+有关 CI 和集成测试，请参阅 [测试指南](/build/reliability/testing)，并在 [沙盒支付](/start/sandbox-payments#api-and-hosted-checkout-recipes) 中使用沙盒 `curl` 配方。
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/integration-journey" hint="Sandbox to live">
+    集成旅程
+  </DocsNextStep>
+  <DocsNextStep href="/start/go-live" hint="When failure paths work">
+    发布上线
+  </DocsNextStep>
+</DocsNextSteps>

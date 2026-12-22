@@ -1,0 +1,78 @@
+---
+title: "提高卡预授权"
+description: "提高卡预授权"
+full: true
+method: post
+path: /charge/card/{id}/increment
+operationId: ChargesController_incrementCardHold
+---
+
+## Overview
+
+提高卡预授权
+
+在已确认的卡预授权上增加更高的总额。一次捕获仍可完成结算。拒绝将保留当前冻结金额。
+
+### When to use this
+
+当押金必须在捕获前覆盖更高金额且 `can_increment` 为 true 时使用。
+
+### Caveats
+
+发送 `Idempotency-Key`。`amount` 是新的总额，而非增量。必须高于当前冻结金额。当 `can_increment` 为 false 时，请改用捕获或释放。
+
+### See also
+
+[卡预授权](/build/accept/card-holds) · [捕获卡预授权](/api/charge/ChargesController_captureCardCharge)
+
+## Endpoint
+
+`POST /charge/card/{id}/increment`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 卡支付 ID (pi_...) |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Yes | - | 此资金操作调用必需。重试同一提高操作时复用相同键值。 |
+| `Lomi-Account` | header | No | - | 可选的 lomi. 网络账户 ID (`acct_...`)。存在时，API 密钥作为运营商，请求目标为关联的成员账户。 |
+
+### Request body
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `amount` | Yes | 要冻结的新总额，使用与预授权相同的货币。必须高于当前冻结金额。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 卡预授权已提高 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。每次提高操作都需发送 `Idempotency-Key`。拒绝将保留当前冻结金额。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/pi_123/increment" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: raise-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":150000}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_incrementCardHold`
+- **Operation**: `POST /charge/card/{id}/increment`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

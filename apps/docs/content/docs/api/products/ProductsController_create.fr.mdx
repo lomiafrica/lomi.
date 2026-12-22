@@ -13,7 +13,6 @@ Créer un produit
 
 Crée un produit avec un ou plusieurs tarifs en une seule requête. Au moins un prix est requis. Le premier prix, ou celui avec `is_default`, est utilisé lorsque aucun prix n'est précisé au paiement. Pour un produit à l'usage, le montant du tarif est le prix du pack et `included_units` est le nombre d'unités que ce paiement achète.
 
-
 ### Quand l’utiliser
 
 Utilisez lors de l’onboarding catalogue pour checkout, abonnements ou liens de paiement liés à des SKU.
@@ -22,31 +21,11 @@ Utilisez lors de l’onboarding catalogue pour checkout, abonnements ou liens de
 
 [Lister les produits](/api/products/ProductsController_findAll) · [Liens de paiement](/api/payment-links/PaymentLinksController_create)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /products`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### Corps de la requête
 
@@ -74,7 +53,6 @@ Exemple de corps :
   ]
 }
 ```
-
 
 ## Réponses
 

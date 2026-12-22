@@ -1,0 +1,90 @@
+---
+title: '¿Cómo acepto Wave?'
+description: 'Wave mobile money a través de checkout alojado o POST /charge/wave, con comportamiento asíncrono en vivo y requisitos en XOF.'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Wave está disponible en **Costa de Marfil**. La mayoría de los equipos deberían usar primero [checkout alojado](/build/accept/checkout) o [enlaces de pago](/build/accept/payment-links).
+
+## Resumen
+
+| | |
+| --- | --- |
+| Aprobación | Redirección o lanzamiento de URL (`wave_launch_url` / `checkout_url`) |
+| Liquidación | Prueba: a menudo cuando se crea el cargo. En vivo: después de que el cliente apruebe en Wave, luego `available_at` |
+| Directo vs alojado | Alojado y `POST /charge/wave` |
+| Reembolso | Transacciones Wave completadas |
+| Mín / máx | Hasta 5 000 000 F CFA, y se aceptan 5 000 000 |
+| Moneda | `XOF` |
+
+Mismas columnas que [Métodos de pago](/build/payment-channels#channel-capabilities).
+
+Wave cobra como máximo 5 000 000 F CFA, y un cargo de exactamente 5 000 000 se procesa. Los precios alojados en EUR o USD se convierten a F CFA antes de esa verificación. Por encima del límite, el checkout alojado deja Wave no seleccionable y el cliente paga con tarjeta. `POST /charge/wave` usa el mismo límite y devuelve 400 cuando el monto es mayor.
+
+## Checkout alojado (recomendado)
+
+1. Crea una sesión de checkout con `currency_code: "XOF"`.
+2. El cliente selecciona **Wave** en la página alojada.
+3. El cliente aprueba en la aplicación Wave.
+4. Confirma con webhooks o `GET /transactions/{id}` antes de cumplir.
+
+Wave alojado no requiere un teléfono en la página. El cliente puede pagar con cualquier cuenta Wave. Un número escrito se valida; un campo en blanco aún abre Wave. `POST /charge/wave` directo aún requiere un objeto `customer` anidado con `phoneNumber`.
+
+## Cargo directo
+
+`POST /charge/wave` requiere **XOF** y un objeto `customer` anidado con `name` y `phoneNumber` en formato E.164. La respuesta incluye `wave_launch_url` o `checkout_url`: redirige o enlaza profundamente al cliente.
+
+<Callout type="warn">
+  Wave debe estar conectado en el panel con un **Aggregated Merchant ID**. Si falta, la API devuelve `400` con `Wave provider not configured for this organization (missing Aggregated Merchant ID)`.
+</Callout>
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 1000,
+    "currency": "XOF",
+    "customer": {
+      "name": "Jane Doe",
+      "email": "customer@example.com",
+      "phoneNumber": "+2250707070707"
+    },
+    "successUrl": "https://example.com/success",
+    "errorUrl": "https://example.com/error"
+  }'
+```
+
+Consulta [API de Cargos](/api/charge/ChargesController_createWaveCharge) y [Cargos directos](/build/accept/direct-charges).
+
+## Prueba vs en vivo
+
+| | Prueba | En vivo |
+| --- | --- | --- |
+| Crédito de saldo | A menudo cuando se crea la sesión/cargo | Después de que el cliente apruebe en Wave |
+| Estado | Generalmente `completed` rápidamente | Comienza como `pending` |
+
+<Callout type="info">
+  En modo en vivo, nunca cumplas solo con la redirección. Consulta [Verificar pagos](/build/reliability/verify-payments).
+</Callout>
+
+## Pagos
+
+Los pagos a **beneficiarios** Wave requieren una clave en vivo y un teléfono de destinatario válido. Las auto-retiros Wave son **solo en vivo**; las claves de prueba devuelven `400` para los canales de pago Wave. Consulta [Pagos de sandbox](/start/sandbox-payments#payouts-in-test-mode).
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="Cobertura por país">
+    Métodos de pago
+  </DocsNextStep>
+  <DocsNextStep href="/build/payment-channels" hint="Wave, MTN y SPI">
+    Mobile money
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="Billeteras de prueba">
+    Pagos de sandbox
+  </DocsNextStep>
+</DocsNextSteps>

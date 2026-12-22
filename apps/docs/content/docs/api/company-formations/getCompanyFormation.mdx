@@ -13,7 +13,6 @@ Get a company file
 
 Returns one company-formation file, including its status and the documents already on it.
 
-
 ### When to use this
 
 Use to refresh a file after a write, or to open it again later.
@@ -22,19 +21,9 @@ Use to refresh a file after a write, or to open it again later.
 
 [List company files](/api/company-formations/listCompanyFormations) · [Get a quote](/api/company-formations/getCompanyFormationQuote)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,18 +33,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - |  |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

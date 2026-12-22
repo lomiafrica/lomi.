@@ -13,24 +13,13 @@ Retrieve payment request
 
 Returns the latest state, amounts, and payer reference data for one request.
 
-
 ### When to use this
 
 Use on status pages and after callbacks keyed by request ID.
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /payment-requests/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -39,13 +28,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de la demande |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

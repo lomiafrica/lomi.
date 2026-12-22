@@ -1,0 +1,274 @@
+---
+title: 面向 AI 客户端的 MCP
+description: 将 Cursor、Claude Desktop 或其他 MCP 客户端连接到 lomi. 商户 API。
+---
+
+<Callout type="info">
+下方包含快速 MCP 连接步骤（合并自 connect-in-seconds）。
+</Callout>
+import { McpOauthConnect } from '@/components/docs/mcp-oauth-connect';
+import { McpOperationIndex } from '@/components/docs/mcp-operation-index';
+import {
+  GROK_BOT_URL,
+  buildClaudeOauthInstallUrl,
+  buildVscodeOauthInstallUrl,
+} from '@/lib/mcp/oauth-connect';
+
+**模型上下文协议（MCP）** 让 AI 助手（Cursor、Claude Desktop、自定义代理）可以直接调用 **lomi. 商户 API**：创建结账、列出付款、调试 Webhook，无需手动编写每个 HTTP 请求。大多数团队使用托管服务器 `https://mcp.lomi.africa` 或通过 `npx @lomi./mcp` 本地 stdio 运行。访问权限与 API 密钥相同，限定在您的组织范围内。
+
+## 连接
+
+推荐：添加托管 MCP URL，无需 API 密钥。支持 OAuth 的客户端会在浏览器中打开 **使用 lomi. 连接**，您在仪表板登录后，客户端会存储一个作用域令牌（`lomi_oat_*`）。
+
+两个入口，同一产品：
+
+- **已有 lomi. 账户（或想创建账户）：** 使用下方一键按钮。同意页面会登录或注册，然后返回批准访问。
+- **尚未有账户的代理：** 连接 `https://mcp.lomi.africa/mcp/guest`，调用 `lomi_register_agent`，然后 `lomi_provision`。一旦 `api_keys` 返回测试密钥，同一会话即可获得商户工具。参见 [沙箱代理引导](#sandbox-agent-bootstrap-no-key)。
+
+<McpOauthConnect />
+
+可在 **开发者 → API 密钥 → 连接 MCP → 已连接应用** 中撤销已连接的应用。
+
+### 入门指南
+
+1. 点击上方 **添加到 Cursor**、<a href={GROK_BOT_URL}>**添加到 Grok Bot**</a>、<a href={buildClaudeOauthInstallUrl()}>**添加到 Claude**</a> 或 <a href={buildVscodeOauthInstallUrl()}>**添加到 VS Code**</a>（或粘贴下方仅 URL 的 JSON）。OpenCode 和 Codex 仍使用 CLI 部分。
+2. 首次连接时，客户端收到 `401`，获取 `https://mcp.lomi.africa/.well-known/oauth-protected-resource/mcp`，并打开 **使用 lomi. 连接**。
+3. 登录仪表板，选择组织并批准访问（默认只读）。
+4. 客户端可立即调用 MCP 工具。
+
+更多模板位于仓库：[`apps/mcp/examples/`](https://github.com/lomiafrica/lomi./tree/master/apps/mcp/examples)（`cursor-http-oauth.mcp.json`、`claude-desktop-http-oauth.mcp.json`，以及 API 密钥变体）。
+
+您也可以从 [仪表板](https://dashboard.lomi.africa) 开始：**设置 → 连接器**，然后 **开发者 → API 密钥 → 连接 MCP**。
+
+Gmail、日历、表格、云端硬盘、Slack 以及您为助手连接的其他应用是单独的列表。参见 [已连接应用](/build/mcp/connectors)。
+
+<McpOperationIndex />
+
+## 身份验证
+
+### OAuth（推荐）
+
+支持 OAuth 的 MCP 客户端（Cursor、Claude Desktop、VS Code、OpenCode、Codex 等）无需粘贴密钥即可连接。
+
+1. 在 `GET https://mcp.lomi.africa/.well-known/oauth-protected-resource/mcp` 发现资源服务器（无凭证连接时也会在 `WWW-Authenticate` 质询中返回）。
+2. 在 `POST https://api.lomi.africa/oauth/register` 注册（可选 DCR）。
+3. 打开 `GET https://api.lomi.africa/oauth/authorize`（PKCE + `resource` 参数）。
+4. 在 `https://dashboard.lomi.africa/connect/agent-connect` 登录并批准。
+5. 在 `POST https://api.lomi.africa/oauth/token` 交换代码。
+6. 使用 `Authorization: Bearer <access_token>`（`lomi_oat_*`）连接 MCP。
+
+MCP 服务器会验证令牌，并将每个工具调用限定在您的组织范围内。
+
+### API 密钥（`LOMI_SECRET_KEY`）
+
+| 值 | 标头 / 环境变量 | 获取方式 |
+| --- | --- | --- |
+| **密钥（`LOMI_SECRET_KEY`）** | `x-lomi-api-key`（HTTP）或 `LOMI_SECRET_KEY`（stdio） | [仪表板](https://dashboard.lomi.africa) → **开发者 → API 密钥**：任意 **secret** 密钥（`lomi_sk_…`）或 **连接 MCP** 中的 MCP 密钥（`lomi_mcp_…`） |
+
+您的 **`LOMI_SECRET_KEY`** 可解锁 lomi. 的托管 MCP 端点，并将每个工具调用限定在您的组织范围内。在 `x-lomi-api-key` 中发送，`Authorization` 留空。
+
+## 托管 MCP（HTTP）
+
+| | URL |
+| --- | --- |
+| MCP 端点 | `https://mcp.lomi.africa/mcp` |
+| 访客引导（无密钥） | `https://mcp.lomi.africa/mcp/guest` |
+| 健康检查（可选） | `https://mcp.lomi.africa/health` |
+| 就绪检查（可选） | `https://mcp.lomi.africa/ready` |
+
+仅 URL 配置（OAuth）：
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "url": "https://mcp.lomi.africa/mcp"
+    }
+  }
+}
+```
+
+API 密钥配置（备用）：
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "url": "https://mcp.lomi.africa/mcp",
+      "headers": {
+        "x-lomi-api-key": "YOUR_LOMI_SECRET_KEY"
+      }
+    }
+  }
+}
+```
+
+将 `YOUR_LOMI_SECRET_KEY` 替换为您的真实 API 密钥，然后重启 MCP 客户端。
+
+### 沙箱代理引导（无密钥）
+
+如果客户端尚无商户密钥，请连接 `https://mcp.lomi.africa/mcp/guest`（无标头、无 OAuth）。调用 **`lomi_register_agent`**：服务器完成简短的工作量证明，此 MCP 会话将获得沙箱专用 `lomi_prov_*` 密钥。
+
+人类用户在 `https://mcp.lomi.africa/mcp` 登录（浏览器中的 **使用 lomi. 连接**）。不要将 `/mcp/guest` 添加为第二个连接器并在其上批准 OAuth。访客端点不公布授权服务器。在该 URL 上使用 OAuth 会丢弃 MCP 会话（`Unknown MCP session`）。
+
+然后执行 `lomi_provision action=create_account`、`upload_document`、`complete` 和 `api_keys`。一旦返回 `lomi_sk_test_*` 密钥，访客会话将就地升级：商户工具（`lomi_checkout`、`lomi_customers`、`lomi_webhooks` 等）会在活动会话上注册，服务器发送 `notifications/tools/list_changed`，客户端无需重新连接即可刷新工具列表。全部在 TEST 模式下运行。
+
+实时资金仍需 `lomi_provision action=request_live` 并在 [dashboard.lomi.africa/connect/go-live](https://dashboard.lomi.africa/connect/go-live) 获得人工批准。实时密钥仅在仪表板中显示，不会通过 MCP 提供。
+
+### 发现
+
+- 托管 MCP：`https://mcp.lomi.africa/mcp`
+- 服务器卡片：`https://mcp.lomi.africa/server-card`
+- 公开连接：[lomi.africa/connect](https://lomi.africa/connect)
+- Smithery 列表配置位于仓库（`apps/mcp/smithery.yaml`）。搜索：[smithery.ai/search?q=lomi.africa](https://smithery.ai/search?q=lomi.africa)
+- ChatGPT：在开发者模式下添加相同的 MCP URL。第一方应用页面：[lomi.africa/chatgpt](https://lomi.africa/chatgpt)
+- 代理简报：[lomi.africa/llms.txt](https://lomi.africa/llms.txt)
+
+### 沙箱与实时
+
+| 模式 | `LOMI_API_URL`（stdio） | API 密钥 |
+| --- | --- | --- |
+| **实时** | `https://api.lomi.africa` | 仪表板中的实时密钥 |
+| **沙箱** | `https://sandbox.api.lomi.africa` | 仪表板中的沙箱密钥 |
+
+对于使用粘贴密钥的 HTTP MCP，工具调用使用 `LOMI_SECRET_KEY` 所属的 API 环境。
+
+授予 **实时和测试** 权限的 OAuth 连接会注册 **`lomi_environment`**。调用默认使用实时，直到您传递 `environment` 为 `test` 或 `live`。省略 `environment` 可查看当前活动环境以及是否授予了两个密钥。仅有一个密钥的连接不会注册此工具。
+
+## 客户端
+
+### Claude Code
+
+```bash
+claude mcp add --transport http lomi https://mcp.lomi.africa/mcp
+```
+
+首次使用时，Claude Code 会在浏览器中打开 **使用 lomi. 连接**。
+
+### OpenCode
+
+```bash
+opencode mcp add lomi --url https://mcp.lomi.africa/mcp
+opencode mcp auth lomi
+```
+
+### Codex
+
+```bash
+codex mcp add lomi --url https://mcp.lomi.africa/mcp
+codex mcp login lomi
+```
+
+### 代理插件（Cursor、Codex、Copilot）
+
+当可用时，从客户端市场安装 lomi. 插件（[lomiafrica/agent-plugin](https://github.com/lomiafrica/agent-plugin)）。您始终可以直接使用上方显示的托管 MCP URL 连接，无需插件。
+
+```bash
+codex plugin marketplace add lomiafrica/agent-plugin
+codex plugin add lomi@lomi
+```
+
+### 使用 stdio 连接（本地）
+
+在您的机器上运行 MCP 服务器，无需传输令牌。适合本地开发。
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "command": "npx",
+      "args": ["-y", "@lomi./mcp"],
+      "env": {
+        "LOMI_SECRET_KEY": "YOUR_LOMI_SECRET_KEY",
+        "LOMI_API_URL": "https://api.lomi.africa"
+      }
+    }
+  }
+}
+```
+
+或直接运行：
+
+```bash
+npx -y @lomi./mcp
+```
+
+针对沙箱数据工作时，将 `LOMI_API_URL` 设置为 `https://sandbox.api.lomi.africa`。
+
+## 工具
+
+- 商户工具是名为 `lomi_<resource>` 的 **资源工具**，带有必需的 `action`（例如 `lomi_customers` 的 `action=list`，`lomi_invoices` 的 `action=pdf`）。不会注册机械的 `lomi_post_*` / `lomi_get_*` 别名。写入操作描述会列出该操作的 JSON 正文字段（必需字段在前，可选字段在后）。它们不标记哪些正文字段是必需的。
+- **`lomi_environment`**：仅在 OAuth 授予实时和测试权限时注册。省略 `environment` 可查看 `{ environment, live, test }`。传递 `live` 或 `test` 以切换此会话。默认值为 live。粘贴 API 密钥、访客或仅授予一个环境的连接不会注册此工具。
+- **`lomi_events`**：预订台（`list`、`get`、`create`、`publish`、`scan`、`door_pin`、`add_type`、`invite`）。必须连接预订，否则写入返回 403。`create` 需要 `header_Idempotency-Key`。参见 [活动预订](/build/accept/events)。
+- **`lomi_search_tools`**：客户端按需加载工具时搜索工具目录。
+- **`lomi_register_agent`**：生成沙箱配置密钥（访客或任何会话）。
+- **`lomi_support`**：提交投诉。访客会话发送邮件（`action=file` 带 `email` + `message`）。商户密钥打开设置 → 支持工单（`list` / `get` / `close`）。`action=status` 返回状态页面和 `/ready`。仅商户：`action=export`（当前组织的 GDPR 包）和 `action=delete_account`（预览 + `confirmation_token`）。
+- **`lomi_organization`**：`create` 和 `use` 为新组织或现有组织生成密钥并在会话上采用。访客保持在 `lomi_provision`。
+- **`lomi_team`** / **`lomi_settings`**：成员和邀请；结账和店面设置（非支付会话）。
+- **`lomi_logs`**：`type` 是必需的（`api_request`、`api_error`、`webhook_delivery`、`activity`）。Webhook 调试：`lomi_webhooks` 交付/重试或 `lomi_logs type=webhook_delivery`。
+- 商户密钥（非只读）上的已连接应用工具：**`lomi_mail`**、**`lomi_calendar`**、**`lomi_sms`**、**`lomi_domains`**、**`lomi_connectors`**，以及渠道工具（`lomi_sheets`、`lomi_drive`、`lomi_telegram` 等）。写入仍需您确认。参见 [已连接应用](/build/mcp/connectors)。
+- 配置：`lomi_provision` 和 `lomi_partners`（相同的 `action` 模式）。
+- **资源**：`lomi://docs/getting-started`、`lomi://docs/authentication`、`lomi://docs/idempotency`、`lomi://docs/pagination`、`lomi://docs/webhooks`、`lomi://docs/money`、`lomi://docs/recipes`、`lomi://docs/finance`、`lomi://docs/errors`、`lomi://tools/index`。
+- **提示**：`provision_merchant_from_zero`、`onboard_merchant`、`debug_failed_payment`、`setup_webhook`、`setup_network_operator`、`month_end_close`。
+
+下方的每个 MCP 操作都对应一个 REST 操作。卡片预授权为 `lomi_card_holds`（创建、获取、增加、捕获、取消）。Wave、MTN、Switch 和 `POST /usage/events` 不通过 MCP 暴露。
+
+完整工具列表：[MCP 连接器](/build/mcp/connectors)。
+
+## 代理驱动的入驻（0 到 1）
+
+配置工具允许代理创建商户账户、上传 KYC 文档、完成入驻，并在任何商户密钥存在之前获取 **测试** API 密钥。MCP 将此暴露为 **`lomi_provision`**，带有 `action`（`create_account`、`upload_document`、`extract`、`complete`、`status`、`api_keys`、`request_live`、`live_status`）。
+
+**人工认领链接。** `create_account` 需要 `email`、`full_name`、`terms_accepted_at` 和 `terms_version`。省略 `password`：人类用户将通过邮件收到认领链接（`claim_delivery: email`，`dashboard.lomi.africa/connect/claim?token=...`，有效期 48 小时，单次使用），并设置自己的密码；他们拥有该账户。认领链接不会返回给代理。`status` 报告 `human_claimed`。`request_live` 也返回 `human_claimed`：人类必须先认领才能批准实时模式。
+
+| 值 | 标头 / 环境变量 | 用途 |
+| --- | --- | --- |
+| **配置密钥（`LOMI_PROVISIONING_KEY`）** | `x-lomi-provisioning-key` | `/provisioning/*` 的引导凭证（`lomi_prov_*`） |
+| **商户密钥（`LOMI_SECRET_KEY`）** | `x-lomi-api-key` | 入驻完成后，使用 `GET /provisioning/merchants/{id}/api-keys` 获取的测试密钥 |
+
+全新商户的托管 HTTP 示例（在获得 `lomi_sk_test_*` 之前仅用于配置）：
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "url": "https://mcp.lomi.africa/mcp",
+      "headers": {
+        "x-lomi-provisioning-key": "YOUR_LOMI_PROVISIONING_KEY"
+      }
+    }
+  }
+}
+```
+
+入驻完成后，添加 `x-lomi-api-key`（或将环境切换到 `LOMI_SECRET_KEY`）以使用支付和目录工具。**TEST** 模式立即可用；**LIVE** 需要 KYC 许可（初创账户使用 AI，注册企业使用管理员审核）。
+
+自助 OAuth 入驻使用相同的 **使用 lomi. 连接** 流程。MCP 服务器验证令牌并为您的会话配置作用域 `lomi_prov_*`。自助账户有上限（需要验证邮箱，仅测试，低每日商户限制）。
+
+### 合作伙伴 API（平台集成商）
+
+授权平台从 lomi 管理员处获得 **`lomi_partner_*`** 管理密钥。他们通过 MCP **`lomi_partners`**（`action=mint_key`、`list_keys`、`revoke_key`、`usage`）或 REST 路由为每个终端用户生成 **`lomi_prov_*`** 密钥：
+
+| 端点 | 用途 |
+| --- | --- |
+| `POST /partners/provisioning-keys` | 为 `external_user_ref` 生成作用域配置密钥 |
+| `GET /partners/provisioning-keys` | 列出密钥 |
+| `DELETE /partners/provisioning-keys/{id}` | 撤销密钥 |
+| `GET /partners/usage` | 使用摘要 |
+
+发送 `x-lomi-partner-key: lomi_partner_*`（或 `Authorization: Bearer lomi_partner_*`）。终端用户将返回的 `lomi_prov_*` 传递给 MCP 或 `/provisioning/*`。
+
+### 部署您自己的 MCP 服务器
+
+大多数集成商使用 `https://mcp.lomi.africa` 或本地 stdio。部署单独的 MCP 实例仅适用于 **lomi. 工程和运营人员**。参见 [维护 CLI 和 MCP](/resources/contributing/maintaining-cli-mcp)。
+
+## 发生什么
+
+1. 点击上方按钮以选择您的客户端。
+2. 您的客户端会在浏览器中打开 **使用 lomi. 连接**。
+3. 登录（或创建账户），选择您的组织并批准访问。
+4. 商户工具立即在该客户端中可用。
+
+尚未拥有 lomi. 账户的代理可以从访客端点开始，先配置沙箱密钥；有关该路径和更深入设置的完整信息，请参阅 [MCP 指南](/build/mcp)。
+
+有关身份验证选项、托管 URL 和完整工具目录，请继续阅读 [面向 AI 客户端的 MCP](/build/mcp)。

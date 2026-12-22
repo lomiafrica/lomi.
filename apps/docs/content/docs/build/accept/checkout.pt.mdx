@@ -1,0 +1,331 @@
+---
+title: 'Como usar o checkout?'
+description: 'Crie uma sessão de checkout, redirecione o cliente para a lomi., e confirme o resultado com redirecionamentos, registros no dashboard e webhooks.'
+---
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+<Callout type="info">
+O checkout por embed/widget é abordado nesta página (antigamente um guia separado de embed-widget).
+</Callout>
+O checkout hospedado é a primeira integração recomendada para a maioria das equipes. Seu servidor cria uma sessão, seu cliente paga em uma página hospedada pela lomi., e seu sistema confirma o resultado.
+
+Não trate a resposta de criação como pagamento concluído. Mobile Money em produção é assíncrono.
+
+<TaskSurfaces task="take-a-payment" />
+
+## Quando usar o checkout hospedado
+
+Use o checkout hospedado quando quiser:
+
+- Uma página de pagamento completa com múltiplos métodos de pagamento.
+- Menos trabalho de UI de pagamento e conformidade no seu próprio app.
+- Um fluxo claro de redirecionamento de sucesso e cancelamento.
+- Suporte para checkout baseado em produto ou em valor.
+- Um caminho confiável de testes em sandbox para pagamentos em produção.
+
+## Criar uma sessão de checkout
+
+Seu servidor chama `POST /checkout-sessions` e redireciona o cliente para `checkout_url`.
+
+**Referência da API (schema completo da requisição):** [Criar sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_create)
+
+**Campos essenciais:**
+
+| Campo | Observações |
+| --- | --- |
+| `currency_code` | Obrigatório; um de XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. Cobranças Wave/SPI são apenas XOF. |
+| `amount` | Obrigatório, a menos que você passe `product_id` ou `line_items` |
+| `product_id` / `price_id` | Checkout baseado no catálogo; o valor é derivado do preço |
+| `success_url` / `cancel_url` | Para onde enviar o cliente após pagar ou cancelar |
+| `customer_email` | Opcional, preenche previamente o formulário hospedado |
+| `require_name` / `require_email` / `require_phone` / `require_billing_address` | Opcional, controla os campos do formulário de checkout; veja [Campos do formulário de checkout](/build/accept/checkout-behavior#checkout-form-fields) |
+
+Passe `metadata` para seus próprios IDs de pedido. Veja a página da API para todos os campos opcionais.
+
+### Produtos "pague o que quiser"
+
+Quando `product_id` ou `price_id` aponta para um preço com `pricing_model: pay_what_you_want`:
+
+- **Omita `amount`**: a sessão usa o preço unitário sugerido (`amount` na linha do preço) × `quantity`.
+- **Passe `amount`**: deve ser um subtotal válido: preço unitário dentro de `[minimum_amount, maximum_amount]` × `quantity`. O servidor rejeita valores fora do intervalo.
+- **Checkout hospedado**: o comprador pode alterar o preço unitário antes de pagar; a validação é executada no lado do cliente e do servidor.
+- **Fluxos programáticos**: defina `amount` na criação da sessão quando já souber o total escolhido.
+
+### Checkout com múltiplos itens (`line_items`)
+
+Quando você passa **`line_items`**, cada linha deve ser do mesmo tipo de produto, com precificação **padrão** (fixa). Produtos avulsos podem compartilhar um carrinho. Pacotes de uso podem compartilhar um carrinho. A API retorna **400** com um dos seguintes:
+
+| Código | Significado |
+|------|---------|
+| `line_items_pwyw_not_supported` | Uma linha usa `pay_what_you_want`. Use uma sessão de produto único. |
+| `line_items_recurring_not_supported` | Uma linha é um produto recorrente. Venda esse plano em sua própria sessão. |
+| `line_items_mixed_product_types` | O carrinho mistura produtos avulsos e pacotes de uso. |
+
+### Produtos recorrentes (assinatura)
+
+Quando `product_id` se refere a um produto **recorrente**:
+
+- **Omita `amount`**: a sessão usa o preço do catálogo para o `price_id` selecionado (a quantidade não é multiplicada para assinaturas).
+- **Passe `amount`**: deve corresponder ao preço recorrente do catálogo para validação (a menos que use cobrança inicial proporcional no momento do pagamento; veja [Comportamento do checkout: Checkout de assinatura](/build/accept/checkout-behavior#subscription-checkout)).
+- **Teste ou cadastro `non_initial`**: o cliente pode pagar **$0** no checkout, mas o registro da sessão frequentemente ainda armazena o **preço do catálogo** para que `create_checkout_session` satisfaça `amount > 0`. Não passe `amount: 0` a menos que o omita e confie na precificação derivada do produto.
+- Concluir o checkout cria uma **assinatura** (webhook `SUBSCRIPTION_CREATED`), não apenas uma transação `payment` avulsa.
+
+Exemplo:
+
+```typescript
+const subscriptionSession = await lomi.checkoutSessions.create({
+  product_id: 'prod_recurring_abc...',
+  price_id: 'price_monthly_xyz...',
+  currency_code: 'XOF',
+  customer_email: 'customer@example.com',
+  success_url: 'https://your-site.com/welcome',
+  allow_coupon_code: true,
+});
+```
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// Checkout simples com valor
+const session = await lomi.checkoutSessions.create({
+  amount: 10000,
+  currency_code: 'XOF',
+  title: 'Pedido #12345',
+  description: 'Pagamento pelos itens no carrinho',
+  customer_email: 'customer@example.com',
+  success_url: 'https://your-site.com/success',
+  cancel_url: 'https://your-site.com/cancel',
+  metadata: {
+    order_id: 'ORD-12345',
+  },
+});
+
+// Checkout baseado em produto
+const productSession = await lomi.checkoutSessions.create({
+  product_id: 'prod_abc123...',
+  currency_code: 'XOF',
+  quantity: 2,
+  allow_coupon_code: true,
+  success_url: 'https://your-site.com/success',
+});
+
+// Produto PWYW com valor e quantidade personalizados
+const pwywSession = await lomi.checkoutSessions.create({
+  product_id: 'prod_tip_jar...',
+  currency_code: 'XOF',
+  amount: 1500,
+  quantity: 2,
+  success_url: 'https://your-site.com/success',
+});
+
+console.log(`Redirecionar para: ${session.checkout_url}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+# Checkout simples com valor
+session = client.checkout_sessions.create({
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Pedido #12345",
+    "description": "Pagamento pelos itens no carrinho",
+    "customer_email": "customer@example.com",
+    "success_url": "https://your-site.com/success",
+    "cancel_url": "https://your-site.com/cancel",
+    "metadata": {
+        "order_id": "ORD-12345"
+    }
+})
+
+# Produto PWYW com valor e quantidade personalizados
+pwyw_session = client.checkout_sessions.create({
+    "product_id": "prod_tip_jar...",
+    "currency_code": "XOF",
+    "amount": 1500,
+    "quantity": 2,
+    "success_url": "https://your-site.com/success"
+})
+
+print(f"Redirecionar para: {session['checkout_url']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Pedido #12345",
+    "description": "Pagamento pelos itens no carrinho",
+    "customer_email": "customer@example.com",
+    "success_url": "https://your-site.com/success",
+    "cancel_url": "https://your-site.com/cancel",
+    "metadata": {
+      "order_id": "ORD-12345"
+    }
+  }'
+```
+</Tab>
+
+</Tabs>
+
+### Resposta
+
+```json
+{
+  "id": "cs_abc123...",
+  "checkout_url": "https://checkout.lomi.africa/cs_abc123...",
+  "status": "open",
+  "amount": 10000,
+  "currency_code": "XOF",
+  "title": "Pedido #12345",
+  "customer_email": "customer@example.com",
+  "expires_at": "2024-01-15T11:30:00Z",
+  "created_at": "2024-01-15T10:30:00Z"
+}
+```
+
+---
+
+## Incorporar em vez de redirecionar
+
+Para manter o cliente na sua página, use o SDK de embed com o mesmo `checkout_url`:
+
+```javascript
+import { loadLomiCheckout } from '@lomi./embed';
+
+loadLomiCheckout({
+  checkoutUrl: session.checkout_url,
+  mode: 'modal',
+  onComplete: (payload) => console.log(payload.transactionId),
+});
+```
+
+Veja [Widget de checkout embed](/build/accept/checkout) para configuração modal, inline e self-hosted.
+
+## Confirmar o pagamento
+
+Use redirecionamentos para a experiência do cliente, não para reconciliação final. Seu servidor deve confiar em webhooks ou em uma leitura de API do lado do servidor antes de cumprir um pedido.
+
+Confirme:
+
+- O status da sessão de checkout.
+- O status da transação relacionada.
+- O valor, a moeda, o cliente e os metadados.
+- A assinatura do evento do webhook e o ID do evento.
+
+## Variantes comuns
+
+| Variante | Use quando |
+| --- | --- |
+| Valor fixo | Seu backend já conhece o valor |
+| Checkout de produto | O valor deve vir de um produto ou preço |
+| Checkout de assinatura | O cliente está iniciando um plano recorrente |
+| Checkout com cupom | Você permite códigos de desconto |
+| Checkout de teste | Você está validando com `lomi_sk_test_...` |
+
+## Listar e recuperar sessões
+
+Use a referência da API para listar ou buscar sessões por ID:
+
+- [Listar sessões de checkout](/api/checkout-sessions/CheckoutSessionsController_findAll)
+- [Obter sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_findOne)
+
+## Webhooks
+
+As assinaturas de webhook do comerciante (a lomi. chama **sua** URL) usam o enum **`webhook_event`** documentado em [Webhooks](/build/reliability). O campo do corpo HTTP `` `event` `` e o cabeçalho `` `X-Lomi-Event` `` usam esses valores (por exemplo `` `PAYMENT_SUCCEEDED` ``).
+
+Para resultados de checkout no **seu** servidor, inscreva-se no mínimo em:
+
+| valor de `authorized_events` | Quando é disparado |
+| ------------------------- | ------------- |
+| `` `PAYMENT_SUCCEEDED` `` | Pagamento concluído; o payload `` `data` `` segue o formato da transação (veja [Webhooks](/build/reliability)). |
+| `` `PAYMENT_FAILED` `` | Tentativa de pagamento falhou (incluindo alguns caminhos de falha do provedor). |
+
+Não existe um evento separado `` `checkout.session.*` `` no enum `` `webhook_event` ``. A expiração da sessão sem uma cobrança bem-sucedida é refletida nos registros da **sessão** e da **transação** (ex.: status `` `expired` ``); use `` `GET /checkout-sessions/{id}` `` ou liste com `` `status=expired` `` / `` `completed` `` em vez de esperar um webhook do comerciante chamado como `checkout.session.expired`.
+
+---
+
+## API relacionada
+
+- [Criar sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_create)
+- [Listar sessões de checkout](/api/checkout-sessions/CheckoutSessionsController_findAll)
+- [Obter sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_findOne)
+- [Comportamento do checkout](/build/accept/checkout-behavior)
+- [Webhooks](/build/reliability)
+
+## Quando usar embed vs redirecionar vs Payment Elements
+
+| Abordagem | Melhor para |
+| --- | --- |
+| **Redirecionar** ([checkout hospedado](/build/accept/checkout)) | Integração mais simples; o cliente sai brevemente do seu site |
+| **Embed** (este guia) | Mesma UI de checkout, permanece na sua página |
+| **Payment Elements** | Você possui a UI; coleta cartões ou mobile money no seu layout |
+
+## Passo 1: Criar uma sessão de checkout
+
+Seu servidor cria a sessão e retorna `checkout_url` para o navegador.
+
+**curl**
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+**SDK TypeScript**
+
+```typescript
+import { lomiApi } from './lib/lomi/client';
+
+const session = await lomiApi.createCheckoutSession({
+  success_url: 'https://example.com/success',
+  cancel_url: 'https://example.com/cancel',
+  amount: 10000,
+  currency_code: 'XOF',
+});
+
+// Passe session.checkout_url para o SDK de embed
+```
+
+**CLI**
+
+```bash
+lomi checkout create
+```
+
+A CLI imprime a URL de redirecionamento e um snippet de embed pronto para colar.
+
+## Passo 2: Instalar @lomi./embed
+
+```bash
+npm install @lomi./embed
+```

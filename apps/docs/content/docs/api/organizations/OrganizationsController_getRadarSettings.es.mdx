@@ -1,0 +1,58 @@
+---
+title: "Obtener configuración de Radar"
+description: "Obtener configuración de Radar"
+full: true
+method: get
+path: /organizations/radar-settings
+operationId: OrganizationsController_getRadarSettings
+---
+
+## Overview
+
+Obtener configuración de Radar
+
+Devuelve si el filtrado de lomi. Radar está habilitado para la organización, el modo monitor/bloqueo y las preferencias de passthrough de redes de tarjetas.
+
+### When to use this
+
+Úselo antes de alternar Radar en su propia interfaz de configuración o para confirmar la configuración de la organización en herramientas de soporte.
+
+### See also
+
+[Actualizar configuración de Radar](/api/organizations/OrganizationsController_updateRadarSettings) · [Guía de lomi. Radar](/build/money/radar)
+
+## Endpoint
+
+`GET /organizations/radar-settings`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | ID de cuenta de red lomi. opcional (`acct_...`). Cuando está presente, la clave API actúa como Operador y la solicitud se dirige a la Cuenta Miembro conectada. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de velocidad. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/organizations/radar-settings" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_getRadarSettings`
+- **Operation**: `GET /organizations/radar-settings`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

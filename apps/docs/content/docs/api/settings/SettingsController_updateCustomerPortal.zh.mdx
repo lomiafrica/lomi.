@@ -1,0 +1,98 @@
+---
+title: "更新客户门户设置"
+description: "更新客户门户设置"
+full: true
+method: patch
+path: /settings/customer-portal
+operationId: SettingsController_updateCustomerPortal
+---
+
+## Overview
+
+更新客户门户设置
+
+仅更改您发送的字段；其他字段保持原值。
+
+### When to use this
+
+当商户决定客户可以自行更改的内容，或为其应用添加返回 URL 时使用。
+
+### Good to know
+
+`return_url_allowlist` 接受 https URL；发送空列表以清除。`portal_session_ttl_seconds` 的范围是 300 到 2592000，`verification_max_attempts` 的范围是 1 到 25。API 密钥创建者必须是组织的 Admin 或 Member。
+
+### See also
+
+[获取客户门户设置](/api/settings/SettingsController_getCustomerPortal)
+
+## Endpoint
+
+`PATCH /settings/customer-portal`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的架构版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `UpdateCustomerPortalSettingsDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `allow_pause` | No | `boolean` | 客户可以暂停订阅 |
+| `allow_resume` | No | `boolean` | 客户可以恢复已暂停的订阅 |
+| `allow_cancel` | No | `boolean` | 客户可以取消订阅 |
+| `allow_plan_change` | No | `boolean` | 客户可以切换到同一产品的其他价格 |
+| `collect_cancellation_reason` | No | `boolean` | 客户取消时要求提供原因 |
+| `allow_payment_method_update` | No | `boolean` | 客户可以更新其保存的付款方式 |
+| `allow_invoice_edit` | No | `boolean` | 客户可以编辑发票上的账单详情 |
+| `allow_email_change` | No | `boolean` | 客户可以请求更改邮箱 |
+| `show_metered_usage` | No | `boolean` | 在订阅上显示按量使用情况 |
+| `allow_email_auth` | No | `boolean` | 客户可以使用邮箱验证码登录 |
+| `allow_sms_auth` | No | `boolean` | 客户可以使用短信验证码登录 |
+| `allow_trusted_launch` | No | `boolean` | 为已知 customer_id 创建的门户会话无需验证码即可打开 |
+| `return_url_allowlist` | No | `array<string>` | 门户会话可以返回的 https URL（或来源）。空列表将清除它。 |
+| `portal_session_ttl_seconds` | No | `number` | 门户会话持续的时间（秒） |
+| `verification_max_attempts` | No | `number` | 验证码被锁定前允许的错误登录次数 |
+
+Example body:
+
+```json
+{
+  "allow_pause": true,
+  "allow_resume": true,
+  "allow_cancel": true
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/settings/customer-portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"allow_pause":true,"allow_resume":true,"allow_cancel":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `SettingsController_updateCustomerPortal`
+- **Operation**: `PATCH /settings/customer-portal`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

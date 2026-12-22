@@ -1,0 +1,306 @@
+---
+title: '安全最佳实践'
+description: '报告漏洞，然后锁定 API 密钥、TLS 和 webhook 验证以保护您的 lomi. 集成。'
+---
+
+## 报告漏洞
+
+如果您认为在 lomi. 中发现了安全漏洞，请私下披露。不要为安全报告打开公开的 GitHub 问题。
+
+**首选渠道：** [GitHub Security Advisory](https://github.com/lomiafrica/lomi./security/advisories/new)（私密），或下面的表单。
+
+请包含：
+
+- 描述和影响
+- 重现步骤
+- 受影响的 URL 或组件（例如 `api.lomi.africa`、checkout、dashboard）
+- 如果可用，提供概念验证（不要提供真实的客户支付数据）
+
+我们旨在在 **3 个工作日内**确认报告，并根据严重程度分享修复时间表。
+
+<DocsSecurityForm />
+
+您也可以发送邮件至 [security@lomi.africa](mailto:security@lomi.africa)。机器可读的联系方式位于 [/.well-known/security.txt](/.well-known/security.txt)。
+
+### 范围
+
+范围内：lomi. 运营的服务（API、checkout、dashboard、admin、MCP、Supabase Postgres/Auth/Storage、customer portal、docs、website）。
+
+除非我们书面同意，否则不在范围内：
+
+- 第三方提供商控制台和基础设施
+- 商家在商家基础设施上定制的插件部署
+- 社会工程和物理攻击
+- 未经事先书面授权的拒绝服务
+
+### 安全港
+
+我们支持遵循本政策的善意研究。不要访问、修改或删除属于其他用户的数据。尽可能使用沙盒环境和测试账户。
+
+### 严重程度和响应目标
+
+| 严重程度 | 示例 | 目标 |
+| --- | --- | --- |
+| 严重 | 管理/配置的身份验证绕过、敏感支付数据暴露 | 尽快缓解，7 天内更新 |
+| 高 | 租户隔离缺陷、webhook 签名绕过 | 30 天内修复 |
+| 中 | 影响有限的 XSS、配置错误 | 90 天内修复 |
+| 低 | 信息性 | 尽力处理积压 |
+
+### 认可
+
+我们感谢帮助保护 lomi. 和商家安全的报告者。协调披露可能在获得许可后在发布说明中得到认可。
+
+## API 身份验证
+
+### API 密钥安全
+
+1.  **安全存储：** **切勿** 在源代码中硬编码 API 密钥（`LOMI_SECRET_KEY`）或将其提交到版本控制。使用环境变量或安全密钥管理服务。
+
+    ```typescript filename="Using environment variables for API key"
+    import { LomiSDK } from '@lomi./sdk';
+
+    // Don't hardcode API keys
+    const lomi = new LomiSDK({
+      apiKey: process.env.LOMI_SECRET_KEY, // Loaded from environment
+    });
+    ```
+
+2.  **密钥轮换：** 通过 lomi. Dashboard 定期轮换 API 密钥。如果密钥被泄露，请立即撤销并生成新密钥。
+
+3.  **环境分离：** 严格使用测试密钥（`lomi_sk_test_...`）用于开发和测试环境，仅使用实时密钥（`lomi_sk_live_...`）用于生产环境。
+
+4.  **访问控制：** 将组织和基础设施内对 API 密钥的访问限制为仅需要它的系统和人员。
+
+## 请求安全
+
+### TLS 要求
+
+与 lomi. API 的所有通信**必须**通过 HTTPS（TLS 1.2 或更高版本）以加密传输中的数据。确保您的 HTTP 客户端强制执行 TLS。
+
+```typescript filename="Ensuring HTTPS base URL"
+import axios from 'axios';
+
+const LOMI_API_URL = 'https://api.lomi.africa'; // Always use HTTPS
+
+const apiClient = axios.create({
+  baseURL: LOMI_API_URL,
+  headers: {
+    Authorization: `Bearer ${process.env.LOMI_SECRET_KEY}`,
+    'Content-Type': 'application/json',
+  },
+});
+```
+
+### 请求验证
+
+在将数据发送到 lomi. API **之前** 在您的服务器上验证数据。
+
+1.  **输入清理：** 清理用户输入以防止注入攻击（尽管 lomi. 也会执行验证，但建议采用纵深防御）。
+
+    ```typescript filename="Basic input sanitization examples"
+    function sanitizeAmount(input: any): number | null {
+      const num = Number(input);
+      // Ensure it's a positive integer (adjust if decimals are needed)
+      return Number.isInteger(num) && num > 0 ? num : null;
+    }
+
+    function sanitizePhoneNumber(phone: string | undefined): string | null {
+      // Basic example: Remove non-digits, check length (adapt for specific formats)
+      const digits = phone?.replace(/\D/g, '');
+      return digits && digits.length >= 8 ? digits : null; // Adjust length check
+    }
+    ```
+
+2.  **模式验证：** 使用 Zod 或 Joi 等库在进行 API 调用之前验证数据的结构和类型。
+
+    ```typescript filename="Using Zod for schema validation"
+    import { z } from 'zod';
+
+    const CheckoutSessionInputSchema = z.object({
+      amount: z.number().positive('Amount must be positive'),
+      currency_code: z.enum(['XOF']), // Adjust allowed currencies
+      merchant_id: z.string().uuid('Invalid merchant ID'),
+      success_url: z.string().url('Invalid success URL'),
+      cancel_url: z.string().url('Invalid cancel URL'),
+      // Add other fields and validations...
+    });
+
+    function validateCheckoutRequest(data: unknown) {
+      return CheckoutSessionInputSchema.safeParse(data);
+    }
+    ```
+
+## Webhook 安全
+
+有关详细说明，请参阅 [设置 webhooks](/build/reliability) 和 [处理 webhooks](/build/reliability/handling-webhooks) 指南。
+
+### 签名验证
+
+**始终** 使用端点的唯一 `Signing Secret`（`LOMI_WEBHOOK_SECRET`）验证传入 webhook 请求上的 `X-Lomi-Signature` 标头。这可以防止攻击者向您的端点发送恶意或虚假事件。
+
+```typescript filename="Webhook signature verification (Node.js/Express)"
+import crypto from 'crypto';
+import express from 'express';
+
+const LOMI_WEBHOOK_SECRET = process.env.LOMI_WEBHOOK_SECRET;
+
+// Ensure express.raw() is used for the webhook route
+// app.post('/your-webhook-endpoint', express.raw({ type: 'application/json' }), (req, res) => { ... });
+
+function verifyWebhookSignature(
+  rawBody: Buffer,
+  signatureHeader: string | undefined,
+  secret: string,
+): boolean {
+  if (!rawBody || !signatureHeader || !secret) {
+    return false;
+  }
+  try {
+    const hmac = crypto
+      .createHmac('sha256', secret)
+      .update(rawBody)
+      .digest('hex');
+
+    return crypto.timingSafeEqual(
+      Buffer.from(signatureHeader),
+      Buffer.from(hmac),
+    );
+  } catch (error) {
+    console.error('Signature verification error:', error);
+    return false;
+  }
+}
+```
+
+### Webhook 端点最佳实践
+
+1.  **HTTPS：** 仅使用 HTTPS 端点接收 webhooks。
+2.  **访问控制：** 如果可能，考虑限制对 webhook 端点的访问（例如 IP 白名单，尽管 lomi. IP 地址可能会更改）。
+3.  **快速响应和异步处理：** 立即响应 `200 OK` 并异步处理事件以避免超时。
+4.  **速率限制：** 对 webhook 端点应用速率限制以防止滥用。
+5.  **错误处理：** 在处理过程中优雅地处理错误，记录问题，但如果签名有效，始终向 lomi. 返回 `200 OK`。
+
+## 数据安全
+
+### 敏感数据处理
+
+1.  **数据最小化：** 仅通过 lomi. API 收集和发送交易所需的数据。避免发送不必要的敏感客户信息。
+
+    ```typescript filename="Minimizing data in metadata"
+    // Good: Use internal IDs
+    const metadata = { order_id: 'internal-order-123' };
+
+    // Avoid: Sending PII unless absolutely necessary and handled correctly
+    // const badMetadata = { user_password: '...', full_address: '...' };
+
+    const session = await lomi.checkoutSessions.createCheckoutSession({
+      // ... other params
+      metadata: metadata,
+    });
+    ```
+
+2.  **安全存储：** 除非绝对必要且符合安全标准（如 PCI DSS），否则避免存储敏感支付详情（如用于支付确认的完整电话号码，如果捕获的话）（尽管 lomi. 处理支付处理的核心 PCI 合规性）。对静态敏感数据进行加密并实施严格的访问控制。
+
+### 错误日志记录
+
+记录错误时要谨慎。避免在日志中记录敏感信息，如 API 密钥、webhook 密钥或完整的客户数据。
+
+```typescript filename="Sanitizing logs"
+// Avoid logging sensitive data
+function logError(error: Error, context?: Record<string, any>) {
+  const sanitizedContext = { ...context };
+  // Redact sensitive fields if they exist in context
+  if (sanitizedContext?.apiKey) sanitizedContext.apiKey = '[REDACTED]';
+  if (sanitizedContext?.customerPhone)
+    sanitizedContext.customerPhone = '[REDACTED]';
+  if (sanitizedContext?.rawBody) sanitizedContext.rawBody = '[REDACTED]';
+
+  console.error('Error occurred:', {
+    message: error.message,
+    stack: error.stack, // Be cautious about stack traces in production logs
+    context: sanitizedContext,
+  });
+}
+```
+
+## 网络安全
+
+### 速率限制
+
+在与 lomi. 交互的自己的 API 端点上实施速率限制，以防止滥用并控制成本。
+
+```typescript filename="Rate limiting Express API routes"
+import rateLimit from 'express-rate-limit';
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per window
+  standardHeaders: true, // IETF RateLimit / RateLimit-Policy
+  legacyHeaders: true, // Also emit X-RateLimit-* for existing clients
+});
+
+// Apply to your API routes
+app.use('/api/', apiLimiter);
+```
+
+### 超时
+
+为向 lomi. API 发出的请求设置合理的超时时间，以防止您的应用程序无限期挂起。
+
+```typescript filename="Setting timeouts with Axios"
+import axios from 'axios';
+
+const apiClient = axios.create({
+  baseURL: 'https://api.lomi.africa',
+  timeout: 15000, // 15 seconds timeout
+  headers: { Authorization: `Bearer ${process.env.LOMI_SECRET_KEY}` },
+});
+```
+
+## 监控和警报
+
+1.  **活动监控：** 监控 API 使用模式、支付成功率和错误率。使用监控工具（如 Datadog、Sentry、Prometheus/Grafana）跟踪这些指标。
+2.  **可疑活动警报：** 为以下情况设置警报：
+    - 高失败 API 请求率。
+    - webhook 签名验证失败。
+    - 交易量的意外激增或下降。
+    - 尝试使用已失效的 API 密钥。
+
+## 开发实践
+
+1.  **代码安全：**
+    - 保持 SDK 和库（尤其是加密库）最新。
+    - 使用安全 linter（如 ESLint 安全插件）。
+    - 定期进行专注于安全方面的代码审查。
+    - 清理所有外部输入。
+2.  **环境分离：** 为开发、暂存和生产环境维护单独的配置（API 密钥、webhook 密钥）。
+
+    ```typescript filename="Environment-specific configuration"
+    const config = {
+      development: {
+        apiUrl: 'https://sandbox.api.lomi.africa',
+        apiKey: process.env.LOMI_TEST_SECRET_KEY,
+        webhookSecret: process.env.LOMI_TEST_WEBHOOK_SECRET,
+      },
+      production: {
+        apiUrl: 'https://api.lomi.africa',
+        apiKey: process.env.LOMI_PROD_SECRET_KEY,
+        webhookSecret: process.env.LOMI_PROD_WEBHOOK_SECRET,
+      },
+    }[process.env.NODE_ENV || 'development'];
+
+    const lomi = new LomiSDK({ apiKey: config.apiKey, baseUrl: config.apiUrl });
+    const webhookSecret = config.webhookSecret;
+    ```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Retries and fail states">
+    Error handling
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/idempotency-keys" hint="Safe retries">
+    Idempotency keys
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Exact requests and responses">
+    API reference
+  </DocsNextStep>
+</DocsNextSteps>

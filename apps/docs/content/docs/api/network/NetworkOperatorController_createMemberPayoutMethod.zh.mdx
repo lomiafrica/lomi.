@@ -1,0 +1,98 @@
+---
+title: "添加成员支付方式"
+description: "添加成员支付方式"
+full: true
+method: post
+path: /network/accounts/{account}/payout-methods
+operationId: NetworkOperatorController_createMemberPayoutMethod
+---
+
+## Overview
+
+添加成员支付方式
+
+将银行账户、SPI 账户或移动支付钱包添加到您创建的成员账户中。对于移动支付，请发送 `mobile_provider` 为 `wave` 或 `mtn`。第一个方法将成为默认方法。
+
+### When to use this
+
+当成员向您的平台提供新的收款方式时使用。
+
+### Good to know
+
+仅适用于您创建的账户（否则返回 403 `kyc_not_owned_by_operator`）。MTN MoMo 支付仅在生产环境运行。使用不带 `Lomi-Account` 的操作员密钥。
+
+### See also
+
+[列出成员支付方式](/api/network/NetworkOperatorController_listMemberPayoutMethods) · [删除成员支付方式](/api/network/NetworkOperatorController_deleteMemberPayoutMethod)
+
+## Endpoint
+
+`POST /network/accounts/{account}/payout-methods`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `account` | Yes | - | 成员账户 ID (acct_...) |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CreatePayoutMethodDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `account_name` | Yes | `string` | - |
+| `account_number` | Yes | `string` | - |
+| `bank_name` | No | `string` | - |
+| `country` | No | `string` | - |
+| `bank_code` | No | `string` | - |
+| `branch_code` | No | `string` | - |
+| `payout_method_type` | No | `enum ("spi", "bank", "mobile_money")` | - |
+| `mobile_provider` | No | `enum ("wave", "mtn")` | 仅移动支付：wave 或 mtn（MTN MoMo）。如果省略，lomi. 会从 bank_name 中读取。 |
+| `is_default` | No | `boolean` | - |
+
+Example body:
+
+```json
+{
+  "account_name": "Wave",
+  "account_number": "+221771234567"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 支付方式（对象：payout_method） |
+| `403` | kyc_not_owned_by_operator |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/payout-methods" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"account_name":"Wave","account_number":"+221771234567"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_createMemberPayoutMethod`
+- **Operation**: `POST /network/accounts/{account}/payout-methods`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读合同：仓库 `apps/docs/openapi.json`。

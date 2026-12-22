@@ -1,0 +1,53 @@
+---
+title: "Recuperar organização"
+description: "Recuperar organização"
+full: true
+method: get
+path: /organizations/{id}
+operationId: OrganizationsController_findOne
+---
+
+## Visão geral
+
+Recuperar organização
+
+Retorna uma organização pelo ID. O ID deve corresponder à organização vinculada à sua chave de API.
+
+### Quando usar
+
+Use quando você já armazena um ID de organização e precisa de um snapshot atualizado do perfil.
+
+### Consulte também
+
+[Listar organizações](/api/organizations/OrganizationsController_findAll)
+
+## Endpoint
+
+`GET /organizations/{id}`
+
+## Requisição
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | L'organisation |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/organizations/id_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_findOne`
+- **Operação**: `GET /organizations/{id}`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

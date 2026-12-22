@@ -1,0 +1,70 @@
+---
+title: "取消嵌入式卡支付"
+description: "取消嵌入式卡支付"
+full: true
+method: post
+path: /charge/card/{id}/cancel
+operationId: ChargesController_cancelCardCharge
+---
+
+## Overview
+
+取消嵌入式卡支付
+
+在卡支付完成前取消该支付。
+
+### 何时使用
+
+当买家放弃结账时使用。
+
+### 另请参阅
+
+[创建卡支付](/api/charge/ChargesController_createCardCharge)
+
+## Endpoint
+
+`POST /charge/card/{id}/cancel`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - | 卡支付 ID (pi_...) |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | 否 | - | 可选的 lomi. Network 账户 ID (`acct_...`)。存在时，API 密钥作为运营商，请求目标为关联的成员账户。 |
+
+### 请求体
+
+_此操作无 application/json 请求体。_
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 卡支付已取消 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺失/无效密钥，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需对创建类调用安全重试，请在流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/value/cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_cancelCardCharge`
+- **操作**: `POST /charge/card/{id}/cancel`
+
+完整 Schema 和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -11,22 +11,9 @@ operationId: TeamController_invite
 
 Invite par email ou téléphone. Utilisez `role_key` (`staff`, `cashier`, `manager`) ou `role_id`. `role` Admin/Member reste valable. Une invitation téléphone est réclamée à la prochaine ouverture de lomi. POS.
 
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `POST /team/invitations`.
-
-## Authentication
-
-Les routes marchandes exigent une clé API dans `X-API-KEY` (voir [Aperçu](/api)). Clé **test** sur `https://sandbox.api.lomi.africa`, clé **live** sur `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /team/invitations`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Example
 
@@ -38,14 +25,6 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/team/invitations" \
 ```
 
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
 
 ### En-têtes
 

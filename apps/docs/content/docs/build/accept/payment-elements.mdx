@@ -35,10 +35,6 @@ There are three ways to integrate lomi. Payments:
 
 ---
 
-<Callout type="info">
-  The browser uses your publishable key, `lomi_pk_test_…` or `lomi_pk_live_…`. The secret key stays on your server. Card numbers never reach your server or the lomi. API.
-</Callout>
-
 ## Apple Pay and Google Pay
 
 The same page can show Apple Pay and Google Pay above the card fields. Those buttons stay Apple's and Google's. `loadLomi` registers the page's domain for you. You do not add the domain yourself.
@@ -173,7 +169,7 @@ Detailed endpoint docs: [Create card charge](/api/charge/ChargesController_creat
   </Tab>
 
   <Tab value="Embedded Checkout">
-    See the full guide: [Embed checkout widget](/build/accept/embed-widget).
+    See the full guide: [Embed checkout widget](/build/accept/checkout).
 
     ```javascript
     import { loadLomiCheckout } from '@lomi./embed';

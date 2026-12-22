@@ -13,7 +13,6 @@ Update payout method
 
 Renames the account holder or makes the method the default.
 
-
 ### When to use this
 
 Use to fix the holder name or switch where payouts go.
@@ -26,19 +25,9 @@ Account numbers cannot change: add a new method and delete the old one. A bank a
 
 [Set default payout method](/api/payout-methods/PayoutMethodsController_setDefault) · [Delete payout method](/api/payout-methods/PayoutMethodsController_remove)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /payout-methods/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | payout_method_id |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -78,7 +62,6 @@ Example body:
   "is_default": true
 }
 ```
-
 
 ## Responses
 

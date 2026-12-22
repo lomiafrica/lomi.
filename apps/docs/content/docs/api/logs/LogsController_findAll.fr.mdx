@@ -18,36 +18,15 @@ Returns paginated logs for the organization. The `type` query parameter selects 
 - **webhook_delivery**: outbound webhook delivery attempts and retries
 - **activity**: organization audit events (configuration changes, security events)
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /logs` (List logs).
-
-
-
 ### Voir aussi
 
 [Retrieve log entry](/api/logs/LogsController_findOne) · [Webhook delivery logs](/api/webhooks/WebhookDeliveryLogsController_findAll)
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
 
 ## Endpoint
 
 `GET /logs`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -64,8 +43,6 @@ _Pas d’autre paramètre dans l’URL._
 | `offset` | query | Non | - |  |
 | `limit` | query | Non | - |  |
 | `type` | query | Oui | - | Log stream to query |
-
-
 
 ## Réponses
 

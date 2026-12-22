@@ -1,0 +1,60 @@
+---
+title: "检索结账会话"
+description: "检索结账会话"
+full: true
+method: get
+path: /checkout-sessions/{id}
+operationId: CheckoutSessionsController_findOne
+---
+
+## Overview
+
+检索结账会话
+
+返回会话详情，包括状态以及适用的关联客户和行项目。
+
+### When to use this
+
+在结账重定向后轮询或显示，或在处理以会话 ID 为键的异步通知时使用。
+
+### See also
+
+[列出交易](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`GET /checkout-sessions/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 会话的 UUID |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/checkout-sessions/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CheckoutSessionsController_findOne`
+- **Operation**: `GET /checkout-sessions/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -13,7 +13,6 @@ Modifier le profil Network
 
 Operator API key, no Lomi-Account header. Changes only the fields you send.
 
-
 ### Quand l’utiliser
 
 Utilisez quand la plateforme change ce que voient les membres ou qui paie les frais.
@@ -26,31 +25,11 @@ Seuls les champs envoyés changent. 404 tant que le Network n’est pas configur
 
 [Lire le profil Network](/api/network/NetworkOperatorController_getProfile)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /network/profile`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -84,7 +63,6 @@ Exemple de corps :
   "fees_collector": "member"
 }
 ```
-
 
 ## Réponses
 

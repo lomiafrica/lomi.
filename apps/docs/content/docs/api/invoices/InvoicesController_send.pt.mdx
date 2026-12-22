@@ -1,0 +1,66 @@
+---
+title: "Enviar uma fatura"
+description: "Enviar uma fatura"
+full: true
+method: post
+path: /invoices/{id}/send
+operationId: InvoicesController_send
+---
+
+## Visão geral
+
+Enviar uma fatura
+
+Finaliza a fatura, cria um link de pagamento hospedado e enfileira o e-mail da fatura quando existir um e-mail do cliente.
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `POST /invoices/{id}/send` (Enviar uma fatura).
+
+## Endpoint
+
+`POST /invoices/{id}/send`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/invoices/value/send" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `InvoicesController_send`
+- **Operação**: `POST /invoices/{id}/send`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

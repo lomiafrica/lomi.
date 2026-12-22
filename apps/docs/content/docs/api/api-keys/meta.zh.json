@@ -1,0 +1,8 @@
+{
+  "title": "API 密钥",
+  "pages": [
+    "ApiKeysController_create",
+    "ApiKeysController_list",
+    "ApiKeysController_remove"
+  ]
+}

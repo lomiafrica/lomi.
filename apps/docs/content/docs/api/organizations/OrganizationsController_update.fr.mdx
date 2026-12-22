@@ -13,11 +13,6 @@ Définir l'email de support
 
 Enregistre immédiatement l'email de support affiché sur les factures et les reçus. Ne change pas l'email de connexion et n'envoie pas de lien de confirmation.
 
-
-### Quand l'utiliser
-
-Utilisez cet endpoint quand un marchand veut changer l'email de support sans attendre le lien de confirmation du tableau de bord.
-
 ### Réserves
 
 Nécessite le droit d'écriture des paramètres de l'organisation. L'identifiant est un id public `org_` ou l'UUID de l'organisation. Ce n'est pas l'email de connexion.
@@ -26,18 +21,9 @@ Nécessite le droit d'écriture des paramètres de l'organisation. L'identifiant
 
 [Récupérer une organisation](/api/organizations/OrganizationsController_findOne)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l'en-tête `X-API-KEY` (voir [Vue d'ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /organizations/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -46,10 +32,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | `string` | Id public de l'organisation (`org_...`) ou UUID |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
 
 ### Corps de la requête
 

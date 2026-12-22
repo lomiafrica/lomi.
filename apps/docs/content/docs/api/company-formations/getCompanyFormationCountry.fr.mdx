@@ -13,24 +13,9 @@ A country’s requirements config
 
 The full structured config: legal forms and minimum capital, documents per person and per company, who can file and the rules for founders abroad, e-signature, official fees with source and date, filing route, deliverables, sources and open questions.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/countries/&#123;country&#125;` (A country’s requirements config).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/countries/{country}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -40,18 +25,11 @@ URLs de base :
 | --- | --- | --- | --- |
 | `country` | Oui | - | ISO 3166-1 alpha-2 code. |
 
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

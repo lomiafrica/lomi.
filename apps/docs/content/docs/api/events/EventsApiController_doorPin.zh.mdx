@@ -1,0 +1,49 @@
+---
+title: "设置门禁 PIN"
+description: "设置门禁 PIN"
+full: true
+method: post
+path: /events/door-pin
+operationId: EventsApiController_doorPin
+---
+
+## Overview
+
+设置在验证页面上允许票务的 PIN。它不是支付 PIN，也不会移动资金。需要 Ticketing。门禁手机在浏览器中保存此 PIN。
+
+## Endpoint
+
+`POST /events/door-pin`
+
+## Request
+
+### Request body
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `pin` | Yes | `string` | 验证页面的门禁 PIN |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `403` | Ticketing 已关闭 |
+
+## Errors
+
+**403** 表示 Ticketing 已关闭。**401** 表示 API 密钥缺失或无效。**429** 表示请求过多。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/door-pin" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"pin":"1234"}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_doorPin`
+- **Operation**: `POST /events/door-pin`

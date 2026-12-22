@@ -1,0 +1,306 @@
+---
+title: 'Prácticas recomendadas de seguridad'
+description: 'Reporta una vulnerabilidad y luego protege las claves API, TLS y la verificación de webhooks para tu integración con lomi.'
+---
+
+## Reportar una vulnerabilidad
+
+Si crees haber encontrado una vulnerabilidad de seguridad en lomi., infórmala de forma privada. No abras una incidencia pública en GitHub para reportes de seguridad.
+
+**Canal preferido:** [GitHub Security Advisory](https://github.com/lomiafrica/lomi./security/advisories/new) (privado), o el formulario a continuación.
+
+Incluye:
+
+- Descripción e impacto
+- Pasos para reproducir
+- URLs o componentes afectados (por ejemplo `api.lomi.africa`, checkout, dashboard)
+- Prueba de concepto si está disponible (sin datos reales de pago de clientes)
+
+Nos comprometemos a acusar recibo de los reportes en un plazo de **3 días hábiles** y a compartir un cronograma de corrección según la gravedad.
+
+<DocsSecurityForm />
+
+También puedes escribir a [security@lomi.africa](mailto:security@lomi.africa). Los datos de contacto legibles por máquina están en [/.well-known/security.txt](/.well-known/security.txt).
+
+### Alcance
+
+Dentro del alcance: servicios operados por lomi. (API, checkout, dashboard, admin, MCP, Supabase Postgres/Auth/Storage, portal de clientes, documentación, sitio web).
+
+Fuera del alcance salvo acuerdo por escrito:
+
+- Consolas e infraestructura de proveedores externos
+- Despliegues de plugins personalizados por el comerciante en su infraestructura
+- Ingeniería social y ataques físicos
+- Denegación de servicio sin autorización previa por escrito
+
+### Puerto seguro
+
+Apoyamos la investigación de buena fe que siga esta política. No accedas, modifiques ni elimines datos de otros usuarios. Utiliza entornos sandbox y cuentas de prueba cuando sea posible.
+
+### Gravedad y tiempos de respuesta
+
+| Gravedad | Ejemplos | Objetivo |
+| --- | --- | --- |
+| Crítica | Omisión de autenticación en admin/provisionamiento, exposición de datos sensibles de pago | Mitigación lo antes posible, actualización en 7 días |
+| Alta | Fallo de aislamiento de inquilinos, omisión de firma de webhook | Corrección en 30 días |
+| Media | XSS con impacto limitado, mala configuración | Corrección en 90 días |
+| Baja | Informativo | Cola de trabajo según disponibilidad |
+
+### Reconocimiento
+
+Agradecemos a los investigadores que ayudan a mantener seguros lomi. y nuestros comerciantes. La divulgación coordinada puede mencionarse en las notas de lanzamiento con permiso.
+
+## Autenticación de API
+
+### Seguridad de las claves API
+
+1.  **Almacenamiento seguro:** **Nunca** codifiques las claves API (`LOMI_SECRET_KEY`) en tu código fuente ni las confirmes en el control de versiones. Utiliza variables de entorno o un servicio seguro de gestión de secretos.
+
+    ```typescript filename="Using environment variables for API key"
+    import { LomiSDK } from '@lomi./sdk';
+
+    // Don't hardcode API keys
+    const lomi = new LomiSDK({
+      apiKey: process.env.LOMI_SECRET_KEY, // Loaded from environment
+    });
+    ```
+
+2.  **Rotación de claves:** Rota tus claves API periódicamente desde el Dashboard de lomi. Si una clave se ve comprometida, revócala inmediatamente y genera una nueva.
+
+3.  **Separación de entornos:** Utiliza estrictamente claves de prueba (`lomi_sk_test_...`) para entornos de desarrollo y pruebas, y claves de producción (`lomi_sk_live_...`) solo para tu entorno de producción.
+
+4.  **Control de acceso:** Limita el acceso a tus claves API dentro de tu organización e infraestructura únicamente a los sistemas y personal que lo requieran.
+
+## Seguridad de las solicitudes
+
+### Requisitos de TLS
+
+Toda comunicación con la API de lomi. **debe** realizarse a través de HTTPS (TLS 1.2 o superior) para cifrar los datos en tránsito. Asegúrate de que tus clientes HTTP apliquen TLS.
+
+```typescript filename="Ensuring HTTPS base URL"
+import axios from 'axios';
+
+const LOMI_API_URL = 'https://api.lomi.africa'; // Always use HTTPS
+
+const apiClient = axios.create({
+  baseURL: LOMI_API_URL,
+  headers: {
+    Authorization: `Bearer ${process.env.LOMI_SECRET_KEY}`,
+    'Content-Type': 'application/json',
+  },
+});
+```
+
+### Validación de solicitudes
+
+Valida los datos en tu servidor **antes** de enviarlos a la API de lomi.
+
+1.  **Sanitización de entradas:** Limpia las entradas del usuario para prevenir ataques de inyección (aunque lomi. también realiza validaciones, se recomienda la defensa en profundidad).
+
+    ```typescript filename="Basic input sanitization examples"
+    function sanitizeAmount(input: any): number | null {
+      const num = Number(input);
+      // Ensure it's a positive integer (adjust if decimals are needed)
+      return Number.isInteger(num) && num > 0 ? num : null;
+    }
+
+    function sanitizePhoneNumber(phone: string | undefined): string | null {
+      // Basic example: Remove non-digits, check length (adapt for specific formats)
+      const digits = phone?.replace(/\D/g, '');
+      return digits && digits.length >= 8 ? digits : null; // Adjust length check
+    }
+    ```
+
+2.  **Validación de esquema:** Utiliza bibliotecas como Zod o Joi para validar la estructura y los tipos de datos antes de realizar llamadas a la API.
+
+    ```typescript filename="Using Zod for schema validation"
+    import { z } from 'zod';
+
+    const CheckoutSessionInputSchema = z.object({
+      amount: z.number().positive('Amount must be positive'),
+      currency_code: z.enum(['XOF']), // Adjust allowed currencies
+      merchant_id: z.string().uuid('Invalid merchant ID'),
+      success_url: z.string().url('Invalid success URL'),
+      cancel_url: z.string().url('Invalid cancel URL'),
+      // Add other fields and validations...
+    });
+
+    function validateCheckoutRequest(data: unknown) {
+      return CheckoutSessionInputSchema.safeParse(data);
+    }
+    ```
+
+## Seguridad de webhooks
+
+Consulta las guías [Configurar webhooks](/build/reliability) y [Gestionar webhooks](/build/reliability/handling-webhooks) para instrucciones detalladas.
+
+### Verificación de firma
+
+**Siempre** verifica el encabezado `X-Lomi-Signature` en las solicitudes de webhook entrantes utilizando el `Signing Secret` (`LOMI_WEBHOOK_SECRET`) único de tu endpoint. Esto evita que los atacantes envíen eventos maliciosos o falsos a tu endpoint.
+
+```typescript filename="Webhook signature verification (Node.js/Express)"
+import crypto from 'crypto';
+import express from 'express';
+
+const LOMI_WEBHOOK_SECRET = process.env.LOMI_WEBHOOK_SECRET;
+
+// Ensure express.raw() is used for the webhook route
+// app.post('/your-webhook-endpoint', express.raw({ type: 'application/json' }), (req, res) => { ... });
+
+function verifyWebhookSignature(
+  rawBody: Buffer,
+  signatureHeader: string | undefined,
+  secret: string,
+): boolean {
+  if (!rawBody || !signatureHeader || !secret) {
+    return false;
+  }
+  try {
+    const hmac = crypto
+      .createHmac('sha256', secret)
+      .update(rawBody)
+      .digest('hex');
+
+    return crypto.timingSafeEqual(
+      Buffer.from(signatureHeader),
+      Buffer.from(hmac),
+    );
+  } catch (error) {
+    console.error('Signature verification error:', error);
+    return false;
+  }
+}
+```
+
+### Prácticas recomendadas para el endpoint de webhook
+
+1.  **HTTPS:** Utiliza únicamente endpoints HTTPS para recibir webhooks.
+2.  **Control de acceso:** Si es posible, considera restringir el acceso a tu endpoint de webhook (por ejemplo, lista blanca de IP, aunque las direcciones IP de lomi. podrían cambiar).
+3.  **Respuesta rápida y procesamiento asíncrono:** Responde inmediatamente con un `200 OK` y procesa el evento de forma asíncrona para evitar tiempos de espera.
+4.  **Limitación de velocidad:** Aplica limitación de velocidad a tu endpoint de webhook para prevenir abusos.
+5.  **Gestión de errores:** Gestiona los errores con elegancia durante el procesamiento, registra los problemas, pero siempre devuelve `200 OK` a lomi. si la firma era válida.
+
+## Seguridad de datos
+
+### Gestión de datos sensibles
+
+1.  **Minimización de datos:** Recopila y envía únicamente los datos necesarios para la transacción a través de la API de lomi. Evita enviar información sensible innecesaria del cliente.
+
+    ```typescript filename="Minimizing data in metadata"
+    // Good: Use internal IDs
+    const metadata = { order_id: 'internal-order-123' };
+
+    // Avoid: Sending PII unless absolutely necessary and handled correctly
+    // const badMetadata = { user_password: '...', full_address: '...' };
+
+    const session = await lomi.checkoutSessions.createCheckoutSession({
+      // ... other params
+      metadata: metadata,
+    });
+    ```
+
+2.  **Almacenamiento seguro:** Evita almacenar detalles sensibles de pago (como números de teléfono completos utilizados para la confirmación de pago si se capturan) a menos que sea absolutamente necesario y cumpla con estándares de seguridad como PCI DSS (aunque lomi. gestiona el cumplimiento PCI principal para el procesamiento de pagos). Cifra los datos sensibles en reposo e implementa controles de acceso estrictos.
+
+### Registro de errores
+
+Ten cuidado al registrar errores. Evita registrar información sensible como claves API, secretos de webhook o datos completos de clientes en tus registros.
+
+```typescript filename="Sanitizing logs"
+// Avoid logging sensitive data
+function logError(error: Error, context?: Record<string, any>) {
+  const sanitizedContext = { ...context };
+  // Redact sensitive fields if they exist in context
+  if (sanitizedContext?.apiKey) sanitizedContext.apiKey = '[REDACTED]';
+  if (sanitizedContext?.customerPhone)
+    sanitizedContext.customerPhone = '[REDACTED]';
+  if (sanitizedContext?.rawBody) sanitizedContext.rawBody = '[REDACTED]';
+
+  console.error('Error occurred:', {
+    message: error.message,
+    stack: error.stack, // Be cautious about stack traces in production logs
+    context: sanitizedContext,
+  });
+}
+```
+
+## Seguridad de red
+
+### Limitación de velocidad
+
+Implementa limitación de velocidad en tus propios endpoints API que interactúen con lomi. para prevenir abusos y controlar costos.
+
+```typescript filename="Rate limiting Express API routes"
+import rateLimit from 'express-rate-limit';
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per window
+  standardHeaders: true, // IETF RateLimit / RateLimit-Policy
+  legacyHeaders: true, // Also emit X-RateLimit-* for existing clients
+});
+
+// Apply to your API routes
+app.use('/api/', apiLimiter);
+```
+
+### Tiempos de espera
+
+Establece tiempos de espera razonables para las solicitudes realizadas a la API de lomi. para evitar que tu aplicación se quede colgada indefinidamente.
+
+```typescript filename="Setting timeouts with Axios"
+import axios from 'axios';
+
+const apiClient = axios.create({
+  baseURL: 'https://api.lomi.africa',
+  timeout: 15000, // 15 seconds timeout
+  headers: { Authorization: `Bearer ${process.env.LOMI_SECRET_KEY}` },
+});
+```
+
+## Supervisión y alertas
+
+1.  **Supervisión de actividad:** Supervisa los patrones de uso de la API, las tasas de éxito de pagos y las tasas de error. Utiliza herramientas de supervisión (por ejemplo, Datadog, Sentry, Prometheus/Grafana) para rastrear estas métricas.
+2.  **Alertas de actividad sospechosa:** Configura alertas para:
+    - Altas tasas de solicitudes API fallidas.
+    - Verificaciones de firma de webhook fallidas.
+    - Picos o caídas inesperados en el volumen de transacciones.
+    - Intentos de usar claves API invalidadas.
+
+## Prácticas de desarrollo
+
+1.  **Seguridad del código:**
+    - Mantén los SDK y las bibliotecas (especialmente las bibliotecas criptográficas) actualizados.
+    - Utiliza analizadores de seguridad (por ejemplo, plugins de seguridad de ESLint).
+    - Realiza revisiones de código periódicas centradas en aspectos de seguridad.
+    - Limpia todas las entradas externas.
+2.  **Separación de entornos:** Mantén configuraciones separadas (claves API, secretos de webhook) para entornos de desarrollo, staging y producción.
+
+    ```typescript filename="Environment-specific configuration"
+    const config = {
+      development: {
+        apiUrl: 'https://sandbox.api.lomi.africa',
+        apiKey: process.env.LOMI_TEST_SECRET_KEY,
+        webhookSecret: process.env.LOMI_TEST_WEBHOOK_SECRET,
+      },
+      production: {
+        apiUrl: 'https://api.lomi.africa',
+        apiKey: process.env.LOMI_PROD_SECRET_KEY,
+        webhookSecret: process.env.LOMI_PROD_WEBHOOK_SECRET,
+      },
+    }[process.env.NODE_ENV || 'development'];
+
+    const lomi = new LomiSDK({ apiKey: config.apiKey, baseUrl: config.apiUrl });
+    const webhookSecret = config.webhookSecret;
+    ```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Reintentos y estados de fallo">
+    Gestión de errores
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/idempotency-keys" hint="Reintentos seguros">
+    Claves de idempotencia
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Solicitudes y respuestas exactas">
+    Referencia de API
+  </DocsNextStep>
+</DocsNextSteps>

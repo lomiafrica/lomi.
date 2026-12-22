@@ -13,44 +13,17 @@ Company types in a country: available or coming_soon
 
 available when at least one active partner firm takes that company type now. coming_soon means no firm takes it yet; it implies no date.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/countries/&#123;country&#125;/offer` (Company types in a country: available or coming_soon).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/countries/{country}/offer`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

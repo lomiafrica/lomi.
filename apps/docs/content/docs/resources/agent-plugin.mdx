@@ -1,0 +1,31 @@
+---
+title: Agent plugin and MCP
+description: Hosted MCP and checkout skill for Cursor, Codex, and Agent Plugins.
+---
+
+# Agent plugin and MCP
+
+[lomiafrica/agent-plugin](https://github.com/lomiafrica/agent-plugin) packages the lomi. **hosted MCP** and a checkout skill for Cursor, Codex, and Agent Plugins 1.0.
+
+Payment logic stays on the hosted MCP at `https://mcp.lomi.africa/mcp`. You can connect with the MCP URL alone; the plugin adds marketplace packaging and skills.
+
+## What agents can do
+
+Create a hosted checkout, send the customer the URL, register a webhook, and confirm the transaction before fulfilling.
+
+## Install (MCP-only)
+
+```json
+{
+  "mcpServers": {
+    "lomi.": {
+      "url": "https://mcp.lomi.africa/mcp"
+    }
+  }
+}
+```
+
+## Related
+
+- [MCP guide](/build/mcp)
+- Guest MCP: `https://mcp.lomi.africa/mcp/guest`

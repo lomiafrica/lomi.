@@ -1,0 +1,74 @@
+---
+title: '¿Cómo realizo una retención en una tarjeta?'
+description: 'Bloquea un depósito en una tarjeta, luego captura parte de él o libera el resto.'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Una retención en tarjeta bloquea un importe en la tarjeta del cliente sin cobrarlo. Capturas lo que te quedas y el resto se libera. Úsalo para un depósito de vehículo o cualquier cargo cuyo importe final aún no se conozca.
+
+La retención es un cargo de tarjeta independiente. El resto de la venta, como el pago de un alquiler, puede permanecer en otro adquirente de tarjetas. El cliente introduce la tarjeta del depósito con lomi. Elements. No hay terminal físico.
+
+<Callout type="info">
+  Las retenciones funcionan en tarjetas recogidas con [lomi. Elements](/build/accept/payment-elements). Wave y otros monederos móviles no pueden bloquear una tarjeta de esta forma.
+</Callout>
+
+## Tarjetas, duración y comisiones
+
+Visa y Mastercard pueden retenerse. Algunas tarjetas de débito rechazan el bloqueo o lo cargan inmediatamente. Las tarjetas de crédito y las internacionales son el caso fiable.
+
+Una retención en línea normal dura 7 días después de que el cliente confirme la tarjeta. Cuando la red de tarjetas permite un bloqueo más largo, puede durar hasta 30 días (29 días y 18 horas en Visa). `capture_before` en `GET /charge/card/{id}` es la fecha límite. El banco del cliente puede liberar el bloqueo antes.
+
+Cada retención cuesta 1 000 F CFA (2 USD o 2 EUR). Esa comisión se cobra tanto si liberas la retención como si capturas parte de ella. Al capturar también se aplica la tarifa normal de tarjeta solo sobre el importe capturado. El importe capturado debe ser al menos 1 000 F CFA (0,50 EUR o USD). Solo puedes capturar una vez. Un importe inferior libera el resto. Si el importe que tomas no cubre la comisión de retención y la tarifa de tarjeta, la captura se rechaza y el bloqueo permanece.
+
+La comisión de retención aparece en Otros cargos en Configuración → Comisiones, no en la fila de tarifa de tarjeta. En la transacción, Detalles del pago muestra Retención de tarjeta y la hora en que finaliza el bloqueo.
+
+## Colocar, capturar o liberar
+
+1. `POST /charge/card` con `hold` en `true`, más amount, currency y `customer_id` o (`customer_email` y `customer_name`). Envía `Idempotency-Key`.
+2. Confirma la tarjeta con lomi. Elements y el `client_secret` devuelto.
+3. `GET /charge/card/{id}` hasta que `status` sea `requires_capture`. `amount_capturable` es lo que sigue bloqueado, en tu moneda. `can_increment` es true cuando esta tarjeta puede aceptar un bloqueo mayor.
+4. `POST /charge/card/{id}/increment` con el nuevo total, en la misma moneda, antes de capturar. Envía `Idempotency-Key`. El nuevo total debe ser superior al bloqueo actual. Algunas tarjetas no pueden aumentarse. Cuando `can_increment` es false, captura o libera el bloqueo actual. Un rechazo deja ese bloqueo en su lugar.
+5. `POST /charge/card/{id}/capture` para tomar el dinero. Omite `amount` para la retención completa, o envía un importe inferior en la misma moneda. Envía `Idempotency-Key`.
+6. `POST /charge/card/{id}/cancel` para liberar la retención sin cobrar nada.
+
+La venta permanece pendiente hasta que se registra la captura, luego pasa a completada. Una liberación o una retención caducada no abona tu saldo.
+
+En el panel, una retención de tarjeta pendiente muestra Tomar, Elevar y Liberar. Esas acciones realizan la misma captura, incremento y cancelación que la API.
+
+Los agentes pueden usar las mismas llamadas a través de MCP `lomi_card_holds` (`create`, `get`, `increment`, `capture`, `cancel`) o la CLI (`lomi charges hold`, `get`, `raise`, `capture`, `release`). Los Operadores de Red pasan `Lomi-Account` (REST) o `header_Lomi-Account` (MCP) para retener una tarjeta en una Cuenta de Miembro. Consulta [lomi. Network](/build/platform/network).
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: hold-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":100000,"currency_code":"XOF","hold":true,"customer_email":"client@example.com","customer_name":"Awa Ndiaye","description":"Vehicle deposit"}'
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "pi_123",
+    "status": "requires_capture",
+    "hold": true,
+    "can_increment": true,
+    "original_amount": 100000,
+    "original_currency": "XOF",
+    "amount_capturable": 100000,
+    "capture_before": "2026-10-07T12:00:00.000Z"
+  }
+}
+```
+
+| Respuesta | Qué hacer |
+| --- | --- |
+| `This hold is not ready to capture` o `This hold is not ready to raise` | Espera hasta que `status` sea `requires_capture`. |
+| `This card cannot be raised` | Captura o libera el bloqueo actual. |
+| `Raise amount must be higher than the current hold` | Envía el nuevo total, no el incremento. |
+| `This hold could not be raised. The current block is unchanged.` | La tarjeta rechazó. El bloqueo existente sigue ahí. |
+| `Capture amount cannot exceed the hold` | Envía un importe inferior, o omite `amount` para tomar la retención completa. |
+| `This amount does not cover the hold fee and the card rate. The block is unchanged.` | Captura un importe mayor, o libera la retención. |
+| `This charge is not a card hold` | Este pago no se creó con `hold` en `true`. |

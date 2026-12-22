@@ -1,0 +1,64 @@
+---
+title: "Actualizar un medidor"
+description: "Actualizar un medidor"
+full: true
+method: patch
+path: /meters/{id}
+operationId: MetersController_update
+---
+
+## Overview
+
+Actualizar un medidor
+
+Activa o desactiva un medidor. El filtro y la agregación se almacenan y no cambian cómo se gastan las unidades.
+
+### Cuándo usar esto
+
+Desactiva un medidor cuando el uso histórico debe mantenerse.
+
+### Ver también
+
+[Obtener medidor](/api/meters/MetersController_findOne)
+
+## Endpoint
+
+`PATCH /meters/{id}`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | ID del medidor |
+
+### Cuerpo de la solicitud
+
+_No hay cuerpo application/json para esta operación._
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/meters/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `MetersController_update`
+- **Operación**: `PATCH /meters/{id}`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

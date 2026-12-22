@@ -1,0 +1,12 @@
+{
+  "title": "SDKs",
+  "description": "lomi. 官方 TypeScript、Python、Go 和 PHP SDK",
+  "icon": "Code",
+  "pages": [
+    "index",
+    "typescript",
+    "python",
+    "go",
+    "php"
+  ]
+}

@@ -1,0 +1,119 @@
+---
+title: Magento 2
+description:
+  Lomi_Payments 模块，通过结账会话托管结账、回调路由、
+  签名 Webhook，可选 REST 验证。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+**Lomi_Payments** 扩展适用于 Magento Open Source / Adobe Commerce。支付方式代码：**`lomi`**。
+
+<Callout type="info" title="相关产品">
+  - **API 密钥**：[Dashboard → Developers → API keys](/start/api-keys)
+  - **Webhooks**：[Dashboard webhooks](/build/reliability) — 订阅 **`PAYMENT_SUCCEEDED`** 和 **`REFUND_COMPLETED`**
+  - **托管结账**：[Checkout](/build/accept/checkout)，购物者重定向后支付
+  - **订阅**：[Subscriptions](/build/billing/subscriptions)，通过结账实现周期性产品
+</Callout>
+
+## 要求
+
+- Magento **2.4.x**，PHP 版本需符合 Magento 版本要求（**7.4+** / **8.x**）
+- lomi. 账户及 [dashboard.lomi.africa](https://dashboard.lomi.africa) 提供的密钥
+
+## 安装
+
+`lomi/magento2-payments` **未发布到 Packagist**。请先注册 GitHub 仓库，然后通过 Composer 安装：
+
+```bash
+composer config repositories.lomi-magento vcs https://github.com/lomiafrica/magento
+composer require lomi/magento2-payments
+php bin/magento module:enable Lomi_Payments
+php bin/magento setup:upgrade
+php bin/magento setup:di:compile
+php bin/magento setup:static-content:deploy -f
+php bin/magento cache:flush
+```
+
+### 手动安装
+
+1. 克隆或下载 [lomiafrica/magento](https://github.com/lomiafrica/magento)。
+2. 将包复制到 Magento 根目录下的 `app/code/Lomi/Payments/`（包含 `registration.php` 的目录）。
+3. 运行与上方相同的 `module:enable`、`setup:upgrade`、`setup:di:compile` 和 `cache:flush` 命令。
+
+完整说明：[Magento 插件 README](https://github.com/lomiafrica/magento/blob/main/README.md)
+
+## 步骤 1，获取 lomi. API 密钥
+
+1. 登录 [dashboard.lomi.africa](https://dashboard.lomi.africa)。
+2. 打开 **Developers → API keys**。
+3. 复制 **Test secret key**（`lomi_sk_test_…`）。
+
+参见 [API keys](/start/api-keys)。
+
+## 步骤 2，安装模块
+
+使用上方 Composer 或手动安装方式，然后启用 **Lomi_Payments** 并刷新缓存。
+
+## 步骤 3，在 Magento 中配置 lomi.
+
+**Stores → Configuration → Sales → Payment Methods → lomi.**
+
+1. 启用该支付方式。
+2. 集成时开启 **Test mode**。
+3. 粘贴 **Test secret key** 和 **Test webhook secret**。
+4. 保存配置。
+
+## 步骤 4，检查设置健康状态
+
+**Setup health** 面板应显示：
+
+- **API secret key**：已配置
+- **API connection**：`GET /me` 成功
+- **Test mode**：Sandbox API 已激活
+
+在继续前修复所有 **Action required** 行。
+
+## 步骤 5，连接 Webhook
+
+1. 复制管理后台显示的 Webhook URL（`https://your-store.example/lomi/payment/webhook`）。
+2. 在 [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Webhooks** 中添加该端点。
+3. 启用 **`PAYMENT_SUCCEEDED`** 和 **`REFUND_COMPLETED`**。
+4. 将签名密钥粘贴到 Magento（**Test webhook secret**）。
+
+## 步骤 6，运行测试支付
+
+1. 下单并选择 **lomi.** 作为支付方式。
+2. 在托管结账页面支付（测试模式开启时使用沙箱环境）。
+3. 确认 Magento 订单已支付。
+
+## 上线
+
+关闭 **Test mode**，粘贴 live secret key + live webhook secret，并运行一次小额真实支付。
+
+## 客户流程
+
+1. 客户选择 **lomi.** 并下单。
+2. Magento 创建结账会话并重定向到 lomi. Checkout。
+3. 返回 URL：**`lomi/payment/callback`**：验证会话与订单。
+4. Webhook **`PAYMENT_SUCCEEDED`** 携带 **`X-Lomi-Signature`** / **`X-Lomi-Event`**。  
+   若 `metadata.magento_increment_id` 缺失，模块仍可通过 **`checkout_session_id`** 和存储的支付字段 **`lomi_checkout_session_id`** 解析订单。
+
+## 可选 REST 验证
+
+`GET /rest/V1/lomi/verify/{checkoutSessionId}`，验证结账会话对应的 **最后真实订单**；路径段必须与该订单的 **`lomi_checkout_session_id`** 匹配。
+
+定义于 [`etc/webapi.xml`](https://github.com/lomiafrica/magento/blob/main/etc/webapi.xml)。
+
+## Webhooks
+
+与其他 PHP 插件相同的契约：对 **原始** JSON 正文执行 HMAC-SHA256 十六进制签名；通过 Dashboard Webhooks 订阅支付成功处理。
+
+## 共享文档
+
+- [Shared technical contract](/build/ecommerce-extensions)
+- [Verify payments](/build/reliability/verify-payments)
+
+## 更多文档
+
+- [E‑commerce hub](/build/ecommerce-extensions)

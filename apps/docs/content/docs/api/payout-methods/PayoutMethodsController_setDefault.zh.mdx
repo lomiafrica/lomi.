@@ -1,0 +1,74 @@
+---
+title: "设置默认支付方式"
+description: "设置默认支付方式"
+full: true
+method: post
+path: /payout-methods/{id}/default
+operationId: PayoutMethodsController_setDefault
+---
+
+## Overview
+
+设置默认支付方式
+
+将此方法设为支付的默认目的地，并清除之前的默认设置。
+
+### When to use this
+
+当商户在 Wave、MTN MoMo 和银行支付之间切换时使用。
+
+### Good to know
+
+仍在验证中的银行账户不能设为默认。
+
+### See also
+
+[列出支付方式](/api/payout-methods/PayoutMethodsController_list)
+
+## Endpoint
+
+`POST /payout-methods/{id}/default`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | payout_method_id |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+_此操作没有 application/json 请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payout-methods/value/default" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_setDefault`
+- **Operation**: `POST /payout-methods/{id}/default`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

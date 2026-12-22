@@ -13,7 +13,6 @@ Lister les journaux de livraison
 
 Renvoie les journaux de livraison pour un webhook donné. Ils sont créés automatiquement lors des tentatives d'envoi. Filtrez avec le paramètre de requête webhookId.
 
-
 ### Quand l’utiliser
 
 Utilisez pour diagnostiquer les échecs de livraison webhook et les retries.
@@ -22,26 +21,11 @@ Utilisez pour diagnostiquer les échecs de livraison webhook et les retries.
 
 [Lister les webhooks](/api/webhooks/WebhooksController_findAll) · [Webhooks](/build/reliability)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /webhooks/deliveries`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -52,8 +36,6 @@ _Pas d’autre paramètre dans l’URL._
 | `failedOnly` | query | Non | - | Uniquement les livraisons en échec |
 | `successOnly` | query | Non | - | Uniquement les livraisons réussies |
 | `webhookId` | query | Oui | - | Filtrer par identifiant de webhook |
-
-
 
 ## Réponses
 

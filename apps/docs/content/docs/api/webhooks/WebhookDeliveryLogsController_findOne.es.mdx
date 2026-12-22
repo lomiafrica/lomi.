@@ -1,0 +1,56 @@
+---
+title: "Recuperar registro de entrega de webhook"
+description: "Recuperar registro de entrega de webhook"
+full: true
+method: get
+path: /webhooks/deliveries/{id}
+operationId: WebhookDeliveryLogsController_findOne
+---
+
+## Overview
+
+Recuperar registro de entrega de webhook
+
+Devuelve un único registro de intento de entrega.
+
+### When to use this
+
+Úselo cuando necesite correlacionar un fallo con un cuerpo de respuesta HTTP específico devuelto por su servidor.
+
+## Endpoint
+
+`GET /webhooks/deliveries/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID del registro |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `401` | Clave API inválida o ausente |
+| `404` | Recurso no encontrado |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante o inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/webhooks/deliveries/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WebhookDeliveryLogsController_findOne`
+- **Operation**: `GET /webhooks/deliveries/{id}`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

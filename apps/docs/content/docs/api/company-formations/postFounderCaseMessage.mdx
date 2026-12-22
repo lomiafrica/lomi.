@@ -13,7 +13,6 @@ Reply in the case thread
 
 Posts a message into the case thread, optionally with attachments.
 
-
 ### When to use this
 
 Use to answer a team question or to send an extra document that belongs in the conversation.
@@ -26,19 +25,9 @@ A reply does not change the file status. Documents that must count on the file s
 
 [List case thread messages](/api/company-formations/listFounderCaseMessages) · [Upload a company document](/api/company-formations/uploadCompanyFormationDocument)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/case-messages`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Path parameter "id" for `/company-formations/&#123;id&#125;/case-messages`. |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -62,7 +46,6 @@ _No query parameters._
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

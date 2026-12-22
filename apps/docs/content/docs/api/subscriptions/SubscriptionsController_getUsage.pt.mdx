@@ -1,0 +1,58 @@
+---
+title: "Obter uso do medidor para uma assinatura"
+description: "Obter uso do medidor para uma assinatura"
+full: true
+method: get
+path: /subscriptions/{id}/usage
+operationId: SubscriptionsController_getUsage
+---
+
+## Visão geral
+
+Obter uso do medidor para uma assinatura
+
+Retorna as unidades creditadas, unidades consumidas e unidades ainda disponíveis em uma assinatura de uso.
+
+### Quando usar
+
+Use em uma tela de uso do cliente ou para ver quanto do pacote resta.
+
+### Consulte também
+
+[Obter saldo do medidor](/api/meters/MetersController_getBalance) · [Registrar evento de uso](/api/usage/UsageEventsController_ingest) · [Guia de cobrança por uso](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /subscriptions/{id}/usage`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da assinatura |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/subscriptions/value/usage" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_getUsage`
+- **Operação**: `GET /subscriptions/{id}/usage`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

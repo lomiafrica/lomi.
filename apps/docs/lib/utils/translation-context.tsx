@@ -72,7 +72,7 @@ export function TranslationProvider({
   useEffect(() => {
     if (!('window' in globalThis) || globalThis.window === undefined) return;
 
-    document.documentElement.lang = currentLanguage === 'fr' ? 'fr' : 'en';
+    document.documentElement.lang = currentLanguage;
 
     if (isInitialized && currentLanguage) {
       writeLanguageCookie(currentLanguage);

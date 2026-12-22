@@ -1,0 +1,65 @@
+---
+title: "Recuperar transferencia"
+description: "Recuperar transferencia"
+full: true
+method: get
+path: /transfers/{id}
+operationId: TransfersController_findOne
+---
+
+## Overview
+
+Recuperar transferencia
+
+Devuelve una única transferencia (`tr_...`) con su estado, importe liquidado, transacción de origen e importe revertido.
+
+### Cuándo usar esto
+
+Úselo después de crear o desde un webhook `NETWORK_TRANSFER_CREATED` para confirmar que la transferencia llegó al saldo del miembro.
+
+### Ver también
+
+[Listar transferencias](/api/transfers/TransfersController_findAll) · [Revertir transferencia](/api/transfers/TransfersController_reverse)
+
+## Endpoint
+
+`GET /transfers/{id}`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | Id de transferencia (tr_...) |
+
+### Encabezados
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Objeto de transferencia |
+| `404` | Transferencia no encontrada |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/transfers/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TransfersController_findOne`
+- **Operación**: `GET /transfers/{id}`
+
+Esquemas completos y **Probar**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

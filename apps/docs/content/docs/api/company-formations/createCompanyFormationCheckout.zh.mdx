@@ -1,0 +1,88 @@
+---
+title: "创建公司结账"
+description: "创建公司结账"
+full: true
+method: post
+path: /company-formations/{id}/checkout
+operationId: createCompanyFormationCheckout
+---
+
+## Overview
+
+创建公司结账
+
+打开公司文件费用的结账。发送 Idempotency-Key 以便重试返回相同的结账。
+
+### When to use this
+
+当商户准备支付成立费用时使用。
+
+### See also
+
+[获取报价](/api/company-formations/getCompanyFormationQuote) · [获取公司文件](/api/company-formations/getCompanyFormation)
+
+## Endpoint
+
+`POST /company-formations/{id}/checkout`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Yes | - | 此写入操作所需的唯一键。重放将返回原始响应。 |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CheckoutCompanyFormationDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `payout_account_name` | No | `string` | 将接收费用的账户名称。必须是创始人、股东或提交者。此请求不发送费用。 |
+
+Example body:
+
+```json
+{
+  "payout_account_name": "string"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `400` | 验证失败，idempotency_key_required，idempotency_key_reused，invalid_transition，incomplete，checkout_blocked，variable_official_fee，payout_name_mismatch，或 unknown_route。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `401` | 缺少或无效的 API 密钥。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `403` | incorporate.africa（公司成立）在此组织和环境中未启用。code 为 forbidden。响应体为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/checkout" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"payout_account_name":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `createCompanyFormationCheckout`
+- **Operation**: `POST /company-formations/{id}/checkout`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

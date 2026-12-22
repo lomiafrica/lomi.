@@ -1,0 +1,407 @@
+---
+title: 'Rede lomi.'
+description: 'Execute um marketplace ou uma plataforma SaaS na lomi.: integre Contas de Membro, cobre em nome delas, retenha sua taxa e mova dinheiro com transferências.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+A Rede lomi. permite que uma organização **Operadora** (uma plataforma ou marketplace) aceite pagamentos em nome de **Contas de Membro** conectadas. Uma Conta de Membro é uma organização lomi. real com um id de conta público como `acct_1a2b3c4d5e6f7g8h`. Você decide quem é o merchant of record, quando o membro é pago e o que você retém em cada pagamento.
+
+<Callout type="info">
+  A Rede usa a API de merchant normal. Requisições delegadas adicionam `Lomi-Account: acct_...` ao lado da sua chave **secret** da Operadora. Transferências usam apenas a chave da Operadora. Tudo funciona em modo de teste assim que você concluir o assistente de configuração no dashboard; o modo live requer aprovação da lomi. (veja [Ir para produção](#go-live)).
+</Callout>
+
+| Termo | Significado |
+| --- | --- |
+| Operadora | A organização que possui a chave de API, configura taxas e inicia requisições delegadas e transferências. |
+| Conta de Membro | A organização conectada que recebe o pagamento, sessão de checkout, transação, reembolso ou transferência. |
+| `acct_...` | Id de conta pública da Rede para uma Conta de Membro. Operadoras o usam em `Lomi-Account`, `transfer_data.destination` e `POST /transfers`. |
+| Associação | O relacionamento entre uma Operadora e uma Conta de Membro, por ambiente (teste ou live). |
+| Capacidade | Permissão concedida por associação e ambiente, como `payment.create` ou `transfer.receive`. |
+| Taxa de aplicação | O que você retém em um pagamento. Definida por regras de taxa ou por requisição com `application_fee_amount`. |
+| Transferência | Um movimento de saldo entre a Operadora e uma Conta de Membro (`tr_...`). |
+## Projetando sua integração
+
+### Marketplace ou plataforma SaaS
+
+Dois formatos cobrem a maioria das plataformas:
+
+- **Marketplace.** Os compradores pagam a você por bens ou serviços entregues pelos seus vendedores. Você é a face do checkout, retém uma taxa e o vendedor recebe o restante. Os vendedores são Contas de Membro e normalmente nunca interagem diretamente com a lomi.
+- **Plataforma SaaS.** Seus clientes administram seus próprios negócios dentro do seu produto e aceitam pagamentos de seus próprios clientes. Cada cliente é uma Conta de Membro, o merchant of record, e sua própria marca aparece no checkout. Você cobra uma taxa por pagamento.
+
+Você pode misturar ambos na mesma Network: o tipo de cobrança é escolhido por requisição, não por Operador.
+
+### Escolha um tipo de cobrança
+
+| | Direto | Destino | Cobranças e transferências separadas |
+| --- | --- | --- | --- |
+| Como | `Lomi-Account: acct_...` em `POST /checkout-sessions` ou `POST /charge/*` | `transfer_data: { destination }` na sua própria conta | `transfer_group` na sua própria conta, depois `POST /transfers` posteriormente |
+| Merchant of record | Membro | Operador | Operador |
+| Marca do checkout e métodos de pagamento | Membro | Operador | Operador |
+| Quem é creditado na conclusão | Membro (líquido), sua taxa move membro → operador | Operador, depois o pagamento menos sua taxa é transferido para o membro | Operador. Nada é movido até você transferir |
+| Quando o membro é pago | Imediatamente | Imediatamente | Quando você chama `POST /transfers` |
+| Um pagamento, vários membros | Não | Não (um destino) | Sim (várias transferências, mesmo `transfer_group`) |
+| Fonte do reembolso | Saldo do membro (taxa volta) | Saldo do operador, transferência do membro revertida | Saldo do operador, transferências do membro revertidas |
+| Melhor para | Plataformas SaaS, seus clientes aceitam pagamentos no seu produto | Marketplaces com um vendedor por pedido | Marketplaces com carrinhos de vários vendedores, pagamento atrasado, fluxos tipo escrow |
+
+Regra prática: se o comprador deve ver o nome do membro e os métodos de pagamento, use **direto**. Se o comprador deve ver sua marca, use **destino**, e mude para **cobranças e transferências separadas** quando um pagamento financia vários membros ou você paga os membros depois.
+
+### Quem paga as taxas de processamento da lomi.
+
+Seu perfil da plataforma (Network → Configurações) tem dois interruptores que se aplicam a cada tipo de cobrança:
+
+- `fees_collector`: `member` ou `operator`. Quem absorve a taxa de processamento da lomi. em cada pagamento.
+- `losses_collector`: `member` ou `operator`. Quem cobre um reembolso quando o saldo que deveria pagá-lo está insuficiente.
+
+Veja [Taxas e liquidação](#fees-and-settlement) para o que é movimentado em cada caso.
+## Onboarding de membros
+
+### Convite hospedado
+
+1. Abra **Network → Members** no [dashboard](https://dashboard.lomi.africa) e crie um convite. Escolha as capacidades a solicitar e, opcionalmente, a regra de taxa para este membro.
+2. Copie o link de onboarding hospedado, `https://dashboard.lomi.africa/network/enroll/{token}`, e envie-o ao membro.
+3. O membro conclui o fluxo hospedado (abaixo). A associação aparece em **Members** como **In review**. Abra essa linha e escolha **Activate**. Pagamentos delegados permanecem recusados até você fazer isso.
+4. Anote o id público do membro (`acct_...`).
+
+O link de inscrição abre um fluxo personalizado com o nome e logo do seu Operator. Ele solicita, nesta ordem:
+
+1. **Entrar ou criar uma conta lomi.** O link sobrevive ao desvio de autenticação e retorna ao mesmo fluxo de inscrição.
+2. **Organização.** Escolha uma organização lomi. existente ou crie uma nova para esta associação.
+3. **Verificação** (apenas novos comerciantes). Tipo de negócio, documentos e informações essenciais, os mesmos passos do onboarding padrão da lomi. Comerciantes existentes pulam esta etapa.
+4. **Detalhes do negócio.** Nome legal (obrigatório), país, identificadores fiscais/registro, contato e um id externo opcional que você pode usar para reconciliar com seus próprios registros.
+5. **Método de saque.** Destino bancário ou de dinheiro móvel para o saldo do membro. Pode ser pulado e adicionado depois em **Balance**.
+6. **Revisão.** Capacidades solicitadas e a versão dos termos de compartilhamento de dados.
+
+Após a conclusão, o membro chega ao seu próprio dashboard lomi. em **modo membro** (veja [Member dashboard and login links](#member-dashboard-and-login-links)).
+
+### Onboarding incorporado
+
+Se preferir iniciar o onboarding a partir do seu produto, monte o componente incorporado `onboarding` [embedded component](#embedded-components) com uma sessão de conta. Ele mostra o status da associação e os requisitos pendentes, depois abre o mesmo link de inscrição hospedado para que o membro possa entrar, verificar e adicionar um método de saque. Use o convite hospedado quando precisar apenas enviar um link. Use o componente incorporado quando seu produto já tiver uma área de configurações do vendedor e você quiser esse status ao lado dela.
+
+### Onboarding com a API
+
+Cada etapa do dashboard tem uma rota REST na chave secreta do Operator (sem `Lomi-Account`), então um agente pode executar o onboarding de ponta a ponta:
+
+1. `POST /network/enrollments` cria o convite e retorna seu `invite_url`. `GET /network/enrollments` lista convites (filtre por `status`, ou passe `email` para encontrar um), `POST /network/enrollments/{id}/send` envia o link por e-mail novamente, e `POST /network/enrollments/{id}/cancel` revoga-o.
+2. Quando você coleta os documentos do membro, envie-os com `POST /network/accounts/{account}/documents` e leia o progresso com `GET /network/accounts/{account}/kyc`. Membros que usam o link hospedado fazem upload deles na etapa **Verification** em vez disso.
+3. `POST /network/accounts/{account}/activate` ativa a associação e concede capacidades. `POST /network/accounts/{account}/capabilities` altera uma capacidade posteriormente.
+4. `GET /network/accounts` e `GET /network/accounts/{account}` listam e leem membros. `PATCH /network/accounts/{account}` define `restricted`, `suspended` ou `terminated`.
+5. Para membros que você provisionou, `GET`, `POST` e `DELETE /network/accounts/{account}/payout-methods` gerenciam o destino do saque (banco é o caminho do onboarding hospedado; a API também aceita dinheiro móvel com `mobile_provider: "wave"` ou `"mtn"`).
+
+### Status dos membros
+
+Os status são por associação e por ambiente. Eles aparecem em **Members** e na Home do membro.
+
+| Status | Significado | Ação necessária |
+| --- | --- | --- |
+| In review | A inscrição está completa. Pagamentos delegados são recusados. | Escolha **Activate** no membro em **Members**. As capacidades são concedidas nesse momento. |
+| Enabled | Você ativou a associação e as capacidades concedidas estão ativas. Pagamentos, reembolsos e transferências fluem. | Nenhuma. |
+| Restricted soon | Um requisito vence em uma data limite: documento ausente, identificador expirado ou método de saque. | O membro o conclui no dashboard antes da data. Envie um [login link](#member-dashboard-and-login-links) ou mostre o componente `notification-banner`. |
+| Restricted | O prazo passou. Pagamentos delegados e transferências para este membro são recusados até o requisito ser atendido. Saques podem ser retidos. | O membro conclui o requisito; o status retorna a Enabled quando a lomi. re-verifica. |
+| Rejected | A verificação falhou. Sem pagamentos. | Contate o suporte com o membro; uma inscrição corrigida pode ser necessária. |
+| Suspended | Você ou a lomi. suspendeu a associação (risco, disputas ou termos). Pagamentos e transferências param e saques são retidos. | Resolva com o suporte da lomi. Você pode remover uma suspensão que criou em **Members**. |
+
+A API espelha esses estados com `network_membership_not_active`, `network_account_not_active` e `network_capability_missing` (veja [Errors](#errors)).
+
+### Capacidades
+
+As capacidades são concedidas por associação e ambiente. Na ativação, a lomi. concede o que o convite solicitou (`requested_capabilities`) ou os padrões do seu Operator. Ajuste-as depois em **Members**.
+
+| Capability | Permite ao Operator |
+| --- | --- |
+| `payment.create` | Criar cobranças diretas e sessões de checkout para o membro (`Lomi-Account` em `POST /checkout-sessions`, `POST /charge/wave`, `POST /charge/mtn`, `POST /charge/card` e incremento, captura e cancelamento de card-hold). |
+| `refund.create` | Reembolsar as transações do membro (`POST /refunds` com `Lomi-Account`). |
+| `customer.read` | Ler os clientes do membro. |
+| `customer.write` | Criar e atualizar os clientes do membro. |
+| `transaction.read` | Ler as transações e reembolsos do membro. |
+| `account.read` | Abrir uma sessão de conta para que o membro possa renderizar componentes incorporados. |
+| `balance.read` | Ler o saldo do membro (`GET /accounts/balance` com `Lomi-Account`). |
+| `payout.request` | Sacar do saldo do membro para o método de saque registrado desse membro (`POST /payouts` com `Lomi-Account` e `destination: "self"`). |
+| `transfer.receive` | Ser o `destination` de cobranças de destino e `POST /transfers`. |
+| `account.login_link` | Criar links de login no dashboard do membro. |
+| `webhook.receive` | Receber webhooks de Network para este membro nos endpoints do seu Operator. |
+## Tipos de cobrança
+
+Todos os exemplos usam a URL base do sandbox e uma chave de Operador de teste. Um valor é o dinheiro naquela moeda, então `10000` representa 10 000 XOF, 10 000 USD e 10 000 EUR.
+
+### Cobranças diretas
+
+O membro é o merchant of record. Envie `Lomi-Account` e, opcionalmente, `application_fee_amount`:
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Lomi-Account: acct_1a2b3c4d5e6f7g8h" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Order #12345",
+    "application_fee_amount": 500,
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+A sessão de checkout pertence à Conta do Membro: a página hospedada exibe a marca e os métodos de pagamento do membro, e a transação aparece nas Transações do membro. Quando o pagamento é concluído, o membro recebe o valor líquido e sua taxa (`500` aqui) é transferida do membro para o saldo do Operador como uma transferência `operator_fee`. O mesmo cabeçalho funciona em `POST /charge/wave`, `POST /charge/mtn`, `POST /charge/card` e nas rotas de incremento, captura e cancelamento de hold de cartão.
+
+### Cobranças de destino
+
+Você é o merchant of record. Cobra em sua própria conta e nomeia o membro em `transfer_data`:
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Order #12345",
+    "application_fee_amount": 500,
+    "transfer_data": { "destination": "acct_1a2b3c4d5e6f7g8h" },
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+Não envie `Lomi-Account` em uma cobrança de destino. A página hospedada exibe sua marca e métodos de pagamento. Na conclusão, o pagamento é creditado no seu saldo e a lomi. cria imediatamente uma transferência `destination` do pagamento menos `application_fee_amount` (e menos a taxa de processamento da lomi. quando o membro é o `fees_collector`). Envie `transfer_data.amount` para transferir um valor fixo.
+
+### Cobranças e transferências separadas
+
+Cobre em sua própria conta com um `transfer_group`, depois paga um ou vários membros posteriormente:
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 15000,
+    "currency_code": "XOF",
+    "title": "Cart #95",
+    "transfer_group": "ORDER_95",
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+Nada é transferido para os membros na conclusão. Quando estiver pronto (após a entrega, no final do dia ou em lote), crie transferências com o mesmo `transfer_group`; veja [Transferências](#transfers). Sua taxa é simplesmente o que você não transfere.
+
+### Endpoints que aceitam `Lomi-Account`
+
+| Endpoint | Capacidade |
+| --- | --- |
+| `POST /checkout-sessions` | `payment.create` |
+| `POST /charge/wave`, `POST /charge/mtn`, `POST /charge/card` | `payment.create` |
+| `POST /charge/card/{id}/increment`, `POST /charge/card/{id}/capture`, `POST /charge/card/{id}/cancel` | `payment.create` |
+| `GET /transactions`, `GET /transactions/{id}`, `GET /charge/card/{id}` | `transaction.read` |
+| `GET /refunds`, `GET /refunds/{id}` | `transaction.read` |
+| `POST /refunds` | `refund.create` |
+| `GET /customers`, `GET /customers/top`, `GET /customers/{id}`, `GET /customers/{id}/transactions` | `customer.read` |
+| `POST /customers`, `PATCH /customers/{id}`, `POST /customers/{id}/block`, `POST /customers/{id}/unblock` | `customer.write` |
+| `GET /accounts/balance` | `balance.read` |
+| `POST /payouts`, `GET /payouts`, `GET /payouts/{id}` | `payout.request` |
+
+Se `Lomi-Account` for enviado para outro endpoint, a API rejeita a solicitação em vez de alternar silenciosamente o escopo da organização. O ambiente da chave de API controla o ambiente da solicitação: uma chave de teste requer permissões em modo de teste, uma chave ativa requer permissões em modo ativo.
+
+### MCP
+
+A mesma chave secreta do Operador funciona no [MCP hospedado](/build/mcp). Envie `header_Lomi-Account` na ferramenta de recurso que mapeia para uma linha acima (`lomi_checkout`, `lomi_card_holds`, `lomi_customers`, `lomi_transactions`, `lomi_refunds`, `lomi_balance`, `lomi_payouts`). Cobranças de destino e `lomi_transfers` permanecem na chave do Operador sem esse cabeçalho. `lomi_network` (perfil, regras de taxa, convites, membros, verificação, métodos de pagamento de membros, `login_link`, `account_session`) é exclusivo do Operador. Cobranças diretas Wave e MTN aceitam `Lomi-Account` apenas na API REST. Links de pagamento não aceitam o cabeçalho.
+
+Chamadas de cliente criam e atualizam clientes sob a organização do membro. A lomi. registra metadados de Rede em clientes criados por um Operador, e as listas de clientes incluem clientes criados por esse Operador ou vinculados a transações delegadas. Links do portal do comprador (`POST /customers/{id}/portal`) permanecem na própria chave do membro. Essa rota rejeita `Lomi-Account`. O comprador então usa `customers.lomi.africa`.
+
+Para endpoints que suportam `Idempotency-Key`, envie uma chave normal. A lomi. a escopa por associação e inclui `Lomi-Account` na impressão digital, para que dois Operadores direcionados ao mesmo membro não colidam.
+## Taxas e liquidação
+
+### Regras de taxa
+
+As regras de taxa ficam na aba **Taxas** do painel. Uma regra pode ser `fixed`, `percentage` (em pontos-base) ou `blended`, com mínimo e máximo opcionais. Defina uma regra como **padrão do Operador** e, quando um membro precisar de termos diferentes, atribua uma **regra por membro** em **Membros**. Associações ativadas sem regra explícita herdam o padrão no momento da ativação. Cada pagamento delegado concluído gera uma entrada de taxa que você pode consultar em **Taxas → Entradas de taxa**. A API reflete isso: `GET` e `POST /network/fee-rules`, `PATCH /network/fee-rules/{id}` (envie `is_default: true` para torná-la padrão) e `POST /network/accounts/{account}/fee-rule` para uma regra por membro.
+
+### `application_fee_amount`
+
+Envie `application_fee_amount` em uma cobrança direta ou de destino para substituir a regra de taxa daquele pagamento. O valor está na moeda do pagamento e não pode exceder o valor do pagamento. Omita-o para aplicar a regra. Em cobranças separadas a taxa é implícita: é a parte que você retém ao transferir.
+
+### `fees_collector` e `losses_collector`
+
+- **`fees_collector: member`** (padrão): a taxa de processamento da lomi. é deduzida do que o membro recebe. Em uma cobrança de destino a transferência padrão é o valor menos sua taxa menos a taxa de processamento.
+- **`fees_collector: operator`**: a taxa de processamento é cobrada do seu saldo de Operador. Em uma cobrança direta a lomi. adiciona uma transferência `processing_fee_cover` de você para o membro para que ele permaneça inteiro.
+- **`losses_collector`** (padrão `member`): quando um reembolso é maior que o saldo que deveria pagá-lo, a lomi. cria uma transferência `loss_cover` do coletor de perdas para esse saldo para que o cliente seja reembolsado integralmente.
+
+### O que se move quando
+
+| Evento | Direta | Destino | Separada |
+| --- | --- | --- | --- |
+| Pagamento concluído | Membro creditado líquido. Transferência `operator_fee` membro → operador. Transferência `processing_fee_cover` operador → membro quando você é o coletor de taxas. | Operador creditado. Transferência `destination` operador → membro pelo valor menos taxa (e menos taxa de processamento quando o membro é o coletor de taxas). | Operador creditado. Sem transferência. |
+| Você chama `POST /transfers` | Não usado | Recarga opcional | Transferência `separate` operador → membro |
+| Reembolso | Saldo do membro debitado. Transferência `fee_reversal` operador → membro pela taxa proporcional (`refund_application_fee`). | Saldo do operador debitado. Transferência `transfer_reversal` membro → operador pela parcela proporcional (`reverse_transfer`). Taxa mantida ou revertida conforme `refund_application_fee`. | Igual ao destino para cada transferência no `transfer_group`. |
+| Saldo insuficiente no reembolso | `loss_cover` do coletor de perdas | `loss_cover` do coletor de perdas | `loss_cover` do coletor de perdas |
+
+Os saldos movimentam-se em XOF. Pagamentos em USD ou EUR são convertidos na taxa liquidada e a transferência carrega tanto `amount` / `currency_code` quanto `settled_amount` / `settled_currency`.
+## Transferências
+
+As transferências usam a chave do Operador **sem** `Lomi-Account`, exigem `Idempotency-Key` e passam por uma confirmação em duas etapas para que um bug não mova dinheiro por acidente.
+
+### Criar uma transferência
+
+Primeira chamada, sem `confirmation_token`. lomi. retorna uma prévia:
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: order-95-seller-1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 9000,
+    "currency_code": "XOF",
+    "destination": "acct_1a2b3c4d5e6f7g8h",
+    "transfer_group": "ORDER_95",
+    "description": "Payout for order 95"
+  }'
+```
+
+```json
+{
+  "requires_confirmation": true,
+  "confirmation_token": "...",
+  "expires_at": "2026-09-09T12:10:00.000Z",
+  "preview": {
+    "amount": 9000,
+    "currency_code": "XOF",
+    "destination": "acct_1a2b3c4d5e6f7g8h",
+    "transfer_group": "ORDER_95"
+  }
+}
+```
+
+Segunda chamada, mesmo corpo mais o token. Esta é a chamada que move o dinheiro e consome o `Idempotency-Key`:
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: order-95-seller-1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 9000,
+    "currency_code": "XOF",
+    "destination": "acct_1a2b3c4d5e6f7g8h",
+    "transfer_group": "ORDER_95",
+    "description": "Payout for order 95",
+    "confirmation_token": "..."
+  }'
+```
+
+O token é válido por 10 minutos e vinculado a `amount`, `currency_code`, `destination` e `transfer_group`. Alterar qualquer um deles invalida o token; chame novamente sem um token para obter uma nova prévia. Reproduzir a chamada de execução com o mesmo `Idempotency-Key` retorna a transferência original com `Idempotency-Cache-Hit: true`. Campos opcionais: `source_transaction_id` (o pagamento que esta transferência liquida), `description`, `metadata`.
+
+O destino deve ser uma associação **Habilitada** com `transfer.receive` para o ambiente da chave, e o valor não pode exceder seu saldo disponível.
+
+### Listar e recuperar
+
+```bash
+curl -sS "https://sandbox.api.lomi.africa/transfers?transfer_group=ORDER_95" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+`GET /transfers` retorna uma lista paginada (`cursor`, `limit`) do mais recente para o mais antigo, filtrável por `destination`, `transfer_group`, `source_transaction_id` e `transfer_type` (separados por vírgula). `GET /transfers/{id}` retorna uma transferência. Páginas de referência: [Criar transferência](/api/transfers/TransfersController_create), [Listar transferências](/api/transfers/TransfersController_findAll), [Recuperar transferência](/api/transfers/TransfersController_findOne), [Reverter transferência](/api/transfers/TransfersController_reverse).
+
+### Reverter uma transferência
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers/tr_.../reversals" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: order-95-seller-1-reversal" \
+  -H "Content-Type: application/json" \
+  -d '{ "amount": 4500, "description": "Order 95 partially cancelled" }'
+```
+
+Mesmo fluxo de duas etapas: a primeira chamada gera a prévia, a segunda chamada com `confirmation_token` executa. Omita `amount` para reverter o valor restante não revertido. O membro deve ter saldo disponível suficiente para cobrir a reversão. Reembolsos no destino e cobranças separadas revertem transferências automaticamente (veja [Reembolsos e responsabilidade](#refunds-and-liability)); use este endpoint para correções manuais.
+
+### Objeto de transferência
+
+| Campo | Descrição |
+| --- | --- |
+| `id` | `tr_...` |
+| `object` | `transfer` |
+| `amount`, `currency_code` | Valor solicitado na moeda da requisição |
+| `settled_amount`, `settled_currency` | Valor efetivamente movido entre saldos (XOF) |
+| `transfer_type` | `destination`, `separate`, `operator_fee`, `processing_fee_cover`, `fee_reversal`, `transfer_reversal`, `loss_cover` |
+| `status` | `pending`, `posted`, `reversed`, `failed` |
+| `environment` | `test` ou `live` |
+| `destination`, `source` | `acct_...` do lado recebedor e pagador |
+| `source_transaction_id` | Pagamento que esta transferência liquida, quando conhecido |
+| `refund_id` | Reembolso que causou uma reversão ou reversão de taxa |
+| `reversed_transfer_id`, `reversed_amount` | Link e total acumulado para reversões |
+| `transfer_group` | Sua chave de agrupamento |
+| `description`, `metadata` | Texto livre e suas próprias chaves |
+| `created_at` | ISO 8601 |
+## Reembolsos e responsabilidade
+
+Reembolse com `POST /refunds` como de costume. Duas flags da Network controlam o dinheiro:
+
+- `reverse_transfer` (padrão `true`): em destino e cobranças separadas, recupera a parcela proporcional da(s) transferência(s) do membro. Defina como `false` para reembolsar o cliente a partir do seu saldo e deixar o membro intacto.
+- `refund_application_fee` (padrão `true`): reverte sua taxa proporcionalmente. Defina como `false` para manter sua taxa em um pagamento reembolsado.
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: refund-order-95" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "TXN_...",
+    "amount": 5000,
+    "reason": "requested_by_customer",
+    "reverse_transfer": true,
+    "refund_application_fee": true
+  }'
+```
+
+Para uma cobrança **direta**, adicione `Lomi-Account` (capacidade `refund.create`). O reembolso é pago a partir do saldo do membro e a taxa proporcional é transferida de volta de você para o membro como uma transferência `fee_reversal`. Para cobranças de **destino** e **separadas**, o reembolso é pago a partir do seu saldo e a parcela do membro é recuperada com transferências `transfer_reversal`. Os reembolsos seguem a mesma confirmação em duas etapas das transferências.
+
+A responsabilidade segue o merchant of record. Em cobranças diretas, o membro é responsável por disputas e déficits de reembolso; em cobranças de destino e separadas, você é responsável. `losses_collector` permite alterar quem cobre um déficit quando o saldo pagador está vazio: lomi. cria uma transferência `loss_cover` para que o cliente ainda seja reembolsado integralmente. Os reembolsos emitem `NETWORK_OPERATOR_FEE_REVERSED` e, quando uma transferência é recuperada, `NETWORK_TRANSFER_REVERSED`.
+## Webhooks
+
+Registre endpoints de webhook na organização **Operator** e inscreva-se nos eventos da Network. Os payloads contêm o membro (`network_account_id`, `public_account_id`, organização do membro), o ambiente e o objeto em questão.
+
+| Evento | Quando | Destaques do payload |
+| --- | --- | --- |
+| `NETWORK_PAYMENT_CREATED` | Um pagamento delegado ou de destino foi concluído | `transaction_id`, valor, tipo de cobrança |
+| `NETWORK_OPERATOR_FEE_CREATED` | Sua taxa foi liquidada no seu saldo | entrada de taxa, id da transferência `operator_fee` |
+| `NETWORK_OPERATOR_FEE_REVERSED` | Um reembolso reverteu parte da sua taxa | `refund_id`, id da transferência `fee_reversal` |
+| `NETWORK_TRANSFER_CREATED` | Uma transferência `destination` ou `separate` foi registrada | o objeto da transferência |
+| `NETWORK_TRANSFER_REVERSED` | Uma transferência foi revertida por um reembolso ou `POST /transfers/{id}/reversals` | a reversão, `reversed_transfer` |
+| `NETWORK_MEMBER_PAYOUT_PAID` | Um pagamento de membro saiu do lomi. | id do pagamento, valor, membro |
+| `NETWORK_MEMBER_PAYOUT_CREATED` | Um pagamento de membro foi criado | id do pagamento, valor, membro |
+| `NETWORK_MEMBER_PAYOUT_FAILED` | Um pagamento de membro falhou | id do pagamento, valor, membro |
+| `NETWORK_MEMBER_KYC_UPDATED` | O status de verificação de um membro foi alterado | status KYC, membro |
+| `NETWORK_ENROLLMENT_CREATED` | Um convite foi criado | id da inscrição, email |
+| `NETWORK_ENROLLMENT_COMPLETED` | Um membro concluiu o onboarding hospedado | id da inscrição, membro |
+| `NETWORK_MEMBERSHIP_ACTIVE` | Uma associação foi ativada | membro, capacidades |
+| `NETWORK_MEMBERSHIP_RESTRICTED` | Uma associação foi restrita | membro, status |
+| `NETWORK_MEMBERSHIP_TERMINATED` | Uma associação foi encerrada | membro |
+
+Membros com `webhook.receive` também recebem seus próprios webhooks em sua organização. Verifique as assinaturas e confirme com `GET /transactions/{id}` ou `GET /transfers/{id}` antes de cumprir; consulte [Tratamento de webhooks](/build/reliability/handling-webhooks).
+## Go live
+
+1. **Teste.** Abra **Network** no dashboard e conclua o assistente de configuração (perfil da plataforma, regra de taxa padrão, `fees_collector`, `losses_collector`). Com a API, `POST /network/profile` faz a mesma configuração e `GET /network/profile` a lê. Sua Network fica ativa para **teste** imediatamente: convide um membro de teste, escolha **Ativar** nesse membro, depois execute todos os tipos de cobrança, transferência e reembolso com uma chave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa`.
+2. **Solicitar acesso live.** Em **Network → Settings**, clique em **Request live access** e descreva sua plataforma, ou chame `POST /network/live-requests`. A lomi. analisa o caso de uso e a configuração de taxas.
+3. **Aprovação.** Uma vez aprovado, associações live e concessões de capacidade live ficam disponíveis. Convide membros em live (ou reinvite membros de teste), registre webhooks live e alterne para uma chave `lomi_sk_live_...` contra `https://api.lomi.africa`.
+
+Os membros também precisam ser verificados em live: um membro que foi inscrito apenas em teste passa por verificação uma vez ao aceitar o convite live. Veja [Go live](/start/go-live) para o checklist do lado do comerciante.
+## Testes
+
+- **Chaves e hosts.** Use uma chave de Operador `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa`. A chave seleciona o ambiente; concessões de teste e associações de teste são separadas das de produção.
+- **IDs de membro.** Os IDs `acct_...` são por membro e por ambiente. Um membro cadastrado em teste possui um ID de teste; o ID de produção é emitido quando ele ingressa em produção.
+- **Saldos.** Pagamentos de teste creditam apenas saldos de teste. Transferências, movimentações de taxas e estornos em teste nunca afetam dinheiro real, permitindo simular reembolsos e insuficiências (`loss_cover`) com segurança.
+- **Pagamentos.** Pague sessões de checkout de teste com os métodos de sandbox descritos em [Pagamentos de sandbox](/start/sandbox-payments). Cobranças de teste do MTN e Wave são concluídas no ledger sem chamar o provedor.
+- **Fluxo de confirmação.** Os requisitos de duas etapas `confirmation_token` e `Idempotency-Key` são idênticos em teste e produção; teste sua lógica de repetição lá.
+- **Erros.** Tente um membro sem `transfer.receive`, uma transferência acima do seu saldo ou `Lomi-Account` em um endpoint não suportado para ver os erros abaixo.
+## Erros
+
+| Mensagem | Significado |
+| --- | --- |
+| `network_account_not_found` | O id `acct_...` não existe. |
+| `network_account_not_active` | A Conta de Membro está Restrita, Rejeitada ou Suspensa. |
+| `operator_not_active` | A organização da chave de API não é um Operador ativo neste ambiente. |
+| `Network requests require a secret API key` | Chaves publicáveis não podem ser usadas para solicitações delegadas ou transferências. |
+| `network_membership_not_found` | O Operador não está conectado a essa Conta de Membro. |
+| `network_membership_not_active` | A associação existe, mas está Em análise, Restrita ou Suspensa. |
+| `network_capability_missing` | A associação não possui a capacidade necessária para este ambiente. |
+| `confirmation_token is invalid or expired` | O token de transferência ou reembolso foi reutilizado, alterado ou tem mais de 10 minutos. Chame novamente sem um token. |

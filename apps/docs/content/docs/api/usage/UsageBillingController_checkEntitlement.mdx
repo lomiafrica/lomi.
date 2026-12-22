@@ -13,7 +13,6 @@ Check customer entitlement
 
 Returns whether a customer has an active entitlement for the given `feature_key`.
 
-
 ### When to use this
 
 Use at request time to gate features without loading full subscription objects.
@@ -22,26 +21,11 @@ Use at request time to gate features without loading full subscription objects.
 
 [Create entitlement](/api/usage/UsageBillingController_createEntitlement)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /usage/entitlements`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -49,8 +33,6 @@ _No path parameters beyond the URL pattern._
 | --- | --- | --- | --- | --- |
 | `feature_key` | query | Yes | - |  |
 | `customer_id` | query | Yes | - |  |
-
-
 
 ## Responses
 

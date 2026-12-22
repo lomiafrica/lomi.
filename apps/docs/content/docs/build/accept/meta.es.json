@@ -1,0 +1,17 @@
+{
+  "title": "Aceptar pagos",
+  "description": "Checkout alojado, enlaces de pago, solicitudes y cargos directos.",
+  "icon": "ShoppingBag",
+  "pages": [
+    "checkout",
+    "payment-links",
+    "payment-requests",
+    "direct-charges",
+    "card-holds",
+    "payment-elements",
+    "checkout-behavior",
+    "whatsapp-commerce",
+    "events",
+    "digital-products"
+  ]
+}

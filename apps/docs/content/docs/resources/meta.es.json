@@ -1,0 +1,16 @@
+{
+  "title": "Recursos",
+  "description": "Material de código abierto, comunidad, manifiesto y documentación para colaboradores.",
+  "root": true,
+  "pages": [
+    "open-source",
+    "---Proyectos de código abierto---",
+    "stellar",
+    "interledger",
+    "pi-spi-sdk",
+    "agent-plugin",
+    "community",
+    "manifesto",
+    "contributing"
+  ]
+}

@@ -13,29 +13,13 @@ List transactions in a settlement period
 
 Returns completed transactions whose available_at falls on the settlement date for the given currency.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /settlements/&#123;id&#125;/transactions` (List transactions in a settlement period).
-
-
-
 ### Voir aussi
 
 [List settlement periods](/api/settlements/SettlementsController_findAll)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /settlements/{id}/transactions`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -51,8 +35,6 @@ URLs de base :
 | --- | --- | --- | --- | --- |
 | `pageSize` | query | Non | - |  |
 | `page` | query | Non | - |  |
-
-
 
 ## Réponses
 

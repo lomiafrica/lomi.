@@ -1,0 +1,301 @@
+---
+title: 'Modelos de datos'
+description: 'Objetos comunes devueltos por la API pública de lomi., con los campos que los integradores suelen necesitar comprender primero.'
+---
+
+Esta página explica los objetos que verás en toda la API orientada a comerciantes. No es un volcado de cada esquema interno. Si un objeto solo existe para la administración del panel, la configuración del proveedor o las operaciones de lomi., se omite intencionalmente de la referencia pública.
+
+Usa las páginas de endpoints para el contrato exacto de solicitud y respuesta. Usa esta página cuando quieras la forma y el significado de los objetos que pasarás en tu integración.
+
+## Convenciones compartidas
+
+| Campo | Significado |
+| --- | --- |
+| `id`, `*_id` | Identificador estable de un objeto. Guárdalo en tu sistema cuando necesites reconciliar o recuperar el objeto más adelante. |
+| `amount`, `gross_amount`, `net_amount`, `fee_amount` | El dinero en `currency_code`. `10000` son 10 000 dólares, 10 000 euros o 10 000 francos. USD y EUR pueden usar dos decimales, como `11.99`. XOF es un número entero. |
+| `currency_code` | Código ISO de moneda como `XOF`, `USD` o `EUR`. |
+| `metadata` | Tus propios datos clave-valor. Úsalo para IDs de pedidos internos, IDs de usuario o pistas de reconciliación. |
+| `environment` | `test` o `live`. Nunca mezcles objetos de ambos entornos en el mismo flujo de reconciliación. |
+| `created_at`, `updated_at` | Marcas de tiempo ISO 8601. |
+
+## Cliente
+
+Un cliente representa al pagador o comprador asociado a pagos, suscripciones y sesiones del portal.
+
+Devuelto por los endpoints de [Clientes](/api/customers/CustomersController_create) e incrustado en algunas respuestas de pago/suscripción.
+
+```json filename="Customer"
+{
+  "customer_id": "cus_123",
+  "name": "Awa Diop",
+  "email": "awa@example.com",
+  "phone_number": "+221771234567",
+  "country": "SN",
+  "metadata": {
+    "crm_id": "lead_981"
+  },
+  "environment": "live",
+  "created_at": "2026-02-14T10:30:00.000Z",
+  "updated_at": "2026-02-14T10:30:00.000Z"
+}
+```
+
+## Producto y precio
+
+Un producto es lo que vendes. Un precio es el importe y el comportamiento de facturación asociado a ese producto.
+
+Devuelto por [Productos](/api/products/ProductsController_create), flujos de pago y suscripciones.
+
+```json filename="Product with prices"
+{
+  "product_id": "prod_123",
+  "name": "Pro plan",
+  "description": "Monthly access to the Pro workspace",
+  "product_type": "recurring",
+  "is_active": true,
+  "metadata": {
+    "plan_code": "pro"
+  },
+  "prices": [
+    {
+      "price_id": "price_123",
+      "amount": 15000,
+      "currency_code": "XOF",
+      "billing_interval": "month",
+      "pricing_model": "standard",
+      "is_default": true
+    }
+  ],
+  "environment": "live"
+}
+```
+
+## Sesión de pago
+
+Una sesión de pago crea una página de pago alojada. Tu aplicación redirige al cliente a `checkout_url`, luego escucha el estado del pago mediante redirecciones y webhooks.
+
+El estado es `open`, `completed` o `expired`.
+
+Devuelto por [Sesiones de pago](/api/checkout-sessions/CheckoutSessionsController_create).
+
+```json filename="Checkout session"
+{
+  "checkout_session_id": "123e4567-e89b-12d3-a456-426614174000",
+  "status": "open",
+  "amount": 15000,
+  "currency_code": "XOF",
+  "checkout_url": "https://pay.lomi.africa/cs_TSASLZNKD7TE5F",
+  "success_url": "https://example.com/success",
+  "cancel_url": "https://example.com/cancel",
+  "expires_at": "2026-02-14T11:30:00.000Z",
+  "metadata": {
+    "order_id": "order_481"
+  }
+}
+```
+
+## Enlace de pago
+
+Un enlace de pago es una URL alojada duradera que puedes compartir. La `url` está en `pay.lomi.africa`. Al abrirla se crea una sesión de pago.
+
+Devuelto por [Enlaces de pago](/api/payment-links/PaymentLinksController_create).
+
+```json filename="Payment link"
+{
+  "link_id": "plink_123",
+  "title": "Pro plan",
+  "amount": 15000,
+  "currency_code": "XOF",
+  "url": "https://pay.lomi.africa/ABCDEFGHJKLMNP",
+  "is_active": true,
+  "environment": "live"
+}
+```
+
+## Cargo directo
+
+Un cargo directo inicia un pago específico del proveedor sin pago alojado. Úsalo solo cuando necesites controlar la experiencia de pago tú mismo.
+
+`POST /charge/wave`, `POST /charge/mtn` y `POST /charge/card` están en vivo. `POST /charge/switch` devuelve `503 service_unavailable`.
+
+Devuelto por [Cargos directos avanzados](/api/charge).
+
+```json filename="Wave or MTN charge"
+{
+  "success": true,
+  "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+  "status": "pending",
+  "next_action": {
+    "type": "redirect",
+    "url": "https://pay.wave.com/c/abc123"
+  }
+}
+```
+
+Wave también puede devolver `wave_launch_url` o `checkout_url`. MTN envuelve la transacción en `data` (`data.transaction_id`, `data.status`). Siempre sigue `next_action` cuando esté presente.
+
+## Suscripción
+
+Una suscripción representa el acceso recurrente para un cliente.
+
+El estado es `pending`, `active`, `past_due`, `cancelled`, `trial`, `paused` o `expired`.
+
+Devuelto por [Suscripciones](/api/subscriptions).
+
+```json filename="Subscription"
+{
+  "subscription_id": "sub_123",
+  "customer_id": "cus_123",
+  "product_id": "prod_123",
+  "price_id": "price_123",
+  "status": "active",
+  "start_date": "2026-02-01",
+  "end_date": null,
+  "next_billing_date": "2026-03-01",
+  "metadata": {
+    "workspace_id": "wk_42"
+  }
+}
+```
+
+## Transacción
+
+Una transacción es el registro de estilo libro mayor del movimiento de dinero. Úsala para reconciliación, informes e investigaciones de soporte.
+
+El estado es `pending`, `completed`, `failed`, `refunded`, `expired` o `held`. Consulta [Ciclo de vida de pago y desembolso](/build/reliability/payment-lifecycle).
+
+Devuelto por [Transacciones](/api/transactions/TransactionsController_findAll).
+
+```json filename="Transaction"
+{
+  "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+  "gross_amount": 5000,
+  "fee_amount": 125,
+  "net_amount": 4875,
+  "currency_code": "XOF",
+  "transaction_type": "payment",
+  "status": "completed",
+  "provider_code": "WAVE",
+  "payment_method_code": "MOBILE_MONEY",
+  "metadata": {
+    "order_id": "order_481"
+  },
+  "created_at": "2026-02-14T10:31:04.000Z"
+}
+```
+
+## Reembolso
+
+Un reembolso devuelve dinero contra una transacción completada.
+
+Devuelto por [Reembolsos](/api/refunds/RefundsController_create).
+
+```json filename="Refund"
+{
+  "refund_id": "123e4567-e89b-12d3-a456-426614174000",
+  "transaction_id": "123e4567-e89b-12d3-a456-426614174000",
+  "refunded_amount": 5000,
+  "status": "completed"
+}
+```
+
+## Desembolso
+
+Un desembolso mueve fondos desde tu saldo de lomi.. `kind` es `withdrawal` (hacia ti) o `beneficiary` (hacia un tercero). El estado suele moverse `pending` → `processing` → `completed` o `failed`.
+
+Devuelto por [Desembolsos](/api/payouts/PayoutsUnifiedController_create).
+
+```json filename="Payout"
+{
+  "success": true,
+  "payout_id": "123e4567-e89b-12d3-a456-426614174000",
+  "kind": "withdrawal",
+  "status": "processing"
+}
+```
+
+## Saldo
+
+`GET /accounts/balance` devuelve el importe actual por moneda.
+
+Devuelto por [Saldos](/api/balances).
+
+```json filename="Balance"
+{
+  "currency_code": "XOF",
+  "balance": 275000,
+  "last_updated": "2026-02-14T10:45:00.000Z"
+}
+```
+
+Los fondos disponibles vs pendientes están en el endpoint de desglose (`available_balance`, `pending_balance`, `total_balance`). Consulta [Saldo y liquidación](/build/money/balance-and-settlement).
+
+## Endpoint de webhook
+
+Un endpoint de webhook indica a lomi. dónde entregar eventos. El `secret` de firma se devuelve solo al **crear**. Las respuestas de listar y obtener usan `webhook_id` y no incluyen el secreto.
+
+Devuelto por [Webhooks](/api/webhooks).
+
+```json filename="Webhook endpoint (create)"
+{
+  "webhook_id": "123e4567-e89b-12d3-a456-426614174000",
+  "url": "https://example.com/webhooks/lomi",
+  "authorized_events": ["PAYMENT_SUCCEEDED", "PAYMENT_FAILED"],
+  "is_active": true,
+  "secret": "whsec_...",
+  "created_at": "2026-02-14T10:30:00.000Z"
+}
+```
+
+## Registro de entrega de webhook
+
+Un registro de entrega es un registro operativo de un intento de webhook.
+
+Devuelto en [Webhooks](/api/webhooks).
+
+```json filename="Webhook delivery log"
+{
+  "log_id": "123e4567-e89b-12d3-a456-426614174000",
+  "webhook_id": "123e4567-e89b-12d3-a456-426614174000",
+  "event_type": "PAYMENT_SUCCEEDED",
+  "success": false,
+  "response_status": 500,
+  "attempt_number": 3,
+  "created_at": "2026-02-14T10:45:00.000Z"
+}
+```
+
+## Error
+
+Los errores devuelven un código legible por máquina, un mensaje legible por humanos y, cuando está disponible, detalles estructurados.
+
+```json filename="Error"
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Invalid API key",
+    "details": "The provided API key is invalid or does not exist"
+  },
+  "request_id": "550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+Consulta [Errores](/api/errors) para códigos de estado y patrones de fallo comunes.
+
+## Solicitud
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de estilo creación, envía una clave de idempotencia cuando tu flujo lo admita.

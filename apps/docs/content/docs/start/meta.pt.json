@@ -1,0 +1,20 @@
+{
+  "title": "Início",
+  "description": "Crie sua conta, obtenha chaves de API, faça um pagamento de teste e vá ao ar.",
+  "root": true,
+  "icon": "Compass",
+  "pages": [
+    "overview",
+    "create-account",
+    "api-keys",
+    "---Primeiros pagamentos---",
+    "first-payment",
+    "sandbox-payments",
+    "go-live",
+    "---Escolha uma superfície---",
+    "integration-journey",
+    "---Políticas---",
+    "merchant-of-record",
+    "support"
+  ]
+}

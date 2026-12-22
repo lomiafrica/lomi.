@@ -1,0 +1,103 @@
+---
+title: lomi. Radar
+description: 通过风险评估、规则开关和 webhook 筛选传入的卡支付和移动支付。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+**lomi. Radar** 在交易完成前评估**传入**的支付（卡支付、MTN、Wave）。Radar 默认以**监控模式**免费开启：高风险交易会显示 **Risky** 标签但不会阻止合法交易，正常交易则显示 **Normal**。它与[争议](/build/money/disputes)（事后卡支付拒付）和[Payouts](/build/money/payouts)中描述的平台出款控制是分开的。
+
+<Callout type="info">
+  监控模式免费且默认对每个组织开启。您可以随时开启或关闭单个商户规则而不会阻止交易。平台规则（包括未验证账户接收 USD 或 EUR 卡支付）始终保持激活。
+</Callout>
+
+## 模式
+
+```bash
+curl -X PATCH "https://api.lomi.africa/organizations/radar-settings" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "enabled": true, "mode": "monitor", "rule_overrides": { "high_value_charge": false } }'
+```
+
+| 字段 | 值 | 含义 |
+| --- | --- | --- |
+| `enabled` | `true`（默认）/ `false` | 显示风险标签、发送 webhook 并应用所选模式 |
+| `mode` | `monitor`（默认） | 标记高风险交易并允许支付 |
+| `mode` | `review` | 将标记的卡支付暂停 24 小时（移动支付保持监控模式） |
+| `mode` | `block` | 拒绝触发拦截规则的交易 |
+| `stripe_radar_passthrough` | `true`（默认） | 卡支付捕获后合并卡网络风险信号 |
+| `rule_overrides` | `{ "<rule_name>": boolean }` | 启用或禁用单个商户规则 |
+
+Dashboard Settings → Radar 显示相同的开关、模式、邮件提醒和规则控制。
+
+## 屏蔽客户
+
+将客户的电话、邮箱和已保存的卡写入组织黑名单。匹配的交易始终被拒绝，即使启发式 Radar 警报已关闭。解除屏蔽会移除这些标识符。
+
+Dashboard：客户详情页，或在标记交易上点击 **This was fraud**（同时会屏蔽该客户）。
+
+```bash
+curl -X POST "https://api.lomi.africa/customers/$CUSTOMER_ID/block" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+
+curl -X POST "https://api.lomi.africa/customers/$CUSTOMER_ID/unblock" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+MCP：`lomi_customers` 使用 `action=block` 或 `action=unblock`。
+
+## 内置规则
+
+| 规则 | 支付渠道 | 默认操作 |
+| --- | --- | --- |
+| `high_value_charge` | card, MTN, Wave | 标记 ≥ 500,000 XOF 等值交易 |
+| `velocity_charges_1h` | all | 拦截 > 20 笔交易 / 客户 / 小时 |
+| `repeat_phone_24h` | MTN, Wave | 标记跨客户的相同电话 |
+| `card_country_mismatch` | card | 标记卡账单国家与商户/业务国家不一致 |
+| `unverified_card_foreign_currency` | card | 标记未验证账户的 USD/EUR 卡（平台规则） |
+
+## 列出风险评估
+
+```bash
+curl "https://api.lomi.africa/risk-assessments?decision=flag&page=1&pageSize=50" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+可选筛选：`decision`（`allow`、`flag`、`block`）、`rail`（`card`、`mtn`、`wave`）、`startDate`、`endDate`。仅当组织的 Radar 开启时才返回评估结果。
+
+示例行：
+
+```json
+{
+  "assessment_id": "…",
+  "transaction_id": "…",
+  "rail": "mtn",
+  "decision": "flag",
+  "risk_score": 45,
+  "signals": [{ "rule": "repeat_phone_24h", "action": "flag", "detail": "…" }],
+  "amount": 10000,
+  "currency_code": "XOF"
+}
+```
+
+## Webhooks
+
+订阅：
+
+- `PAYMENT_RISK_FLAGGED`，交易已允许但标记为待审核
+- `PAYMENT_RISK_BLOCKED`，当 `mode` 为 `block` 时拦截交易
+
+这些事件仅在 Radar 开启时触发。Payload 包含 `assessment_id`、`transaction_id`、`rail`、`decision`、`risk_score`、`signals`、`amount` 和 `currency_code`。
+
+## 争议 vs Radar vs 出款控制
+
+| | **Disputes** | **Radar** | **Payout controls** |
+| --- | --- | --- | --- |
+| 时机 | 拒付后 | 交易前/交易中 | 提现时 |
+| API | `GET /disputes` | `GET /risk-assessments` | 无（内部） |
+| Dashboard | Settings → Support → Disputes | 交易详情：Normal / Risky / Blocked | 提现错误信息 |
+
+## 因子费用
+
+Radar 在规则触发时不收取额外费用。平台规则免费且始终开启。监控模式免费。Block 和 Review 模式在规则精度测量完成前不收费。如有后续收费，将按每次筛选交易收取固定金额或包含在套餐中。费用绝不会与触发的因子挂钩。

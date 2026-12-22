@@ -13,7 +13,6 @@ Get risk assessment
 
 Returns one Radar assessment by ID, including decision, score, and triggered rule signals.
 
-
 ### When to use this
 
 Use when handling `PAYMENT_RISK_FLAGGED` or `PAYMENT_RISK_BLOCKED` webhooks keyed by assessment ID.
@@ -22,19 +21,9 @@ Use when handling `PAYMENT_RISK_FLAGGED` or `PAYMENT_RISK_BLOCKED` webhooks keye
 
 [List risk assessments](/api/risk-assessments/RadarController_listAssessments)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /risk-assessments/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -44,18 +33,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | Risk assessment ID |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | No | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Responses
 

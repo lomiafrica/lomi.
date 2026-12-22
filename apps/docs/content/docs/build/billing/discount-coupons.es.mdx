@@ -1,0 +1,310 @@
+---
+title: Cupones de descuento
+description: Crea, valida, apila y rastrea descuentos por cupones con las mismas reglas utilizadas en el checkout.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+
+La API de cupones de descuento admite validación estricta del lado del servidor y seguimiento de uso para los flujos de checkout.
+
+Esta página describe las reglas de validación y aplicación de cupones utilizadas por el checkout y la API, incluyendo:
+
+- validación en el momento de creación
+- validación en el momento del checkout (cliente, alcance, cantidad, frecuencia)
+- aplicación de cupones individuales y múltiples
+- reserva de uso deduplicada y vinculación de transacciones
+
+## Cómo funciona la lógica de cupones (de extremo a extremo)
+
+A alto nivel, el manejo de cupones sigue este flujo:
+
+1. Crea un cupón mediante **`POST /coupons`** con tus restricciones.
+2. Valida en el checkout (reglas del lado del servidor para cliente, alcance, cantidad y frecuencia).
+3. Calcula y aplica el descuento en la sesión de checkout, incluyendo cupones apilados cuando esté permitido.
+4. Reserva el uso contra la sesión de checkout hasta que se complete el pago.
+5. Vincula la reserva a la transacción final cuando el pago se realiza correctamente.
+6. Incrementa los contadores de uso cuando la transacción alcanza el estado **`completed`**.
+
+Esto mantiene el comportamiento de los cupones determinista entre la vista previa del panel, el checkout alojado y las integraciones de API.
+
+## Crear un cupón de descuento
+
+### Cuerpo de la solicitud
+
+| Campo | Tipo | Obligatorio | Descripción |
+|-------|------|-------------|-------------|
+| `code` | `string` | **Sí** | Código de cupón único (se convierte automáticamente a mayúsculas) |
+| `discount_type` | `string` | No | `percentage` o `fixed` (predeterminado: `percentage`) |
+| `discount_percentage` | `number` | Si es porcentaje | Porcentaje de descuento (`> 0` y `<= 100`) |
+| `discount_fixed_amount` | `number` | Si es fijo | Monto fijo de descuento |
+| `description` | `string` | No | Descripción del cupón |
+| `is_active` | `boolean` | No | Estado activo (predeterminado: `true`) |
+| `max_uses` | `number` | No | Máximo de usos totales |
+| `max_quantity_per_use` | `number` | No | Cantidad máxima por uso |
+| `valid_from` | `string` | No | Fecha de inicio (ISO 8601) |
+| `expires_at` | `string` | No | Fecha de expiración (ISO 8601) |
+| `customer_type` | `string` | No | `all`, `new`, `returning` |
+| `usage_frequency_limit` | `string` | No | `total`, `per_customer`, `per_day`, `per_week`, `per_month` |
+| `usage_limit_value` | `number` | Condicionalmente | Requerido si `usage_frequency_limit != total` |
+| `scope_type` | `string` | No | `organization_wide`, `specific_products`, `specific_prices` |
+| `product_ids` | `array` | No | IDs de productos (si el alcance es específico) |
+
+### Reglas de validación en el momento de creación
+
+La API aplica estas reglas al crear:
+
+- el código de cupón es único por organización
+- los descuentos de porcentaje y fijos son mutuamente excluyentes
+- `valid_from < expires_at` cuando ambos existen
+- `usage_limit_value` es requerido para modos de frecuencia distintos a `total`
+- para `specific_products` / `specific_prices`, los productos vinculados deben pertenecer a la misma organización
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// Descuento porcentual
+const coupon = await lomi.coupons.create({
+  code: 'SAVE20',
+  discount_type: 'percentage',
+  discount_percentage: 20,
+  description: '20% off all products',
+  max_uses: 100,
+  expires_at: '2024-12-31T23:59:59Z',
+});
+
+// Descuento de monto fijo
+const fixedCoupon = await lomi.coupons.create({
+  code: 'FLAT5000',
+  discount_type: 'fixed',
+  discount_fixed_amount: 5000,
+  description: '5000 XOF off',
+  customer_type: 'new',
+});
+
+console.log(`Coupon created: ${coupon.code}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+coupon = client.discount_coupons.create({
+    "code": "SAVE20",
+    "discount_type": "percentage",
+    "discount_percentage": 20,
+    "description": "20% off all products",
+    "max_uses": 100,
+    "expires_at": "2024-12-31T23:59:59Z"
+})
+
+print(f"Coupon created: {coupon['code']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/coupons" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "SAVE20",
+    "discount_type": "percentage",
+    "discount_percentage": 20,
+    "description": "20% off all products",
+    "max_uses": 100,
+    "expires_at": "2024-12-31T23:59:59Z"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Comportamiento de validación en el checkout
+
+La validación en el checkout combina verificaciones estructurales y de negocio. Un cupón debe pasar todas las verificaciones a continuación:
+
+1. **Existe y está activo** en la misma organización.
+2. **Ventana de tiempo**: `valid_from` ha comenzado y `expires_at` no ha pasado.
+3. **Límite global**: `current_uses < max_uses` (si `max_uses` está configurado).
+4. **Límite de frecuencia** para el cliente (cuando está habilitado): por cliente/día/semana/mes.
+5. **Límite de cantidad**: la cantidad del checkout no debe exceder `max_quantity_per_use`.
+6. **Elegibilidad por tipo de cliente**:
+   - `new`: el cliente no debe tener transacciones de pago/cuotas completadas en la organización
+   - `returning`: el cliente debe tener al menos una transacción de pago/cuotas completada
+   - `all`: sin restricción de historial del cliente
+7. **Verificación de alcance**:
+   - `organization_wide`: válido para todos los productos
+   - `specific_products` / `specific_prices`: el producto debe estar vinculado en `coupon_product_links`
+
+Si alguna verificación falla, la API devuelve un mensaje de razón específico.
+
+## Comportamiento del cálculo de descuento
+
+`calculate_coupon_discount` calcula el descuento sobre el monto base excluyendo tarifas opcionales:
+
+- `base_price = p_base_amount - p_fees_amount`
+- cupón de porcentaje: `discount = base_price * percentage`
+- cupón fijo: `discount = fixed_amount`
+- el descuento se multiplica por la cantidad cuando aplica
+- el descuento se limita para que no pueda exceder el precio base elegible
+- el monto final se recalcula como `(base_price - discount) + fees`
+
+Esto protege contra totales negativos y descuentos excesivos.
+
+## Apilamiento de múltiples cupones (secuencial)
+
+Para flujos de múltiples cupones, los cupones se aplican en orden usando un monto en ejecución:
+
+- el cupón A se aplica al monto actual original
+- el cupón B se aplica al monto reducido después de A
+- y así sucesivamente
+
+Esto es **apilamiento secuencial**, no suma paralela.  
+La respuesta incluye un desglose por cupón con:
+
+- monto original antes de este cupón
+- monto de descuento para este cupón
+- monto final después de este cupón
+
+Si algún cupón en el array falla la validación, todo el cálculo de múltiples cupones falla.
+
+## Seguimiento de uso y deduplicación
+
+El uso de cupones se registra en `coupon_usage` con salvaguardas para prevenir reservas pendientes duplicadas:
+
+- una reserva pendiente es única por `(coupon_id, checkout_session_id)` mientras `transaction_id IS NULL`
+- los duplicados obsoletos se limpian antes de aplicar el índice único parcial
+- cuando el pago se completa, la reserva se vincula a la transacción (en lugar de insertar duplicados)
+- si no existe una reserva, se inserta un nuevo registro vinculado a la transacción
+
+Este es el comportamiento esperado para reintentos del proveedor y carreras de webhooks.
+
+## Listar cupones de descuento
+
+Recupera todos los cupones de descuento de tu organización.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const coupons = await lomi.coupons.list();
+```
+</Tab>
+
+<Tab value="Python">
+```python
+coupons = client.discount_coupons.list()
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/coupons" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obtener un cupón de descuento
+
+Recupera los detalles de un cupón específico.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const coupon = await lomi.coupons.get('dc_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+coupon = client.discount_coupons.get('dc_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/coupons/dc_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obtener el rendimiento del cupón
+
+Recupera estadísticas de uso e impacto en ingresos para un cupón (solo transacciones `completed`).
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const performance = await lomi.coupons.getPerformance('dc_abc123...');
+
+console.log(`Total uses: ${performance.total_uses}`);
+console.log(`Total discounted: ${performance.total_discount_amount}`);
+console.log(`Revenue generated: ${performance.total_revenue}`);
+console.log(`Avg order value: ${performance.average_order_value}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+performance = client.discount_coupons.get_performance('dc_abc123...')
+print(f"Total uses: {performance['total_uses']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/coupons/dc_abc123.../performance" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+### Respuesta
+
+```json
+{
+  "total_uses": 45,
+  "total_discounts": 25000,
+  "total_revenue": 150000,
+  "average_discount": 555.56,
+  "unique_customers": 38
+}
+```
+
+---
+
+## Respuestas de error
+
+| Estado | Descripción |
+|--------|-------------|
+| `400` | Entrada inválida o código duplicado |
+| `401` | Clave API inválida o faltante |
+| `404` | Cupón no encontrado |

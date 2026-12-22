@@ -1,0 +1,60 @@
+---
+title: "Criar um job de exportação"
+description: "Criar um job de exportação"
+full: true
+method: post
+path: /exports
+operationId: MerchantExportsController_create
+---
+
+## Visão geral
+
+Criar um job de exportação
+
+Inicie uma exportação CSV ou PDF (transações, clientes, extrato mensal ou diário contábil). Consulte GET /exports/:id para obter o download_url.
+
+### Quando usar
+
+Use este endpoint quando seu fluxo precisar de `POST /exports` (Criar um job de exportação).
+
+## Endpoint
+
+`POST /exports`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/exports" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantExportsController_create`
+- **Operação**: `POST /exports`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

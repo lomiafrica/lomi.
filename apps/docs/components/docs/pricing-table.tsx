@@ -37,7 +37,8 @@ const TIER_LABEL = {
 } as const satisfies { [K in PricingTier]: string };
 
 export async function PricingTable({ kind }: { kind: PricingTableKind }) {
-  const locale = await getDocsLocale();
+  const localeRaw = await getDocsLocale();
+  const locale: "en" | "fr" = localeRaw === "fr" ? "fr" : "en";
   const xof = (parts: {
     percent: number;
     fixed: number;

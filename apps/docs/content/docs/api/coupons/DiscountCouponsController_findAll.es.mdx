@@ -1,0 +1,49 @@
+---
+title: "Listar cupones de descuento"
+description: "Listar cupones de descuento"
+full: true
+method: get
+path: /coupons
+operationId: DiscountCouponsController_findAll
+---
+
+## Overview
+
+Listar cupones de descuento
+
+Devuelve los cupones configurados para tu organización.
+
+### Cuándo usar este endpoint
+
+Úsalo para poblar una interfaz de administración o auditar promociones activas.
+
+## Endpoint
+
+`GET /coupons`
+
+## Request
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `401` | Clave API inválida o ausente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente o inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/coupons" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DiscountCouponsController_findAll`
+- **Operation**: `GET /coupons`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

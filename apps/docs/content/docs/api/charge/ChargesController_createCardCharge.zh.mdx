@@ -1,0 +1,97 @@
+---
+title: "创建嵌入式卡支付"
+description: "创建嵌入式卡支付"
+full: true
+method: post
+path: /charge/card
+operationId: ChargesController_createCardCharge
+---
+
+## Overview
+
+创建嵌入式卡支付
+
+创建嵌入式结账的卡支付并返回 `client_secret` 用于客户端确认。除非您的应用必须锁定此通道，否则请使用结账会话。
+
+### When to use this
+
+用于您拥有产品 UI 和令牌化流程的应用内卡输入。
+
+### Good to know
+
+切勿公开记录或暴露 `client_secret`；将其视为客户端 SDK 的短期能力。
+
+### See also
+
+如果您更喜欢托管卡收集，请参阅[创建结账会话](/api/checkout-sessions/CheckoutSessionsController_create)。
+
+## Endpoint
+
+`POST /charge/card`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. 网络账户 ID (`acct_...`)。存在时，API 密钥充当运营商，请求目标为连接的成员账户。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `CreateCardChargeDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `amount` | Yes | `number` | 以原始货币计的收费金额 |
+| `currency_code` | No | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | 货币代码 |
+| `currency` | No | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | currency_code 的向后兼容别名。新集成请使用 currency_code。 |
+| `customer_id` | No | `string` | 内部客户 UUID (v4)。替代方案：发送 customer_email + customer_name 以创建/查找客户。 |
+| `customer_email` | No | `string` | 客户邮箱，当省略 customer_id 时需与 customer_name 一起提供。 |
+| `customer_name` | No | `string` | 客户显示名称，当省略 customer_id 时需与 customer_email 一起提供。 |
+| `customer_phone` | No | `string` | 客户电话号码 |
+| `description` | No | `string` | 在支付提供商和日志中显示的描述 |
+| `payment_reference` | No | `string` | 包含在元数据中用于对账的参考 |
+| `product_id` | No | `string` | 用于元数据和对账的可选产品 UUID |
+| `subscription_id` | No | `string` | 用于元数据和对账的可选订阅 UUID |
+| `quantity` | No | `number` | 用于内部对账的可选数量 |
+| `metadata` | No | `object` | 合并到提供商元数据的自定义元数据 |
+| `appearance_theme` | No | `enum ("light", "dark", "flat")` | 客户端卡 UI 的可选 Payment Element 主题：`light`、`dark` 或 `flat`。 |
+| `appearance_border_radius` | No | `number` | 客户端渲染返回的可选 Payment Element 边框半径（px）。 |
+| `appearance_billing_address` | No | `enum ("auto", "never")` | 可选 Payment Element 账单地址收集模式。使用 `never` 在 Payment Element UI 中隐藏国家/地址选择器。 |
+
+Example body:
+
+```json
+{
+  "amount": 10000
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 卡支付已创建 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":10000}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createCardCharge`
+- **Operation**: `POST /charge/card`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

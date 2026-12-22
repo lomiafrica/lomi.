@@ -1,0 +1,13 @@
+{
+  "title": "组织",
+  "pages": [
+    "OrganizationsController_create",
+    "OrganizationsController_createKey",
+    "OrganizationsController_findAll",
+    "OrganizationsController_findOne",
+    "OrganizationsController_getMetrics",
+    "OrganizationsController_getRadarSettings",
+    "OrganizationsController_update",
+    "OrganizationsController_updateRadarSettings"
+  ]
+}

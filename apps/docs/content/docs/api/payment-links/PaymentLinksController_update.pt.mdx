@@ -1,0 +1,52 @@
+---
+title: "Atualizar link de pagamento"
+description: "Atualizar link de pagamento"
+full: true
+method: patch
+path: /payment-links/{id}
+operationId: PaymentLinksController_update
+---
+
+## Visão geral
+
+Atualizar link de pagamento
+
+Título, URLs, campos de checkout, expiração, valor ou single_use.
+
+## Endpoint
+
+`PATCH /payment-links/{id}`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/payment-links/ID" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentLinksController_update`
+- **Operação**: `PATCH /payment-links/{id}`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

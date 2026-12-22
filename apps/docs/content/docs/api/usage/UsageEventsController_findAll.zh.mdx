@@ -1,0 +1,62 @@
+---
+title: "列出用量事件"
+description: "列出用量事件"
+full: true
+method: get
+path: /usage/events
+operationId: UsageEventsController_findAll
+---
+
+## Overview
+
+列出用量事件
+
+列出已摄入的用量事件，支持分页以及按客户、代码和处理状态的可选过滤。
+
+### When to use this
+
+用于支持、核对或调试失败的用量摄入。
+
+### See also
+
+[记录用量事件](/api/usage/UsageEventsController_ingest) · [获取用量事件](/api/usage/UsageEventsController_findOne)
+
+## Endpoint
+
+`GET /usage/events`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `status` | query | No | - |  |
+| `code` | query | No | - |  |
+| `customer_id` | query | No | - |  |
+| `page_size` | query | No | - |  |
+| `page` | query | No | - |  |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺少/无效密钥，**404** 表示本组织缺少资源，**429** 表示速率限制。如需对创建类调用进行安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/events?status=pending&code=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_findAll`
+- **Operation**: `GET /usage/events`
+
+完整模式和 **Try it**： [API reference](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

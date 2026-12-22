@@ -1,0 +1,100 @@
+---
+title: "Atualizar regra de taxa"
+description: "Atualizar regra de taxa"
+full: true
+method: patch
+path: /network/fee-rules/{id}
+operationId: NetworkOperatorController_updateFeeRule
+---
+
+## Visão geral
+
+Atualizar regra de taxa
+
+Altera apenas os campos que você envia. Defina `status` como `archived` para desativar uma regra, ou `is_default: true` para torná-la a regra padrão da Network.
+
+### Quando usar
+
+Use quando a plataforma altera um preço sem criar uma nova regra.
+
+### Informações importantes
+
+As alterações se aplicam apenas a novos pagamentos. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Consulte também
+
+[Listar regras de taxa](/api/network/NetworkOperatorController_listFeeRules) · [Regras de taxa](/build/platform/network#fee-rules)
+
+## Endpoint
+
+`PATCH /network/fee-rules/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | ID da regra de taxa |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Schema: `UpdateNetworkFeeRuleDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `name` | Não | `string` | - |
+| `fee_type` | Não | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | Não | `number` | - |
+| `percent_bps` | Não | `number` | - |
+| `currency_code` | Não | `string` | - |
+| `min_amount` | Não | `number` | - |
+| `max_amount` | Não | `number` | - |
+| `status` | Não | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | Não | `object` | - |
+| `is_default` | Não | `boolean` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "name": "string",
+  "fee_type": "fixed",
+  "fixed_amount": 0
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Regra de taxa (objeto: network_fee_rule) |
+| `404` | Regra de taxa não encontrada |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/fee-rules/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"string","fee_type":"fixed","fixed_amount":0}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateFeeRule`
+- **Operação**: `PATCH /network/fee-rules/{id}`
+
+Schemas completos e **Teste**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

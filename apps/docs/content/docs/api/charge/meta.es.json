@@ -1,0 +1,13 @@
+{
+  "title": "Cargo",
+  "pages": [
+    "ChargesController_cancelCardCharge",
+    "ChargesController_captureCardCharge",
+    "ChargesController_createCardCharge",
+    "ChargesController_createMtnCharge",
+    "ChargesController_createSwitchCharge",
+    "ChargesController_createWaveCharge",
+    "ChargesController_getCardCharge",
+    "ChargesController_incrementCardHold"
+  ]
+}

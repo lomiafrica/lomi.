@@ -1,0 +1,88 @@
+---
+title: "Reenviar invitación"
+description: "Reenviar invitación"
+full: true
+method: post
+path: /network/enrollments/{id}/send
+operationId: NetworkOperatorController_sendEnrollment
+---
+
+## Overview
+
+Reenviar invitación
+
+Reenvía el enlace de invitación para una invitación abierta y no vencida.
+
+### Cuándo usar
+
+Úselo cuando el miembro indique que nunca recibió el correo electrónico.
+
+### Información útil
+
+Limitado a 5 por minuto. Las invitaciones vencidas requieren una nueva creación de inscripción. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Crear inscripción](/api/network/NetworkAccountsController_createEnrollment) · [Listar o buscar inscripciones](/api/network/NetworkAccountsController_lookupEnrollment)
+
+## Endpoint
+
+`POST /network/enrollments/{id}/send`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | ID de la inscripción |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Payload JSON de la solicitud.
+
+Esquema: `SendNetworkEnrollmentDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `email` | No | `string` | Enviar a esta dirección en lugar del correo de invitación. |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "email": "string"
+}
+```
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Inscripción (objeto: network_enrollment) con invite_email_sent y sent_to |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments/value/send" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_sendEnrollment`
+- **Operación**: `POST /network/enrollments/{id}/send`
+
+Esquemas completos y **Probar**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

@@ -3,16 +3,15 @@ title: 'Quels moyens de paiement ?'
 description: 'Matrice pays, devise et canal pour le checkout hébergé et les charges directes en Afrique et sur les marchés MTN.'
 ---
 
+<Callout type="info">
+Mobile money methods are part of payment channels (merged from mobile-money).
+</Callout>
 import { Callout } from '@/components/docs/docs-callout';
 import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 
 <DocsAgentIndex />
 
 Utilisez cette page pour confirmer les rails et devises avant de choisir une intégration. Pour chaque canal, voir les [guides par canal](/build/payment-methods/wave). Pour l’arbre de décision, voir [Quelle intégration choisir ?](/build/choose-integration).
-
-<Callout type="info">
-  La disponibilité exacte dépend des prestataires activés pour votre organisation dans le portail. Contactez le support si un canal manque.
-</Callout>
 
 ## Capacités par canal [#channel-capabilities]
 
@@ -34,13 +33,9 @@ Mêmes colonnes sur chaque page rail. Une cellule vide (`-`) signifie que nous n
 | Orange Money | Pas un rail lomi. |
 | Djamo | Bientôt pour la Côte d’Ivoire et le Sénégal |
 
-<Callout type="info">
-  La prise en charge **Djamo** pour la Côte d'Ivoire et le Sénégal arrive bientôt.
-</Callout>
-
 ## Marchés et devises
 
-Cartes, Apple Pay, Google Pay et π-SPI dans toute l'UEMOA. Wave en Côte d'Ivoire.
+Infrastructure de paiement panafricaine. Le tableau ci-dessous liste les methodes live par pays. SPI est specifique UEMOA/XOF ; Wave est live en Cote d'Ivoire.
 
 | Pays | Devise | Moyens disponibles |
 | --- | --- | --- |
@@ -52,7 +47,7 @@ Cartes, Apple Pay, Google Pay et π-SPI dans toute l'UEMOA. Wave en Côte d'Ivoi
 | Niger | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
 | Sénégal | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
 | Togo | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Cartes internationales | `USD`, `EUR` (selon produit) | Cartes, Apple Pay et Google Pay |
+| Cartes internationales | enum carte (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL, selon produit) | Cartes, Apple Pay et Google Pay |
 
 ## MTN: environnements cibles [#mtn-momo-supported-countries]
 
@@ -96,7 +91,7 @@ L’environnement est déterminé par la **clé API** (`lomi_sk_test_...` vs `lo
 | Webhooks | `environment: "test"` | `environment: "live"` |
 
 <DocsNextSteps>
-  <DocsNextStep href="/build/mobile-money" hint="Wave, MTN et SPI">
+  <DocsNextStep href="/build/payment-channels" hint="Wave, MTN et SPI">
     Mobile money
   </DocsNextStep>
   <DocsNextStep href="/build/accept/direct-charges" hint="Encaisser depuis votre serveur">

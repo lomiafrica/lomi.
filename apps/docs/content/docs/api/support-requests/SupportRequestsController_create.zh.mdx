@@ -1,0 +1,58 @@
+---
+title: "创建支持工单"
+description: "创建支持工单"
+full: true
+method: post
+path: /support-requests
+operationId: SupportRequestsController_create
+---
+
+## 概览
+
+创建支持工单
+
+在「设置 → 支持」中打开工单。lomi. 团队可在管理收件箱中查看并发送确认邮件。
+
+### 使用场景
+
+当代理或集成需要针对活跃商户账户提交投诉或请求帮助时使用。
+
+### 另请参阅
+
+[列出支持工单](/api/support-requests/SupportRequestsController_findAll) · [MCP](/build/mcp)
+
+## 端点
+
+`POST /support-requests`
+
+## 请求
+
+### 请求体
+
+`category`（`account`、`billing`、`technical`、`feature`、`other`）、`message`（必填），可选 `subject`，以及可选的上下文 ID（`transaction_id`、`customer_id` 等）会附加到消息前。
+
+## 响应
+
+| 状态码 | 说明 |
+| --- | --- |
+| `201` | 工单已创建 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺少或无效的密钥，**404** 表示该组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，若流程支持，请发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/support-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"category":"technical","message":"Checkout sessions stay open after a Wave pay.","subject":"Wave checkout hang"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SupportRequestsController_create`
+- **操作**: `POST /support-requests`
+
+完整模式与「试用」功能：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -3,16 +3,15 @@ title: 'Which payment methods?'
 description: 'Country, currency, and channel matrix for hosted checkout and direct charges across Africa and MTN markets.'
 ---
 
+<Callout type="info">
+Mobile money methods are part of payment channels (merged from mobile-money).
+</Callout>
 import { Callout } from '@/components/docs/docs-callout';
 import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 
 <DocsAgentIndex />
 
 Use this page to confirm which rails and currencies you can offer before you pick an integration path. For per-channel flows, see the [payment channel guides](/build/payment-methods/wave). For the decision tree, see [Which integration to choose?](/build/choose-integration).
-
-<Callout type="info">
-  Exact availability depends on your organization's enabled providers in the dashboard. Contact support if a channel you need is not active.
-</Callout>
 
 ## Channel capabilities [#channel-capabilities]
 
@@ -34,13 +33,9 @@ Same columns on each rail page. Empty cells (`-`) mean we do not publish a numbe
 | Orange Money | Not a lomi. rail |
 | Djamo | Coming for Côte d'Ivoire and Senegal |
 
-<Callout type="info">
-  **Djamo** support for Côte d'Ivoire and Senegal is coming soon.
-</Callout>
-
 ## Markets and currencies
 
-Cards, Apple Pay, Google Pay, and π-SPI across UEMOA. Wave in Côte d'Ivoire.
+Pan-African payment infrastructure. The matrix below lists live methods by country. SPI is UEMOA/XOF-specific; Wave is live in Côte d'Ivoire; cards and wallets follow issuer and product support.
 
 | Country | Currency | Live methods |
 | --- | --- | --- |
@@ -52,7 +47,7 @@ Cards, Apple Pay, Google Pay, and π-SPI across UEMOA. Wave in Côte d'Ivoire.
 | Niger | `XOF` | Cards, Apple Pay, Google Pay, and π-SPI |
 | Senegal | `XOF` | Cards, Apple Pay, Google Pay, and π-SPI |
 | Togo | `XOF` | Cards, Apple Pay, Google Pay, and π-SPI |
-| International cards | `USD`, `EUR` (product-dependent) | Cards, Apple Pay, and Google Pay |
+| International cards | Full card currency enum (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL, product-dependent) | Cards, Apple Pay, and Google Pay |
 
 ## MTN: target environments [#mtn-momo-supported-countries]
 
@@ -96,7 +91,7 @@ Environment is determined by your **API key** (`lomi_sk_test_...` vs `lomi_sk_li
 | Webhooks | `environment: "test"` | `environment: "live"` |
 
 <DocsNextSteps>
-  <DocsNextStep href="/build/mobile-money" hint="Wave, MTN, and SPI">
+  <DocsNextStep href="/build/payment-channels" hint="Wave, MTN, and SPI">
     Mobile money
   </DocsNextStep>
   <DocsNextStep href="/build/accept/direct-charges" hint="Charge from your server">
@@ -109,3 +104,37 @@ Environment is determined by your **API key** (`lomi_sk_test_...` vs `lomi_sk_li
     Providers API
   </DocsNextStep>
 </DocsNextSteps>
+
+## Requirements
+
+Before integrating mobile money payments:
+
+1. A lomi. account with **test** or **live** API keys, see [API keys](/start/api-keys).
+2. An HTTPS **webhook** endpoint for final payment status in live mode, see [Webhooks](/build/reliability).
+3. A customer **phone number** in E.164 (for example `+2250707070707`) for **MTN** and for **direct Wave** (`POST /charge/wave`). Hosted Wave checkout does not require a phone on the page.
+
+## How mobile money payments work
+
+When a customer selects mobile money, they typically receive a prompt on their registered device. To complete the transaction, the customer must:
+
+1. Open the notification or payment screen on their mobile device.
+2. Authorize the payment by **entering their PIN** or following the provider's authentication process.
+3. Once authorized, the payment is processed, and both the customer and the merchant receive a confirmation.
+
+After authorization:
+
+- The customer's mobile money wallet is debited.
+- lomi. sends a webhook notification to your server when the transaction reaches a final state.
+
+Mobile money is **asynchronous in live mode**. Always show a pending state in your UI and reconcile with webhooks or `GET /transactions/{id}`.
+
+## Recommended paths
+
+| Path | Use when |
+| --- | --- |
+| [Hosted checkout](/build/accept/checkout) | Your app creates the order and redirects the customer |
+| [Payment links](/build/accept/payment-links) | You want a shareable URL for invoices, services, or informal sales |
+| [Payment requests](/build/accept/payment-requests) | Your backend creates a payment request for an app-controlled flow |
+| [Direct charge APIs](/build/accept/direct-charges) | You need lower-level control and understand provider-specific UX |
+
+Most merchants should use **hosted checkout** or **payment links** first.

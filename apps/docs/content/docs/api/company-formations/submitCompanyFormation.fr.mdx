@@ -13,24 +13,9 @@ Submit a company file
 
 Prepares the articles and the power of attorney. Idempotency-Key is required, same replay rules as create. signer_name records the signer and a hash, then moves the file to awaiting_payment. It is not a qualified signature. An incomplete file returns 400 code incomplete. Example body: &#123;"signer_name":"Awa Dossou"&#125;.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `POST /company-formations/&#123;id&#125;/submit` (Submit a company file).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/submit`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -39,11 +24,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - |  |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -69,7 +49,6 @@ Exemple de corps :
   "signer_name": "string"
 }
 ```
-
 
 ## Réponses
 

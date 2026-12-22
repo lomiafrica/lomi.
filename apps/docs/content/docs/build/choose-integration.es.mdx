@@ -1,0 +1,79 @@
+---
+title: '¿Qué integración elegir?'
+description: 'Elige entre checkout alojado, enlaces de pago, solicitudes de pago, cobros directos, suscripciones y extensiones de comercio electrónico.'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Elige la integración más sencilla que ofrezca a tu cliente la experiencia de pago adecuada. Puedes combinar varios productos de lomi. más adelante.
+
+## Empieza aquí
+
+| Si necesitas | Usa | Por qué |
+| --- | --- | --- |
+| Una página de pago completa | [Checkout alojado](/build/accept/checkout) | Ruta más rápida a producción para apps y tiendas |
+| Checkout en tu sitio (iframe) | [Widget de checkout embebido](/build/accept/checkout) | Interfaz completa de lomi. sin salir de tu página |
+| Venta social en WhatsApp | [WhatsApp Commerce](/build/accept/whatsapp-commerce) | Conecta WhatsApp en el panel y comparte enlaces de pago en el chat |
+| Una URL para compartir en cualquier lugar | [Enlaces de pago](/build/accept/payment-links) | Ideal para facturas, servicios, eventos y ventas sin código |
+| Entradas o citas | [Reservas de eventos](/build/accept/events) | Escritorio, invitaciones de invitados y escaneos en puerta tras conectar Booking |
+| Una solicitud de pago creada en backend | [Solicitudes de pago](/build/accept/payment-requests) | Ideal cuando tu app controla el flujo de pedidos |
+| Cobro centrado en dinero móvil | [Dinero móvil](/build/payment-channels) | Ideal para flujos con Wave, MTN y SPI |
+| Cobro de tarjetas embebido | [Tarjetas](/build/payment-methods/cards) | Ideal cuando controlas la interfaz y necesitas entrada de tarjeta en tu app |
+| Facturación recurrente | [Suscripciones](/build/billing/subscriptions) | Ideal para SaaS, membresías y servicios recurrentes |
+| Autoservicio del cliente (facturación, suscripciones) | [Portal del cliente](/build/billing/customer-portal) | Portal alojado para historial de pagos, cambios de plan y cancelaciones |
+| Checkout con plugin de tienda | [Extensiones de comercio electrónico](/build/ecommerce-extensions) | Ideal para WooCommerce, Magento, PrestaShop, Shopify y Bubble |
+| Catálogo de productos alojado | [Productos](/build/billing/products) + [store.lomi.africa](https://store.lomi.africa) | Ideal cuando quieres una tienda alojada en lomi. sin plataforma de terceros |
+| Acceso de asistente/agente IA | [MCP](/build/mcp) | Cursor, Claude Desktop y otros clientes MCP que llaman a la API de comercio |
+| Acceso API tipado en tu código | [SDKs](/build/sdks) | Clientes TypeScript, Python, Go y PHP con métodos tipados y manejo de errores |
+| Configuración y pruebas orientadas a Terminal | [CLI](/build/cli) | Autenticar, crear proyectos, generar checkouts de sandbox y reenviar webhooks |
+| Comparar canales por país | [Métodos de pago](/build/payment-channels) | Matriz país × moneda × canal |
+| Wave / MTN / tarjeta del lado del servidor | [Cobros directos](/build/accept/direct-charges) | Cuando controlas la interfaz de pago de extremo a extremo |
+
+<DocsScreenshot name="build/choose-integration" alt="Selección de método de pago en checkout alojado (Wave, MTN, tarjetas y más)" />
+
+## Comparación de productos
+
+| | Checkout alojado | Widget embebido | Enlaces de pago | Solicitudes de pago | Cobros directos | Suscripciones | Plugins de comercio electrónico |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Esfuerzo de desarrollo** | Bajo | Bajo | Bajo | Medio | Alto | Medio | Bajo |
+| **Control de interfaz** | Alojado en lomi. | iframe en tu sitio | Alojado en lomi. | Tu app + paso de pago alojado | Completo (tú construyes la interfaz) | Registro alojado | Nativo de la tienda |
+| **Velocidad de salida al mercado** | Alta | Alta | Alta | Media | Baja | Media | Alta |
+| **Dinero móvil asíncrono** | Gestionado en la página alojada | Igual que alojado | Igual | Igual | Tú gestionas la UX pendiente | Flujo alojado | Dependiente del plugin |
+| **Webhooks requeridos** | Recomendado | Recomendado | Recomendado | Recomendado | Requerido (producción) | Requerido | Recomendado |
+| **Panel sin código** | Sesiones + catálogo | - | Sí | Parcial | - | Planes + enlaces | Sí |
+
+## Primera elección recomendada
+
+La mayoría de los equipos deberían empezar con checkout alojado. Mantiene los flujos de cobro sensibles en lomi., admite múltiples métodos de pago y te proporciona un flujo de cliente listo para producción sin construir la interfaz de pago desde cero.
+
+Usa cobros directos o elementos embebidos solo cuando tu producto necesite control total sobre la interfaz de pago.
+
+## ¿Qué debe incluir toda integración?
+
+Toda integración seria debe incluir:
+
+- Separación de entornos de prueba y producción.
+- Uso de clave secreta del lado del servidor.
+- Estados visibles para el cliente: éxito, cancelación, pendiente y fallo.
+- Manejo de webhooks para la conciliación final.
+- Idempotencia en operaciones de pago de tipo creación cuando sean posibles reintentos.
+
+Antes de entrar en producción, ejecuta [Simular errores](/build/reliability/testing) en sandbox para probar estados de fallo y pendiente.
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="Primer dinero en sandbox">
+    Realizar un pago de prueba
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/checkout" hint="Primera ruta recomendada">
+    Checkout alojado
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/verify-payments" hint="Nunca confíes en el cliente">
+    Verificar pagos
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Peticiones y respuestas exactas">
+    Referencia de API
+  </DocsNextStep>
+</DocsNextSteps>

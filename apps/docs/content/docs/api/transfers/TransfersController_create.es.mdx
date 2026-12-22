@@ -1,0 +1,92 @@
+---
+title: "Crear transferencia"
+description: "Crear transferencia"
+full: true
+method: post
+path: /transfers
+operationId: TransfersController_create
+---
+
+## Overview
+
+Crear transferencia
+
+Mueve fondos desde tu saldo de Operador a una Cuenta de Miembro conectada (`acct_...`). Confirmación en dos pasos: la primera llamada devuelve `requires_confirmation: true` y un `confirmation_token`; repite la misma solicitud con `confirmation_token` para ejecutar. Los saldos se mueven en XOF.
+
+### Cuándo usar esto
+
+Úsalo para cargos y transferencias separadas en la red lomi.: cobra primero en tu propia cuenta, luego paga al miembro más tarde (después de la entrega, al final del día o en lote).
+
+### Información útil
+
+Clave secreta de Operador **sin** `Lomi-Account`. `Idempotency-Key` es obligatorio. El destino debe ser una membresía activa con `transfer.receive` para el entorno de la clave. Una transferencia no puede exceder tu saldo disponible.
+
+### Ver también
+
+[Listar transferencias](/api/transfers/TransfersController_findAll) · [Revertir transferencia](/api/transfers/TransfersController_reverse) · [Guía de red lomi.](/build/platform/network#transfers)
+
+## Endpoint
+
+`POST /transfers`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Sí | - | Clave única obligatoria para esta escritura. Las repeticiones devuelven la respuesta original. |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `CreateTransferDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `amount` | Sí | `number` | Cantidad a transferir, en `currency_code` (unidades enteras). |
+| `currency_code` | Sí | `string` | Moneda de la transferencia (XOF, USD, EUR). Los saldos se liquidan en XOF. |
+| `destination` | Sí | `string` | Cuenta de Miembro que recibe los fondos. Debe ser una membresía activa con la capacidad transfer.receive para este entorno. |
+| `transfer_group` | No | `string` | Grupo de transferencia que vincula esta transferencia con el/los pago(s) que liquida (cargos y transferencias separados). |
+| `source_transaction_id` | No | `string` | Transacción que liquida esta transferencia (opcional, para informes y reembolsos). |
+| `description` | No | `string` | - |
+| `metadata` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "amount": 9000,
+  "currency_code": "XOF",
+  "destination": "acct_1a2b3c4d5e6f7g8h"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Transferencia creada (objeto: transfer) |
+| `400` | Destino inválido, capacidad o saldo insuficiente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar de error (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/transfers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":9000,"currency_code":"XOF","destination":"acct_1a2b3c4d5e6f7g8h"}'
+```
+
+## OpenAPI
+
+- **operationId**: `TransfersController_create`
+- **Operation**: `POST /transfers`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

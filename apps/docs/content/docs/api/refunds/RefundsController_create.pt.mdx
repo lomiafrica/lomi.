@@ -1,0 +1,88 @@
+---
+title: "Criar reembolso"
+description: "Criar reembolso"
+full: true
+method: post
+path: /refunds
+operationId: RefundsController_create
+---
+
+## Visão geral
+
+Criar reembolso
+
+Reembolsa uma transação **concluída** em **cartão**, **Wave** ou **MTN**. O saldo do comerciante é atualizado imediatamente quando o reembolso é registrado.
+
+### Quando usar
+
+Use para reversões de comprador em transações concluídas elegíveis; suporta valores totais e parciais.
+
+### Bom saber
+
+**Cartão:** o crédito do cliente na rede de cartões é concluído separadamente pelas operações. **Wave parcial:** requer um telefone do cliente registrado (pagamento ao beneficiário). **MTN live:** o pagamento original deve ter uma referência do provedor (UUID RequestToPay armazenado como `provider_checkout_id`); lomi. chama a API de reembolso de Disbursement do MTN e faz polling até a conclusão. **MTN teste:** apenas no ledger; sem chamada à API do MTN. Reembolsos parciais do MTN também exigem um telefone do cliente registrado. Para pagamentos vinculados a assinaturas, passe o parâmetro opcional `subscription_action`: `default` (cancelar no reembolso total inicial, pausar no reembolso total de renovação), `cancel`, `pause` ou `none`. Reembolsos parciais nunca alteram a assinatura, a menos que o reembolso cumulativo atinja o valor total da transação.
+
+### Consulte também
+
+[Listar reembolsos](/api/refunds/RefundsController_findAll) · [Recuperar transação](/api/transactions/TransactionsController_findOne) · [Guia de reembolsos](/build/money/refunds)
+
+## Endpoint
+
+`POST /refunds`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona à Conta de Membro conectada. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreateRefundDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `transaction_id` | Sim | `string` | UUID de uma transação concluída (cartão, Wave ou MTN) |
+| `amount` | Sim | `number` | Valor a ser reembolsado (mesma moeda da transação) |
+| `reason` | Não | `string` | Motivo do reembolso |
+| `refund_type` | Não | `enum ("full", "partial")` | Reembolso total ou parcial. Se omitido, total quando o valor for igual ao valor bruto da transação. |
+| `subscription_action` | Não | `enum ("default", "cancel", "pause", ...)` | Efeito colateral na assinatura após reembolso total: default (cancelar pagamento inicial, pausar renovação), cancelar, pausar ou nenhum. |
+
+Exemplo de corpo:
+
+```json
+{
+  "transaction_id": "string",
+  "amount": 0
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+| `400` | Requisição inválida, parâmetros inválidos ou ausentes |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/refunds" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_id":"string","amount":0}'
+```
+
+## OpenAPI
+
+- **operationId**: `RefundsController_create`
+- **Operação**: `POST /refunds`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

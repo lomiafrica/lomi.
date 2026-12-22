@@ -1,0 +1,52 @@
+---
+title: "获取客户的计量表余额"
+description: "获取客户的计量表余额"
+full: true
+method: get
+path: /meters/{id}/balances/{customerId}
+operationId: MetersController_getBalance
+---
+
+## Overview
+
+获取客户的计量表余额
+
+返回客户在计量表上的已充值单位、已消耗单位以及剩余可用单位。余额等于已充值单位减去已消耗单位。
+
+### 何时使用
+
+用于显示剩余套餐单位，或在接受更多用量前使用。
+
+### 另请参阅
+
+[记录用量事件](/api/usage/UsageEventsController_ingest) · [用量计费指南](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /meters/{id}/balances/{customerId}`
+
+## Request
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/meters/id_value/balances/customerId_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MetersController_getBalance`
+- **Operation**: `GET /meters/{id}/balances/{customerId}`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

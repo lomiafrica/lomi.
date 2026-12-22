@@ -1,0 +1,51 @@
+---
+title: "获取活动台"
+description: "获取活动台"
+full: true
+method: get
+path: /events/{id}
+operationId: EventsApiController_get
+---
+
+## Overview
+
+获取单个活动的已售、剩余、已扫描以及最后购买者信息。
+
+## Endpoint
+
+`GET /events/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | `string` | 活动 ID |
+
+### Query parameters
+
+无查询参数。
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `403` | 售票功能已关闭 |
+
+## Errors
+
+**403** 表示售票功能已关闭。**401** 表示 API 密钥缺失或无效。**404** 表示此活动不在组织中。**429** 表示请求过多。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/events/evt_EXAMPLE" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_get`
+- **Operation**: `GET /events/{id}`

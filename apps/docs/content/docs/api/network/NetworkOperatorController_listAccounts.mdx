@@ -13,7 +13,6 @@ List Member Accounts
 
 Returns the members of your Network with membership status, capabilities, verification, fee rule, and whether a payout method is on file. Filter by `status` or `search` (name, email, or `acct_` id).
 
-
 ### When to use this
 
 Use to sync your seller list with lomi. or to find members that still need KYC or a payout method.
@@ -26,26 +25,11 @@ Operator secret key **without** `Lomi-Account`. Paginate with `next_cursor`.
 
 [Retrieve Member Account](/api/network/NetworkOperatorController_retrieveAccount) · [Member statuses](/build/platform/network#member-statuses)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /network/accounts`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -61,8 +45,6 @@ _No path parameters beyond the URL pattern._
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

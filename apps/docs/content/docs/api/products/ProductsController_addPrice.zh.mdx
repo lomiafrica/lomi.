@@ -1,0 +1,67 @@
+---
+title: "添加产品价格"
+description: "添加产品价格"
+full: true
+method: post
+path: /products/{id}/prices
+operationId: ProductsController_addPrice
+---
+
+## Overview
+
+添加产品价格
+
+向现有产品添加另一个价格点（货币、计费周期或金额变体）。
+
+### When to use this
+
+当扩展到新市场或为同一产品添加第二个计费选项时使用。
+
+### See also
+
+[Retrieve product](/api/products/ProductsController_findOne)
+
+## Endpoint
+
+`POST /products/{id}/prices`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 产品 UUID |
+
+### Request body
+
+_此操作没有 application/json 请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products/value/prices" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_addPrice`
+- **Operation**: `POST /products/{id}/prices`
+
+完整架构和 **Try it**：[API reference](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

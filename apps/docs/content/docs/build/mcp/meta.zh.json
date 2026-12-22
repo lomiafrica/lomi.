@@ -1,0 +1,9 @@
+{
+  "title": "MCP",
+  "description": "将 AI 客户端（如 Cursor 和 Claude Desktop）连接到 lomi. 商户 API。",
+  "icon": "Bot",
+  "pages": [
+    "index",
+    "connectors"
+  ]
+}

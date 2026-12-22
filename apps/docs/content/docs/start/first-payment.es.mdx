@@ -1,0 +1,124 @@
+---
+title: '¿Cómo pruebo un pago?'
+description: 'Crea una sesión de pago en sandbox, abre la URL de pago alojada, paga con un método de prueba y verifica el resultado.'
+---
+
+Esta es la forma más rápida de comprobar que tu cuenta de lomi., la clave de API, el flujo de pago y los webhooks funcionan correctamente.
+
+## Antes de empezar
+
+Necesitas:
+
+- Una cuenta de lomi..
+- Acceso por CLI con `lomi login`, o una clave secreta de prueba como `lomi_sk_test_...`.
+- Una URL de éxito y una URL de cancelación locales o alojadas.
+
+## Opción A: CLI (recomendada)
+
+### 1. Instalar e iniciar sesión
+
+```bash filename="Terminal"
+npm install -g lomi.cli
+lomi login
+lomi quickstart
+```
+
+### 2. Crear una sesión de pago
+
+Modo interactivo:
+
+```bash filename="Terminal"
+lomi checkout create
+```
+
+Modo sin interfaz (para scripts y agentes):
+
+```bash filename="Terminal"
+lomi checkout create \
+  --amount 10000 \
+  --currency XOF \
+  --success-url https://example.com/success \
+  --cancel-url https://example.com/cancel \
+  --json
+```
+
+Abre la `checkout_url` que aparece en la salida con tu navegador.
+
+### 3. Reenviar webhooks (opcional)
+
+```bash filename="Terminal"
+lomi listen http://localhost:3000/webhooks
+```
+
+Consulta la [guía rápida de CLI](/build/cli) para ver el flujo completo en terminal.
+
+## Opción B: cURL
+
+### 1. Crear una sesión de pago
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Test order",
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+La respuesta incluye una URL de pago alojada. Ábrela en tu navegador.
+
+<DocsScreenshot name="start/hosted-checkout" alt="Página de pago alojada de lomi. en sandbox" />
+
+## Opción C: SDK
+
+Crea la misma sesión de pago en sandbox desde tu código con `@lomi./sdk`. Los pasos completos de instalación, primera llamada, pago y verificación de webhooks se encuentran en [Primeros pasos con el SDK](/build/sdks). Otros lenguajes: [Python](/build/sdks/python), [Go](/build/sdks/go), [PHP](/build/sdks/php).
+
+## Opción D: MCP
+
+Pide a Cursor, Claude Desktop u otro cliente MCP que cree una sesión de pago (`lomi_checkout`, `action=create`). Conéctate con OAuth o una clave de API. Consulta [MCP para clientes de IA](/build/mcp).
+
+## 2. Pagar con un método de prueba
+
+Para un pago con tarjeta exitoso simple, usa:
+
+| Campo | Valor |
+| --- | --- |
+| Número de tarjeta | `4242 4242 4242 4242` |
+| Caducidad | Cualquier fecha futura, por ejemplo `12/34` |
+| CVC | Cualquier tres dígitos |
+
+También puedes probar métodos de dinero móvil en sandbox. Consulta [pagos en sandbox](/start/sandbox-payments) para ver el comportamiento completo.
+
+## 3. Verificar el resultado
+
+Después del pago, confirma:
+
+- El pago redirige a tu URL de éxito.
+- La transacción aparece en la vista de pruebas del panel.
+- Tu saldo de prueba cambia, si el método genera una transacción completada.
+- Tu endpoint de webhook recibe el evento, si los webhooks están configurados.
+
+Verifica desde la CLI:
+
+```bash filename="Terminal"
+lomi transactions list --json
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout" hint="Pago en app o tienda">
+    Pago alojado
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/payment-links" hint="Una URL que puedes compartir">
+    Enlaces de pago
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="Conciliación en tu servidor">
+    Webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Detalles exactos del endpoint">
+    Referencia de API
+  </DocsNextStep>
+</DocsNextSteps>

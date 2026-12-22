@@ -13,7 +13,6 @@ Accept a statutory fee adjustment
 
 Accepts one quoted statutory fee adjustment so it applies to the file.
 
-
 ### When to use this
 
 Use when the founder agrees to the quoted amount and the file can continue.
@@ -26,19 +25,9 @@ Pass the adjustmentId from the list. A quote that is not accepted does not chang
 
 [List adjustments](/api/company-formations/listFounderStatutoryAdjustments) · [Quote a company file](/api/company-formations/getCompanyFormationQuote)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/statutory-adjustments/{adjustmentId}/accept`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -49,11 +38,6 @@ Base URLs:
 | `id` | Yes | - | Path parameter "id" for `/company-formations/&#123;id&#125;/statutory-adjustments/&#123;adjustmentId&#125;/accept`. |
 | `adjustmentId` | Yes | - | Path parameter "adjustmentId" for `/company-formations/&#123;id&#125;/statutory-adjustments/&#123;adjustmentId&#125;/accept`. |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
@@ -63,7 +47,6 @@ _No query parameters._
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

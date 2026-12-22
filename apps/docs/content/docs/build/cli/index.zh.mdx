@@ -1,0 +1,282 @@
+---
+title: lomi. CLI
+description: 安装并使用 lomi. 命令行工具进行身份验证、项目脚手架、本地 webhook 开发、支付和 AI 代理规则。
+---
+
+<Callout type="info">
+从这里开始使用 CLI。本中心涵盖安装、身份验证和常用命令。
+</Callout>
+<Callout type="info">
+CLI 快速入门内容位于此中心（从 quickstart-command 合并）。
+</Callout>
+import { Callout } from '@/components/docs/docs-callout';
+
+**lomi. CLI** 通过 **npm** 以 `lomi.cli` 形式分发。它帮助您与 lomi. 进行身份验证、搭建 SDK 项目、在本地测试 webhook、创建结账会话和支付链接，以及安装 AI 代理规则。
+
+<Callout type="info" title="适用对象">
+  lomi. CLI 面向**集成托管商户 API 的开发者**：通过终端进行身份验证、搭建 SDK 项目、测试 webhook 和创建沙箱结账。
+
+  首次运行（npm install、登录、首次结账）请参阅 [CLI 快速入门](/build/cli)。本页是完整的安装参考（Homebrew、源码、平台）和其余命令集。
+
+  它**不适用于**操作 lomi. 内部平台、管理仪表板或自托管支付处理。仅使用 Web 仪表板的商户无需 CLI。
+</Callout>
+
+安装后，`lomi` 和 `lomi.` 均可作为命令名称使用。
+
+## 安装
+
+<Steps>
+
+### npm（推荐）
+
+需要 **Node.js 18+**（仅用于安装时下载原生二进制文件）。
+
+```bash filename="Terminal"
+npm install -g lomi.cli
+```
+
+或使用 pnpm：
+
+```bash filename="Terminal"
+pnpm add -g lomi.cli
+```
+
+执行 `npm install` 时，包会从 [GitHub Releases](https://github.com/lomiafrica/lomi./releases) 下载适合您平台的原生二进制文件。
+
+### Homebrew
+
+Homebrew 支持通过项目公式提供。发布版本后：
+
+```bash filename="Terminal"
+brew tap lomiafrica/tap
+brew install lomi
+```
+
+您也可以在本地开发时从仓库公式安装（每次发布后更新 SHA256 校验和）。
+
+### 从源码安装
+
+```bash filename="Terminal"
+git clone https://github.com/lomiafrica/lomi.
+cd lomi./apps/cli
+cargo install --path .
+```
+
+</Steps>
+
+### 验证安装
+
+```bash filename="Terminal"
+lomi --version
+lomi --help
+```
+
+### 安装故障排除
+
+| 症状 | 可能原因 | 解决方法 |
+| --- | --- | --- |
+| `npm install -g` 后提示 `lomi: command not found` | npm 全局 bin 不在 `PATH` 中 | 运行 `npm prefix -g` 并将该 `bin` 目录添加到 shell `PATH`，或使用 `npx lomi.cli --version` |
+| 已安装但 `lomi --version` 因 **glibc** / **version `GLIBC_X.XX' not found** 失败 | 预构建二进制文件针对的 glibc 版本高于您的 Linux 发行版 | 通过 [Homebrew](#homebrew) 安装、下载匹配的 [GitHub Release](https://github.com/lomiafrica/lomi./releases) 二进制文件，或在同一台机器上使用 Rust [从源码构建](#from-source) |
+| 二进制文件在 macOS 上运行但在旧版 Linux CI 镜像上不运行 | CI 运行器通常使用较旧的 glibc | 在 CI 中使用源码构建，或使用更新的运行器镜像（撰写本文时，npm 发布的 Linux 二进制文件需要 glibc ≥ 2.39） |
+
+<Callout type="info">
+  npm 仅需要 **Node.js 18+** 来下载原生二进制文件；CLI 本身不在 Node 上运行。如果 `npm install -g lomi.cli` 成功但二进制文件无法执行，请将其视为**平台兼容性**问题，而非 Node 版本问题。
+</Callout>
+
+### 支持的平台
+
+| 平台 | 安装方式 |
+| --- | --- |
+| macOS（Apple Silicon） | npm、Homebrew、GitHub Release |
+| macOS（Intel） | npm、Homebrew、GitHub Release |
+| Linux（x64） | npm、Homebrew、GitHub Release |
+| Windows（x64） | 即将推出 |
+
+## 快速开始
+
+<Steps>
+
+### 登录
+
+```bash filename="Terminal"
+lomi login
+```
+
+打开浏览器设备授权流程并全局保存 CLI 令牌。参阅 [身份验证](/build/cli/auth)。
+
+### 检查状态
+
+```bash filename="Terminal"
+lomi status
+```
+
+验证您存储的令牌和与 lomi. API 的连接。
+
+### 搭建项目
+
+```bash filename="Terminal"
+cd my-app
+lomi init
+```
+
+创建 SDK 客户端设置、结账和 webhook 示例以及 `.env` 文件。参阅 [初始化项目](/build/cli/init)。
+
+### 安装 AI 代理规则（可选）
+
+```bash filename="Terminal"
+lomi install-rules
+```
+
+安装 Cursor 规则、`CLAUDE.md`、`AGENTS.md`、VS Code 指令和 `llms.txt`。参阅 [安装代理规则](/build/cli/install-rules)。
+
+### 监听 webhook（推荐）
+
+```bash filename="Terminal"
+lomi listen http://localhost:3000/webhooks
+```
+
+通过云中继接收真实沙箱 webhook，无需 ngrok。参阅 [监听 webhook](/build/cli/listen)。
+
+### 运行本地 webhook 服务器
+
+```bash filename="Terminal"
+lomi dev
+```
+
+在 `http://localhost:4242/webhook` 上启动 webhook 接收器。参阅 [本地开发服务器](/build/cli/dev)。
+
+</Steps>
+
+## 命令概览
+
+| 命令 | 描述 |
+| --- | --- |
+| `lomi login` | 浏览器身份验证 |
+| `lomi logout` | 清除配置文件的凭据 |
+| `lomi whoami` | 显示当前配置文件 |
+| `lomi status` | 检查登录状态和 API 连接 |
+| `lomi init` | 搭建 SDK 项目文件 |
+| `lomi quickstart` | 黄金路径检查和后续步骤 |
+| `lomi listen` | 云 webhook 中继（优先沙箱） |
+| `lomi dev` | 本地 webhook 开发服务器 |
+| `lomi probe` | 集成健康检查 |
+| `lomi webhooks list` | 列出 webhook 端点 |
+| `lomi webhooks test` | 发送测试 webhook 事件 |
+| `lomi products list` | 列出产品和价格 |
+| `lomi transactions list` | 列出最近的交易 |
+| `lomi transactions get` | 通过 ID 获取交易 |
+| `lomi charges hold` / `get` / `raise` / `capture` / `release` | 卡存款：冻结、提高、收取或释放 |
+| `lomi refunds create` | 退款已完成的交易 |
+| `lomi refunds list` / `refunds get` | 列出或检索退款 |
+| `lomi checkout create` | 创建托管结账会话 |
+| `lomi payments create` | 创建支付链接 |
+| `lomi install-rules` | 安装 AI 代理文档 |
+| `lomi update` | 更新当前项目的 `@lomi./sdk` |
+| `lomi list-profiles` | 列出已保存的身份验证配置文件 |
+| `lomi switch` | 切换活动配置文件 |
+
+完整参考：[命令参考](/build/cli/commands)。
+
+## 全局选项
+
+这些标志适用于任何命令：
+
+| 标志 | 描述 |
+| --- | --- |
+| `--profile <name>` | 要使用的配置文件（默认：`default`） |
+| `-a, --api-url <url>` | 覆盖 API 基础 URL（除 localhost 外必须为 `https`） |
+| `-l, --log-level <level>` | `debug`、`info`、`warn`、`error` |
+| `--skip-telemetry` | 选择退出遥测 |
+| `--json` | 输出机器可读的 JSON（当 stdout 不是 TTY 时也为默认值） |
+| `-h, --help` | CLI 或子命令的帮助 |
+| `--version` | 打印版本 |
+
+## 两种凭据
+
+<Callout type="info" title="CLI 令牌与 API 密钥">
+  **`lomi login`** 在全局配置中存储 **CLI 令牌**，供 `status`、`checkout create` 和 `dev` 等 CLI 命令使用。
+
+  **`lomi init`** 将您的**密钥 API 密钥**（`LOMI_SECRET_KEY`）写入项目的 `.env` 文件，供**应用程序代码中的 SDK** 使用。
+
+  这些是服务于不同目的的不同凭据。
+</Callout>
+
+## 更多 CLI 页面
+
+<div className="not-prose my-8">
+
+<Cards className="gap-4">
+  <Card title="Quickstart 命令" href="/build/cli" description="运行 lomi quickstart 进行连接检查和后续步骤。" />
+  <Card title="身份验证" href="/build/cli/auth" description="浏览器设备流程、配置文件和 CI 令牌。" />
+  <Card title="初始化项目" href="/build/cli/init" description="SDK 客户端、示例和 .env 脚手架。" />
+  <Card title="命令参考" href="/build/cli/commands" description="每个命令、标志和典型工作流。" />
+</Cards>
+
+</div>
+
+
+## 用法
+
+```bash filename="Terminal"
+lomi quickstart
+```
+
+用于脚本和代理的机器可读输出：
+
+```bash filename="Terminal"
+lomi quickstart --json
+```
+
+跳过 API 检查（离线或仅文档）：
+
+```bash filename="Terminal"
+lomi quickstart --skip-probe
+```
+
+## 检查内容
+
+除非设置 `--skip-probe`，否则 quickstart 会运行：
+
+1. `GET /`，API 连接
+2. `GET /me`，身份和环境
+3. `GET /accounts/balance`，已认证余额读取
+
+## JSON 响应格式
+
+```json
+{
+  "status": "ready",
+  "profile": "default",
+  "organization": "Your Org",
+  "environment": "sandbox",
+  "probe": { "passed": 3, "failed": 0 },
+  "next_steps": [
+    {
+      "command": "lomi checkout create --amount 10000 ...",
+      "description": "创建沙箱测试结账会话"
+    }
+  ]
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli" hint="从安装到 webhook">
+    CLI 快速入门
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/commands" hint="每个命令">
+    命令参考
+  </DocsNextStep>
+</DocsNextSteps>
+
+
+## 接下来要运行什么
+
+| 目标 | 命令 |
+| --- | --- |
+| 完整集成检查 | `lomi probe` |
+| 列出最近的交易 | `lomi transactions list --json` |
+| 退款交易 | `lomi refunds create --transaction-id <id> --amount 5000 --json` |
+| 搭建项目 | `lomi init` |
+| 本地 webhook 服务器 | `lomi dev` |
+
+完整参考：[命令参考](/build/cli/commands)。

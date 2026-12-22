@@ -1,0 +1,85 @@
+---
+title: 概览
+description: '使用 lomi. 公开商户 API 接受付款、管理商务对象、转移资金并处理运营事件。'
+index: true
+---
+
+API 参考文档介绍了公开商户 API：开发者应从服务端集成中使用的端点。它有意不暴露内部提供商、组织、商户管理或代理服务。
+
+如果您正在选择集成路径，请从 [集成之旅](/start/integration-journey) 或 [选择哪种集成？](/build/choose-integration) 开始。
+
+## 基础 URL
+
+| 环境 | 基础 URL | 密钥 |
+| --- | --- | --- |
+| 测试 | `https://sandbox.api.lomi.africa` | `lomi_sk_test_...` |
+| 生产 | `https://api.lomi.africa` | `lomi_sk_live_...` |
+
+请从您的服务器在 `X-API-Key` 标头中发送您的密钥。
+
+## 接受付款
+
+| 目标 | API |
+| --- | --- |
+| 托管结账 | [结账会话](/api/checkout-sessions/CheckoutSessionsController_create) |
+| 可分享的付款 URL | [付款链接](/api/payment-links/PaymentLinksController_create) |
+| 后端创建的付款请求 | [付款请求](/api/payment-requests/PaymentRequestsController_create) |
+| 低级 Wave、MTN 和卡片流程 | [高级直接扣款](/api/charge) |
+
+## 管理商务
+
+| 目标 | API |
+| --- | --- |
+| 客户记录和门户启动会话 | [客户](/api/customers/CustomersController_create) |
+| 产品、价格和目录 | [产品](/api/products/ProductsController_create) |
+| 定期计费和客户订阅 | [订阅](/api/subscriptions) |
+| 折扣码和优惠券表现 | [优惠券](/api/coupons/DiscountCouponsController_create) |
+
+## 转移和对账资金
+
+| 目标 | API |
+| --- | --- |
+| 读取可用和待处理余额 | [余额](/api/balances) |
+| 检查付款记录 | [交易](/api/transactions/TransactionsController_findAll) |
+| 创建和检查退款 | [退款](/api/refunds/RefundsController_create) |
+| 创建和检查付款 | [付款](/api/payouts/PayoutsUnifiedController_create) |
+
+## 可靠运营
+
+| 目标 | API |
+| --- | --- |
+| 配置端点、测试交付、检查日志、重试失败 | [Webhook](/api/webhooks) |
+
+## 参考约定
+
+- 指南页面解释产品决策和端到端流程。
+- API 页面描述确切的 HTTP 操作。
+- 直接扣款是高级功能；托管结账仍然是默认推荐。
+- 使用沙箱进行开发，仅在遵循 [上线前检查什么？](/start/go-live) 后使用生产环境。
+
+## 合同规则
+
+- **资金：** 金额是 `currency_code` 中的资金。`10000` 是 10,000 XOF、10,000 USD 和 10,000 EUR。USD 和 EUR 可以使用两位小数，例如 `11.99`。XOF 是整数。不要转换为分。始终发送 `currency_code`。
+- **幂等性：** `Idempotency-Key` 在 `POST /payment-requests`、`POST /refunds`、`POST /payouts`、`POST /settlements/instant` 和 `POST /charge/*` 上是必需的。在 `POST /checkout-sessions` 上是可选的。参见 [幂等性密钥](/build/reliability/idempotency-keys)。
+- **列表：** 使用 `cursor` 和 `limit`（默认 20，最大 100）进行查询。响应使用 `{ object: "list", data, has_more, next_cursor, limit }`。
+- **错误：** `{ error: { code, message, details }, request_id }`。参见 [错误处理](/api/errors)。
+- **速率限制：** 成功响应包含 `X-RateLimit-Remaining` 和 IETF `RateLimit` / `RateLimit-Policy`。`429` 包含 `Retry-After`。
+- 路由保持未版本化。OpenAPI `info.version` 是架构发布。发送可选的 `Lomi-Version` 以固定已知架构。
+
+## 请求
+
+### 标头
+
+| 名称 | 位置 | 必需 | 架构 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | 标头 | 否 | - | 可选架构版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。在调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在您的流程支持时发送幂等性密钥。

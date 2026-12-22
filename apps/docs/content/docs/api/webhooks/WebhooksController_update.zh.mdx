@@ -1,0 +1,83 @@
+---
+title: "更新 webhook"
+description: "更新 webhook"
+full: true
+method: patch
+path: /webhooks/{id}
+operationId: WebhooksController_update
+---
+
+## Overview
+
+更新 webhook
+
+修补现有订阅的投递 URL、密钥、订阅事件或生命周期标志。
+
+### When to use this
+
+在不重新创建端点记录的情况下轮换签名密钥时使用。
+
+### Good to know
+
+与接收方协调密钥轮换，以避免拒绝已签名的有效载荷。
+
+### See also
+
+[Webhook 投递日志](/api/webhooks/WebhookDeliveryLogsController_findAll)
+
+## Endpoint
+
+`PATCH /webhooks/{id}`
+
+## Request
+
+### Request body
+
+JSON 请求有效载荷。
+
+Schema: `object`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `url` | No | `string` | - |
+| `is_active` | No | `boolean` | - |
+| `authorized_events` | No | `array<string>` | - |
+| `metadata` | No | `object` | - |
+
+Example body:
+
+```json
+{
+  "url": "string",
+  "is_active": true,
+  "authorized_events": [
+    "string"
+  ]
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/webhooks/id_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"string","is_active":true,"authorized_events":["string"]}'
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_update`
+- **Operation**: `PATCH /webhooks/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

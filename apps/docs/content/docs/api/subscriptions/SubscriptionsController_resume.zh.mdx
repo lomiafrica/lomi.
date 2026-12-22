@@ -1,0 +1,64 @@
+---
+title: "恢复订阅"
+description: "恢复订阅"
+full: true
+method: post
+path: /subscriptions/{id}/resume
+operationId: SubscriptionsController_resume
+---
+
+## Overview
+
+恢复订阅
+
+移除计划的周期结束取消，使订阅继续续费。
+
+### When to use this
+
+当客户在计费周期结束前撤销待处理的 cancel-at-period-end 时使用。
+
+### See also
+
+[取消订阅](/api/subscriptions/SubscriptionsController_cancel)
+
+## Endpoint
+
+`POST /subscriptions/{id}/resume`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 订阅的 UUID |
+
+### Request body
+
+_此操作没有 application/json 请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/subscriptions/value/resume" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_resume`
+- **Operation**: `POST /subscriptions/{id}/resume`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,94 @@
+---
+title: "设置网络"
+description: "设置网络"
+full: true
+method: post
+path: /network/profile
+operationId: NetworkOperatorController_setupProfile
+---
+
+## 概览
+
+设置网络
+
+将您的组织转变为网络运营商：选择 `platform_type`（marketplace、saas、other）、`charge_model`（direct、destination、separate）、谁收取费用并承担损失、成员仪表板模式以及入驻模式。网络以测试模式启动。
+
+### 使用时机
+
+在首次邀请之前使用一次，当平台在没有仪表板的情况下自行设置时。
+
+### 注意事项
+
+`acknowledge_responsibilities` 必须为 `true`：您接受对成员、费用和损失的运营商责任。在已配置的网络上再次调用会更新它。使用不带 `Lomi-Account` 的运营商密钥。
+
+### 另请参阅
+
+[更新网络配置](/api/network/NetworkOperatorController_updateProfile) · [申请实时访问](/api/network/NetworkOperatorController_requestLive) · [lomi. 网络指南](/build/platform/network#design-your-integration)
+
+## 端点
+
+`POST /network/profile`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必需 | 架构 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的架构版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求正文
+
+JSON 请求负载。
+
+架构：`SetupNetworkProfileDto`
+
+| 字段 | 必需 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `platform_type` | 是 | `enum ("marketplace", "saas", "other")` | - |
+| `charge_model` | 是 | `enum ("direct", "destination", "separate")` | - |
+| `fees_collector` | 否 | `enum ("member", "operator")` | - |
+| `losses_collector` | 否 | `enum ("member", "operator")` | - |
+| `member_dashboard` | 否 | `enum ("full", "member_mode", "none")` | - |
+| `onboarding_mode` | 否 | `enum ("hosted", "embedded")` | - |
+| `default_capabilities` | 否 | `array<string>` | 新成员被要求具备的能力，例如 transfer.receive 和 payout.request。 |
+| `branding` | 否 | `object` | 托管入驻时显示的品牌（logo、颜色）。 |
+| `profile` | 否 | `object` | - |
+| `acknowledge_responsibilities` | 是 | `boolean` | 必须为 true。您接受对成员、费用和损失的运营商责任。 |
+
+请求正文示例：
+
+```json
+{
+  "platform_type": "marketplace",
+  "charge_model": "direct",
+  "acknowledge_responsibilities": true
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 配置（对象：network_profile） |
+| `400` | platform_type 或 charge_model 无效、组织未激活，或未确认责任 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform_type":"marketplace","charge_model":"direct","acknowledge_responsibilities":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setupProfile`
+- **操作**: `POST /network/profile`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

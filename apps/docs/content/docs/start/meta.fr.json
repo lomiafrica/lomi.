@@ -5,18 +5,16 @@
   "icon": "Compass",
   "pages": [
     "overview",
-    "integration-journey",
     "create-account",
-    "---Clés et surfaces---",
     "api-keys",
-    "cli-quickstart",
-    "sdk-quickstart",
     "---Premiers paiements---",
     "first-payment",
     "sandbox-payments",
     "go-live",
-    "---Politiques et support---",
-    "support",
-    "merchant-of-record"
+    "---Choisir une surface---",
+    "integration-journey",
+    "---Politiques---",
+    "merchant-of-record",
+    "support"
   ]
 }

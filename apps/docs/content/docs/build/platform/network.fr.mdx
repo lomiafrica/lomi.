@@ -363,69 +363,6 @@ Pour un paiement **direct**, ajoutez `Lomi-Account` (capacité `refund.create`).
 
 La responsabilité suit le marchand de référence. Sur les paiements directs, le membre porte les litiges et les découverts de remboursement ; sur les paiements destination et séparés, c'est vous. `losses_collector` permet de changer qui couvre un découvert quand le solde payeur est vide : lomi. écrit un transfert `loss_cover` pour que le client soit quand même remboursé en entier. Les remboursements émettent `NETWORK_OPERATOR_FEE_REVERSED` et, quand un transfert est rapatrié, `NETWORK_TRANSFER_REVERSED`.
 
-## Tableau de bord membre et liens de connexion
-
-Un membre connecté garde un compte lomi. complet. Quand une organisation est uniquement membre Network (et pas Opérateur elle-même), son tableau de bord passe en **mode membre**, une console réduite :
-
-- **Accueil** : solde disponible pour versement, activité récente et un bloc « Connecté à » au nom de votre plateforme, avec l'id `acct_...` et le statut de l'adhésion.
-- **Solde** : moyens de versement et versements. Les paiements délégués et les transferts créditent directement ce solde.
-- **Transactions** : chaque paiement, y compris ceux que vous avez créés pour le compte du membre.
-- **Paramètres** : informations de l'entreprise, équipe, moyens de versement.
-
-Les liens de paiement, le catalogue, la facturation et la console Opérateur sont masqués pour les organisations uniquement membres.
-
-Pour amener un membre dans ce tableau de bord depuis votre produit, créez un lien de connexion (capacité `account.login_link`) :
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/acct_1a2b3c4d5e6f7g8h/login_links" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY"
-```
-
-```json
-{ "url": "https://dashboard.lomi.africa/...", "expires_at": "2026-09-09T12:05:00.000Z" }
-```
-
-L'URL est valable 5 minutes et à usage unique. Créez-la côté serveur quand le membre clique, puis redirigez. Remettez-la uniquement au membre ; ne l'envoyez jamais par e-mail et ne la stockez pas.
-
-## Composants intégrés
-
-Les composants intégrés affichent des écrans membre dans vos propres pages : `payments` (historique des paiements), `payouts` (historique des versements ; le membre retire toujours depuis **Solde** dans son tableau de bord), `balance`, `onboarding` (statut, exigences ouvertes, et un lien vers l'inscription hébergée) et `notification-banner` (exigences ouvertes et avertissements Bientôt restreint).
-
-1. Côté serveur, créez une session de compte pour le membre :
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/network/account-sessions" \
-  -H "X-API-KEY: $LOMI_SECRET_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{ "account": "acct_1a2b3c4d5e6f7g8h", "components": { "payments": { "enabled": true }, "payouts": { "enabled": true }, "notification_banner": { "enabled": true }, "onboarding": { "enabled": false }, "balance": { "enabled": false } } }'
-```
-
-```json
-{ "client_secret": "nas_...", "embed_base_url": "https://dashboard.lomi.africa/embed" }
-```
-
-2. Dans le navigateur, chargez le script et montez :
-
-```html
-<script src="https://dashboard.lomi.africa/embed/network.js"></script>
-<div id="member-payments"></div>
-<script>
-  LomiNetwork.mount({
-    container: document.getElementById('member-payments'),
-    component: 'payments',
-    clientSecret: 'nas_...',
-  });
-</script>
-```
-
-Ou de façon déclarative, un composant par élément :
-
-```html
-<div data-lomi-embed="payments" data-client-secret="nas_..."></div>
-```
-
-`components` limite ce que le `client_secret` peut afficher (clés `payments`, `payouts`, `balance`, `onboarding`, `notification_banner`, chacune avec `enabled`) ; omettez-le, ou omettez une clé, pour autoriser ce composant. Le secret est de courte durée et limité à un membre. Créez une nouvelle session à chaque chargement de page et n'exposez jamais votre clé Opérateur au navigateur.
-
 ## Webhooks
 
 Enregistrez des endpoints webhook sur l'organisation **Opérateur** et abonnez-vous aux événements Network. Les payloads portent le membre (`network_account_id`, `public_account_id`, organisation membre), l'environnement et l'objet concerné.

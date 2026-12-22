@@ -1,0 +1,94 @@
+---
+title: "创建支付链接"
+description: "创建支付链接"
+full: true
+method: post
+path: /payment-links
+operationId: PaymentLinksController_create
+---
+
+## Overview
+
+创建支付链接
+
+创建可分享链接：产品支持的链接从目录中提取金额；即时链接收取您指定的固定金额。传递 single_use 为 true 可在首次完成支付后关闭链接。
+
+### When to use this
+
+用于发票、社交销售或轻量级支付页面，无需构建完整结账流程。
+
+### See also
+
+[列出支付链接](/api/payment-links/PaymentLinksController_findAll) · [结账会话](/api/checkout-sessions/CheckoutSessionsController_create)
+
+## Endpoint
+
+`POST /payment-links`
+
+## Request
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `object`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `link_type` | Yes | `enum ("product", "instant")` | - |
+| `title` | Yes | `string` | - |
+| `currency_code` | Yes | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | - |
+| `description` | No | `string` | - |
+| `amount` | No | `number` | - |
+| `product_id` | No | `string` | - |
+| `price_id` | No | `string` | - |
+| `allow_coupon_code` | No | `boolean` | - |
+| `single_use` | No | `boolean` | 为 true 时，链接在首次完成支付后关闭。省略则保持链接开启。 |
+| `allow_quantity` | No | `boolean` | - |
+| `require_billing_address` | No | `boolean` | 为 true 时，在结账时显示并要求账单地址。未设置时默认为 false。 |
+| `require_email` | No | `boolean` | 为 true 时，显示并要求客户邮箱。未设置时默认为 true。 |
+| `require_phone` | No | `boolean` | 为 true 时，显示并要求客户电话。未设置时默认为 true。 |
+| `require_name` | No | `boolean` | 为 true 时，显示并要求客户姓名。未设置时默认为 true。 |
+| `fields` | No | `array<object>` | 可选的有序结账字段架构。提供时覆盖 require_* 布尔值。 |
+| `expires_at` | No | `string` | - |
+| `success_url` | No | `string` | - |
+| `cancel_url` | No | `string` | - |
+| `metadata` | No | `object` | - |
+
+Example body:
+
+```json
+{
+  "link_type": "product",
+  "title": "string",
+  "currency_code": "XOF"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payment-links" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"link_type":"product","title":"string","currency_code":"XOF"}'
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentLinksController_create`
+- **Operation**: `POST /payment-links`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

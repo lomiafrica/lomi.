@@ -1,0 +1,58 @@
+---
+title: "Listar solicitudes de pago"
+description: "Listar solicitudes de pago"
+full: true
+method: get
+path: /payment-requests
+operationId: PaymentRequestsController_findAll
+---
+
+## Overview
+
+Listar solicitudes de pago
+
+Devuelve un libro mayor paginado de solicitudes con filtros opcionales por estado o referencias.
+
+### Cuándo usar esto
+
+Úselo para que los equipos de finanzas hagan seguimiento de las solicitudes pendientes.
+
+## Endpoint
+
+`GET /payment-requests`
+
+## Request
+
+### Parámetros de consulta
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `offset` | query | No | - | Desplazamiento para la paginación |
+| `limit` | query | No | - | Número máximo de resultados |
+| `customerId` | query | No | - | Filtrar por ID de cliente |
+| `status` | query | No | - | Filtrar por estado |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+| `401` | Clave API inválida o ausente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante o inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/payment-requests?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentRequestsController_findAll`
+- **Operation**: `GET /payment-requests`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

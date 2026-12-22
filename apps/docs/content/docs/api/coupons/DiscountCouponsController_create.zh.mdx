@@ -1,0 +1,60 @@
+---
+title: "创建折扣优惠券"
+description: "创建折扣优惠券"
+full: true
+method: post
+path: /coupons
+operationId: DiscountCouponsController_create
+---
+
+## Overview
+
+创建折扣优惠券
+
+创建具有作用域和兑换规则的优惠券，用于结账或支付链接。
+
+### 使用场景
+
+在推出促销活动或针对特定用户群体的折扣时使用。
+
+### 另请参阅
+
+[列出优惠券](/api/coupons/DiscountCouponsController_findAll) · [结账会话](/api/checkout-sessions/CheckoutSessionsController_create)
+
+## Endpoint
+
+`POST /coupons`
+
+## Request
+
+### 请求正文
+
+_此操作没有 application/json 正文。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/coupons" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `DiscountCouponsController_create`
+- **Operation**: `POST /coupons`
+
+完整架构和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,64 @@
+---
+title: "获取嵌入式卡支付"
+description: "获取嵌入式卡支付"
+full: true
+method: get
+path: /charge/card/{id}
+operationId: ChargesController_getCardCharge
+---
+
+## Overview
+
+获取嵌入式卡支付
+
+检索卡支付状态及关联交易（如有）。
+
+### When to use this
+
+在客户端确认后用于轮询状态。
+
+### See also
+
+[创建卡支付](/api/charge/ChargesController_createCardCharge)
+
+## Endpoint
+
+`GET /charge/card/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 卡支付 ID（pi_...） |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. 网络账户 ID（`acct_...`）。当存在时，API 密钥作为运营商，请求目标为关联的成员账户。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 卡支付 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需在创建类调用中安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/charge/card/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_getCardCharge`
+- **Operation**: `GET /charge/card/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

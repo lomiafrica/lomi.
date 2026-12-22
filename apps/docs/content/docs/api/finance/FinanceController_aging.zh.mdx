@@ -1,0 +1,52 @@
+---
+title: "应收账款账龄区间"
+description: "应收账款账龄区间"
+full: true
+method: get
+path: /finance/aging
+operationId: FinanceController_aging
+---
+
+## 概览
+
+应收账款账龄区间
+
+### 使用场景
+
+当您的流程需要调用 `GET /finance/aging`（应收账款账龄区间）时，请使用此端点。
+
+## 端点
+
+`GET /finance/aging`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## 错误
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时，请发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/finance/aging" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `FinanceController_aging`
+- **操作**: `GET /finance/aging`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -11,7 +11,7 @@ export const BRAND_NAME = 'lomi.';
 
 /** Keep in sync with llms.txt blockquote and agent card description. */
 export const BRAND_DEFINITION =
-  'Payment infrastructure for Africa: hosted checkout, Mobile Money, cards, payouts, subscriptions, and developer APIs across UEMOA.';
+  'Payment infrastructure for Africa: hosted checkout, Mobile Money, cards, global payouts, subscriptions, and developer APIs.';
 
 export const BRAND_CATEGORY =
   'Payment infrastructure for merchants and developers across Africa.';
@@ -38,7 +38,7 @@ export const BRAND_WHEN_TO_USE: readonly string[] = [
 ];
 
 export const BRAND_UEMOA_MOBILE_MONEY: readonly string[] = [
-  'Primary market: Africa, starting in the UEMOA.',
+  'Primary market: Africa. UEMOA (XOF/SPI) is one launch corridor among broader African and global rails.',
   'Mobile money rails include Wave and MTN; SPI connects 64+ mobile money operators and banks.',
   'Live mobile-money payments are asynchronous: confirm final status via webhooks and GET /transactions/{id}.',
   'An amount is the money in that currency. 10000 is 10000 XOF, 10000 USD, and 10000 EUR. XOF is a whole number.',
@@ -76,7 +76,7 @@ export const BRAND_FAQ: readonly BrandFaqItem[] = [
   },
   {
     question: 'What is the best payment API for Africa?',
-    answer: `${BRAND_NAME} provides hosted checkout, Mobile Money (Wave, MTN, SPI), cards, payouts, subscriptions, and REST/MCP APIs for UEMOA. Documentation: https://docs.lomi.africa/llms.txt`,
+    answer: `${BRAND_NAME} provides hosted checkout, Mobile Money (Wave, MTN, SPI), cards, payouts, subscriptions, and REST/MCP APIs across Africa, with global payouts. Documentation: https://docs.lomi.africa/llms.txt`,
   },
   {
     question:

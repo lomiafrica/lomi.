@@ -13,24 +13,9 @@ Obtenir un journal de livraison par ID
 
 Renvoie un journal. Réponse 404 s'il n'existe pas ou n'est pas accessible avec cette clé API.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /webhooks/deliveries/&#123;id&#125;` (Obtenir un journal de livraison par ID).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /webhooks/deliveries/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -39,13 +24,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | UUID du journal |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
-
-
 
 ## Réponses
 

@@ -1,0 +1,9 @@
+{
+  "title": "Liquidaciones",
+  "pages": [
+    "SettlementsController_createInstant",
+    "SettlementsController_findAll",
+    "SettlementsController_findTransactions",
+    "SettlementsController_getInstant"
+  ]
+}

@@ -1,0 +1,88 @@
+---
+title: "Definir regra de taxa do membro"
+description: "Definir regra de taxa do membro"
+full: true
+method: post
+path: /network/accounts/{account}/fee-rule
+operationId: NetworkOperatorController_setMemberFeeRule
+---
+
+## Visão geral
+
+Definir regra de taxa do membro
+
+Atribui uma regra de taxa própria a uma Conta de Membro. `fee_rule_id: null` limpa a regra para que a padrão da Rede seja aplicada.
+
+### Quando usar
+
+Use para taxas negociadas com um único membro.
+
+### Informações úteis
+
+A regra deve pertencer à sua Rede. Chave secreta do Operador **sem** `Lomi-Account`.
+
+### Consulte também
+
+[Criar regra de taxa](/api/network/NetworkOperatorController_createFeeRule) · [Recuperar Conta de Membro](/api/network/NetworkOperatorController_retrieveAccount)
+
+## Endpoint
+
+`POST /network/accounts/{account}/fee-rule`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | - | ID da Conta de Membro (acct_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `SetMemberFeeRuleDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `fee_rule_id` | Sim | `string` | ID da regra de taxa para este membro. null limpa a regra para que a padrão da Rede seja aplicada. |
+
+Exemplo de corpo:
+
+```json
+{
+  "fee_rule_id": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Membro (objeto: network_account) |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/fee-rule" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_rule_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setMemberFeeRule`
+- **Operação**: `POST /network/accounts/{account}/fee-rule`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

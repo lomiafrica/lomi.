@@ -1,0 +1,117 @@
+---
+title: '面向合作伙伴律所'
+description: '加入 Incorporate 合作伙伴网络，访问 partners.incorporate.africa，配置 20 种货币的服务与定价，管理团队并交付文件。'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+获得许可的律师事务所、公证处以及经认可的公司设立机构，可通过 `https://partners.incorporate.africa` 的自助合作伙伴门户加入 Incorporate 网络。
+
+## 1. 自助入驻
+
+在 **`https://partners.incorporate.africa/join`** 开始申请：
+
+1. **使用律所邮箱登录。** 认证采用无密码邮箱 OTP 登录。若 Incorporate 此前已邀请贵律所，使用受邀邮箱登录将自动预填资料及已商定的报价（`GET /company-formation-partner/application/prefill`）。
+2. **设置律所资料与 Logo。** 提供法定名称、可选商号、律所类型（律师事务所、公证处或设立机构）、所在国家、办公地址、商业登记号、律师或公证人执业编号、联系邮箱、联系电话、工作语言，并上传律所 Logo（PNG、JPEG 或 WebP，最大 2 MB）。
+3. **上传执业证明。** 提交律师执业资格、公证人登记或律所认证文件（PDF、JPEG 或 PNG）。证明文件加密存储，每次审阅均记录读取原因。
+4. **配置服务、覆盖范围与定价。** 添加贵律所可处理的每个国家、实体类型及服务，并设置费用、官方费用及交付周期。
+5. **登记收款账户并审阅合作伙伴协议。** 提交申请待审。获批后，律所状态变为活跃，可接入实时文件路由。
+
+<Callout type="info">
+  Incorporate 合作伙伴地图的公开展示严格遵循自愿原则（`PUT /company-formation-partner/listing`），默认**关闭**。除非所有者主动开启，否则律所名称不会出现在公开页面；公共网络地图仅显示按国家统计的匿名数量。
+</Callout>
+
+## 2. 覆盖 54 个国家的服务与实体类型
+
+合作伙伴可使用 **15 种标准化服务类型**及映射至当地法律形式的规范化实体类型，在全部 **54 个非洲国家**配置覆盖范围。
+
+### 支持的服务类型（15 种）
+
+`incorporation` 已上线，支持创始人结账。律所亦可在其目录中配置并定价其余 14 项公司服务，用于附加及设立后流程：
+
+| 服务类型 | 说明 |
+| --- | --- |
+| `incorporation` | 完整公司设立及登记备案（已上线结账）。 |
+| `name_reservation` | 商号可用性查询与预留。 |
+| `domiciliation` | 注册地址及住所合同。 |
+| `tax_registration` | 税务识别及财政登记。 |
+| `bank_account_opening` | 企业银行账户介绍与开户协助。 |
+| `social_security_registration` | 雇主社保基金登记。 |
+| `trade_licence` | 市政或行业特定营业执照。 |
+| `annual_returns` | 法定年度申报备案。 |
+| `accounting` | 簿记与会计支持。 |
+| `company_secretary` | 法定公司秘书服务。 |
+| `amendments` | 资本变更、经理变更或章程修订。 |
+| `dissolution` | 公司注销或自愿解散。 |
+| `work_permit` | 创始人或高管工作与居留许可。 |
+| `trademark` | 地区或国家商标申请。 |
+| `e_signature` | 支持电子签名时提供电子签名协助。 |
+
+### 规范化实体类型
+
+Incorporate 将当地法律形式映射为统一的实体类型，同时保留各国本地标签：`ei`、`business_name`、`sarl`、`sarlu`、`sa`、`sas`、`sasu`、`snc`、`scs`、`gie`、`sci`、`scp`、`private_ltd`、`single_member_ltd`、`public_ltd`、`llp`、`llc`、`branch`、`representative_office`、`cooperative`、`ngo_association`。
+
+## 3. 20 种货币定价、交付周期及批量折扣
+
+律所可在 **20 种 lomi. 货币**中任选其一报价：
+
+| 地区 | 支持货币 |
+| --- | --- |
+| 主要全球货币 | `USD`、`EUR`、`GBP`、`CAD`、`BRL` |
+| 西非与中非 | `XOF`（非洲法郎）、`XAF`、`NGN`、`GHS`、`GMD` |
+| 北非、东非与南非 | `MAD`、`KES`、`RWF`、`ZAR`、`BWP`、`LSL`、`MGA`、`MWK`、`NAD`、`ZMW` |
+
+针对每个国家、实体类型及服务行，律所需配置：
+
+- **合作伙伴费用（`partner_fee`）与货币：** 律所服务费，使用上述 20 种货币之一。
+- **官方登记费用（`official_fees`）：** 法定登记支出，以及报价是否包含官方费用（`price_includes_official_fees`）。
+- **交付周期：** 预期最短与最长交付窗口（`turnaround_min`、`turnaround_max`），单位为`working_days`或日历`days`，可附加备注。
+- **备案能力：** 是否接受电子签名（`e_sign_accepted`）、是否支持境外创始人远程办理（`remote_ok`）、是否通过 API 集成（`api_available`）。
+- **批量折扣（`volume_tiers`）：** 可选的月度批量阶梯（`min_monthly_files` 及降低后的 `fee`），随月度文件量增长自动降低费用。
+
+新增或编辑的目录条目进入 `pending_review` 状态，待确认后生效。活跃条目可接收创始人文件；停用条目（`POST /company-formation-partner/services/:serviceId/retire`）将停止新分配，但不影响进行中的文件。
+
+## 4. 实名收款账户规则
+
+Incorporate 对合作伙伴收款执行严格合规要求：
+
+- **仅限实名：** 收款账户持有人名称（`holder_name`）必须与律所注册法定名称或商号一致。以第三方或无关个人名义持有的账户将被拒绝，错误码 `payout_holder_mismatch`。
+- **加密存储：** 银行或移动支付账户信息写入时加密。读取仅返回持有人名称、方式、国家、货币及末尾 4 位字符。
+- **变更审计：** 每次读取与更新收款信息均被记录。获批后更新收款账户将暂停付款，直至 Incorporate 重新验证更新后的账户。
+
+合作伙伴可查看协议收款计划（`GET /company-formation-partner/agreement`）、在文件准备提交时申请官方费用预支（`POST /company-formation-partner/files/:id/fee-advance`），并在收款台账（`GET /company-formation-partner/ledger`）中追踪每笔状态（`pending`、`requested`、`due`、`paid`、`held`、`cancelled`）。
+
+## 5. 团队账户与提交提醒邮件
+
+合作伙伴工作区支持多名团队成员，采用基于角色的权限及 `partners.incorporate.africa` 的无密码邮箱 OTP 登录：
+
+| 角色 | 权限 |
+| --- | --- |
+| `owner` | 完整工作区控制：邀请或停用团队成员、更新角色、创建或撤销范围化 API 密钥、配置 Webhook、更新律所资料与收款账户、管理公开地图展示、接受合作伙伴协议。 |
+| `operator` | 运营执行：查看分配文件、打开加密创始人文件（已记录）、接受或拒绝文件、发送信息请求、记录时钟暂停、标记文件已备案、记录里程碑、上传登记输出、与创始人沟通。 |
+| `viewer` | 对分配文件、指标及收款历史只读访问。 |
+
+### 提交提醒邮件（`ops_email`）
+
+律所运营提醒邮箱（`ops_email`，最多支持 5 个逗号分隔地址，默认使用 `contact_email`）将在付费创始人文件分配至律所或创始人回复待处理信息请求时，收到提交与分配提醒邮件。请确保 `ops_email` 指向受监控的团队收件箱，以便 SLA 时钟正常启动。
+
+## 6. 自定义创始人要求
+
+每项服务默认使用 Incorporate 的国家清单（`source: "engine"`，版本 `0`）。若律所针对某国家及法律形式需要额外本地表格、公证文件或特定创始人字段，可直接自定义清单：
+
+- 使用 `GET /company-formation-partner/requirements/:country/:legalForm` 读取当前有效清单。
+- 使用 `PUT /company-formation-partner/requirements/:country/:legalForm` 保存律所自定义清单，传入完整项目列表及当前 `version` 号。过期版本将被拒绝，错误码 `409 requirements_changed_reload`，以防覆盖同事的修改。
+- 随时使用 `POST /company-formation-partner/requirements/:country/:legalForm/reset` 重置为 Incorporate 默认清单。
+
+路由至贵律所的创始人将自动看到自定义清单，每份分配文件均显示创始人已提供的必填项目（`GET /company-formation-partner/files/:id/requirements`）。
+
+## 7. 文件交付与版本化登记上传
+
+在合作伙伴门户（或通过 API 及 MCP）内，团队负责从分配到交付的整个备案流程：
+
+1. **接受或拒绝：** 审阅文件摘要并接受（`POST /company-formation-partner/files/:id/accept`），或附理由拒绝以便路由器重新分配其他律所。
+2. **检查加密文件：** 逐一打开身份文件（`GET /company-formation-partner/files/:id/documents/:documentId`）。文件仅在本次查看时在服务器解密，并写入访问审计日志。
+3. **请求缺失信息或暂停时钟：** 若创始人需更正字段或重新上传更清晰的证件，可发起信息请求（`POST /company-formation-partner/files/:id/info-requests`）。若公共登记处或门户系统停机，可记录时钟暂停（`POST /company-formation-partner/files/:id/clock-pauses`），以保持交付周期指标准确。
+4. **标记已备案并更新里程碑：** 提交至登记处后，记录官方登记编号（`POST /company-formation-partner/files/:id/filed`），随后在编号到达时标记各里程碑已签发（`POST /company-formation-partner/files/:id/milestones`）。
+5. **上传版本化登记文件：** 以 PDF 或图片形式上传官方交付物（`rccm`、`ifu`、`cnss`、`legal_notice`、`bank`、`registration_certificate`、`tax_id`、`statutes`、`cac`、`idu`、`dfe` 或 `registration`）（`POST /company-formation-partner/files/:id/documents` 或 `POST /company-formation-partner/files/:id/outputs`）。同一文件类型的每次上传均递增其 `version`（`1`、`2`、`3`……），并记录 `uploaded_at`，在审计轨迹中保留早期版本，同时向创始人展示最新版本。
+6. **完成交付：** 所有里程碑与输出均已交付后，标记文件完成（`POST /company-formation-partner/files/:id/complete`）。

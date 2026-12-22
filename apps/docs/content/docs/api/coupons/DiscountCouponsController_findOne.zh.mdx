@@ -1,0 +1,56 @@
+---
+title: "检索折扣优惠券"
+description: "检索折扣优惠券"
+full: true
+method: get
+path: /coupons/{id}
+operationId: DiscountCouponsController_findOne
+---
+
+## Overview
+
+检索折扣优惠券
+
+通过 ID 返回单个优惠券定义，包括约束和兑换设置。
+
+### 使用场景
+
+在编辑文案或验证代码规则之前使用，适用于您自己的结账流程。
+
+## Endpoint
+
+`GET /coupons/{id}`
+
+## Request
+
+### Path parameters
+
+| 名称 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - | 优惠券 UUID |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需对创建类调用进行安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/coupons/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DiscountCouponsController_findOne`
+- **Operation**: `GET /coupons/{id}`
+
+完整 schema 和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

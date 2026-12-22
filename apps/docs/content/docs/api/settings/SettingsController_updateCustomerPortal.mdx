@@ -13,7 +13,6 @@ Update customer portal settings
 
 Changes only the fields you send; the others keep their value.
 
-
 ### When to use this
 
 Use when the merchant decides what customers can change themselves, or adds a return URL for their app.
@@ -26,31 +25,11 @@ Use when the merchant decides what customers can change themselves, or adds a re
 
 [Get customer portal settings](/api/settings/SettingsController_getCustomerPortal)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /settings/customer-portal`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -91,7 +70,6 @@ Example body:
   "allow_cancel": true
 }
 ```
-
 
 ## Responses
 

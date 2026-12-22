@@ -1,0 +1,140 @@
+---
+title: '¿Qué métodos de pago?'
+description: 'Matriz de país, moneda y canal para el checkout alojado y cargos directos en África y mercados MTN.'
+---
+
+<Callout type="info">
+Los métodos de dinero móvil forman parte de los canales de pago (fusionados desde mobile-money).
+</Callout>
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Usa esta página para confirmar qué rails y monedas puedes ofrecer antes de elegir una ruta de integración. Para flujos por canal, consulta las [guías de canales de pago](/build/payment-methods/wave). Para el árbol de decisiones, consulta [¿Qué integración elegir?](/build/choose-integration).
+
+## Capacidades de los canales [#channel-capabilities]
+
+Las mismas columnas en cada página de rail. Las celdas vacías (`-`) indican que no publicamos un número, no que el rail sea ilimitado.
+
+| Canal | Aprobación | Liquidación | Directo vs alojado | Reembolso | Mín / máx | Guía |
+| --- | --- | --- | --- | --- | --- | --- |
+| Wave | Redirección o URL de lanzamiento (`wave_launch_url` / `checkout_url`) | Prueba: a menudo al crear el cargo. Producción: después de que el cliente apruebe en Wave, luego `available_at` | Alojado y `POST /charge/wave` | Transacciones Wave completadas | Hasta 5 000 000 F CFA, inclusive | [Wave](/build/payment-methods/wave) |
+| MTN | Push / PIN en el teléfono del cliente (`next_action: await_webhook`) | Prueba: a menudo `completed` inmediato. Producción: permanece `PENDING` hasta aprobar, luego `available_at` | Alojado y `POST /charge/mtn` | Transacciones MTN completadas (los reembolsos en producción son asíncronos) | - | [MTN](/build/payment-methods/mtn-momo) |
+| π-SPI | El pagador escanea un QR o confirma una solicitud a su alias | Tras la confirmación del banco, luego `available_at` | Checkout alojado, solicitudes de pago XOF y `POST /charge/spi` | No listado en `POST /refunds` | - | [π-SPI](/build/payment-methods/spi) |
+| Tarjetas | 3DS alojado cuando el emisor lo requiere | Disponible 3 días después de `completed` (`available_at`) | Alojado, enlaces de pago y `POST /charge/card` con lomi. Elements | Transacciones con tarjeta completadas | 1 000 F CFA / 0,50 EUR/USD | [Tarjetas](/build/payment-methods/cards) |
+
+**Predeterminado:** checkout alojado o enlaces de pago. Cargos directos cuando posees la interfaz de pago y comprendes el comportamiento asíncrono específico del rail.
+
+### Rails que no son de lomi.
+
+| Canal | Estado |
+| --- | --- |
+| Orange Money | No es un rail de lomi. |
+| Djamo | Próximamente para Costa de Marfil y Senegal |
+
+## Mercados y monedas
+
+Infraestructura de pagos panafricana. La matriz a continuación enumera los métodos en vivo por país. SPI es específico de UEMOA/XOF; Wave está en vivo en Costa de Marfil; tarjetas y monederos siguen el soporte del emisor y del producto.
+
+| País | Moneda | Métodos en vivo |
+| --- | --- | --- |
+| Costa de Marfil | `XOF` | Wave, tarjetas, Apple Pay, Google Pay y π-SPI |
+| Benín | `XOF` | Tarjetas, Apple Pay, Google Pay y π-SPI |
+| Burkina Faso | `XOF` | Tarjetas, Apple Pay, Google Pay y π-SPI |
+| Guinea-Bisáu | `XOF` | Tarjetas, Apple Pay, Google Pay y π-SPI |
+| Malí | `XOF` | Tarjetas, Apple Pay, Google Pay y π-SPI |
+| Níger | `XOF` | Tarjetas, Apple Pay, Google Pay y π-SPI |
+| Senegal | `XOF` | Tarjetas, Apple Pay, Google Pay y π-SPI |
+| Togo | `XOF` | Tarjetas, Apple Pay, Google Pay y π-SPI |
+| Tarjetas internacionales | Enum completo de monedas de tarjeta (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL, dependiente del producto) | Tarjetas, Apple Pay y Google Pay |
+
+## MTN: entornos objetivo [#mtn-momo-supported-countries]
+
+El checkout alojado y `POST /charge/mtn` pueden apuntar a estos entornos MTN:
+
+| País | Prefijo de marcado | Entorno objetivo MTN |
+| --- | --- | --- |
+| Costa de Marfil (CI) | `+225` | `mtnivorycoast` |
+| Camerún (CM) | `+237` | `mtncameroon` |
+| Ghana (GH) | `+233` | `mtnghana` |
+| Uganda (UG) | `+256` | `mtnuganda` |
+| Zambia (ZM) | `+260` | `mtnzambia` |
+| Benín (BJ) | `+229` | `mtnbenin` |
+| Congo (CG) | `+242` | `mtncongo` |
+| Esuatini (SZ) | `+268` | `mtnswaziland` |
+| Guinea (GN) | `+224` | `mtnguineaconakry` |
+| Sudáfrica (ZA) | `+27` | `mtnsouthafrica` |
+| Liberia (LR) | `+231` | `mtnliberia` |
+| Nigeria (NG) | `+234` | `mtnnigeria` |
+
+Pasa `countryCode` (ISO 3166-1 alpha-2) en cargos MTN directos cuando el pagador esté fuera de CI. El valor predeterminado es `CI`.
+
+## Wave
+
+Wave está en **Costa de Marfil**. Los cargos directos requieren **XOF**. El cliente completa el pago en la app de Wave mediante `wave_launch_url` o `checkout_url` en la respuesta de la API. Wave acepta hasta 5 000 000 F CFA, incluyendo esa cantidad.
+
+En modo **prueba**, el libro mayor puede acreditar tu saldo de prueba cuando se crea la sesión. En modo **producción**, espera webhooks o consulta `GET /transactions/{id}` antes de cumplir el pedido.
+
+## Tarjetas
+
+El checkout de tarjetas alojado incluye Visa, Mastercard, Amex, Apple Pay y Google Pay. Los números de prueba de sandbox y los escenarios de 3D Secure se enumeran en [Pagos de sandbox](/start/sandbox-payments). Usa solo claves de prueba con números de tarjeta de prueba.
+
+## Prueba vs producción
+
+El entorno se determina por tu **clave de API** (`lomi_sk_test_...` vs `lomi_sk_live_...`), no solo por el nombre de host.
+
+| | Prueba | Producción |
+| --- | --- | --- |
+| Base de API | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
+| Cargo directo MTN | `status: completed` inmediatamente | `status: PENDING` hasta que el cliente apruebe |
+| Webhooks | `environment: "test"` | `environment: "live"` |
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="Wave, MTN y SPI">
+    Dinero móvil
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/direct-charges" hint="Cargar desde tu servidor">
+    Cargos directos
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="Probar tarjetas y monederos">
+    Pagos de sandbox
+  </DocsNextStep>
+  <DocsNextStep href="/api/providers/ProvidersController_findAll" hint="Rails conectados">
+    API de proveedores
+  </DocsNextStep>
+</DocsNextSteps>
+
+## Requisitos
+
+Antes de integrar pagos de dinero móvil:
+
+1. Una cuenta de lomi. con claves de API de **prueba** o **producción**, consulta [Claves de API](/start/api-keys).
+2. Un endpoint de **webhook** HTTPS para el estado final del pago en modo producción, consulta [Webhooks](/build/reliability).
+3. Un **número de teléfono** del cliente en formato E.164 (por ejemplo `+2250707070707`) para **MTN** y para **Wave directo** (`POST /charge/wave`). El checkout alojado de Wave no requiere un teléfono en la página.
+
+## Cómo funcionan los pagos de dinero móvil
+
+Cuando un cliente selecciona dinero móvil, normalmente recibe un aviso en su dispositivo registrado. Para completar la transacción, el cliente debe:
+
+1. Abrir la notificación o pantalla de pago en su dispositivo móvil.
+2. Autorizar el pago **ingresando su PIN** o siguiendo el proceso de autenticación del proveedor.
+3. Una vez autorizado, el pago se procesa y tanto el cliente como el comerciante reciben una confirmación.
+
+Tras la autorización:
+
+- Se debita la billetera de dinero móvil del cliente.
+- lomi. envía una notificación de webhook a tu servidor cuando la transacción alcanza un estado final.
+
+El dinero móvil es **asíncrono en modo producción**. Siempre muestra un estado pendiente en tu interfaz y reconcilia con webhooks o `GET /transactions/{id}`.
+
+## Rutas recomendadas
+
+| Ruta | Úsala cuando |
+| --- | --- |
+| [Checkout alojado](/build/accept/checkout) | Tu app crea el pedido y redirige al cliente |
+| [Enlaces de pago](/build/accept/payment-links) | Quieres una URL compartible para facturas, servicios o ventas informales |
+| [Solicitudes de pago](/build/accept/payment-requests) | Tu backend crea una solicitud de pago para un flujo controlado por la app |
+| [APIs de cargo directo](/build/accept/direct-charges) | Necesitas control de bajo nivel y comprendes la UX específica del proveedor |
+
+La mayoría de los comerciantes deberían usar primero **checkout alojado** o **enlaces de pago**.

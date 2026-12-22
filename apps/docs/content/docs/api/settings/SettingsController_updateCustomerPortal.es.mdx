@@ -1,0 +1,98 @@
+---
+title: "Actualizar configuración del portal de clientes"
+description: "Actualizar configuración del portal de clientes"
+full: true
+method: patch
+path: /settings/customer-portal
+operationId: SettingsController_updateCustomerPortal
+---
+
+## Overview
+
+Actualizar configuración del portal de clientes
+
+Solo modifica los campos que envíes; los demás conservan su valor.
+
+### Cuándo usar
+
+Úsalo cuando el comerciante decide qué pueden cambiar los clientes por sí mismos, o agrega una URL de retorno para su aplicación.
+
+### Buenas prácticas
+
+`return_url_allowlist` acepta URLs https; envía una lista vacía para borrarla. `portal_session_ttl_seconds` va de 300 a 2592000 y `verification_max_attempts` de 1 a 25. El creador de la clave API debe ser Admin o Member de la organización.
+
+### Ver también
+
+[Obtener configuración del portal de clientes](/api/settings/SettingsController_getCustomerPortal)
+
+## Endpoint
+
+`PATCH /settings/customer-portal`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Payload JSON de la solicitud.
+
+Esquema: `UpdateCustomerPortalSettingsDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `allow_pause` | No | `boolean` | Los clientes pueden pausar suscripciones |
+| `allow_resume` | No | `boolean` | Los clientes pueden reanudar suscripciones pausadas |
+| `allow_cancel` | No | `boolean` | Los clientes pueden cancelar suscripciones |
+| `allow_plan_change` | No | `boolean` | Los clientes pueden cambiar a otro precio del mismo producto |
+| `collect_cancellation_reason` | No | `boolean` | Solicitar un motivo cuando un cliente cancela |
+| `allow_payment_method_update` | No | `boolean` | Los clientes pueden actualizar su método de pago guardado |
+| `allow_invoice_edit` | No | `boolean` | Los clientes pueden editar los datos de facturación en las facturas |
+| `allow_email_change` | No | `boolean` | Los clientes pueden solicitar un cambio de correo electrónico |
+| `show_metered_usage` | No | `boolean` | Mostrar el uso medido en las suscripciones |
+| `allow_email_auth` | No | `boolean` | Los clientes pueden iniciar sesión con un código por correo electrónico |
+| `allow_sms_auth` | No | `boolean` | Los clientes pueden iniciar sesión con un código por SMS |
+| `allow_trusted_launch` | No | `boolean` | Las sesiones del portal que crees para un customer_id conocido se abren sin código |
+| `return_url_allowlist` | No | `array<string>` | URLs https (u orígenes) a los que puede regresar una sesión del portal. Una lista vacía la borra. |
+| `portal_session_ttl_seconds` | No | `number` | Duración de una sesión del portal, en segundos |
+| `verification_max_attempts` | No | `number` | Intentos de códigos de inicio de sesión incorrectos permitidos antes de bloquear el código |
+
+Cuerpo de ejemplo:
+
+```json
+{
+  "allow_pause": true,
+  "allow_resume": true,
+  "allow_cancel": true
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/settings/customer-portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"allow_pause":true,"allow_resume":true,"allow_cancel":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `SettingsController_updateCustomerPortal`
+- **Operation**: `PATCH /settings/customer-portal`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

@@ -1,0 +1,94 @@
+---
+title: "Crear enlace de pago"
+description: "Crear enlace de pago"
+full: true
+method: post
+path: /payment-links
+operationId: PaymentLinksController_create
+---
+
+## Overview
+
+Crear enlace de pago
+
+Crea un enlace compartible: los enlaces respaldados por productos extraen los importes del catálogo; los enlaces instantáneos cobran un importe fijo que especificas. Pasa single_use en true para desactivar el enlace tras el primer pago completado.
+
+### Cuándo usar esto
+
+Úsalo para facturas, ventas sociales o páginas de pago ligeras sin construir un checkout completo.
+
+### Ver también
+
+[Listar enlaces de pago](/api/payment-links/PaymentLinksController_findAll) · [Sesiones de checkout](/api/checkout-sessions/CheckoutSessionsController_create)
+
+## Endpoint
+
+`POST /payment-links`
+
+## Request
+
+### Cuerpo de la solicitud
+
+Payload JSON de la solicitud.
+
+Schema: `object`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `link_type` | Sí | `enum ("product", "instant")` | - |
+| `title` | Sí | `string` | - |
+| `currency_code` | Sí | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | - |
+| `description` | No | `string` | - |
+| `amount` | No | `number` | - |
+| `product_id` | No | `string` | - |
+| `price_id` | No | `string` | - |
+| `allow_coupon_code` | No | `boolean` | - |
+| `single_use` | No | `boolean` | Cuando es true, el enlace se desactiva tras el primer pago completado. Omítelo para mantener el enlace abierto. |
+| `allow_quantity` | No | `boolean` | - |
+| `require_billing_address` | No | `boolean` | Cuando es true, muestra y requiere la dirección de facturación en el checkout. Por defecto false si no se establece. |
+| `require_email` | No | `boolean` | Cuando es true, muestra y requiere el correo electrónico del cliente. Por defecto true si no se establece. |
+| `require_phone` | No | `boolean` | Cuando es true, muestra y requiere el teléfono del cliente. Por defecto true si no se establece. |
+| `require_name` | No | `boolean` | Cuando es true, muestra y requiere el nombre del cliente. Por defecto true si no se establece. |
+| `fields` | No | `array<object>` | Esquema opcional y ordenado de campos del checkout. Cuando se proporciona, anula los booleanos require_*. |
+| `expires_at` | No | `string` | - |
+| `success_url` | No | `string` | - |
+| `cancel_url` | No | `string` | - |
+| `metadata` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "link_type": "product",
+  "title": "string",
+  "currency_code": "XOF"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Creado correctamente |
+| `400` | Solicitud incorrecta, parámetros inválidos o faltantes |
+| `401` | Clave API inválida o faltante |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo create, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payment-links" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"link_type":"product","title":"string","currency_code":"XOF"}'
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentLinksController_create`
+- **Operation**: `POST /payment-links`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

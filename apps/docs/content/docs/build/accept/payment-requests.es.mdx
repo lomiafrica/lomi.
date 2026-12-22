@@ -1,0 +1,164 @@
+---
+title: Solicitudes de pago
+description: Envía solicitudes de pago a los clientes con fechas de vencimiento.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+
+La API de solicitudes de pago te permite crear solicitudes de pago con tiempo limitado para los clientes. Útil para facturación y pagos B2B.
+
+## Crear una solicitud de pago
+
+**Referencia de la API (esquema completo de la solicitud):** [Crear solicitud de pago](/api/payment-requests/PaymentRequestsController_create)
+
+**Datos esenciales:** `amount`, `currency_code` y `expiry_date` (ISO 8601) son obligatorios. Opcionalmente puedes enviar `customer_id`, `payment_reference`, `description` y `metadata`. La respuesta incluye un `payment_url` para el cliente.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const request = await lomi.paymentRequests.create({
+  amount: 50000,
+  currency_code: 'XOF',
+  expiry_date: '2024-02-15T23:59:59Z',
+  description: 'Invoice #INV-2024-001',
+  customer_id: 'cus_abc123...',
+  payment_reference: 'INV-2024-001',
+  metadata: {
+    invoice_id: 'INV-2024-001',
+  },
+});
+
+console.log(`Payment request created: ${request.id}`);
+console.log(`Payment URL: ${request.payment_url}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+request = client.payment_requests.create({
+    "amount": 50000,
+    "currency_code": "XOF",
+    "expiry_date": "2024-02-15T23:59:59Z",
+    "description": "Invoice #INV-2024-001",
+    "customer_id": "cus_abc123...",
+    "payment_reference": "INV-2024-001"
+})
+
+print(f"Payment request: {request['id']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/payment-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 50000,
+    "currency_code": "XOF",
+    "expiry_date": "2024-02-15T23:59:59Z",
+    "description": "Invoice #INV-2024-001",
+    "customer_id": "cus_abc123...",
+    "payment_reference": "INV-2024-001"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Listar solicitudes de pago
+
+**Referencia de la API:** [Listar solicitudes de pago](/api/payment-requests/PaymentRequestsController_findAll), filtra por `status`, `customerId`, `limit` y `offset`.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const requests = await lomi.paymentRequests.list({
+  status: 'pending',
+  limit: 20,
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+requests = client.payment_requests.list(status="pending", limit=20)
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/payment-requests?status=pending&limit=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obtener una solicitud de pago
+
+**Referencia de la API:** [Obtener solicitud de pago](/api/payment-requests/PaymentRequestsController_findOne)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const request = await lomi.paymentRequests.get('pr_abc123...');
+console.log(`Status: ${request.status}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+request = client.payment_requests.get('pr_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/payment-requests/pr_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Webhooks
+
+| Evento | Descripción |
+|-------|-------------|
+| `payment_request.completed` | Pago recibido |
+| `payment_request.expired` | Solicitud vencida sin pago |
+
+---
+
+## API relacionada
+
+- [Crear solicitud de pago](/api/payment-requests/PaymentRequestsController_create)
+- [Listar solicitudes de pago](/api/payment-requests/PaymentRequestsController_findAll)
+- [Obtener solicitud de pago](/api/payment-requests/PaymentRequestsController_findOne)
+- [Webhooks](/build/reliability)
+```

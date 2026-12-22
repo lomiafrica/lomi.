@@ -13,7 +13,6 @@ Lister ou retrouver les inscriptions
 
 lomi. Network: with email, returns the latest invite for that address with public_account_id, enrollment status, KYC, and membership_status (pending until the member exists); a missing invite is 404. Without email, returns a page of invites (object: list) you can filter by status. Uses your Operator API key without a Lomi-Account header.
 
-
 ### Quand l’utiliser
 
 Utilisez pour suivre un membre de l’invitation jusqu’à l’activation, ou pour trouver les invitations ouvertes à annuler ou renvoyer.
@@ -26,26 +25,11 @@ Avec `email` : dernière invitation pour cette adresse (404 si aucune). Sans `em
 
 [Annuler une inscription](/api/network/NetworkOperatorController_cancelEnrollment) · [Renvoyer une inscription](/api/network/NetworkOperatorController_sendEnrollment)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /network/enrollments`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -61,8 +45,6 @@ _Pas d’autre paramètre dans l’URL._
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

@@ -1,0 +1,78 @@
+---
+title: "捕获卡片预授权"
+description: "捕获卡片预授权"
+full: true
+method: post
+path: /charge/card/{id}/capture
+operationId: ChargesController_captureCardCharge
+---
+
+## Overview
+
+捕获卡片预授权
+
+从已确认的卡片预授权中扣取部分或全部金额。较低的金额将释放剩余部分。当捕获记录完成时，交易即完成。
+
+### 使用时机
+
+在客户确认预授权（`status` 为 `requires_capture`）且您知道要保留的金额后使用。
+
+### 注意事项
+
+发送 `Idempotency-Key`。省略 `amount` 以捕获全部预授权。捕获金额仍需满足卡片最低要求。您只能捕获一次。
+
+### 另请参阅
+
+[卡片预授权](/build/accept/card-holds) · [取消卡片扣款](/api/charge/ChargesController_cancelCardCharge)
+
+## Endpoint
+
+`POST /charge/card/{id}/capture`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 卡片支付 ID (pi_...) |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | Yes | - | 此资金操作调用必需。重试同一捕获时请使用相同的键。 |
+| `Lomi-Account` | header | No | - | 可选的 lomi. 网络账户 ID (`acct_...`)。存在时，API 密钥作为运营商，请求目标为关联的成员账户。 |
+
+### Request body
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `amount` | No | 要扣取的金额，货币与预授权相同。省略则捕获全部预授权。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 卡片预授权已捕获 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。每次捕获都需发送 `Idempotency-Key`。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/pi_123/capture" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: capture-senoto-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":25000}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_captureCardCharge`
+- **Operation**: `POST /charge/card/{id}/capture`
+
+完整架构和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

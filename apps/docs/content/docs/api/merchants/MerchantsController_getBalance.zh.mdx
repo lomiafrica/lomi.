@@ -1,0 +1,69 @@
+---
+title: "获取商户余额"
+description: "获取商户余额"
+full: true
+method: get
+path: /merchants/{id}/balance
+operationId: MerchantsController_getBalance
+---
+
+## Overview
+
+获取商户余额
+
+返回商户在请求货币中的账户余额。
+
+### When to use this
+
+当商户 ID 是钱包或财务显示的范围键时使用。
+
+### Good to know
+
+需要 `currency_code`（XOF、USD、EUR、GBP、CAD、XAF、GHS、KES、MAD 或 ZAR）。
+
+### See also
+
+[账户余额](/api/balances/AccountsController_getBalance)
+
+## Endpoint
+
+`GET /merchants/{id}/balance`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 商户 UUID |
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `currency_code` | query | Yes | - |  |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `400` | 缺少 currency_code |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/merchants/value/balance?currency_code=XOF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantsController_getBalance`
+- **Operation**: `GET /merchants/{id}/balance`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

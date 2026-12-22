@@ -1,0 +1,108 @@
+---
+title: "Atualizar um arquivo de empresa"
+description: "Atualizar um arquivo de empresa"
+full: true
+method: patch
+path: /company-formations/{id}
+operationId: updateCompanyFormation
+---
+
+## Visão geral
+
+Atualizar um arquivo de empresa
+
+Atualiza o rascunho. Enquanto o status do arquivo for needs_founder, esta chamada também é a resposta do fundador e retorna o arquivo para a equipe.
+
+### Quando usar
+
+Use para salvar campos de rascunho, ou para enviar a resposta escrita do fundador quando a equipe solicitar uma.
+
+### Bom saber
+
+Uma resposta do fundador é aceita apenas enquanto o status for needs_founder. Não existe uma rota de resposta separada.
+
+### Veja também
+
+[Enviar um documento](/api/company-formations/uploadCompanyFormationDocument) · [Enviar um arquivo de empresa](/api/company-formations/submitCompanyFormation)
+
+## Endpoint
+
+`PATCH /company-formations/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Schema: `UpdateCompanyFormationDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `draft_step` | Não | `enum ("country", "company", "people", ...)` | - |
+| `names` | Não | `array<string>` | - |
+| `activity` | Não | `string` | - |
+| `seat_line` | Não | `string` | - |
+| `seat_city` | Não | `string` | - |
+| `seat_proof` | Não | `enum ("lease", "domiciliation")` | - |
+| `capital_amount` | Não | `number` | - |
+| `nominal_value` | Não | `number` | - |
+| `people` | Não | `array<PublicPersonDto>` | - |
+| `attorney_name` | Não | `string` | - |
+| `honour_declared` | Não | `boolean` | - |
+| `country` | Não | `string` | - |
+| `legal_form` | Não | `string` | - |
+| `local_details` | Não | `object` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "draft_step": "country",
+  "names": [
+    "string"
+  ],
+  "activity": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `400` | Falha na validação, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, ou unknown_route. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Chave de API ausente ou inválida. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (formação de empresa) não está habilitado para esta organização e ambiente. O código é forbidden. O corpo é &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/company-formations/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"draft_step":"country","names":["string"],"activity":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `updateCompanyFormation`
+- **Operação**: `PATCH /company-formations/{id}`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

@@ -13,7 +13,6 @@ Rate the firm that delivered
 
 Records a score from 1 to 5 and an optional comment for the firm that handled the company file.
 
-
 ### When to use this
 
 Use once the company file is completed.
@@ -26,19 +25,9 @@ One rating per company file. Ratings feed the firm’s metrics.
 
 [Live status](/api/company-formations/getCompanyFormationProgress) · [Get a company file](/api/company-formations/getCompanyFormation)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /company-formations/{id}/rating`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - |  |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -77,7 +61,6 @@ Example body:
   "score": 5
 }
 ```
-
 
 ## Responses
 

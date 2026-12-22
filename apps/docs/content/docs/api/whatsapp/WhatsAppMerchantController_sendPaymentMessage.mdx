@@ -15,28 +15,11 @@ Pass `amount` as what the customer pays (`5000` XOF is 5000, `10` USD is 10.00),
 
 When the customer messages the number, lomi. can also reply in that chat with a pay button. That path is `inbound_payment_link` on `GET /whatsapp`.
 
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /whatsapp/payment-messages`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters._
-
-### Query parameters
-
-_No query parameters._
 
 ### Headers
 

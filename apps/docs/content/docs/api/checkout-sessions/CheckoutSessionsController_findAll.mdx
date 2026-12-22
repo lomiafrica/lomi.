@@ -13,7 +13,6 @@ List checkout sessions
 
 Lists checkout sessions with filters for status, time range, and pagination per your integration needs.
 
-
 ### When to use this
 
 Use for reconciliation, support tools, or exporting recent checkout attempts.
@@ -22,26 +21,11 @@ Use for reconciliation, support tools, or exporting recent checkout attempts.
 
 [Retrieve checkout session](/api/checkout-sessions/CheckoutSessionsController_findOne)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /checkout-sessions`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -50,8 +34,6 @@ _No path parameters beyond the URL pattern._
 | `offset` | query | No | - | Décalage pour la pagination |
 | `limit` | query | No | - | Nombre maximal de résultats |
 | `status` | query | No | - | Filtrer par statut de session (valeur checkout_session_status) |
-
-
 
 ## Responses
 

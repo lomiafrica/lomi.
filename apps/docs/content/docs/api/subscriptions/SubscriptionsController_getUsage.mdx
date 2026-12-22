@@ -13,7 +13,6 @@ Get meter usage for a subscription
 
 Returns units credited, units consumed, and units still available on a usage subscription.
 
-
 ### When to use this
 
 Use on a customer usage screen, or to see how much of the pack is left.
@@ -22,19 +21,9 @@ Use on a customer usage screen, or to see how much of the pack is left.
 
 [Get meter balance](/api/meters/MetersController_getBalance) · [Record usage event](/api/usage/UsageEventsController_ingest) · [Usage billing guide](/build/billing/usage-billing)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /subscriptions/{id}/usage`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,13 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de l’abonnement |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

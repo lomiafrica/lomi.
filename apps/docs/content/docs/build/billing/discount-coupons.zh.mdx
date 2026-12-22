@@ -1,0 +1,310 @@
+---
+title: 折扣优惠券
+description: 使用与结账相同的规则创建、验证、叠加和跟踪优惠券折扣。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+
+Discount coupons API 支持严格的服务器端验证和结账流程的使用跟踪。
+
+本页面描述了结账和 API 使用的优惠券验证和应用规则，包括：
+
+- 创建时验证
+- 结账时验证（客户、范围、数量、频率）
+- 单张和多张优惠券应用
+- 去重优惠券使用预留和交易关联
+
+## 优惠券逻辑的工作原理（端到端）
+
+优惠券处理遵循以下流程：
+
+1. 通过 **`POST /coupons`** 创建优惠券并设置约束条件。
+2. 在结账时验证（针对客户、范围、数量和频率的服务器端规则）。
+3. 在结账会话上计算并应用折扣，包括允许的叠加优惠券。
+4. 在支付完成前，针对结账会话预留使用量。
+5. 支付成功后，将预留关联到最终交易。
+6. 当交易达到 **`completed`** 状态时，增加使用计数器。
+
+这确保了仪表板预览、托管结账和 API 集成之间的优惠券行为具有确定性。
+
+## 创建折扣优惠券
+
+### 请求体
+
+| 字段 | 类型 | 必填 | 描述 |
+|-------|------|----------|-------------|
+| `code` | `string` | **是** | 唯一优惠券代码（自动大写） |
+| `discount_type` | `string` | 否 | `percentage` 或 `fixed`（默认：`percentage`） |
+| `discount_percentage` | `number` | 如果是百分比 | 折扣百分比（`> 0` 且 `<= 100`） |
+| `discount_fixed_amount` | `number` | 如果是固定金额 | 固定折扣金额 |
+| `description` | `string` | 否 | 优惠券描述 |
+| `is_active` | `boolean` | 否 | 激活状态（默认：`true`） |
+| `max_uses` | `number` | 否 | 最大总使用次数 |
+| `max_quantity_per_use` | `number` | 否 | 每次使用的最大数量 |
+| `valid_from` | `string` | 否 | 开始日期（ISO 8601） |
+| `expires_at` | `string` | 否 | 过期日期（ISO 8601） |
+| `customer_type` | `string` | 否 | `all`、`new`、`returning` |
+| `usage_frequency_limit` | `string` | 否 | `total`、`per_customer`、`per_day`、`per_week`、`per_month` |
+| `usage_limit_value` | `number` | 条件必填 | 当 `usage_frequency_limit != total` 时必填 |
+| `scope_type` | `string` | 否 | `organization_wide`、`specific_products`、`specific_prices` |
+| `product_ids` | `array` | 否 | 产品 ID（如果范围是特定产品） |
+
+### 创建时验证规则
+
+API 在创建时强制执行以下规则：
+
+- 优惠券代码在每个组织中唯一
+- 百分比折扣和固定金额折扣互斥
+- 当两者都存在时，`valid_from < expires_at`
+- 对于非 `total` 频率模式，`usage_limit_value` 是必需的
+- 对于 `specific_products` / `specific_prices`，关联的产品必须属于同一组织
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// 百分比折扣
+const coupon = await lomi.coupons.create({
+  code: 'SAVE20',
+  discount_type: 'percentage',
+  discount_percentage: 20,
+  description: '20% off all products',
+  max_uses: 100,
+  expires_at: '2024-12-31T23:59:59Z',
+});
+
+// 固定金额折扣
+const fixedCoupon = await lomi.coupons.create({
+  code: 'FLAT5000',
+  discount_type: 'fixed',
+  discount_fixed_amount: 5000,
+  description: '5000 XOF off',
+  customer_type: 'new',
+});
+
+console.log(`Coupon created: ${coupon.code}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+coupon = client.discount_coupons.create({
+    "code": "SAVE20",
+    "discount_type": "percentage",
+    "discount_percentage": 20,
+    "description": "20% off all products",
+    "max_uses": 100,
+    "expires_at": "2024-12-31T23:59:59Z"
+})
+
+print(f"Coupon created: {coupon['code']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/coupons" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "SAVE20",
+    "discount_type": "percentage",
+    "discount_percentage": 20,
+    "description": "20% off all products",
+    "max_uses": 100,
+    "expires_at": "2024-12-31T23:59:59Z"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 结账验证行为
+
+结账验证结合了结构性和业务检查。优惠券必须通过以下所有检查：
+
+1. 在同一组织中**存在且激活**。
+2. **时间窗口**：`valid_from` 已开始且 `expires_at` 未过期。
+3. **全局上限**：`current_uses < max_uses`（如果设置了 `max_uses`）。
+4. 客户的**频率上限**（启用时）：按客户/天/周/月。
+5. **数量上限**：结账数量不得超过 `max_quantity_per_use`。
+6. **客户类型资格**：
+   - `new`：客户在组织中必须没有已完成的支付/分期付款交易
+   - `returning`：客户必须至少有一笔已完成的支付/分期付款交易
+   - `all`：无客户历史限制
+7. **范围检查**：
+   - `organization_wide`：适用于所有产品
+   - `specific_products` / `specific_prices`：产品必须在 `coupon_product_links` 中关联
+
+如果任何检查失败，API 将返回特定的原因消息。
+
+## 折扣计算行为
+
+`calculate_coupon_discount` 在不包括可选费用的基础金额上计算折扣：
+
+- `base_price = p_base_amount - p_fees_amount`
+- 百分比优惠券：`discount = base_price * percentage`
+- 固定金额优惠券：`discount = fixed_amount`
+- 折扣在适用时乘以数量
+- 折扣被限制，不能超过符合条件的基础价格
+- 最终金额重新计算为 `(base_price - discount) + fees`
+
+这可以防止负总额和过度折扣。
+
+## 多优惠券叠加（顺序）
+
+对于多优惠券流程，优惠券按顺序使用运行金额应用：
+
+- 优惠券 A 应用于原始当前金额
+- 优惠券 B 应用于 A 后的减少金额
+- 依此类推
+
+这是**顺序叠加**，而不是并行求和。
+响应包含每个优惠券的明细：
+
+- 此优惠券前的原始金额
+- 此优惠券的折扣金额
+- 此优惠券后的最终金额
+
+如果数组中的任何优惠券验证失败，整个多优惠券计算将失败。
+
+## 使用跟踪和去重
+
+优惠券使用记录在 `coupon_usage` 中，并有防止重复待处理预留的保护措施：
+
+- 待处理预留在 `transaction_id IS NULL` 时按 `(coupon_id, checkout_session_id)` 唯一
+- 在强制执行部分唯一索引之前清理陈旧的重复项
+- 当支付完成时，预留关联到交易（而不是插入重复项）
+- 如果不存在预留，则插入新的交易关联记录
+
+这是提供商重试和 webhook 竞争的预期行为。
+
+## 列出折扣优惠券
+
+检索您组织的所有折扣优惠券。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const coupons = await lomi.coupons.list();
+```
+</Tab>
+
+<Tab value="Python">
+```python
+coupons = client.discount_coupons.list()
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/coupons" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 获取折扣优惠券
+
+检索特定优惠券的详细信息。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const coupon = await lomi.coupons.get('dc_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+coupon = client.discount_coupons.get('dc_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/coupons/dc_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 获取优惠券性能
+
+检索优惠券的使用统计和收入影响（仅 `completed` 交易）。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const performance = await lomi.coupons.getPerformance('dc_abc123...');
+
+console.log(`Total uses: ${performance.total_uses}`);
+console.log(`Total discounted: ${performance.total_discount_amount}`);
+console.log(`Revenue generated: ${performance.total_revenue}`);
+console.log(`Avg order value: ${performance.average_order_value}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+performance = client.discount_coupons.get_performance('dc_abc123...')
+print(f"Total uses: {performance['total_uses']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/coupons/dc_abc123.../performance" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+### 响应
+
+```json
+{
+  "total_uses": 45,
+  "total_discounts": 25000,
+  "total_revenue": 150000,
+  "average_discount": 555.56,
+  "unique_customers": 38
+}
+```
+
+---
+
+## 错误响应
+
+| 状态 | 描述 |
+|--------|-------------|
+| `400` | 无效输入或重复代码 |
+| `401` | 无效或缺失的 API 密钥 |
+| `404` | 优惠券未找到 |

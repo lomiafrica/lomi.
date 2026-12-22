@@ -2,6 +2,10 @@
   "title": "Méthodes de virement",
   "pages": [
     "PayoutMethodsController_create",
-    "PayoutMethodsController_list"
+    "PayoutMethodsController_list",
+    "PayoutMethodsController_remove",
+    "PayoutMethodsController_retrieve",
+    "PayoutMethodsController_setDefault",
+    "PayoutMethodsController_update"
   ]
 }

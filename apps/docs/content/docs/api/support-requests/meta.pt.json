@@ -1,0 +1,9 @@
+{
+  "title": "Solicitações de Suporte",
+  "pages": [
+    "SupportRequestsController_close",
+    "SupportRequestsController_create",
+    "SupportRequestsController_findAll",
+    "SupportRequestsController_findOne"
+  ]
+}

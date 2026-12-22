@@ -1,12 +1,227 @@
 ---
 title: 客户门户
-description: 托管客户门户：启动会话、OTP 验证与客户范围访问。
+description: 使用启动会话、OTP/魔法链接认证和客户范围访问构建托管客户门户流程。
 ---
 
-完整集成说明请参阅英文文档：[Customer portal (EN)](/build/billing/customer-portal)。
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
 
-要点：
+lomi. 客户门户在 `customers.lomi.africa` 提供托管客户账户区域，最终用户可以在此：
 
-- 默认入口：`https://customers.lomi.africa/o/{组织 slug}`
-- 预认证启动：`POST /customers/{id}/portal` 返回 `launch_url`（含 `customer_id` 时跳过二次 OTP）
-- 交易收据邮件包含组织门户链接
+<DocsScreenshot name="build/customer-portal" alt="lomi. 客户门户用于支付历史和订阅" />
+
+- 查看支付历史记录和可用的发票收据
+- 查看和管理订阅（暂停、恢复、期末取消、取消取消）
+- 添加、移除和设置默认保存的卡片（当门户策略中启用时）
+- 在门户内重试失败的订阅支付，然后回退到结账
+- 从库中下载数字购买
+
+本指南描述了推荐的生产集成。
+
+## 架构（推荐）
+
+1. 您的商户后端创建一个一次性门户启动会话。
+2. 您重定向/打开返回的 `launch_url`。
+3. 托管门户一次性使用令牌并要求客户通过以下方式验证：
+   - 电子邮件魔法链接，或
+   - SMS OTP
+4. 门户会话建立并限定于 `(organization_id, customer_id, environment)`。
+5. 客户只能看到自己的记录。
+
+<Callout type="warn">
+  不要在浏览器代码中生成启动会话。只能从您的后端创建它们。
+</Callout>
+
+## 创建启动会话
+
+使用 `POST /customers/{id}/portal`：
+
+- 可选 `return_url`
+- 可选 `flow_type`（`portal_home`、`subscription_cancel`、`subscription_manage`）
+- 可选 `flow_subscription_id`（`subscription_cancel` 必需）
+- 可选 `flow_after_completion_url`
+
+有关端点详情和有效负载示例，请参阅 [Customers](/api/customers/CustomersController_createPortalSession)。
+
+## 资格模型
+
+客户只有在满足以下条件时才有资格访问门户：
+
+1. 在请求的环境中属于您的组织，并且
+2. 至少有一条账单记录（交易或订阅）
+
+这避免了向从未交易过的联系人暴露空门户。
+
+## 端到端示例
+
+<Tabs items={["TypeScript", "cURL"]}>
+<Tab value="TypeScript">
+```typescript
+import axios from "axios";
+
+const apiKey = process.env.LOMI_SECRET_KEY!;
+const customerId = "2d8f4f8b-1ea8-4de9-9fd8-f52f743bb265";
+
+const { data } = await axios.post(
+  `https://api.lomi.africa/customers/${customerId}/portal`,
+  {
+    return_url: "https://merchant.example.com/account",
+    flow_type: "subscription_cancel",
+    flow_subscription_id: "3d6236f9-2c3e-4f0c-b00d-e2d73d3f0d24",
+    flow_after_completion_url:
+      "https://merchant.example.com/account/subscription-cancelled",
+  },
+  {
+    headers: {
+      "X-API-KEY": apiKey,
+      "Content-Type": "application/json",
+    },
+  },
+);
+
+// 重定向客户到托管门户
+return data.launch_url;
+```
+</Tab>
+<Tab value="cURL">
+```bash
+curl -sS -X POST "https://api.lomi.africa/customers/2d8f4f8b-1ea8-4de9-9fd8-f52f743bb265/portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "return_url": "https://merchant.example.com/account",
+    "flow_type": "subscription_cancel",
+    "flow_subscription_id": "3d6236f9-2c3e-4f0c-b00d-e2d73d3f0d24",
+    "flow_after_completion_url": "https://merchant.example.com/account/subscription-cancelled"
+  }'
+```
+</Tab>
+</Tabs>
+
+## 引导客户到门户
+
+客户可以通过三种方式访问门户：
+
+### 1. 默认组织 URL（自助登录）
+
+```
+https://customers.lomi.africa/o/{your-org-slug}
+```
+
+客户输入结账时使用的电子邮件或电话。无需商户 API 调用。从 **设置 → 结账 → 店面 → 客户门户** 复制此 URL。
+
+### 2. 预认证启动（商户应用）
+
+当客户已在您的应用中被识别时，在服务端创建启动会话并重定向到 `launch_url`。如果会话包含 `customer_id`，门户将**跳过第二次 OTP**（受信任启动）。
+
+```typescript
+import { CustomersService } from "@lomi/sdk";
+
+const { launch_url } = await CustomersService.createPortalLaunchSession(customerId, {
+  return_url: "https://your-app.com/account",
+});
+redirect(launch_url);
+```
+
+Next.js 示例（`app/billing/route.ts`）：
+
+```typescript
+import { redirect } from "next/navigation";
+import { CustomersService } from "@lomi/sdk";
+
+export async function GET() {
+  const customerId = await getLoggedInCustomerId();
+  const { launch_url } = await CustomersService.createPortalLaunchSession(customerId, {});
+  redirect(launch_url);
+}
+```
+
+### 3. 交易邮件
+
+客户收据邮件包含您的组织门户 URL（`customers.lomi.africa/o/{slug}`），以便买家从收件箱返回。
+
+## 无头 API（可选）
+
+对于自定义门户 UI，请使用来自受信任启动或 OTP 流程的门户会话持有者令牌：
+
+- `GET /customer-portal/me`
+- `GET /customer-portal/transactions`
+- `GET /customer-portal/subscriptions`
+- `POST /customer-portal/subscriptions/{id}/actions`
+- `GET /customer-portal/payment-methods`
+- `POST /customer-portal/payment-methods/setup-intent`
+- `POST /customer-portal/payment-methods/{id}/default`
+- `DELETE /customer-portal/payment-methods/{id}`
+- `POST /customer-portal/subscriptions/{id}/retry-payment`
+
+传递 `Authorization: Bearer <portal_session_token>`。
+
+### 支付方式
+
+当门户策略中启用 `allow_payment_method_update` 时（默认：开启），客户可以：
+
+1. 通过 `POST /customer-portal/payment-methods/setup-intent` 创建卡片设置意图
+2. 使用您的卡片支付 SDK 在客户端确认设置意图
+3. 通过您的附加流程持久化卡片（托管门户在确认后调用附加边缘函数）
+
+使用 `POST /customer-portal/payment-methods/{id}/default` 设置默认卡片并同步活动订阅。使用 `DELETE /customer-portal/payment-methods/{id}` 移除卡片（当它是可计费订阅上的唯一卡片时被阻止）。
+
+### 失败支付恢复
+
+对于 `past_due` 卡片订阅，`POST /customer-portal/subscriptions/{id}/retry-payment` 尝试使用默认保存的卡片进行离线扣款。成功时，续费被记录且催收被清除。失败时，响应可能包含 `checkout_url` 回退（与自动续费催收相同的路径）。
+
+托管门户还在订阅操作旁边显示**重试支付**和**立即支付**。
+
+## 仪表板集成
+
+从 **设置 → 结账 → 店面**，配置客户门户：
+
+- 允许暂停/恢复/取消
+- 电子邮件魔法链接和 SMS OTP 登录
+- **支付方式更新**：允许客户添加、移除和设置默认卡片
+- **返回 URL 白名单**：从后端使用 `return_url` 或 `flow_after_completion_url` 时必需
+
+从 **客户**，打开有账单历史的客户并点击**打开客户门户**在新标签页中启动托管流程（与 API 启动会话相同）。
+
+## 订阅取消
+
+客户发起的取消默认是**期末取消**：访问持续到 `next_billing_date`，然后订阅变为 `cancelled`。客户可以在该日期前从门户**取消取消**。
+
+安排每天运行 `finalize_cancel_at_period_end_subscriptions()`（例如 pg_cron），以便自动应用期末取消。
+
+## 安全控制
+
+- 启动令牌是一次性和短期的（15 分钟）
+- 令牌在静止时被哈希
+- OTP/魔法挑战被哈希、过期且尝试受限
+- 门户会话被哈希、可撤销且在活动时续期
+- 请求在 SQL 函数级别按组织/客户限定范围
+- 记录启动、挑战、会话和订阅操作的审计事件
+
+## 生产设置
+
+**必需**用于托管门户应用（`apps/customers`）：
+
+- `CUSTOMER_PORTAL_COOKIE_SECRET`，密封交接和流程 cookie（最少 16 个字符）
+- `NEXT_PUBLIC_SUPABASE_URL` 和 `SUPABASE_SECRET_KEY`，RPC 访问和魔法链接邮件
+
+**可选**：
+
+- `CUSTOMER_PORTAL_SMS_WEBHOOK_URL`，POST `{ to, body }` 到您的 SMS 网关。没有它，OTP 仅在非生产环境中记录。
+
+启动 URL 和魔法链接默认分别为 `https://customers.lomi.africa` 和请求来源。生产不需要额外的 base-URL 环境变量。
+
+此外：
+
+- 确保商户后端使用服务端 API 密钥存储。
+- 在使用 API 调用中的 `return_url` 之前，将商户返回 URL 添加到门户白名单。
+- 每天安排 `finalize_cancel_at_period_end_subscriptions()`（包含在 `run_to_prod.sql` cron 中）。
+- 监控启动/会话/挑战失败和滥用率。
+- 在您的 CRM 中保持客户电话/电子邮件规范化一致。
+
+## 故障排除
+
+- **404 客户未找到**：错误的客户 ID 或组织不匹配。
+- **400 无效流程**：不支持的 `flow_type` 或缺少 `flow_subscription_id`。
+- **启动 URL 打开过期页面**：令牌被重用或已过期。
+- **客户在输入联系方式后无法继续**：没有符合条件的账单记录。

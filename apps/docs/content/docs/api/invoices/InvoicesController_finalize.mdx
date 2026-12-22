@@ -13,24 +13,13 @@ Finalize a draft invoice
 
 Marks the invoice as sent and creates a hosted checkout session. Does not email the customer.
 
-
 ### When to use this
 
 Use this endpoint when your flow needs `POST /invoices/&#123;id&#125;/finalize` (Finalize a draft invoice).
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /invoices/{id}/finalize`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -39,11 +28,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - |  |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -54,7 +38,6 @@ _No query parameters._
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

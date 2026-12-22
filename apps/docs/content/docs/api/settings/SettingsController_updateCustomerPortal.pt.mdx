@@ -1,0 +1,98 @@
+---
+title: "Atualizar configurações do portal do cliente"
+description: "Atualizar configurações do portal do cliente"
+full: true
+method: patch
+path: /settings/customer-portal
+operationId: SettingsController_updateCustomerPortal
+---
+
+## Visão geral
+
+Atualizar configurações do portal do cliente
+
+Altera apenas os campos que você envia; os demais mantêm seu valor.
+
+### Quando usar
+
+Use quando o comerciante decide o que os clientes podem alterar por conta própria ou adiciona uma URL de retorno para seu aplicativo.
+
+### Informações úteis
+
+`return_url_allowlist` aceita URLs https; envie uma lista vazia para limpar. `portal_session_ttl_seconds` varia de 300 a 2592000 e `verification_max_attempts` de 1 a 25. O criador da chave de API deve ser um Admin ou Member da organização.
+
+### Consulte também
+
+[Obter configurações do portal do cliente](/api/settings/SettingsController_getCustomerPortal)
+
+## Endpoint
+
+`PATCH /settings/customer-portal`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `UpdateCustomerPortalSettingsDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `allow_pause` | Não | `boolean` | Clientes podem pausar assinaturas |
+| `allow_resume` | Não | `boolean` | Clientes podem retomar assinaturas pausadas |
+| `allow_cancel` | Não | `boolean` | Clientes podem cancelar assinaturas |
+| `allow_plan_change` | Não | `boolean` | Clientes podem alternar para outro preço do mesmo produto |
+| `collect_cancellation_reason` | Não | `boolean` | Solicitar um motivo quando um cliente cancela |
+| `allow_payment_method_update` | Não | `boolean` | Clientes podem atualizar seu método de pagamento salvo |
+| `allow_invoice_edit` | Não | `boolean` | Clientes podem editar detalhes de cobrança nas faturas |
+| `allow_email_change` | Não | `boolean` | Clientes podem solicitar alteração de e-mail |
+| `show_metered_usage` | Não | `boolean` | Mostrar uso medido nas assinaturas |
+| `allow_email_auth` | Não | `boolean` | Clientes podem entrar com um código por e-mail |
+| `allow_sms_auth` | Não | `boolean` | Clientes podem entrar com um código por SMS |
+| `allow_trusted_launch` | Não | `boolean` | Sessões do portal que você cria para um customer_id conhecido abrem sem código |
+| `return_url_allowlist` | Não | `array<string>` | URLs https (ou origens) para as quais uma sessão do portal pode retornar. Uma lista vazia limpa o valor. |
+| `portal_session_ttl_seconds` | Não | `number` | Duração de uma sessão do portal, em segundos |
+| `verification_max_attempts` | Não | `number` | Códigos de login incorretos permitidos antes de bloquear o código |
+
+Exemplo de corpo:
+
+```json
+{
+  "allow_pause": true,
+  "allow_resume": true,
+  "allow_cancel": true
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo permitir.
+
+## Exemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/settings/customer-portal" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"allow_pause":true,"allow_resume":true,"allow_cancel":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `SettingsController_updateCustomerPortal`
+- **Operação**: `PATCH /settings/customer-portal`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

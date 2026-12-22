@@ -17,9 +17,6 @@ Renvoie le MRR, le revenu des packs d'usage et le revenu ponctuel sur une plage 
 
 Utilisez pour un rapport financier qui combine le MRR des abonnements, le revenu des packs d'usage et les paiements ponctuels.
 
-
-
-
 ### À savoir
 
 Exige les paramètres de requête `start_date` et `end_date`.
@@ -28,25 +25,11 @@ Exige les paramètres de requête `start_date` et `end_date`.
 
 [Métriques d'organisation](/api/organizations/OrganizationsController_getMetrics) · [Facturation à l'usage](/build/billing/usage-billing)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /usage/revenue`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -54,8 +37,6 @@ _Pas d’autre paramètre dans l’URL._
 | --- | --- | --- | --- | --- |
 | `end_date` | query | Oui | - |  |
 | `start_date` | query | Oui | - |  |
-
-
 
 ## Réponses
 

@@ -13,7 +13,6 @@ Demander le live
 
 Operator API key, no Lomi-Account header. Asks the lomi. team to approve your Network for live. Needs an active operator profile, acknowledged responsibilities, and a verified organization. Read the result with GET /network/profile (live_status).
 
-
 ### Quand l’utiliser
 
 Utilisez quand l’intégration de test fonctionne et que l’organisation est vérifiée.
@@ -26,31 +25,11 @@ Exige un profil opérateur actif, les responsabilités acceptées et une organis
 
 [Lire le profil Network](/api/network/NetworkOperatorController_getProfile)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/live-requests`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -75,7 +54,6 @@ Exemple de corps :
   "note": "string"
 }
 ```
-
 
 ## Réponses
 

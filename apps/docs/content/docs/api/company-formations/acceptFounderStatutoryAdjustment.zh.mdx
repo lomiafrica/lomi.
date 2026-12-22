@@ -1,0 +1,75 @@
+---
+title: "接受法定费用调整"
+description: "接受法定费用调整"
+full: true
+method: post
+path: /company-formations/{id}/statutory-adjustments/{adjustmentId}/accept
+operationId: acceptFounderStatutoryAdjustment
+---
+
+## Overview
+
+接受法定费用调整
+
+接受一项已报价的法定费用调整，使其应用于文件。
+
+### 何时使用
+
+当创始人同意报价金额且文件可以继续时使用。
+
+### 须知
+
+传入列表中的 adjustmentId。未接受的报价不会更改文件余额。
+
+### 另请参阅
+
+[列出调整](/api/company-formations/listFounderStatutoryAdjustments) · [公司文件报价](/api/company-formations/getCompanyFormationQuote)
+
+## Endpoint
+
+`POST /company-formations/{id}/statutory-adjustments/{adjustmentId}/accept`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | `/company-formations/{id}/statutory-adjustments/{adjustmentId}/accept` 的路径参数 "id"。 |
+| `adjustmentId` | Yes | - | `/company-formations/{id}/statutory-adjustments/{adjustmentId}/accept` 的路径参数 "adjustmentId"。 |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+_此操作没有 application/json 请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/statutory-adjustments/value/accept" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `acceptFounderStatutoryAdjustment`
+- **Operation**: `POST /company-formations/{id}/statutory-adjustments/{adjustmentId}/accept`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

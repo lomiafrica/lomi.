@@ -1,0 +1,66 @@
+---
+title: "检索日志条目"
+description: "检索日志条目"
+full: true
+method: get
+path: /logs/{id}
+operationId: LogsController_findOne
+---
+
+## Overview
+
+检索日志条目
+
+通过 ID 返回单个日志条目。传递 `type` 以选择日志流。当条目不存在或超出 API 密钥组织范围时返回 **404**。
+
+### 使用场景
+
+当需要从列表视图深入查看单个失败请求、Webhook 投递或活动事件时使用。
+
+### 另请参阅
+
+[列出日志](/api/logs/LogsController_findAll)
+
+## Endpoint
+
+`GET /logs/{id}`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - | 日志条目 UUID |
+
+### 查询参数
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `type` | query | 是 | - | 要查询的日志流 |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 日志条目详情 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 日志未找到或访问被拒绝 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于支持幂等性的创建类调用，请在流程中发送幂等性密钥以实现安全重试。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/logs/value?type=api_request" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `LogsController_findOne`
+- **Operation**: `GET /logs/{id}`
+
+完整模式和 **Try it**： [API reference](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

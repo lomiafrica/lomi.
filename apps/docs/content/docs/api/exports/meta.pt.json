@@ -1,0 +1,8 @@
+{
+  "title": "Exportações",
+  "pages": [
+    "MerchantExportsController_create",
+    "MerchantExportsController_findAll",
+    "MerchantExportsController_findOne"
+  ]
+}

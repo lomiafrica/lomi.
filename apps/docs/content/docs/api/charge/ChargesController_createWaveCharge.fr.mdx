@@ -13,7 +13,6 @@ Create direct Wave charge
 
 Starts a payer-facing Wave mobile-money charge. Redirect the customer to `wave_launch_url` or `checkout_url` in the response. Utilisez une session de checkout, sauf si votre application doit verrouiller ce rail.
 
-
 ### Quand l’utiliser
 
 Utilisez pour un encaissement mobile money initié serveur lorsque vous n’utilisez **pas** une session checkout hébergée.
@@ -24,33 +23,13 @@ Suivez les instructions du fournisseur dans la réponse ; l’UX dépend du rail
 
 ### Voir aussi
 
-[Mobile money](/build/mobile-money) · [Encaissements directs](/build/accept/direct-charges) · [Créer une session checkout](/api/checkout-sessions/CheckoutSessionsController_create) · [Transactions](/api/transactions/TransactionsController_findAll)
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+[Mobile money](/build/payment-channels) · [Encaissements directs](/build/accept/direct-charges) · [Créer une session checkout](/api/checkout-sessions/CheckoutSessionsController_create) · [Transactions](/api/transactions/TransactionsController_findAll)
 
 ## Endpoint
 
 `POST /charge/wave`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -88,7 +67,6 @@ Exemple de corps :
   }
 }
 ```
-
 
 ## Réponses
 

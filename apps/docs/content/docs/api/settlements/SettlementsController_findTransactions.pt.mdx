@@ -1,0 +1,65 @@
+---
+title: "Listar transações de liquidação"
+description: "Listar transações de liquidação"
+full: true
+method: get
+path: /settlements/{id}/transactions
+operationId: SettlementsController_findTransactions
+---
+
+## Visão geral
+
+Listar transações de liquidação
+
+Retorna as transações que contribuíram para um período de liquidação identificado por `settlement_id`.
+
+### Quando usar
+
+Use para detalhar uma linha de liquidação e associar movimentos contábeis a pagamentos individuais.
+
+### Consulte também
+
+[Listar períodos de liquidação](/api/settlements/SettlementsController_findAll)
+
+## Endpoint
+
+`GET /settlements/{id}/transactions`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | ID da liquidação, formato &#123;currency&#125;:&#123;YYYY-MM-DD&#125; |
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `pageSize` | query | Não | - |  |
+| `page` | query | Não | - |  |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Transações na liquidação |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/settlements/value/transactions?pageSize=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `SettlementsController_findTransactions`
+- **Operação**: `GET /settlements/{id}/transactions`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

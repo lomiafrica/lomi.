@@ -1,0 +1,63 @@
+---
+title: "Métricas de receita combinadas"
+description: "Métricas de receita combinadas"
+full: true
+method: get
+path: /usage/revenue
+operationId: UsageBillingController_getRevenue
+---
+
+## Visão geral
+
+Métricas de receita combinadas
+
+Retorna MRR, receita de pacotes de uso e receita única para um intervalo de datas.
+
+### Quando usar
+
+Use para relatórios financeiros que combinam MRR de assinaturas, receita de pacotes de uso e cobranças únicas.
+
+### Bom saber
+
+Requer os parâmetros de consulta `start_date` e `end_date`.
+
+### Veja também
+
+[Métricas da organização](/api/organizations/OrganizationsController_getMetrics) · [Guia de cobrança por uso](/build/billing/usage-billing)
+
+## Endpoint
+
+`GET /usage/revenue`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `end_date` | query | Sim | - |  |
+| `start_date` | query | Sim | - |  |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/revenue?end_date=value&start_date=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageBillingController_getRevenue`
+- **Operação**: `GET /usage/revenue`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

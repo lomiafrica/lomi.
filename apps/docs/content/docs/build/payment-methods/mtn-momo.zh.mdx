@@ -1,0 +1,61 @@
+---
+title: '如何接受 MTN？'
+description: "在科特迪瓦及区域市场接受 MTN，使用托管结账、POST /charge/mtn，以及国家代码。"
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+MTN 支持 UEMOA 以外的多个国家。除非需要 `POST /charge/mtn`，否则请使用[托管结账](/build/accept/checkout)。
+
+## 概览
+
+| | |
+| --- | --- |
+| 审批 | 客户手机上的推送 / PIN（`next_action: await_webhook`） |
+| 结算 | 测试：通常立即 `completed`。生产：保持 `PENDING` 直到批准，然后 `available_at` |
+| 直连 vs 托管 | 托管和 `POST /charge/mtn` |
+| 退款 | 已完成的 MTN 交易（生产退款为异步） |
+| 最小 / 最大 | - |
+
+与[支付方式](/build/payment-channels#channel-capabilities)相同的列。
+
+## 直连支付要点
+
+- 以 E.164 格式传递 `phone_number`（例如 `+2250700000000`）。
+- 当付款人在 CI 以外时传递 `countryCode`（ISO 3166-1 alpha-2），默认值为 `CI`。
+- **生产：** 响应状态为 `PENDING`，直到客户在手机上批准。
+- **测试：** 使用测试 API 密钥，状态可能立即为 `completed`。
+
+请参阅 [Charges API: MTN](/api/charge/ChargesController_createMtnCharge)。
+
+## 支持的国家
+
+完整拨号前缀和 MTN 环境表：[支付方式](/build/payment-channels#mtn-momo-supported-countries)。
+
+沙盒 MSISDN 模式和测试行为：[沙盒支付：MTN](/start/sandbox-payments)。
+
+## 履行前验证
+
+<Callout type="warn">
+  生产 MTN 流程是**异步**的。请轮询 `GET /transactions/{id}` 或使用 webhook；请参阅[验证支付](/build/reliability/verify-payments)。
+</Callout>
+
+## 退款
+
+生产 MTN 退款需要原始支付的提供商参考，可能异步使用 Disbursement API。测试退款仅为账本操作。请参阅[退款](/build/money/refunds)。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="Wave、MTN 和 SPI">
+    移动支付
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/direct-charges" hint="从您的服务器发起支付">
+    直连支付
+  </DocsNextStep>
+  <DocsNextStep href="https://momodeveloper.mtn.com/" hint="运营商文档">
+    MTN 开发者门户
+  </DocsNextStep>
+</DocsNextSteps>

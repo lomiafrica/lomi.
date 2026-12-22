@@ -1,0 +1,50 @@
+---
+title: "Eliminar cupón"
+description: "Eliminar cupón"
+full: true
+method: delete
+path: /coupons/{id}
+operationId: DiscountCouponsController_remove
+---
+
+## Overview
+
+Eliminar cupón
+
+Supprime le coupon.
+
+## Endpoint
+
+`DELETE /coupons/{id}`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión del esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/coupons/ID" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DiscountCouponsController_remove`
+- **Operation**: `DELETE /coupons/{id}`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

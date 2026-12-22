@@ -1,0 +1,63 @@
+---
+title: 余额与结算
+description: 成功支付后商户余额、手续费和可用资金如何运作。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+当交易状态变为 **`completed`** 时，余额会更新。本页说明成功支付后余额、手续费和资金可用性的运作方式。
+
+<TaskSurfaces task="reconcile-settlements" />
+
+<Callout type="warn">
+  **`completed` 不可用。** 仍处于 `pending` 状态的移动支付并非失败。请使用 [验证支付](/build/reliability/verify-payments) 确认状态。当需要可提现的和解对象时，请使用 `GET /settlements`。
+</Callout>
+
+<DocsScreenshot name="build/balance" alt="仪表板中的商户余额和结算概览" />
+
+<Callout type="info">
+  在 **测试** 环境中，已完成的支付仅记入您的 **仪表板测试余额**，不会更新您的实时可提现余额。详见 **[沙盒支付](/start/sandbox-payments)**。
+</Callout>
+
+## 余额何时变化
+
+- **商户应收余额** 按交易的 **净额** 增加（总额减去平台手续费）。
+- 仅针对 **`completed`** 状态的交易进行更新。
+- **元数据标记** 会记录该交易的余额已更新，防止重试导致重复入账。
+
+## 可用性延迟
+
+每笔交易都会存储一个 **`available_at`** 时间戳，根据组织的支付设置计算得出：
+
+- `NOW() + get_payment_availability_delay(organization, provider, payment_method)`
+- 示例：某些卡支付配置默认采用 **延迟** 可用窗口；移动支付可能为 **即时**。
+
+仪表板会根据此规则及相关规则显示 **可用** 与 **待处理/结算中** 状态。
+
+## 多币种结算
+
+当您接受多种货币的支付时，lomi. 可能会为手续费和结算核算进行金额转换。您的仪表板余额将根据产品设置以组织的结算币种入账。
+
+“可用”与“待处理”余额的确切 API 字段可在 [余额](/api/balances) 中查看。
+
+## 结算周期（API）
+
+当 `available_at` 过去后，资金即可提现。为便于核算，请按 **可用日期** 和币种对已完成支付进行分组：
+
+- **`GET /settlements`**：列出按 `{currency}:{YYYY-MM-DD}`（`available_at` 的 UTC 日期）统计的总额、手续费和净额。
+- **`GET /settlements/{id}/transactions`**：单个周期的明细行项目；合计应与周期总额一致。
+
+当所有底层交易均已过 `available_at` 时，周期的 `status` 为 `available`，否则为 `pending`。这是组织范围的和解，与 Paystack 或 Flutterwave 的支付提供商批次不同。
+
+请参阅 [列出结算周期](/api/settlements/SettlementsController_findAll) 和 [列出结算交易](/api/settlements/SettlementsController_findTransactions)。
+
+## 优惠券与完成
+
+优惠券兑换计数通常在交易完成时增加，而非仅在结账时输入优惠券时增加。
+
+## 相关页面
+
+- [支付与出金生命周期](/build/reliability/payment-lifecycle)
+- [列出结算周期](/api/settlements/SettlementsController_findAll)
+- [出金生命周期](/build/reliability/payment-lifecycle)
+- [折扣优惠券](/build/billing/discount-coupons)

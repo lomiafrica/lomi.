@@ -1,0 +1,107 @@
+---
+title: 'Instalar regras do agente'
+description: 'Use lomi install-rules para adicionar a documentação do SDK e da API do lomi. para Cursor, Claude Code, Codex, VS Code e llms.txt.'
+---
+
+O comando `lomi install-rules` instala a documentação versionada do lomi. no seu projeto para que assistentes de codificação com IA entendam sessões de checkout, webhooks, payment intents, assinaturas e a referência da API.
+
+Inspirado no padrão agent-rules usado por ferramentas como Trigger.dev, sua IA lê esses arquivos automaticamente quando você trabalha no repositório.
+
+## Uso
+
+```bash filename="Terminal"
+lomi install-rules
+```
+
+O modo interativo exibe um assistente de seleção múltipla:
+
+- **Cursor**: `.cursor/rules/lomi.*.mdc`
+- **Claude Code**: anexa ao `CLAUDE.md`
+- **OpenAI Codex**: anexa ao `AGENTS.md`
+- **VS Code**: `.github/instructions/lomi-*.instructions.md`
+- **llms.txt**: briefing na raiz do projeto sincronizado de [docs.lomi.africa/llms.txt](https://docs.lomi.africa/llms.txt)
+
+### Não interativo
+
+```bash filename="Terminal"
+lomi install-rules --target cursor --target llms.txt
+lomi install-rules --target claude-code --target codex --target vscode
+lomi install-rules --force
+```
+
+| Flag | Descrição |
+| --- | --- |
+| `--target <name>` | Repetir para cada destino (`cursor`, `claude-code`, `codex`, `vscode`, `llms.txt`) |
+| `--force` | Reinstalar mesmo que já esteja atualizado |
+
+Em ambientes CI ou não-TTY, o padrão é **Cursor + llms.txt** quando nenhum destino é especificado.
+
+## Tópicos das regras
+
+Cada destino recebe regras agrupadas para:
+
+| Tópico | Abrange |
+| --- | --- |
+| SDK basics | Configuração do cliente, autenticação, ambiente |
+| Checkout sessions | Fluxo de checkout hospedado |
+| Webhooks | Verificação de assinatura, tratamento de eventos |
+| Payment intents | Fluxos de cartão e estilo Elements |
+| Subscriptions | Cobrança recorrente |
+| API reference | Gerado a partir do OpenAPI |
+| Docs writing | Contrato editorial para docs.lomi.africa |
+
+As regras do Cursor incluem frontmatter YAML (`description`, `globs`, `alwaysApply`) para que o Cursor as reconheça automaticamente.
+
+## Quando as regras são oferecidas
+
+- Executando `lomi install-rules` diretamente
+- Primeira execução de [`lomi init`](/build/cli/init) (a menos que `--skip-rules-install`)
+- Primeira execução de [`lomi dev`](/build/cli/dev) (a menos que `--skip-rules-install`)
+
+A CLI rastreia a versão das regras instaladas na sua configuração global e pode solicitar novamente quando uma nova versão for lançada.
+
+## Exemplo: configuração do Cursor
+
+```bash filename="Terminal"
+cd my-project
+lomi install-rules --target cursor
+```
+
+Cria arquivos como:
+
+```
+.cursor/rules/
+  lomi.sdk-basics.mdc
+  lomi.checkout-sessions.mdc
+  lomi.webhooks.mdc
+  lomi.charges.mdc
+  lomi.subscriptions.mdc
+  lomi.api-reference.mdc
+```
+
+## Exemplo: stack completo de IA
+
+```bash filename="Terminal"
+lomi install-rules \
+  --target cursor \
+  --target claude-code \
+  --target codex \
+  --target vscode \
+  --target llms.txt
+```
+
+## Documentação relacionada
+
+Para configuração manual de IA sem a CLI, consulte [Integração da API: configuração do agente](/start/first-payment).
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli" hint="Visão geral da CLI">
+    Primeiros passos
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/init" hint="Andaime do SDK">
+    Inicializar um projeto
+  </DocsNextStep>
+  <DocsNextStep href="/build/sdks/typescript" hint="Cliente tipado">
+    SDK TypeScript
+  </DocsNextStep>
+</DocsNextSteps>

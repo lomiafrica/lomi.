@@ -1,0 +1,136 @@
+---
+title: 'Autenticar'
+description: 'Inicia sesión en la CLI de lomi. mediante el flujo de dispositivo en el navegador, gestiona perfiles y utiliza tokens en CI.'
+---
+
+La mayoría de los comandos de la CLI que llaman a la API de lomi. requieren autenticación. La CLI utiliza un **flujo de autorización de dispositivo** (OAuth 2.0 device grant): autorizas en el navegador y la CLI almacena un token localmente.
+
+## Uso
+
+```bash filename="Terminal"
+lomi login
+```
+
+### Opciones
+
+| Flag | Descripción |
+| --- | --- |
+| `--no-browser` | Imprime la URL de verificación en lugar de abrir el navegador |
+| `--profile <name>` | Guarda el token bajo un perfil con nombre (por ejemplo, `sandbox`) |
+
+### Ejemplo: perfil sandbox
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi switch sandbox
+```
+
+## Cómo funciona
+
+<Steps>
+
+### 1. Inicia la autorización de dispositivo
+
+La CLI llama a la función edge `cli-auth` de Supabase y recibe:
+
+- Un **código de usuario** para introducir en el navegador
+- Una **URL de verificación** (página device-verify del dashboard)
+
+### 2. Autorizas en el navegador
+
+Presiona Enter para abrir el navegador (o visita la URL manualmente con `--no-browser`). Inicia sesión en tu cuenta de lomi. y aprueba la CLI.
+
+### 3. La CLI sondea hasta completar
+
+Mientras autorizas, la CLI consulta el servicio de autenticación. Al completarse recibe una **clave API** que se usa como token de la CLI.
+
+### 4. El token se guarda globalmente
+
+El token se almacena en tu archivo de configuración global:
+
+| Plataforma | Ruta de configuración |
+| --- | --- |
+| macOS | `~/Library/Application Support/lomi/config.json` |
+| Linux | `~/.config/lomi/config.json` |
+
+Sobrescribe el directorio con `LOMI_CONFIG_DIR`.
+
+</Steps>
+
+<Callout type="info" title="No es lo mismo que LOMI_SECRET_KEY">
+  El token de la CLI obtenido con `lomi login` autentica **comandos de la CLI**. La clave API secreta de tu aplicación (`LOMI_SECRET_KEY` en `.env`) se configura por separado mediante [`lomi init`](/build/cli/init).
+</Callout>
+
+## Comprobar autenticación
+
+```bash filename="Terminal"
+lomi whoami     # perfil actual
+lomi status     # token + conectividad API
+```
+
+`lomi status` verifica el token almacenado contra `GET /accounts/balance`.
+
+## Perfiles
+
+Usa perfiles con nombre para separar sesiones CLI de sandbox y producción:
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi login --profile production
+
+lomi list-profiles
+lomi switch sandbox
+lomi logout --profile sandbox
+```
+
+## Cerrar sesión
+
+```bash filename="Terminal"
+lomi logout
+lomi logout --profile sandbox
+```
+
+Elimina el token de la CLI del perfil indicado en `config.json`.
+
+## CI y entornos sin interfaz
+
+En entornos no interactivos, establece un token explícitamente:
+
+```bash filename="Terminal"
+export LOMI_ACCESS_TOKEN=your_cli_token
+lomi status
+```
+
+También puedes pasar `--no-browser` al ejecutar `lomi login` en un terminal donde puedas abrir la URL en otro dispositivo.
+
+Para la configuración headless de proyectos:
+
+```bash filename="Terminal"
+lomi init --yes \
+  --environment sandbox \
+  --language ts \
+  --api-key lomi_sk_test_xxx \
+  --skip-package-install
+```
+
+## Solución de problemas
+
+| Problema | Solución |
+| --- | --- |
+| El navegador no se abre | Copia la URL de verificación desde el terminal |
+| El código expiró | Ejecuta `lomi login` de nuevo para obtener un código de usuario nuevo |
+| `Not authenticated` | Ejecuta `lomi login` o establece `LOMI_ACCESS_TOKEN` |
+| Entorno incorrecto | Usa `--profile` + `lomi switch`, o `-a https://sandbox.api.lomi.africa` |
+| `The API URL must use https. Only localhost may use http.` | Usa `https://sandbox.api.lomi.africa` o `https://api.lomi.africa`. `http` solo funciona para una API local en localhost. |
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/init" hint="Andamiaje del SDK">
+    Inicializar un proyecto
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/configuration" hint="Perfiles y entorno">
+    Configuración
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/commands" hint="Todos los comandos">
+    Referencia de comandos
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,10 @@
+{
+  "title": "支付链接",
+  "pages": [
+    "PaymentLinksController_archive",
+    "PaymentLinksController_create",
+    "PaymentLinksController_findAll",
+    "PaymentLinksController_findOne",
+    "PaymentLinksController_update"
+  ]
+}

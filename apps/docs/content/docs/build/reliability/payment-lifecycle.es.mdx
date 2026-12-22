@@ -1,0 +1,118 @@
+---
+title: 'Ciclo de vida de pagos y desembolsos'
+description: 'Cómo se conectan los estados de entrada y salida de dinero, cuándo caducan los pagos pendientes y cómo la finalización acredita tu saldo.'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Usa esta página como mapa orientado al comerciante para los estados de pagos y desembolsos.
+
+## Entrada de dinero (pagos)
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: pago en vivo iniciado
+  [*] --> completed: pago de prueba (sandbox)
+  pending --> completed: el proveedor confirma el éxito
+  pending --> failed: rechazo del proveedor o fallo grave
+  pending --> expired: tiempo de espera o caducidad de sesión
+  completed --> refunded: reembolso procesado
+  completed --> held: retención de riesgo de la plataforma
+  held --> completed: retención liberada
+  held --> refunded: reembolso procesado
+  failed --> [*]
+  expired --> [*]
+  refunded --> [*]
+```
+
+En **prueba**, los nuevos pagos suelen comenzar como `completed` inmediatamente. En **producción**, normalmente comienzan como `pending` hasta que el cliente aprueba el dinero móvil o el emisor de la tarjeta confirma.
+
+### Estados de transacción
+
+| Estado | Significado |
+| --- | --- |
+| `pending` | Pago iniciado; resultado final aún no confirmado (típico en **producción**). No cumplas. |
+| `completed` | Pago exitoso. Acredita saldo de prueba o producción; cumple tras [verificación](/build/reliability/verify-payments). |
+| `held` | Pago capturado congelado por la plataforma. No retirable y excluido de ingresos hasta su liberación o reembolso. |
+| `failed` | El pago no tuvo éxito. Libera inventario; ofrece reintento. |
+| `expired` | Pago pendiente caducó. Libera inventario; ofrece reintento. |
+| `refunded` | Reembolso procesado contra el pago original. Revierte el cumplimiento si aplica. |
+
+### Mapeo de estados del proveedor
+
+El `transaction_status` de la plataforma se refleja en `provider_payment_status` de los registros vinculados del proveedor:
+
+| Estado de transacción | Estado de pago del proveedor |
+| --- | --- |
+| `completed` | `succeeded` |
+| `held` | `succeeded` |
+| `pending` | `processing` |
+| `failed` | `cancelled` |
+| `expired` | `expired` |
+| `refunded` | `refunded` |
+
+Consulta [Transacciones](/build/money/transactions) para los nombres de campo en las respuestas de la API.
+
+### Caducidad de pendientes
+
+Las transacciones pendientes pueden caducar automáticamente:
+
+- Por **antigüedad** (más antiguas que el TTL de la plataforma).
+- Opcionalmente por **caducidad de sesión del proveedor** (por ejemplo Wave `when_expires`).
+
+Las filas caducadas llevan `expiration_info` en los metadatos que describe por qué se cerraron.
+
+### Qué ocurre en `completed`
+
+La finalización es idempotente. Una finalización duplicada no acredita el saldo dos veces: los metadatos se fusionan, pero el saldo se acredita una sola vez.
+
+- El uso de cupones puede incrementarse.
+- Las suscripciones vinculadas a la transacción pueden pasar de `pending` a `active`.
+
+Para el momento del saldo, consulta [Saldo y liquidación](/build/money/balance-and-settlement).
+
+## Salida de dinero (desembolsos y reembolsos)
+
+Los desembolsos pasan por `pending` → `processing` → `completed` o `failed`. Trata **`completed`** como “los fondos salieron de la plataforma” para retiros y pagos a beneficiarios.
+
+### Retiros vs beneficiarios
+
+- **Retiros**: fondos desde tu saldo de lomi. hacia tu propio método de pago (dinero móvil, banco, etc.).
+- **Pagos a beneficiarios**: fondos enviados a una cuenta de terceros (proveedores, socios o enrutamiento de reembolsos).
+
+Algunos flujos **validan el saldo al crear** y **debetan o finalizan al completarse**. Un desembolso puede aceptarse mientras aún se procesa. Si el saldo cambia antes de la liquidación final, **la finalización puede fallar** y el desembolso puede marcarse como fallido o revertido según las reglas del proveedor.
+
+### Tarifas y límites
+
+Las tarifas de desembolso dependen de la configuración de tarifas de la organización (incluidas anulaciones por niveles), el proveedor y el método de pago (por ejemplo banco local vs internacional), y la moneda. Los flujos de retiro pueden imponer importes mínimos/máximos y límites por período. Los números exactos se configuran por organización y proveedor. Consulta [Precios](/start/merchant-of-record/pricing).
+
+### Fallos e intentos
+
+Los fallos pueden ocurrir por datos de cuenta inválidos, rechazo del proveedor o saldo insuficiente al momento de la liquidación. Consulta el estado y los metadatos del desembolso en la API. Consulta [Desembolsos](/build/money/payouts) y [Reembolsos](/build/money/refunds).
+
+## Saldos y liquidación
+
+Los pagos completados actualizan tu saldo de comerciante según las reglas de tarifas y ventanas de disponibilidad. Consulta [Saldo y liquidación](/build/money/balance-and-settlement).
+
+## Webhooks lo conectan todo
+
+Configura webhooks para que tu sistema reaccione cuando cambien los estados sin necesidad de sondeo:
+
+1. [Configurar webhooks](/build/reliability)
+2. [Gestionar webhooks](/build/reliability/handling-webhooks)
+3. [Fiabilidad de webhooks](/build/reliability/handling-webhooks)
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout-behavior" hint="Pendientes y pruebas">
+    Comportamiento de pago
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/testing" hint="Rutas de fallo en sandbox">
+    Simular errores
+  </DocsNextStep>
+  <DocsNextStep href="/build/money/transactions" hint="Libro mayor tras el pago">
+    Transacciones
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,52 @@
+---
+title: "Verificar saldo disponível"
+description: "Verificar saldo disponível"
+full: true
+method: get
+path: /accounts/balance/{currency}
+operationId: AccountsController_checkAvailableBalance
+---
+
+## Visão geral
+
+Verificar saldo disponível
+
+Verifica se existem fundos suficientes na moeda solicitada antes de movimentar dinheiro ou reservar saldo.
+
+### Quando usar
+
+Chame antes de iniciar um pagamento, pagamento de beneficiário ou qualquer fluxo onde você precise garantir saldo disponível para gasto.
+
+### Consulte também
+
+[Saldos da conta](/api/balances/AccountsController_getBalance) · [Pagamentos](/api/payouts/PayoutsUnifiedController_create)
+
+## Endpoint
+
+`GET /accounts/balance/{currency}`
+
+## Requisição
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/accounts/balance/currency_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `AccountsController_checkAvailableBalance`
+- **Operation**: `GET /accounts/balance/{currency}`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

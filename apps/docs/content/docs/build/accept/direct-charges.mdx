@@ -11,10 +11,6 @@ Direct charges are for an app that must lock one rail. Hosted checkout is the de
   Switch charges (`POST /charge/switch`) are not available. They return `503 service_unavailable`. Use [hosted checkout](/build/accept/checkout) or [lomi. Elements](/build/accept/payment-elements) for cards.
 </Callout>
 
-<Callout type="warn">
-  Prefer [hosted checkout](/build/accept/checkout) or [payment links](/build/accept/payment-links) unless you need a custom mobile-money flow. Direct charges require you to handle pending states and webhooks.
-</Callout>
-
 ## When to use direct charges
 
 Use direct charges when you want to charge quickly and will not reuse the same payment method object for repeat charges, similar to a one-shot orchestrated payment.
@@ -46,7 +42,7 @@ pnpm run dev
 2. Mount [lomi. Elements](/build/accept/payment-elements) with `lomi_pk_test_…` or `lomi_pk_live_…` and the returned `client_secret`.
 3. Listen for `PAYMENT_SUCCEEDED` webhooks for fulfillment.
 
-Card amounts start at 1 000 F CFA (0.50 EUR/USD). Card numbers never hit your server or the lomi. API.
+Card amounts start at 1 000 F CFA (0.50 EUR/USD). Card `currency` / `currency_code` accepts XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. Wave and SPI charges remain XOF-only. Card numbers never hit your server or the lomi. API.
 
 ## Mobile money flow (summary)
 
@@ -54,7 +50,7 @@ Card amounts start at 1 000 F CFA (0.50 EUR/USD). Card numbers never hit your se
 2. Redirect or instruct the customer per the response.
 3. Before you provide value, confirm the transaction's final **status** and **amount** via webhooks or `GET /transactions/{id}`.
 
-See [Mobile money](/build/mobile-money) for the full guide.
+See [Mobile money](/build/payment-channels) for the full guide.
 
 ### Wave request fields
 
@@ -94,7 +90,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
   -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
 ```
 
-Hosted checkout and card direct charges do **not** support this header yet. See [Simulate errors](/build/reliability/simulate-errors) and [Sandbox payments](/start/sandbox-payments#testing-mobile-money).
+Hosted checkout and card direct charges do **not** support this header yet. See [Simulate errors](/build/reliability/testing) and [Sandbox payments](/start/sandbox-payments#testing-mobile-money).
 
 ## lomi. Network
 

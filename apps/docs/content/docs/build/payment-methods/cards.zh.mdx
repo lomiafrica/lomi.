@@ -1,0 +1,89 @@
+---
+title: '如何接受银行卡支付？'
+description: '大多数银行卡支付流程选择托管结账，或在您的应用需要完全控制 UI 时使用嵌入式银行卡收款。'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsScreenshot } from '@/components/docs/docs-screenshot';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+对于大多数团队，银行卡支付应从托管结账开始。仅当您的产品需要在自有 UI 中输入银行卡信息时，才使用嵌入式银行卡收款。
+
+## 一览
+
+| | |
+| --- | --- |
+| 审批 | 发卡机构要求时托管 3DS |
+| 结算 | `completed` 后 3 天可用。商户可能有不同延迟，显示在支付的 `available_at` 字段 |
+| 直连 vs 托管 | 托管结账、支付链接，或使用 lomi. Elements 的 `POST /charge/card` |
+| 退款 | 已完成的银行卡交易 |
+| 最小 / 最大 | - |
+
+与 [支付方式](/build/payment-channels#channel-capabilities) 列相同。
+
+银行卡支持 **托管结账**（最快）或使用 [Payment Elements](/build/accept/payment-elements) 和 `POST /charge/card` 的 **嵌入式** 流程。
+
+<DocsScreenshot name="build/cards" alt="lomi. 托管结账上的银行卡支付表单" />
+
+## 我应该使用哪种银行卡流程？
+
+| 流程 | 使用场景 |
+| --- | --- |
+| 托管结账 | 您想要最快、最安全的银行卡体验 |
+| 支付链接 | 您想要支持银行卡的可分享 URL |
+| 嵌入式银行卡扣款 | 您拥有结账 UI 并能处理客户端确认 |
+| [银行卡预授权](/build/accept/card-holds) | 您需要冻结押金，然后稍后捕获或释放 |
+| Payment Elements | 您希望在应用中复用银行卡 UI 组件 |
+
+## 托管结账（推荐）
+
+1. 创建结账会话。
+2. 客户选择 **银行卡** 并在 lomi. 页面输入详情。
+3. 当测试卡或发卡机构要求认证时处理 3D Secure。
+4. 在履行前通过 webhook 验证。
+
+## 嵌入式银行卡扣款
+
+1. `POST /charge/card` → 获取 `client_secret`。
+2. 在您的网站上使用 [lomi. Elements](/build/accept/payment-elements) 确认（`lomi_pk_test_…` 或 `lomi_pk_live_…`）。
+3. 轮询或通过 webhook 获取最终 `transaction_status`。
+
+银行卡金额起付 1 000 F CFA（0.50 EUR/USD）。不支持切换（`POST /charge/switch`），返回 `503`。
+
+参见 [Charges API](/api/charge/ChargesController_createCardCharge) 和 [直连扣款参考实现](/build/accept/direct-charges#reference-implementation)。
+
+## 沙箱测试卡
+
+| PAN | 行为 |
+| --- | --- |
+| `4242 4242 4242 4242` | 成功 |
+| 拒绝 / 认证测试卡号 | 参见 [沙箱支付](/start/sandbox-payments#testing-card-payments) |
+
+<Callout type="warn">
+  切勿在测试模式下使用真实卡号，或在生产模式下使用测试卡号。
+</Callout>
+
+## 安全提示
+
+- 切勿在浏览器或移动应用中处理密钥。
+- 将 `client_secret` 视为短时敏感凭证。
+- 仅在银行卡流程需要时使用可发布密钥。
+- 通过 webhook 或服务端 API 读取确认最终状态。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout" hint="托管银行卡收款">
+    托管结账
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/payment-elements" hint="您网站上的银行卡 UI">
+    Payment Elements
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/verify-payments" hint="切勿信任客户端">
+    验证支付
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="测试卡">
+    沙箱支付
+  </DocsNextStep>
+</DocsNextSteps>

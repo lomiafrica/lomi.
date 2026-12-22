@@ -1,0 +1,58 @@
+---
+title: "Obter MRR do comerciante"
+description: "Obter MRR do comerciante"
+full: true
+method: get
+path: /merchants/{id}/mrr
+operationId: MerchantsController_getMrr
+---
+
+## Visão geral
+
+Obter MRR do comerciante
+
+Retorna a receita recorrente mensal do comerciante vinculado ao ID fornecido.
+
+### Quando usar
+
+Use para análises de assinaturas ao operar com um identificador no escopo do comerciante.
+
+### Consulte também
+
+[Métricas da organização](/api/organizations/OrganizationsController_getMetrics)
+
+## Endpoint
+
+`GET /merchants/{id}/mrr`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do comerciante |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/merchants/value/mrr" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantsController_getMrr`
+- **Operação**: `GET /merchants/{id}/mrr`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

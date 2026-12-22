@@ -1,0 +1,65 @@
+---
+title: "Principais clientes por gasto"
+description: "Principais clientes por gasto"
+full: true
+method: get
+path: /customers/top
+operationId: CustomersController_topBySpend
+---
+
+## Visão geral
+
+Principais clientes por gasto
+
+Classifica os clientes pelo volume de pagamentos concluídos já convertido para a moeda da organização. Checkouts com cartão em EUR ou USD são incluídos.
+
+### Quando usar
+
+Use quando precisar identificar quem gastou mais. Não some valores de transações ou checkouts entre moedas diferentes.
+
+### Consulte também
+
+[Listar transações](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`GET /customers/top`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `limit` | Não | number | Quantidade de clientes a retornar (máximo 50) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Clientes ordenados por gasto convertido |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). **401** indica chave ausente ou inválida.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/customers/top?limit=10" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_topBySpend`
+- **Operação**: `GET /customers/top`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

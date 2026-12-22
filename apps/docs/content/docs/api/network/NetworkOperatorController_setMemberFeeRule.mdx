@@ -13,7 +13,6 @@ Set member fee rule
 
 Gives one Member Account its own fee rule. `fee_rule_id: null` clears it so the Network default applies.
 
-
 ### When to use this
 
 Use for negotiated rates with a single member.
@@ -26,19 +25,9 @@ The rule must belong to your Network. Operator secret key **without** `Lomi-Acco
 
 [Create fee rule](/api/network/NetworkOperatorController_createFeeRule) · [Retrieve Member Account](/api/network/NetworkOperatorController_retrieveAccount)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/fee-rule`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `account` | Yes | - | Member Account id (acct_...) |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -76,7 +60,6 @@ Example body:
   "fee_rule_id": "string"
 }
 ```
-
 
 ## Responses
 

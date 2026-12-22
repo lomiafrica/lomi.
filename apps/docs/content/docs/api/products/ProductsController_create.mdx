@@ -13,7 +13,6 @@ Create product
 
 Creates a catalog product with at least one price in a single request. Supports pay_what_you_want via pricing_model and minimum_amount/maximum_amount on nested prices. For a usage product, the price amount is the pack price and included_units is how many units that payment buys.
 
-
 ### When to use this
 
 Use when onboarding catalog data for checkout, subscriptions, or payment links backed by SKUs.
@@ -22,31 +21,11 @@ Use when onboarding catalog data for checkout, subscriptions, or payment links b
 
 [List products](/api/products/ProductsController_findAll) · [Payment links](/api/payment-links/PaymentLinksController_create)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /products`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
@@ -74,7 +53,6 @@ Example body:
   ]
 }
 ```
-
 
 ## Responses
 

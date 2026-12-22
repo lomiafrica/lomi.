@@ -1,0 +1,62 @@
+---
+title: "获取网络配置"
+description: "获取网络配置"
+full: true
+method: get
+path: /network/profile
+operationId: NetworkOperatorController_getProfile
+---
+
+## 概览
+
+获取网络配置
+
+返回您的网络设置方式以及是否处于实时状态：平台类型、收费模式、费用收取方和损失承担方、成员仪表板模式、引导模式、默认功能、默认费用规则和实时状态。在您设置网络之前，`configured` 为 false。
+
+### 使用时机
+
+当您的代理或后端启动时使用，以确定是调用设置网络、请求实时访问，还是直接进入邀请流程。
+
+### 注意事项
+
+操作员密钥 **不带** `Lomi-Account`。
+
+### 另请参阅
+
+[设置网络](/api/network/NetworkOperatorController_setupProfile) · [请求实时访问](/api/network/NetworkOperatorController_requestLive) · [lomi. 网络指南](/build/platform/network#design-your-integration)
+
+## 端点
+
+`GET /network/profile`
+
+## 请求
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 配置（对象：network_profile）：&#123; configured, operator_status, live_status, live_requested_at, platform_type, charge_model, fees_collector, losses_collector, member_dashboard, onboarding_mode, default_capabilities, default_fee_rule_id, active_member_count &#125; |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/profile" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_getProfile`
+- **操作**: `GET /network/profile`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

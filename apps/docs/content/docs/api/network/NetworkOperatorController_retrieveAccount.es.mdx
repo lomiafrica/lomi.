@@ -1,0 +1,69 @@
+---
+title: "Recuperar cuenta de miembro"
+description: "Recuperar cuenta de miembro"
+full: true
+method: get
+path: /network/accounts/{account}
+operationId: NetworkOperatorController_retrieveAccount
+---
+
+## Overview
+
+Recuperar cuenta de miembro
+
+Devuelve un miembro de tu Network.
+
+### Cuándo usar
+
+Úsalo antes de actuar sobre un miembro, por ejemplo para verificar `membership_status` antes de una transferencia.
+
+### Información útil
+
+Devuelve 404 cuando la cuenta no es miembro de tu Network. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Restringir, suspender o terminar](/api/network/NetworkOperatorController_updateAccount) · [Obtener estado KYC](/api/network/NetworkAccountsController_getKyc)
+
+## Endpoint
+
+`GET /network/accounts/{account}`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `account` | Sí | - | ID de la cuenta de miembro (acct_...) |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versión. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Miembro (objeto: network_account): &#123; account, name, legal_name, country, email, membership_status, capabilities, verification_status, onboarding_completed, has_payout_method, fee_rule_id &#125; |
+| `404` | Cuenta de miembro no encontrada |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_retrieveAccount`
+- **Operación**: `GET /network/accounts/{account}`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

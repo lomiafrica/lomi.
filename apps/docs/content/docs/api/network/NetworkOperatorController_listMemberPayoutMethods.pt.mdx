@@ -1,0 +1,69 @@
+---
+title: "Listar métodos de pagamento do membro"
+description: "Listar métodos de pagamento do membro"
+full: true
+method: get
+path: /network/accounts/{account}/payout-methods
+operationId: NetworkOperatorController_listMemberPayoutMethods
+---
+
+## Visão geral
+
+Listar métodos de pagamento do membro
+
+Retorna os métodos de pagamento de uma Conta de Membro criada pela sua inscrição. Os números das contas são mascarados.
+
+### Quando usar
+
+Use para verificar onde um membro será pago antes de enviar um pagamento.
+
+### Bom saber
+
+Membros que abriram sua própria conta lomi. gerenciam métodos de pagamento no painel: 403 `kyc_not_owned_by_operator`. Chave secreta do Operador **sem** `Lomi-Account`.
+
+### Veja também
+
+[Adicionar método de pagamento do membro](/api/network/NetworkOperatorController_createMemberPayoutMethod)
+
+## Endpoint
+
+`GET /network/accounts/{account}/payout-methods`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | - | ID da Conta de Membro (acct_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Lista de objetos payout_method |
+| `403` | kyc_not_owned_by_operator |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value/payout-methods" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_listMemberPayoutMethods`
+- **Operação**: `GET /network/accounts/{account}/payout-methods`
+
+Esquemas completos e **Teste**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

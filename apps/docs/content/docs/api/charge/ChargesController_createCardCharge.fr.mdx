@@ -13,7 +13,6 @@ Create card charge (client_secret)
 
 Creates an embedded card charge and returns the client_secret for your payment UI. Utilisez une session de checkout, sauf si votre application doit verrouiller ce rail.
 
-
 ### Quand l’utiliser
 
 Utilisez pour la saisie carte dans votre application lorsque vous gérez l’UI produit et la tokenisation.
@@ -26,31 +25,11 @@ Ne journalisez ni n’exposez `client_secret` publiquement ; traitez-le comme un
 
 [Créer une session checkout](/api/checkout-sessions/CheckoutSessionsController_create) si vous préférez l’encaissement hébergé.
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/card`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -90,7 +69,6 @@ Exemple de corps :
   "amount": 10000
 }
 ```
-
 
 ## Réponses
 

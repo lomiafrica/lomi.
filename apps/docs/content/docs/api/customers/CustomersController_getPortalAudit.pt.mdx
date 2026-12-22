@@ -1,0 +1,66 @@
+---
+title: "Log de auditoria do portal do cliente"
+description: "Log de auditoria do portal do cliente"
+full: true
+method: get
+path: /customers/{id}/portal-audit
+operationId: CustomersController_getPortalAudit
+---
+
+## Visão geral
+
+Log de auditoria do portal do cliente
+
+Retorna a atividade do portal de um cliente (logins, alterações de assinatura, etc.) para suporte e conformidade.
+
+### Quando usar
+
+Use ao investigar disputas de cobrança ou verificar o que o cliente alterou no portal.
+
+### Consulte também
+
+[Criar sessão do portal](/api/customers/CustomersController_createPortalSession)
+
+## Endpoint
+
+`GET /customers/{id}/portal-audit`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do cliente |
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `eventType` | query | Não | - | Filtra por customer_portal_audit_events.event_type |
+| `pageSize` | query | Não | - |  |
+| `page` | query | Não | - |  |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/customers/value/portal-audit?eventType=value&pageSize=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_getPortalAudit`
+- **Operação**: `GET /customers/{id}/portal-audit`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

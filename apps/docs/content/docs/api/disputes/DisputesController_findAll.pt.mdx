@@ -1,0 +1,68 @@
+---
+title: "Listar disputas"
+description: "Listar disputas"
+full: true
+method: get
+path: /disputes
+operationId: DisputesController_findAll
+---
+
+## Visão geral
+
+Listar disputas
+
+Retorna disputas de pagamento com cartão da sua organização com filtros opcionais de status e data.
+
+### Quando usar
+
+Use para filas de suporte, reconciliação e automação em webhooks `DISPUTE_*`.
+
+### Consulte também
+
+[Obter disputa](/api/disputes/DisputesController_findOne) · [Guia de disputas](/build/money/disputes)
+
+## Endpoint
+
+`GET /disputes`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `pageSize` | query | Não | - |  |
+| `page` | query | Não | - |  |
+| `endDate` | query | Não | - |  |
+| `startDate` | query | Não | - |  |
+| `status` | query | Não | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta da rede lomi. (`acct_...`). Quando presente, a chave da API atua como Operador e a requisição direciona para a Conta Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/disputes?pageSize=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DisputesController_findAll`
+- **Operação**: `GET /disputes`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

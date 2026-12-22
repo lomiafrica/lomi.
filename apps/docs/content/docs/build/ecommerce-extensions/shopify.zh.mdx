@@ -1,0 +1,131 @@
+---
+title: Shopify
+description:
+  安装 lomi. Shopify 应用（自定义安装），启用购物车支付，并通过托管结账会话和签名 Webhook 接受移动支付和银行卡。
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. Shopify 应用让商家能够从**购物车页面**使用 lomi. 托管结账接受 **Wave、移动支付、银行卡等**。客户在 lomi. 上完成支付；Shopify 订单在重定向前创建为**草稿订单**，支付成功后完成。
+
+<Callout type="info">
+  这是一个**绕过购物车**集成，以**自定义安装应用**形式分发。它不是结账中的原生 Shopify 支付方式，也未在 Shopify 应用商店中列为支付应用。
+</Callout>
+
+## 要求
+
+- 已安装 lomi. 应用的 Shopify 商店（来自 lomi. 的自定义安装链接）
+- 拥有**密钥 API 密钥**和**Webhook 签名密钥**的 lomi. 商家账户
+- 商店货币支持 XOF、USD、EUR、XAF、GHS、KES、MAD、ZAR、GBP、CAD、NGN、BWP、GMD、LSL、MGA、MWK、NAD、RWF、ZMW、BRL
+- 应用主机需支持 HTTPS。生产主机尚未上线，因此仪表板中 Shopify 功能处于关闭状态。
+
+分发通过 [lomi. 仪表板](https://dashboard.lomi.africa) 的**自定义安装**进行（非公开 GitHub 发布）。
+
+## 步骤 1，安装应用
+
+### 从 lomi. 仪表板安装（推荐）
+
+仪表板中的 Shopify 行显示为**即将推出**。开关保持关闭，且没有安装按钮。
+
+`connect.lomi.africa` 无法解析，打开该主机将显示名称错误。当应用托管且该名称指向它时，安装链接将恢复。在此之前，请勿将商家发送到 `https://connect.lomi.africa/install`。
+
+## 步骤 2，连接 API 密钥
+
+1. 打开嵌入式应用 → **设置**。
+2. 粘贴您的**测试密钥**（`lomi_sk_test_…`）和**测试 Webhook 密钥**（`whsec_…`）。
+3. 点击**连接到 lomi.**。
+
+应用使用密钥前缀选择沙盒或生产 API（测试密钥 → 沙盒）。
+
+## 步骤 3，检查设置健康状态
+
+**设置健康**面板应显示：
+
+- **API 密钥**：已配置
+- **API 连接**：`GET /me` 成功
+- **测试模式**：沙盒 API（测试密钥）
+
+切换到生产环境时，请同时粘贴**生产**密钥和匹配的**生产** Webhook 密钥。
+
+## 步骤 4，连接 Webhook
+
+1. 从设置中复制 **Webhook URL**（`{app_host}/api/webhooks/lomi/payment-success`）。
+2. 在仪表板 → **Webhook** 中创建端点。
+3. 启用 **`PAYMENT_SUCCEEDED`** 和 **`REFUND_COMPLETED`**。
+4. 将签名密钥粘贴到应用设置中。
+
+## 步骤 5，添加购物车块
+
+**在线商店 → 主题 → 自定义 → 购物车** → 添加 **Pay with lomi.** 应用块 → 保存。
+
+## 步骤 6，运行测试支付
+
+1. 将商品添加到购物车并点击 **Pay with lomi.**。
+2. 在托管结账页面完成沙盒支付。
+3. 确认 Shopify 草稿订单已完成。
+
+## 上线
+
+将测试密钥 + Webhook 密钥替换为生产凭证（同一设置页面），并运行一次小额真实支付。
+
+## 设置回顾
+
+1. 在应用**设置**中，粘贴您的 lomi. **密钥**和**Webhook 密钥**。
+2. 在 [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Webhook** 中创建端点：
+   - URL：`{app_host}/api/webhooks/lomi/payment-success`（在设置中显示）
+   - 事件：**`PAYMENT_SUCCEEDED`**
+   - 签名密钥：与 Shopify 应用设置中的值相同
+3. 选择**配送模式**：
+   - **仅小计**：仅对购物车行项目收费
+   - **小计 + 固定运费**：在草稿订单中添加固定运费金额
+4. 在**在线商店 → 主题 → 自定义 → 购物车**中，添加 **Pay with lomi.** 应用块并保存。
+5. 使用包含一个或多个商品的购物车进行测试。
+
+## 支付流程
+
+1. 客户将商品添加到购物车并在购物车页面点击 **Pay with lomi.**。
+2. 主题块读取 `/cart.js` 并调用 **`POST /apps/lomi/cart-pay`**（应用代理，由 Shopify 签名）。
+3. 应用使用所有购物车行项目（和可选的固定运费）创建 Shopify **草稿订单**。
+4. 应用使用金额 = 草稿订单总额和元数据（`shopify_draft_order_id`、`shopify_shop` 等）调用 lomi. 的 **`POST /checkout-sessions`**。
+5. 客户在 lomi. 结账页面完成支付。
+6. lomi. 发送 **`PAYMENT_SUCCEEDED`** Webhook → 应用完成 Shopify 中的**现有**草稿订单。
+7. 客户进入 **`/shopify/order-complete`**；购物车被清空并显示订单参考。
+
+## Webhook
+
+| 标头 | 作用 |
+| --- | --- |
+| `X-Lomi-Event` | 必须为 `PAYMENT_SUCCEEDED` 才能完成草稿订单 |
+| `X-Lomi-Signature` | **原始正文**的 HMAC-SHA256 十六进制，密钥 = 仪表板 Webhook 密钥 |
+
+用于对账的元数据：
+
+- `shopify_shop`
+- `shopify_draft_order_id`
+- `shopify_draft_order_name`
+- `shopify_checkout_session_id`
+
+## 限制
+
+- 不是**支付合作伙伴** / 原生结账支付方式（无 Shop Pay，无结账 UI 网关）。
+- Shopify 结账的**运费和税费**在购物车页面不可用，请使用仅小计或在应用设置中配置**固定运费**。
+- **退款**在 lomi. 仪表板中处理，不会从 Shopify 管理后台自动处理。
+- 请**勿**将此绕过购物车流程提交到公共 Shopify 应用商店（Shopify 关于绕过结账的政策）。
+
+## 上线 QA
+
+| 场景 | 预期结果 |
+| --- | --- |
+| 单商品购物车 | 草稿订单中有一行；lomi 金额与草稿总额匹配 |
+| 多商品 / 数量 &gt; 1 | 草稿订单中包含所有变体和数量 |
+| 仅小计模式 | 草稿订单中无运费行 |
+| 固定运费模式 | 草稿总额 = 小计 + 配置的费用 |
+| 支付成功 | 草稿订单完成；成功页面上购物车被清空 |
+| Webhook 重试 | 无重复 Shopify 订单 |
+| 在 lomi. 上取消 | 客户返回 `/cart`；草稿保持打开状态 |
+
+## 相关
+
+- [电商中心](/build/ecommerce-extensions)
+- [WooCommerce](/build/ecommerce-extensions/woocommerce)：托管结账 + Webhook 合约参考
+- [Webhook](/build/reliability)

@@ -1,0 +1,65 @@
+---
+title: "Recuperar método de pago"
+description: "Recuperar método de pago"
+full: true
+method: get
+path: /payout-methods/{id}
+operationId: PayoutMethodsController_retrieve
+---
+
+## Overview
+
+Recuperar método de pago
+
+Devuelve un método de pago de la organización, con el número de cuenta enmascarado.
+
+### When to use this
+
+Úselo para mostrar el destino antes de un pago.
+
+### See also
+
+[Listar métodos de pago](/api/payout-methods/PayoutMethodsController_list) · [Actualizar método de pago](/api/payout-methods/PayoutMethodsController_update)
+
+## Endpoint
+
+`GET /payout-methods/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | payout_method_id |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `404` | Método de pago no encontrado |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/payout-methods/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `PayoutMethodsController_retrieve`
+- **Operation**: `GET /payout-methods/{id}`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

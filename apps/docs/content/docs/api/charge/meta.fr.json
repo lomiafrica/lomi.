@@ -2,8 +2,13 @@
   "title": "Encaissements directs avancés",
   "description": "Création de paiement bas niveau pour les équipes qui ont besoin de flux Wave ou MTN.",
   "pages": [
-    "index",
+    "ChargesController_cancelCardCharge",
+    "ChargesController_captureCardCharge",
+    "ChargesController_createCardCharge",
+    "ChargesController_createMtnCharge",
+    "ChargesController_createSwitchCharge",
     "ChargesController_createWaveCharge",
-    "ChargesController_createMtnCharge"
+    "ChargesController_getCardCharge",
+    "ChargesController_incrementCardHold"
   ]
 }

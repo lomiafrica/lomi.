@@ -13,7 +13,6 @@ Change subscription plan
 
 Updates the `price_id` on an active subscription for upgrades or downgrades.
 
-
 ### When to use this
 
 Use when moving a customer to a different recurring price on the same product line.
@@ -22,19 +21,9 @@ Use when moving a customer to a different recurring price on the same product li
 
 [Retrieve subscription](/api/subscriptions/SubscriptionsController_findOne) · [Update subscription](/api/subscriptions/SubscriptionsController_update)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /subscriptions/{id}/change-plan`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,11 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID de l’abonnement |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
@@ -66,7 +50,6 @@ Example body:
   "price_id": "string"
 }
 ```
-
 
 ## Responses
 

@@ -1,0 +1,118 @@
+---
+title: '支付与出款生命周期'
+description: '资金流入与流出的状态如何关联、待处理支付何时过期，以及完成支付如何入账余额。'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+将本页作为面向商户的支付与出款状态地图。
+
+## 资金流入（支付）
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: 实时支付已发起
+  [*] --> completed: 测试支付（沙箱）
+  pending --> completed: 提供商确认成功
+  pending --> failed: 提供商拒绝或硬失败
+  pending --> expired: 超时或会话过期
+  completed --> refunded: 退款已处理
+  completed --> held: 平台风险冻结
+  held --> completed: 冻结已解除
+  held --> refunded: 退款已处理
+  failed --> [*]
+  expired --> [*]
+  refunded --> [*]
+```
+
+在**测试**模式下，新支付通常立即进入 `completed` 状态。在**实时**模式下，支付通常先进入 `pending`，直到客户批准移动支付或发卡行确认。
+
+### 交易状态
+
+| 状态 | 含义 |
+| --- | --- |
+| `pending` | 支付已发起，最终结果尚未确认（实时模式常见）。请勿履约。 |
+| `completed` | 支付成功。入账测试或实时余额；请在[验证](/build/reliability/verify-payments)后履约。 |
+| `held` | 捕获的支付被平台冻结。在释放或退款前不可提现且不计入收入。 |
+| `failed` | 支付未成功。释放库存；提供重试选项。 |
+| `expired` | 待处理支付已超时。释放库存；提供重试选项。 |
+| `refunded` | 已针对原始支付处理退款。如适用，撤销履约。 |
+
+### 提供商状态映射
+
+平台 `transaction_status` 映射到关联提供商记录中的 `provider_payment_status`：
+
+| 交易状态 | 提供商支付状态 |
+| --- | --- |
+| `completed` | `succeeded` |
+| `held` | `succeeded` |
+| `pending` | `processing` |
+| `failed` | `cancelled` |
+| `expired` | `expired` |
+| `refunded` | `refunded` |
+
+字段名称请参阅 API 响应中的 [Transactions](/build/money/transactions)。
+
+### 待处理支付过期
+
+待处理交易可自动过期：
+
+- 按**年龄**（超过平台 TTL）。
+- 可选按**提供商会话过期**（例如 Wave 的 `when_expires`）。
+
+过期行在 metadata 中携带 `expiration_info`，描述关闭原因。
+
+### `completed` 发生时
+
+完成操作幂等。重复完成不会重复入账余额：metadata 合并，但余额仅入账一次。
+
+- 优惠券使用次数可能增加。
+- 与交易关联的订阅可能从 `pending` 变为 `active`。
+
+余额时间请参阅 [Balance and settlement](/build/money/balance-and-settlement)。
+
+## 资金流出（出款与退款）
+
+出款流程：`pending` → `processing` → `completed` 或 `failed`。将 **`completed`** 视为“资金已离开平台”，适用于提现和受益人出款。
+
+### 提现与受益人出款
+
+- **提现**：从你的 lomi. 余额转到你自己的出款方式（移动支付、银行等）。
+- **受益人出款**：资金发送到第三方账户（供应商、合作伙伴或退款路由）。
+
+部分流程在**创建时验证余额**，在**完成时扣款或结算**。出款可在处理中被接受。若余额在最终结算前发生变化，**完成可能失败**，出款可能根据提供商规则标记为失败或冲正。
+
+### 费用与限额
+
+出款费用取决于组织费用配置（含分层覆盖）、提供商与支付方式（例如本地 vs 国际银行）以及币种。提现流程可强制执行最低/最高金额及周期上限。具体数值按组织和提供商配置。参见 [Pricing](/start/merchant-of-record/pricing)。
+
+### 失败与重试
+
+失败可能因账户信息无效、提供商拒绝或结算时余额不足而发生。请在 API 中检查出款状态与 metadata。参见 [Payouts](/build/money/payouts) 和 [Refunds](/build/money/refunds)。
+
+## 余额与结算
+
+已完成支付根据费用规则与可用窗口更新商户余额。参见 [Balance and settlement](/build/money/balance-and-settlement)。
+
+## Webhook 串联全流程
+
+配置 webhook，以便在状态变化时无需轮询即可响应：
+
+1. [设置 webhook](/build/reliability)
+2. [处理 webhook](/build/reliability/handling-webhooks)
+3. [Webhook 可靠性](/build/reliability/handling-webhooks)
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout-behavior" hint="待处理与试用">
+    结账行为
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/testing" hint="沙箱中的失败路径">
+    模拟错误
+  </DocsNextStep>
+  <DocsNextStep href="/build/money/transactions" hint="支付后的账本">
+    交易
+  </DocsNextStep>
+</DocsNextSteps>

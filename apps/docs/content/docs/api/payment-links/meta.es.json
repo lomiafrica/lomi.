@@ -1,0 +1,10 @@
+{
+  "title": "Enlaces de pago",
+  "pages": [
+    "PaymentLinksController_archive",
+    "PaymentLinksController_create",
+    "PaymentLinksController_findAll",
+    "PaymentLinksController_findOne",
+    "PaymentLinksController_update"
+  ]
+}

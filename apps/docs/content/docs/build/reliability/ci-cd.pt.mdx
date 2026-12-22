@@ -1,0 +1,424 @@
+---
+title: 'CI/CD'
+description: 'Este guia aborda as melhores práticas para integrar o lomi. ao seu pipeline de CI/CD, garantizando implantações confiáveis e testes automatizados.'
+---
+
+## Configuração do ambiente
+
+### Variáveis de ambiente
+
+```yaml filename="Exemplo de arquivo .env para CI"
+# .env.ci
+LOMI_SECRET_KEY=lomi_sk_test_... # Use uma chave de teste dedicada
+LOMI_WEBHOOK_SECRET=whsec_... # Segredo do webhook de teste
+LOMI_API_URL=https://sandbox.api.lomi.africa # Aponta para o sandbox
+LOMI_ENV=test
+```
+
+### Gerenciamento de segredos
+
+Certifique-se de que seu ambiente de CI/CD carregue os segredos necessários de forma segura. Nunca faça commit de segredos diretamente no seu repositório.
+
+```typescript filename="Carregando segredos em Node.js"
+// config/secrets.ts
+export function loadSecrets(): void {
+  const requiredSecrets = ['LOMI_SECRET_KEY', 'LOMI_WEBHOOK_SECRET'];
+
+  for (const secret of requiredSecrets) {
+    if (!process.env[secret]) {
+      console.warn(`Aviso: Segredo recomendado ausente: ${secret}`);
+      // Dependendo da sua configuração, você pode lançar um erro:
+      // throw new Error(`Segredo obrigatório ausente: ${secret}`);
+    }
+  }
+}
+
+// Chame loadSecrets() no início da sua aplicação ou configuração de testes
+```
+
+## GitHub Actions
+
+### Workflow de teste
+
+Execute seus testes de integração no ambiente sandbox do lomi. em pushes e pull requests.
+
+```yaml filename=".github/workflows/test.yml"
+name: Test
+
+on:
+  push:
+    branches: [main, develop] # Dispara nas branches main e develop
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3 # Use a versão mais recente
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18' # Use uma versão LTS atual
+          cache: 'npm' # Cache das dependências npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar testes
+        run: npm test
+        env:
+          LOMI_SECRET_KEY: ${{ secrets.LOMI_TEST_SECRET_KEY }} # Use segredos do GitHub
+          LOMI_WEBHOOK_SECRET: ${{ secrets.LOMI_TEST_WEBHOOK_SECRET }}
+          LOMI_API_URL: 'https://sandbox.api.lomi.africa'
+          LOMI_ENV: test
+```
+
+### Workflow de implantação
+
+Implante sua aplicação usando chaves de produção apenas ao fazer push para sua branch principal.
+
+```yaml filename=".github/workflows/deploy.yml"
+name: Deploy
+
+on:
+  push:
+    branches: [main] # Dispara apenas em pushes para main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production # Opcional: Defina um ambiente do GitHub para regras de proteção
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      # Exemplo: Implantar na AWS (substitua pelo seu provedor de implantação)
+      - name: Configurar credenciais da AWS
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-1 # Sua região
+
+      - name: Instalar, Compilar e Implantar
+        run: |
+          npm ci
+          npm run build
+          npm run deploy # Seu script de implantação
+        env:
+          LOMI_SECRET_KEY: ${{ secrets.LOMI_PROD_SECRET_KEY }}
+          LOMI_WEBHOOK_SECRET: ${{ secrets.LOMI_PROD_WEBHOOK_SECRET }}
+          LOMI_API_URL: 'https://api.lomi.africa'
+          LOMI_ENV: production
+```
+
+## Testes automatizados
+
+### Verificações pré-implantação
+
+Antes de implantar, execute verificações para garantir conectividade básica e configuração.
+
+```typescript filename="Exemplo de script de verificação pré-implantação"
+// scripts/pre-deploy-check.ts
+import { LomiSDK } from '@lomi./sdk'; // Assumindo o nome do pacote do seu SDK
+
+async function runPreDeploymentChecks(): Promise<void> {
+  console.log('Executando verificações pré-implantação...');
+  const apiKey = process.env.LOMI_SECRET_KEY;
+  const apiUrl = process.env.LOMI_API_URL;
+
+  if (!apiKey || !apiUrl) {
+    throw new Error('LOMI_SECRET_KEY e LOMI_API_URL devem estar definidos');
+  }
+
+  const lomi = new LomiSDK({
+    apiKey: apiKey,
+    baseUrl: apiUrl,
+  });
+
+  try {
+    // 1. Verificar conectividade da API (ex.: buscar provedores)
+    console.log('Verificando conectividade da API...');
+    const providers = await lomi.providers.list();
+    if (!providers || providers.data.length === 0) {
+      throw new Error('Falha ao buscar provedores ou nenhum provedor disponível.');
+    }
+    console.log(`Buscou com sucesso ${providers.data.length} provedores.`);
+
+    // 2. Opcional: Testar conectividade do endpoint de webhook, se aplicável
+    // Nota: O SDK pode não ter um método direto de teste de webhook.
+    // Você pode precisar de uma verificação personalizada ou confiar em testes de integração.
+    // Exemplo de placeholder:
+    // console.log('Verificando endpoint de webhook...');
+    // const webhookTestResult = await checkMyWebhookEndpoint();
+    // if (!webhookTestResult.success) throw new Error('Falha na verificação do endpoint de webhook');
+
+    console.log('Verificações pré-implantação aprovadas!');
+  } catch (error) {
+    console.error('Verificação pré-implantação falhou:', error);
+    process.exit(1); // Sair com código de erro
+  }
+}
+
+runPreDeploymentChecks();
+```
+
+### Testes de integração
+
+Escreva testes que simulem fluxos de usuário envolvendo interações com o lomi.
+
+```typescript filename="Exemplo de teste de integração (usando Jest)"
+// tests/integration/payment.test.ts
+import { LomiSDK } from '@lomi./sdk';
+// Assuma que a lógica de setup/teardown existe em outro lugar
+
+describe('Integração de Pagamento', () => {
+  let lomi: LomiSDK;
+
+  beforeAll(() => {
+    // Garanta que as variáveis de ambiente necessárias estejam definidas para os testes
+    if (!process.env.LOMI_TEST_SECRET_KEY || !process.env.TEST_MERCHANT_ID) {
+      throw new Error('Variáveis de ambiente de teste ausentes');
+    }
+    lomi = new LomiSDK({
+      apiKey: process.env.LOMI_TEST_SECRET_KEY,
+      baseUrl: 'https://sandbox.api.lomi.africa',
+    });
+    // await setupTestEnvironment(); // Sua configuração de teste
+  });
+
+  it('deve processar um pagamento de teste de ponta a ponta', async () => {
+    // Criar sessão de checkout
+    const sessionResponse = await lomi.checkoutSessions.create({
+      merchant_id: process.env.TEST_MERCHANT_ID!, // Use um ID de comerciante de teste
+      amount: 1000, // Valor mínimo para teste
+      currency_code: 'XOF',
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      metadata: { test_order_id: `e2e_${Date.now()}` },
+    });
+    const sessionId = sessionResponse.data.checkout_session_id;
+    expect(sessionId).toBeDefined();
+
+    // Simular pagamento (requer um helper de teste ou endpoint específico)
+    // Esta parte depende muito das capacidades de teste do lomi.
+    // await lomi.testing.simulatePayment(sessionId, 'succeeded');
+
+    // Verificar sucesso (permitir tempo para processamento)
+    // await new Promise(r => setTimeout(r, 5000)); // Aguarde, se necessário
+    // const updatedSession = await lomi.checkoutSessions.get(sessionId);
+    // expect(updatedSession.data.status).toBe('completed');
+  }, 30000); // Aumente o timeout para o teste E2E
+});
+```
+
+## Estratégias de implantação
+
+Escolha uma estratégia que minimize riscos durante a implantação.
+
+### Implantação blue-green
+
+Mantenha dois ambientes de produção idênticos (Blue e Green). Implante no ambiente inativo, teste, depois alterne o tráfego.
+
+```typescript filename="Script conceitual de implantação blue-green"
+// scripts/deploy-blue-green.ts
+async function blueGreenDeploy(newVersion: string): Promise<void> {
+  const currentActive = await getActiveEnvironment(); // ex.: 'blue'
+  const inactiveEnv = currentActive === 'blue' ? 'green' : 'blue';
+
+  // 1. Implantar no ambiente inativo
+  console.log(`Implantando versão ${newVersion} em ${inactiveEnv}...`);
+  await deployToEnvironment(inactiveEnv, newVersion);
+
+  // 2. Executar verificações de saúde no ambiente inativo
+  console.log(`Executando verificações de saúde em ${inactiveEnv}...`);
+  const health = await checkHealth(inactiveEnv);
+  if (!health.ok) {
+    console.error(
+      `Verificação de saúde falhou para ${inactiveEnv}. Revertendo implantação.`,
+    );
+    // await rollbackDeployment(inactiveEnv); // Rollback opcional
+    throw new Error('Verificação de saúde falhou no ambiente inativo');
+  }
+
+  // 3. Alternar tráfego
+  console.log(`Alternando tráfego para ${inactiveEnv}...`);
+  await switchTraffic(inactiveEnv);
+
+  // 4. Monitorar o novo ambiente ativo
+  console.log(`Monitorando ${inactiveEnv}...`);
+  // await monitorDeployment(inactiveEnv);
+
+  // 5. Opcional: Desativar o ambiente antigo após um período
+}
+```
+
+### Implantação canary
+
+Implante gradualmente a nova versão para um pequeno subconjunto de usuários/tráfego antes de liberá-la totalmente.
+
+```typescript filename="Script conceitual de implantação canary"
+// scripts/deploy-canary.ts
+async function canaryDeploy(newVersion: string): Promise<void> {
+  // 1. Implantar nova versão ao lado da versão atual com tráfego limitado (ex.: 10%)
+  console.log(`Implantando versão canary ${newVersion} com 10% de tráfego...`);
+  await deployCanaryVersion(newVersion, '10%');
+
+  // 2. Monitorar métricas (taxas de erro, latência) por um período definido
+  console.log('Monitorando métricas canary...');
+  const metricsOk = await monitorCanaryMetrics({
+    duration: '1h',
+    errorThreshold: 0.05,
+  });
+
+  if (!metricsOk) {
+    console.error('Métricas canary falharam. Revertendo canary...');
+    await rollbackCanary(newVersion);
+    throw new Error('Implantação canary falhou na verificação de métricas');
+  }
+
+  // 3. Aumentar gradualmente o tráfego para a nova versão
+  console.log('Métricas canary OK. Aumentando gradualmente o tráfego...');
+  await scaleCanaryTraffic(newVersion, '50%');
+  await monitorCanaryMetrics({ duration: '30m' }); // Monitorar novamente
+  await scaleCanaryTraffic(newVersion, '100%'); // Implantação completa
+
+  // 4. Desativar a versão antiga
+  console.log('Implantação canary bem-sucedida. Desativando versão antiga...');
+  await decommissionOldVersion();
+}
+```
+
+## Monitoramento
+
+Monitore continuamente a saúde da sua integração.
+
+### Verificações de saúde
+
+Configure verificações automatizadas para conectividade da API e funções críticas.
+
+```typescript filename="Função conceitual de verificação de saúde"
+// monitoring/healthCheck.ts
+import { LomiSDK } from '@lomi./sdk';
+// import db from './database'; // Sua conexão com o banco de dados
+
+export async function checkServiceHealth(): Promise<{
+  status: string;
+  errors: string[];
+}> {
+  const errors: string[] = [];
+  const lomi = new LomiSDK({
+    apiKey: process.env.LOMI_SECRET_KEY!,
+    baseUrl: process.env.LOMI_API_URL!,
+  });
+
+  try {
+    // Verificar status da API do lomi. (ex.: listar provedores)
+    await lomi.providers.list();
+  } catch (error: any) {
+    errors.push(`Verificação da API do lomi. falhou: ${error.message}`);
+  }
+
+  // try {
+  //   // Verificar saúde do banco de dados
+  //   await db.raw('SELECT 1');
+  // } catch (error: any) {
+  //   errors.push(`Verificação do banco de dados falhou: ${error.message}`);
+  // }
+
+  // Verificar serviços internos essenciais...
+
+  return {
+    status: errors.length === 0 ? 'healthy' : 'unhealthy',
+    errors: errors,
+  };
+}
+```
+
+### Coleta de métricas
+
+Acompanhe métricas-chave relacionadas a pagamentos e webhooks.
+
+```typescript filename="Coleta conceitual de métricas"
+// monitoring/metrics.ts
+export function collectMetrics(): Record<string, any> {
+  // Exemplo de métricas (a implementação depende das suas ferramentas de monitoramento)
+  return {
+    // Métricas de pagamento
+    payments_processed_total: getTotalPayments(),
+    payments_succeeded_rate: getSuccessRate(),
+    payment_api_latency_ms: getAverageApiLatency(),
+
+    // Métricas de webhook
+    webhooks_received_total: getTotalWebhooksReceived(),
+    webhook_verification_failures_total: getWebhookVerificationFailures(),
+    webhook_processing_latency_ms: getAverageWebhookProcessingTime(),
+
+    // Métricas do sistema
+    // system_error_rate: getErrorRate(),
+    // system_cpu_usage: getCPUUsage(),
+  };
+}
+```
+
+## Procedimentos de rollback
+
+Tenha um plano para reverter rapidamente para uma versão estável anterior caso uma implantação introduza problemas.
+
+### Rollback automatizado
+
+Integre etapas de rollback ao seu workflow de implantação.
+
+```typescript filename="Script conceitual de rollback automatizado"
+// scripts/rollback.ts
+async function automaticRollback(
+  failedDeploymentId: string,
+  previousVersion: string,
+): Promise<void> {
+  console.log(
+    `Revertendo implantação ${failedDeploymentId} para a versão ${previousVersion}...`,
+  );
+  try {
+    // 1. Parar tráfego para a versão com falha (se aplicável)
+    // await stopTraffic(failedDeploymentId);
+
+    // 2. Reimplantar a versão estável anterior
+    await deployToEnvironment('production', previousVersion);
+
+    // 3. Verificar sucesso do rollback
+    const health = await checkHealth('production');
+    if (!health.ok) {
+      throw new Error('Verificação do rollback falhou');
+    }
+    console.log(`Rollback para ${previousVersion} bem-sucedido e verificado.`);
+
+    // 4. Notificar a equipe
+    // await notifyTeam(`Rollback concluído para a implantação ${failedDeploymentId}. Versão ${previousVersion} restaurada.`);
+  } catch (error: any) {
+    console.error(`Rollback automático falhou: ${error.message}`);
+    // await notifyTeam(`CRÍTICO: Rollback automático falhou para a implantação ${failedDeploymentId}. Intervenção manual necessária.`);
+    throw error; // Relançar para sinalizar falha no CI
+  }
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/testing" hint="O que automatizar">
+    Guia de testes
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/security-best-practices" hint="Segredos e corpo bruto">
+    Práticas recomendadas de segurança
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Requisições e respostas exatas">
+    Referência da API
+  </DocsNextStep>
+</DocsNextSteps>

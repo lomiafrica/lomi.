@@ -1,0 +1,61 @@
+---
+title: "Añadir un tipo de entrada"
+description: "Añadir un tipo de entrada"
+full: true
+method: post
+path: /events/{id}/types
+operationId: EventsApiController_addType
+---
+
+## Overview
+
+Añade una entrada o pack con nombre. `seats` indica cuántos códigos QR emite una venta. `capacity` indica cuántos de ese tipo se pueden vender. Requiere Ticketing.
+
+## Endpoint
+
+`POST /events/{id}/types`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | `string` | ID del evento |
+
+### Request body
+
+`seats` indica cuántos códigos QR emite una venta. `capacity` indica cuántos de ese tipo se pueden vender.
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Yes | `string` | - |
+| `price_amount` | Yes | `integer` | - |
+| `capacity` | Yes | `integer` | - |
+| `currency` | No | `string` | - |
+| `seats` | No | `integer` | - |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+| `403` | Ticketing está desactivado |
+
+## Errors
+
+**403** significa que Ticketing está desactivado. **401** significa que la clave API falta o es inválida. **404** significa que este evento no pertenece a la organización. **429** significa demasiadas solicitudes.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/types" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"General","price_amount":5000,"capacity":100}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_addType`
+- **Operation**: `POST /events/{id}/types`

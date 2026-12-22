@@ -1,0 +1,25 @@
+---
+title: Alizé
+description: iOS app that turns CFA francs (XOF) into USDC on Stellar.
+---
+
+# Alizé
+
+Alizé is an iOS app that turns CFA francs (XOF) into USDC on Stellar. It is built for businesses in UEMOA (starting with Côte d'Ivoire), with a lower limit for individuals.
+
+## How money moves
+
+- **Pay in:** Wave, MTN MoMo, or π-SPI. Cards cost more than mobile money.
+- **Hold:** USDC on Stellar. Alizé never holds a provider secret or a Stellar seed.
+- **Cash-out** back to francs is built and can be switched off server-side.
+- Bridge.xyz is the server-side treasury and off-ramp.
+
+## API
+
+Alizé is a client of the lomi. payments API (`/alize/v1`). Auth uses Supabase (Apple, Google, Microsoft, GitHub), then `POST /alize/v1/auth/identity`. The app UI is French; docs for Alizé are in the five platform languages.
+
+## Related
+
+- [Stellar open-source lab](/resources/stellar)
+- [π-SPI](/build/payment-methods/spi)
+- Source: [lomiafrica/alize](https://github.com/lomiafrica/alize)

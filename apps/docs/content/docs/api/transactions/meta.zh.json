@@ -1,0 +1,8 @@
+{
+  "title": "交易",
+  "pages": [
+    "TransactionsController_findAll",
+    "TransactionsController_findOne",
+    "TransactionsController_receiptPdf"
+  ]
+}

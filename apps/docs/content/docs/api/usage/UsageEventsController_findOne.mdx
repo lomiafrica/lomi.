@@ -13,7 +13,6 @@ Get a usage event
 
 Returns one usage event by ID, including processing status and error details when failed.
 
-
 ### When to use this
 
 Use after ingest to confirm processing or investigate a specific event.
@@ -22,19 +21,9 @@ Use after ingest to confirm processing or investigate a specific event.
 
 [List usage events](/api/usage/UsageEventsController_findAll) · [Record usage event](/api/usage/UsageEventsController_ingest)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /usage/events/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,13 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Event ID |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

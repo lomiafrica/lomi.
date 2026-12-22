@@ -1,0 +1,117 @@
+---
+title: 'Para empresas parceiras'
+description: 'Junte-se à rede Incorporate em partners.incorporate.africa, configure serviços e preços em 20 moedas, gerencie sua equipe e entregue processos.'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+Escritórios de advocacia licenciados, cartórios e agências de constituição de empresas credenciadas em toda a África podem ingressar na rede Incorporate pelo portal de parceiros self-serve em `https://partners.incorporate.africa`.
+
+## 1. Onboarding self-serve
+
+Inicie uma candidatura em **`https://partners.incorporate.africa/join`**:
+
+1. **Faça login com o e-mail da sua empresa.** A autenticação usa login OTP por e-mail sem senha. Se Incorporate já convidou sua empresa, o login com o e-mail convidado preenche automaticamente seu perfil e as cotações discutidas (`GET /company-formation-partner/application/prefill`).
+2. **Configure o perfil e o logotipo da sua empresa.** Informe o nome jurídico, nome comercial opcional, tipo de empresa (escritório de advocacia, cartório ou agência de formação), país de origem, endereço do escritório, número de registro comercial, número de registro na OAB ou cartório, e-mail de contato, telefone de contato, idiomas de trabalho e envie o logotipo da empresa (PNG, JPEG ou WebP, máx. 2 MB).
+3. **Envie comprovação profissional.** Envie documentos de admissão na OAB, registro de cartório ou credenciamento da empresa (PDF, JPEG ou PNG). As provas são armazenadas criptografadas e cada leitura de revisão é registrada com um motivo.
+4. **Configure seus serviços, cobertura e preços.** Adicione cada país, tipo de entidade e serviço que sua empresa atende, juntamente com suas tarifas, taxas oficiais e prazos de entrega.
+5. **Registre sua conta de pagamento e revise o contrato de parceiro.** Envie a candidatura para análise. Após aprovação, o status da empresa torna-se ativo e as linhas de cobertura elegíveis ficam abertas para roteamento de arquivos em tempo real.
+
+<Callout type="info">
+  A listagem pública no mapa de parceiros Incorporate é estritamente opt-in (`PUT /company-formation-partner/listing`) e inicia **desativada**. A menos que um proprietário opte explicitamente por ativar, o nome da sua empresa nunca aparece em páginas públicas; apenas contagens anônimas por país são exibidas no mapa público da rede.
+</Callout>
+
+## 2. Serviços e tipos de entidade em 54 países
+
+Empresas parceiras podem configurar cobertura em qualquer um dos **54 países africanos** usando **15 tipos de serviço padronizados** e tipos de entidade normalizados mapeados para formas jurídicas locais.
+
+### Tipos de serviço suportados (15)
+
+`incorporation` está ativo para checkout de fundadores hoje. As empresas também podem configurar e precificar os 14 serviços corporativos restantes em seu catálogo para fluxos de trabalho de complementos e pós-constituição:
+
+| Tipo de serviço | Descrição |
+| --- | --- |
+| `incorporation` | Constituição completa de empresa e registro no órgão competente (ativo para checkout). |
+| `name_reservation` | Pesquisa de disponibilidade e reserva de nome comercial. |
+| `domiciliation` | Endereço de sede registrada e contrato de domiciliação. |
+| `tax_registration` | Identificação fiscal e registro fiscal. |
+| `bank_account_opening` | Introdução e suporte para abertura de conta bancária empresarial. |
+| `social_security_registration` | Registro no fundo de seguridade social do empregador. |
+| `trade_licence` | Licença comercial municipal ou setorial. |
+| `annual_returns` | Entregas estatutárias de declarações anuais. |
+| `accounting` | Suporte de escrituração contábil e contabilidade. |
+| `company_secretary` | Serviços estatutários de secretaria de empresa. |
+| `amendments` | Alterações de capital, de gerentes ou de estatutos. |
+| `dissolution` | Baixa de empresa ou dissolução voluntária. |
+| `work_permit` | Permissões de trabalho e residência para fundadores ou executivos. |
+| `trademark` | Registro de marca regional ou nacional. |
+| `e_signature` | Facilitação de assinatura eletrônica onde suportado. |
+
+### Tipos de entidade normalizados
+
+Incorporate mapeia formas jurídicas locais para um conjunto limpo de tipos de entidade, mantendo o rótulo local de cada país ao lado: `ei`, `business_name`, `sarl`, `sarlu`, `sa`, `sas`, `sasu`, `snc`, `scs`, `gie`, `sci`, `scp`, `private_ltd`, `single_member_ltd`, `public_ltd`, `llp`, `llc`, `branch`, `representative_office`, `cooperative` e `ngo_association`.
+
+## 3. Preços em 20 moedas, prazo de entrega e descontos por volume
+
+As empresas cotam suas tarifas em qualquer uma das **20 moedas lomi.**:
+
+| Região | Moedas suportadas |
+| --- | --- |
+| Principais moedas globais | `USD`, `EUR`, `GBP`, `CAD`, `BRL` |
+| África Ocidental e Central | `XOF` (F CFA), `XAF`, `NGN`, `GHS`, `GMD` |
+| África do Norte, Leste e Sul | `MAD`, `KES`, `RWF`, `ZAR`, `BWP`, `LSL`, `MGA`, `MWK`, `NAD`, `ZMW` |
+
+Para cada linha de país, tipo de entidade e serviço, as empresas configuram:
+
+- **Tarifa do parceiro (`partner_fee`) e moeda:** a tarifa de serviço da sua empresa em uma das 20 moedas acima.
+- **Taxas oficiais do registro (`official_fees`):** desembolsos estatutários do registro e se o preço cotado inclui as taxas oficiais (`price_includes_official_fees`).
+- **Prazos de entrega:** janela mínima e máxima esperada (`turnaround_min`, `turnaround_max`) em `working_days` ou `days` corridos, mais uma nota opcional.
+- **Capacidades de registro:** se assinaturas eletrônicas são aceitas (`e_sign_accepted`), se fundadores remotos no exterior são suportados (`remote_ok`) e se sua empresa integra via API (`api_available`).
+- **Descontos por volume (`volume_tiers`):** faixas de volume mensal opcionais (`min_monthly_files` e `fee` reduzido) que baixam automaticamente sua tarifa conforme o volume mensal de arquivos cresce.
+
+Novas entradas ou edições no catálogo entram em `pending_review` até confirmação. Entradas ativas recebem registros de fundadores; ao aposentar uma entrada (`POST /company-formation-partner/services/:serviceId/retire`) novas atribuições são interrompidas, sem afetar arquivos em andamento.
+
+## 4. Regra de conta de pagamento em nome próprio
+
+Incorporate aplica uma regra de compliance rigorosa nos pagamentos a parceiros:
+
+- **Somente em nome próprio:** o nome do titular da conta de pagamento (`holder_name`) deve corresponder ao nome jurídico registrado ou nome comercial da empresa. Contas em nome de terceiros ou de pessoa física não relacionada são recusadas com `payout_holder_mismatch`.
+- **Armazenamento criptografado:** detalhes da conta bancária ou de dinheiro móvel são lacrados na gravação. Leituras retornam apenas o nome do titular, método, país, moeda e os últimos 4 caracteres.
+- **Alterações auditadas:** toda leitura e atualização de dados de pagamento é registrada. Atualizar a conta de pagamento após aprovação pausa os desembolsos até Incorporate re-verificar a conta atualizada.
+
+Os parceiros podem consultar o cronograma de pagamento do contrato (`GET /company-formation-partner/agreement`), solicitar adiantamento de taxas oficiais quando um arquivo estiver pronto para envio (`POST /company-formation-partner/files/:id/fee-advance`) e acompanhar cada linha (`pending`, `requested`, `due`, `paid`, `held`, `cancelled`) no extrato de pagamentos (`GET /company-formation-partner/ledger`).
+
+## 5. Contas de equipe e e-mails de alerta de submissão
+
+Os workspaces de parceiros suportam múltiplos membros da equipe com permissões baseadas em funções e login OTP por e-mail sem senha em `partners.incorporate.africa`:
+
+| Função | Capacidades |
+| --- | --- |
+| `owner` | Controle total do workspace: convidar ou desabilitar membros da equipe, atualizar funções, criar ou revogar chaves de API com escopo, configurar webhooks, atualizar o perfil da empresa e a conta de pagamento, gerenciar a listagem no mapa público e aceitar o contrato de parceiro. |
+| `operator` | Execução operacional: visualizar arquivos atribuídos, abrir documentos criptografados do fundador (registrado), aceitar ou recusar arquivos, enviar solicitações de informação, registrar pausas de relógio, marcar arquivos como protocolados, registrar marcos, enviar saídas do registro e enviar mensagens aos fundadores. |
+| `viewer` | Acesso somente leitura a arquivos atribuídos, métricas e histórico de pagamentos. |
+
+### E-mails de alerta de submissão (`ops_email`)
+
+O e-mail de alerta operacional da sua empresa (`ops_email`, suportando até cinco endereços separados por vírgula e padrão para `contact_email`) recebe e-mails de alerta de submissão e atribuição sempre que um arquivo pago de fundador é atribuído à sua empresa ou quando um fundador responde a uma solicitação de informação aberta. Mantenha `ops_email` apontado para uma caixa de entrada monitorada pela equipe para que os relógios de SLA iniciem sem problemas.
+
+## 6. Requisitos personalizados do fundador
+
+Todo serviço inicia com a checklist padrão de país do Incorporate (`source: "engine"`, versão `0`). Se sua empresa exigir um formulário local adicional, documento notariado ou campo específico do fundador para um país e forma jurídica, você pode personalizar a checklist diretamente:
+
+- Leia sua checklist ativa com `GET /company-formation-partner/requirements/:country/:legalForm`.
+- Salve a lista personalizada da sua empresa com `PUT /company-formation-partner/requirements/:country/:legalForm`, passando a lista completa de itens e o número de `version` atual. Versões desatualizadas são rejeitadas com `409 requirements_changed_reload` para evitar sobrescrever edições de colegas.
+- Reinicie para a checklist padrão do Incorporate a qualquer momento com `POST /company-formation-partner/requirements/:country/:legalForm/reset`.
+
+Fundadores roteados para sua empresa veem automaticamente sua checklist personalizada, e cada arquivo atribuído mostra quais itens obrigatórios o fundador já forneceu (`GET /company-formation-partner/files/:id/requirements`).
+
+## 7. Entrega de arquivos e uploads versionados do registro
+
+Dentro do portal de parceiros (ou via API e MCP), sua equipe executa cada registro desde a atribuição até a entrega:
+
+1. **Aceitar ou recusar:** revise o resumo do arquivo e aceite (`POST /company-formation-partner/files/:id/accept`) ou recuse com um motivo para que o roteador atribua outra empresa.
+2. **Inspecionar documentos criptografados:** abra documentos de identidade um de cada vez (`GET /company-formation-partner/files/:id/documents/:documentId`). Os documentos são descriptografados no servidor apenas para aquela visualização e gravam uma entrada no log de auditoria de acesso.
+3. **Solicitar informações faltantes ou pausar o relógio:** se o fundador precisar corrigir um campo ou reenviar uma identidade mais legível, abra uma solicitação de informação (`POST /company-formation-partner/files/:id/info-requests`). Se um registro ou portal público estiver com indisponibilidade, registre uma pausa de relógio (`POST /company-formation-partner/files/:id/clock-pauses`) para manter as métricas de prazo precisas.
+4. **Marcar como protocolado e atualizar marcos:** uma vez submetido ao registro, registre a referência oficial do registro (`POST /company-formation-partner/files/:id/filed`), depois marque cada marco emitido (`POST /company-formation-partner/files/:id/milestones`) conforme os números chegarem.
+5. **Enviar documentos versionados do registro:** envie entregáveis oficiais (`rccm`, `ifu`, `cnss`, `legal_notice`, `bank`, `registration_certificate`, `tax_id`, `statutes`, `cac`, `idu`, `dfe` ou `registration`) como arquivos PDF ou imagem (`POST /company-formation-partner/files/:id/documents` ou `POST /company-formation-partner/files/:id/outputs`). Cada envio do mesmo tipo de documento incrementa sua `version` (`1`, `2`, `3`, ...) e registra `uploaded_at`, preservando versões anteriores na trilha de auditoria enquanto exibe a versão mais recente ao fundador.
+6. **Concluir a entrega:** uma vez entregues todos os marcos e saídas, marque o arquivo como concluído (`POST /company-formation-partner/files/:id/complete`).

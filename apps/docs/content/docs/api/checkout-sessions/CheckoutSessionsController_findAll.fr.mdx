@@ -13,7 +13,6 @@ Lister les sessions de paiement
 
 Renvoie les sessions de l'organisation avec pagination et filtre de statut optionnel.
 
-
 ### Quand l’utiliser
 
 Utilisez pour la réconciliation, le support ou l’export des tentatives checkout récentes.
@@ -22,26 +21,11 @@ Utilisez pour la réconciliation, le support ou l’export des tentatives checko
 
 [Récupérer une session checkout](/api/checkout-sessions/CheckoutSessionsController_findOne)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /checkout-sessions`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -50,8 +34,6 @@ _Pas d’autre paramètre dans l’URL._
 | `offset` | query | Non | - | Décalage pour la pagination |
 | `limit` | query | Non | - | Nombre maximal de résultats |
 | `status` | query | Non | - | Filtrer par statut de session (valeur checkout_session_status) |
-
-
 
 ## Réponses
 

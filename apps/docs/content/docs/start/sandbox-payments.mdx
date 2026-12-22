@@ -8,7 +8,7 @@ import { Callout } from '@/components/docs/docs-callout';
 
 lomi. **test environment** lets you run full payment flows, hosted checkout, embedded card forms, and mobile money, without moving real money or touching live balances. This page is the **credentials and test-method reference**: which test card numbers to use, how Wave and MTN behave in test mode, and what to expect in your dashboard and webhooks.
 
-How to structure tests: [Testing guide](/build/reliability/testing). Scenario matrix (declines, pending Mobile Money, webhook failures): [Simulate errors](/build/reliability/simulate-errors).
+How to structure tests: [Testing guide](/build/reliability/testing). Scenario matrix (declines, pending Mobile Money, webhook failures): [Simulate errors](/build/reliability/testing).
 
 For API keys, base URLs, and rate limits, see **[Authentication](/start/api-keys)**. For your first authenticated request, see **[API integration](/start/first-payment)**.
 
@@ -31,20 +31,6 @@ For API keys, base URLs, and rate limits, see **[Authentication](/start/api-keys
 | **Responses** | `"environment": "test"` on resources | `"environment": "live"` |
 
 Environment is determined by your **API key**, not the hostname: a test key always creates and reads test data, even if you call the production API host by mistake (the key still scopes you to test).
-
-## Hosted checkout quick start
-
-End-to-end sandbox card payment in five steps (full recipes below in [API and hosted checkout recipes](#api-and-hosted-checkout-recipes)):
-
-1. **Create a session**: `POST https://sandbox.api.lomi.africa/checkout-sessions` with `lomi_sk_test_…` (minimum body: `amount`, `currency_code`, `success_url`, `cancel_url`). See [Checkout sessions API](/api/checkout-sessions/CheckoutSessionsController_create).
-2. **Open the URL**: response includes `checkout_url` (hosted payment page for that session).
-3. **Pay with a test card**: select **Card**, enter `4242 4242 4242 4242`, expiry `12/34`, CVC `123` ([full test card list](#quick-reference--most-used-numbers) below).
-4. **Complete**: transaction moves to `completed`; your **test balance** increases (not live funds).
-5. **Verify**: dashboard **Test** mode and webhooks (`environment: "test"` on payloads).
-
-```text
-POST /checkout-sessions  →  { "checkout_url": "https://…" }  →  customer pays  →  webhook + test balance
-```
 
 ## How test mode is chosen
 
@@ -261,78 +247,6 @@ For live MTN integration and sandbox MSISDNs, see the [MTN developer portal](htt
 Beneficiary **Wave** payouts require `recipient.name` and `recipient.phone` on a **live** key. The phone number does not need to match a registered `payout_method_id`. See **[Payouts](/build/money/payouts)**.
 
 `GET /payouts` with a test key returns **test withdrawals** only; live beneficiary payout rows are not included in the list.
-
-## API and hosted checkout recipes
-
-<Tabs items={['Smoke test', 'Checkout session', 'Payment intent', 'Payment link']}>
-
-<Tab value="Smoke test">
-
-```bash
-curl -sS \
-  -H "X-API-Key: $LOMI_SECRET_KEY" \
-  "https://sandbox.api.lomi.africa/accounts"
-```
-
-</Tab>
-
-<Tab value="Checkout session">
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
-  -H "X-API-Key: $LOMI_SECRET_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "amount": 1000,
-    "currency_code": "XOF",
-    "title": "Sandbox test",
-    "success_url": "https://example.com/success",
-    "cancel_url": "https://example.com/cancel"
-  }'
-```
-
-Open the returned `checkout_url` and pay with a test card or mobile money method.
-
-</Tab>
-
-<Tab value="Payment intent">
-
-```bash
-curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card" \
-  -H "X-API-Key: $LOMI_SECRET_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "amount": 1000,
-    "currency_code": "XOF",
-    "customer_email": "test@example.com",
-    "customer_name": "Test User"
-  }'
-```
-
-Use the returned `client_secret` with **`lomi_pk_test_…`** on your client. See **[Direct charges](/build/accept/direct-charges)** and **[lomi Payment Elements](/build/accept/payment-elements)**.
-
-</Tab>
-
-<Tab value="Payment link">
-
-Create payment links in **Test** mode in the dashboard, or via the API with your test key so `environment` is `test`. See **[Payment links](/build/accept/payment-links)**.
-
-</Tab>
-
-</Tabs>
-
-## Testing subscriptions
-
-Use **test** API keys and [Sandbox payments](/start/sandbox-payments) patterns below.
-
-1. **Create a recurring product** with `trial_enabled: true` or `first_payment_type: non_initial` (see [Products](/build/billing/products)).
-2. **Payment link or checkout session**: open hosted checkout or your storefront subscribe URL with the recurring `product_id`.
-3. **Trial + card**: use `4242 4242 4242 4242`; checkout collects a card via SetupIntent and shows **$0** due today. Expect **`SUBSCRIPTION_CREATED`** when signup completes (not mid–card entry).
-4. **Trial + Wave / MTN**: complete customer details and confirm; signup should succeed with **no charge** in test mode.
-5. **Paid signup**: use `first_payment_type: initial` and complete a normal test payment; verify subscription `status` is `active` and a transaction of type `instalment` exists.
-6. **Webhooks**: subscribe to `SUBSCRIPTION_CREATED`, `SUBSCRIPTION_RENEWED`, `SUBSCRIPTION_CANCELLED`, and `PAYMENT_FAILED` for renewal failures.
-
-Renewal cron behavior in test may still schedule future billing dates; use the dashboard or API to inspect `next_billing_date` rather than waiting for real time.
 
 ## Webhooks in test
 

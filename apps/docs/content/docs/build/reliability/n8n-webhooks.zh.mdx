@@ -1,0 +1,57 @@
+---
+title: 'n8n webhook recipe'
+description: '在 n8n 中接收已签名的 lomi. PAYMENT_SUCCEEDED 事件，并发送 WhatsApp 或邮件确认。'
+---
+
+这是已签名事件契约的无代码路径：lomi. POST 到 n8n，你在原始请求体上验证 `X-Lomi-Signature`，然后通知客户。订阅 `REFUND_COMPLETED` 事件后，相同模式同样适用。
+
+你不需要自定义服务器。n8n 即是监听器。
+
+## 1. 在 lomi. 中创建 webhook
+
+1. 仪表板 → 开发者 → Webhooks → 创建。
+2. URL：你的 n8n **Webhook** 节点生产 URL（`https://<instance>/webhook/<path>`）。
+3. 订阅 `PAYMENT_SUCCEEDED`（如需在退款时反向履行，可添加 `REFUND_COMPLETED`）。
+4. 复制 `whsec_…` 密钥。将其存储为 n8n 凭证或环境变量。切勿将其放入公开的工作流 JSON 中。
+
+## 2. n8n 中的 Webhook 节点
+
+- 方法：`POST`
+- 响应：`Immediately` 并返回 HTTP `200`，以便 lomi. 在你发送 WhatsApp 时不会重试
+- 保留**原始请求体**。在签名校验前不要启用 JSON 解析。
+
+## 3. 验证签名
+
+使用端点密钥对**原始**请求体进行 HMAC-SHA256 **hex** 计算，并与 `X-Lomi-Signature` 比较。可选：若 `X-Lomi-Timestamp`（ISO-8601，与请求体中的 `timestamp` 相同）超过 300 秒，则停止工作流（防重放）。不要将时间戳加入 HMAC 输入；签名仅针对请求体。
+
+n8n Code 节点示例：
+
+```javascript
+const crypto = require('crypto');
+const secret = $env.LOMI_WEBHOOK_SECRET;
+const raw = $input.first().json.bodyRaw ?? JSON.stringify($input.first().json);
+const expected = crypto.createHmac('sha256', secret).update(raw).digest('hex');
+const signature = $input.first().json.headers['x-lomi-signature'];
+if (expected !== signature) {
+  throw new Error('Invalid lomi. webhook signature');
+}
+return $input.all();
+```
+
+如果你的 Webhook 节点已解析 JSON，请将其切换为二进制/原始模式，否则 HMAC 将不匹配。
+
+## 4. 发送 WhatsApp 或邮件
+
+从 `data` 对象（`PAYMENT_SUCCEEDED` 对应的 `Transaction`）中提取：
+
+- 金额与币种
+- 客户手机号或邮箱
+- 用于支持的 `transaction_id`
+
+将这些字段映射到你的 WhatsApp 模板或邮件正文。使用信封中的 `id` 进行去重，避免重试导致重复发送。
+
+## 5. 测试
+
+使用仪表板中的**发送测试**，或完成一笔沙箱支付。投递日志应显示 `200`。若看到 `401`，说明 n8n（或其前置代理）要求 API 密钥；lomi. 仅发送 `X-Lomi-Signature`、`X-Lomi-Event` 和 `X-Lomi-Timestamp`。
+
+详情：[处理 webhooks](/build/reliability/handling-webhooks)。

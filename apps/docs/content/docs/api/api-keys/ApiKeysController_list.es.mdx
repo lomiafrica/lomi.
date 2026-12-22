@@ -1,0 +1,54 @@
+---
+title: "Listar claves API"
+description: "Listar claves API"
+full: true
+method: get
+path: /api-keys
+operationId: ApiKeysController_list
+---
+
+## Overview
+
+Listar claves API
+
+Devuelve el nombre de la clave, tipo, prefijo/últimos4 y estado. Los valores secretos nunca se devuelven.
+
+### Cuándo usar este endpoint
+
+Utilice este endpoint cuando su flujo necesite `GET /api-keys` (Listar claves API).
+
+## Endpoint
+
+`GET /api-keys`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/api-keys" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ApiKeysController_list`
+- **Operation**: `GET /api-keys`
+
+Esquemas completos y **Pruébelo**: [Referencia API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

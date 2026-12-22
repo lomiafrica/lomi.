@@ -1,0 +1,60 @@
+---
+title: "PDF da Fatura"
+description: "PDF da Fatura"
+full: true
+method: get
+path: /invoices/{id}/pdf
+operationId: InvoicesController_pdf
+---
+
+## Visão Geral
+
+PDF da Fatura
+
+Retorna uma URL hospedada da fatura e um download_url para o PDF. Envie o download_url para o usuário ou salve o arquivo localmente via stdio MCP / CLI.
+
+### Quando usar
+
+Use este endpoint quando seu fluxo precisar de `GET /invoices/{id}/pdf` (PDF da Fatura).
+
+## Endpoint
+
+`GET /invoices/{id}/pdf`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Schema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do schema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/invoices/value/pdf" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `InvoicesController_pdf`
+- **Operação**: `GET /invoices/{id}/pdf`
+
+Schemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

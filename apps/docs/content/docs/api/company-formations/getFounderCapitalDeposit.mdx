@@ -13,7 +13,6 @@ Get share-capital deposit instructions
 
 Returns the share-capital deposit wiring instructions for the file, with the current DNSV status and the amount still to be wired.
 
-
 ### When to use this
 
 Use when the file reaches the capital-deposit step and the founder needs the receiving account and the exact amount.
@@ -26,19 +25,9 @@ Instructions are issued by the team for the file’s country. Until then the dep
 
 [Upload wire proof](/api/company-formations/submitFounderCapitalTransfer) · [Get a company file](/api/company-formations/getCompanyFormation)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/{id}/capital-deposit`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -48,18 +37,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `id` | Yes | - | Path parameter "id" for `/company-formations/&#123;id&#125;/capital-deposit`. |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

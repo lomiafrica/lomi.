@@ -13,7 +13,6 @@ List member payout methods
 
 Returns the payout methods of a Member Account your enrollment created. Account numbers are masked.
 
-
 ### When to use this
 
 Use to check where a member will be paid before you send a payout.
@@ -26,19 +25,9 @@ Members who opened their own lomi. account manage payout methods in their dashbo
 
 [Add member payout method](/api/network/NetworkOperatorController_createMemberPayoutMethod)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /network/accounts/{account}/payout-methods`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -48,18 +37,11 @@ Base URLs:
 | --- | --- | --- | --- |
 | `account` | Yes | - | Member Account id (acct_...) |
 
-### Query parameters
-
-_No query parameters._
-
-
 ### Headers
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

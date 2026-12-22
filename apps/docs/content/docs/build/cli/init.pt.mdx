@@ -1,0 +1,128 @@
+---
+title: 'Inicializar um projeto'
+description: 'Gera uma integração lomi. com cliente SDK, exemplos de checkout e webhook, e variáveis de ambiente.'
+---
+
+O comando `lomi init` inicializa uma integração lomi. no diretório do seu projeto. Ele cria a configuração do cliente SDK, código de exemplo e um arquivo `.env` com suas credenciais de API.
+
+Requer [`lomi login`](/build/cli/auth) prévio (ou `LOMI_ACCESS_TOKEN` em CI).
+
+## Uso
+
+```bash filename="Terminal"
+cd my-project
+lomi init
+```
+
+### Opções
+
+| Flag | Descrição |
+| --- | --- |
+| `-y, --yes` | Modo headless (requer `--environment`, `--language`, `--api-key`) |
+| `-e, --environment` | `production` ou `sandbox` |
+| `-L, --language` | `ts` ou `js` |
+| `--api-key` | Chave de API secreta escrita no `.env` |
+| `--skip-package-install` | Pula `npm install` das dependências do SDK |
+| `--skip-rules-install` | Pula a instalação de regras do agente (`--yes` instala Cursor + llms.txt por padrão) |
+| `[path]` | Diretório do projeto (padrão: diretório atual) |
+
+### Exemplo headless (CI)
+
+```bash filename="Terminal"
+lomi init --yes \
+  --environment sandbox \
+  --language ts \
+  --api-key lomi_sk_test_xxx \
+  --skip-package-install \
+  --skip-rules-install
+```
+
+## Fluxo interativo
+
+Quando executado de forma interativa, `lomi init` solicita:
+
+1. **Ambiente**: Production ou Sandbox (define `LOMI_API_URL`)
+2. **Linguagem**: TypeScript ou JavaScript para os exemplos gerados
+3. **Chave de API**: Sua chave secreta do [Merchant Portal](https://lomi.africa/portal/settings/api-keys)
+
+Também pode oferecer executar [`lomi install-rules`](/build/cli/install-rules) caso você ainda não tenha instalado as regras do agente.
+
+## Arquivos criados
+
+| Arquivo | Finalidade |
+| --- | --- |
+| `.env` | `LOMI_SECRET_KEY`, placeholder de `LOMI_WEBHOOK_SECRET`, `LOMI_API_URL` |
+| `lib/lomi./client.{ts\|js}` | Cliente SDK inicializado carregando do `.env` |
+| `examples/create-checkout-session.{ts\|js}` | Exemplo de criação de sessão de checkout |
+| `examples/webhook-handler.{ts\|js}` | Exemplo básico de manipulador de webhook |
+| `examples/embed-checkout.html` | Exemplo de embed modal, substitua `CHECKOUT_URL` após `lomi checkout create` |
+| `lomi.config.ts` | Configuração lomi. em nível de projeto |
+
+Exemplo de `.env`:
+
+```dotenv filename=".env"
+LOMI_SECRET_KEY=lomi_sk_test_xxx
+LOMI_WEBHOOK_SECRET=whsec_your_webhook_secret_here
+LOMI_API_URL=https://sandbox.api.lomi.africa
+```
+
+<Callout type="warning" title="Mantenha segredos fora do git">
+  Adicione `.env` ao seu `.gitignore`. Nunca faça commit de chaves de API secretas ou segredos de webhook.
+</Callout>
+
+## Dependências
+
+Se `package.json` existir (ou for criado), `lomi init` instala:
+
+- `@lomi./sdk`
+- `dotenv`
+
+Use `--skip-package-install` para pular esta etapa em CI e instalar manualmente.
+
+## Após a inicialização
+
+<Steps>
+
+### Revisar os exemplos gerados
+
+Abra `lib/lomi./client.ts` e os arquivos em `examples/`.
+
+### Adicionar seu segredo de webhook
+
+Substitua o placeholder `LOMI_WEBHOOK_SECRET` em `.env` pelo segredo de assinatura do Merchant Portal.
+
+### Testar webhooks localmente
+
+```bash filename="Terminal"
+lomi dev
+```
+
+Aponta a URL do webhook do dashboard para um túnel (ex. ngrok) ou use o servidor local durante o desenvolvimento. Veja [Servidor de desenvolvimento local](/build/cli/dev).
+
+### Verificar autenticação da CLI
+
+```bash filename="Terminal"
+lomi status
+```
+
+</Steps>
+
+## Pré-requisitos
+
+- [`lomi login`](/build/cli/auth) concluído (ou `LOMI_ACCESS_TOKEN` definido)
+- Uma **chave de API secreta** do Merchant Portal (`lomi_sk_test_…` ou `lomi_sk_live_…`)
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/dev" hint="Receptor local">
+    Servidor de desenvolvimento local
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="Verifique antes de analisar">
+    Manipulação de webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/checkout" hint="Sessões de checkout hospedadas">
+    Sessões de checkout
+  </DocsNextStep>
+  <DocsNextStep href="/build/sdks/typescript" hint="Cliente tipado">
+    SDK TypeScript
+  </DocsNextStep>
+</DocsNextSteps>

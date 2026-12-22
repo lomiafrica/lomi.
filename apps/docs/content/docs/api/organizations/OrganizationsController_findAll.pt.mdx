@@ -1,0 +1,52 @@
+---
+title: "Listar organizações"
+description: "Listar organizações"
+full: true
+method: get
+path: /organizations
+operationId: OrganizationsController_findAll
+---
+
+## Visão geral
+
+Listar organizações
+
+Retorna as organizações visíveis para a chave de API autenticada (normalmente sua organização ativa).
+
+### Quando usar
+
+Use para ler os campos do perfil da organização, modo de precificação e configurações limitadas à sua chave de integração.
+
+### Consulte também
+
+[Métricas da organização](/api/organizations/OrganizationsController_getMetrics) · [Guia de organizações](/build/platform/organizations)
+
+## Endpoint
+
+`GET /organizations`
+
+## Requisição
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/organizations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_findAll`
+- **Operação**: `GET /organizations`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

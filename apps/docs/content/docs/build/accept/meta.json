@@ -1,18 +1,17 @@
 {
   "title": "Accept payments",
-  "description": "Hosted checkout, payment links, requests, embed, and direct charges.",
+  "description": "Hosted checkout, payment links, requests, and direct charges.",
   "icon": "ShoppingBag",
   "pages": [
     "checkout",
     "payment-links",
     "payment-requests",
-    "embed-widget",
     "direct-charges",
     "card-holds",
+    "payment-elements",
+    "checkout-behavior",
     "whatsapp-commerce",
     "events",
-    "digital-products",
-    "checkout-behavior",
-    "payment-elements"
+    "digital-products"
   ]
 }

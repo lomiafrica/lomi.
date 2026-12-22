@@ -13,24 +13,13 @@ Live status for the founder
 
 Partner-facing state (submitted, assigned, info_requested, filed, registered, delivered), a one-line headline, the registry reference once filed, milestones, timeline, open info requests and messages. Query locale=fr for French copy. Never returns document contents; an NIN given as an answer reads back as [NIN sealed].
 
-
 ### When to use this
 
 Use this endpoint when your flow needs `GET /company-formations/&#123;id&#125;/progress` (Live status for the founder).
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /company-formations/{id}/progress`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -51,8 +40,6 @@ Base URLs:
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | No | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Responses
 

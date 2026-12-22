@@ -3,6 +3,9 @@ title: MCP for AI clients
 description: Connect Cursor, Claude Desktop, or other MCP clients to the lomi. merchant API.
 ---
 
+<Callout type="info">
+Fast MCP connect steps are included below (merged from connect-in-seconds).
+</Callout>
 import { McpOauthConnect } from '@/components/docs/mcp-oauth-connect';
 import { McpOperationIndex } from '@/components/docs/mcp-operation-index';
 import {
@@ -38,6 +41,8 @@ More templates live in the repo: [`apps/mcp/examples/`](https://github.com/lomia
 You can also start from the [dashboard](https://dashboard.lomi.africa): **Settings → Connectors**, then **Developers → API keys → Connect MCP**.
 
 Gmail, Calendar, Sheets, Drive, Slack, and the other apps you connect for the assistant are a separate list. See [Connected apps](/build/mcp/connectors).
+
+<McpOperationIndex />
 
 ## Authentication
 
@@ -208,21 +213,7 @@ Set `LOMI_API_URL` to `https://sandbox.api.lomi.africa` when working against san
 
 Each MCP action below matches one REST operation. Card holds are `lomi_card_holds` (create, get, increment, capture, cancel). Wave, MTN, Switch, and `POST /usage/events` are not exposed over MCP.
 
-### Network (`header_Lomi-Account`)
-
-Approved [lomi. Network](/build/platform/network) Operators use the same secret key. OpenAPI header parameters become tool arguments prefixed with `header_`. The server forwards `header_Lomi-Account` as `Lomi-Account: acct_...`.
-
-| Charge model | MCP |
-| --- | --- |
-| **Direct** | Pass `header_Lomi-Account` on `lomi_checkout` `create`, `lomi_card_holds`, `lomi_customers`, `lomi_transactions`, `lomi_refunds`, `lomi_balance`, and `lomi_payouts` when the matching REST route accepts the header. |
-| **Destination** | Omit the header. Put `transfer_data.destination` in the `lomi_checkout` create body. |
-| **Separate charges and transfers** | Omit the header. Create the checkout on the Operator account, then `lomi_transfers` `create` (preview, then `confirmation_token`). |
-
-`lomi_network` (`login_link`, `account_session`) is Operator-only: do not send `header_Lomi-Account`. Payment links do not accept the header. `lomi_customers` `portal` rejects it: launch the buyer portal with the member's own key. Wave and MTN direct charges stay on the REST API.
-
-Writes still need `header_Idempotency-Key` or `idempotency_key`. Live Network requires approval.
-
-<McpOperationIndex />
+Full tool list: [MCP connectors](/build/mcp/connectors).
 
 ## Agent-driven onboarding (0 to 1)
 
@@ -270,3 +261,14 @@ Send `x-lomi-partner-key: lomi_partner_*` (or `Authorization: Bearer lomi_partne
 ### Deploying your own MCP server
 
 Most integrators use `https://mcp.lomi.africa` or local stdio. Deploying a separate MCP instance is for **lomi. engineering and operators** only. See [Maintaining CLI and MCP](/resources/contributing/maintaining-cli-mcp).
+
+## What happens
+
+1. Click a button above for your client.
+2. Your client opens **Connect with lomi.** in the browser.
+3. Sign in (or create an account), choose your organization, and approve access.
+4. Merchant tools are available in that client right away.
+
+Agents without a lomi. account yet can start on the guest endpoint and provision a sandbox key first; see the full [MCP guide](/build/mcp) for that path and deeper setup.
+
+For authentication options, hosted URLs, and the full tool catalog, continue in [MCP for AI clients](/build/mcp).

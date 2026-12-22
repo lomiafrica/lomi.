@@ -13,7 +13,6 @@ Create login link
 
 Mints a single-use URL that signs the owner of a Member Account (`acct_...`) into their lomi. dashboard in member mode. The link expires after 5 minutes.
 
-
 ### When to use this
 
 Use when a member clicks "Open lomi. dashboard" inside your product and you want to drop them on their balance, payouts, or open requirements without a separate login.
@@ -26,19 +25,9 @@ Operator secret key **without** `Lomi-Account`. Requires the `account.login_link
 
 [Create account session](/api/network/NetworkAccountsController_createAccountSession) · [lomi. Network guide](/build/platform/network#member-dashboard-and-login-links)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/login_links`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `account` | Yes | - | Member Account id (acct_...) |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -62,7 +46,6 @@ _No query parameters._
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

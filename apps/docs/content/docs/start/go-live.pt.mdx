@@ -1,0 +1,54 @@
+---
+title: 'O que verificar antes de entrar em produção?'
+description: 'Revise chaves, URLs de checkout, webhooks, métodos de pagamento, reconciliação e suporte antes de habilitar pagamentos reais.'
+---
+
+Revise estes pontos antes de alternar das chaves de teste para as chaves de produção.
+
+<DocsTierCallout />
+
+## Conta e painel
+
+- A verificação da sua conta está concluída.
+- Os detalhes do negócio, contato de suporte e informações de pagamento estão corretos.
+- Os membros da equipe têm o acesso adequado.
+- Dados de teste não estão confundidos com relatórios de produção.
+
+## Chaves e ambientes
+
+- Servidores de produção usam `lomi_sk_live_...`.
+- Fluxos de cartão no frontend usam `lomi_pk_live_...` apenas onde necessário.
+- Chaves secretas são armazenadas em variáveis de ambiente ou em um gerenciador de segredos.
+- Logs, análises e reportadores de erro não capturam chaves ou valores de `client_secret`.
+
+## Checkout e métodos de pagamento
+
+- URLs de sucesso e cancelamento apontam para páginas de produção.
+- Texto do checkout, nomes de produtos, valores, moedas e metadados estão corretos.
+- Os métodos de pagamento habilitados correspondem aos países e clientes que você atende.
+- Estados de falha, cancelamento e pendente são visíveis para os clientes.
+
+## Webhooks e reconciliação
+
+- Seu endpoint de webhook é acessível via HTTPS.
+- Assinaturas são verificadas a partir do corpo bruto da requisição.
+- O tratamento de eventos é idempotente.
+- Seu sistema consegue reconciliar pedidos com IDs de transação do lomi..
+- Sua equipe sabe onde inspecionar a entrega de webhooks e o comportamento de novas tentativas.
+
+## Teste final em produção
+
+Crie um pequeno pagamento em produção, conclua-o, verifique o webhook, confirme o relatório no painel e então reembolse ou reconcilie-o de acordo com seu processo interno.
+
+## Comerciantes provisionados por agente (MCP / Partner API)
+
+Se um agente de IA cadastrou seu negócio via Partner API ou MCP:
+
+1. Construa e teste com `lomi_sk_test_*` imediatamente após a conclusão do onboarding.
+2. Quando estiver pronto para pagamentos reais, o agente chama `POST /provisioning/merchants/{id}/live-activation/request` e compartilha o **link de aprovação do comerciante** com você.
+3. Abra `/connect/go-live` no painel, revise a solicitação e aprove a entrada em produção você mesmo.
+4. **Negócios iniciantes**: KYC é revisado automaticamente (assistido por IA). Vendas não são limitadas, mas pagamentos em produção são limitados a 650.000 XOF no total até KYB completo.
+5. **Negócios registrados**: a equipe de compliance do lomi. revisa seus documentos comerciais antes de habilitar o modo de produção.
+6. Após aprovação, recupere sua **chave secreta de produção** na página de go-live. Seu agente nunca recebe credenciais de produção via API de provisionamento.
+
+Próximo: [Referência da API](/api) ou [Guias de construção](/build/choose-integration).

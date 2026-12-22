@@ -1,0 +1,74 @@
+---
+title: Criação de referência da API
+description: Como mantemos a seção de API escrita manualmente, mantendo-a alinhada com o OpenAPI e evitando geração destrutiva acidental.
+---
+
+A referência pública REST fica em `content/api/` no aplicativo de documentação. **O texto narrativo e os exemplos são escritos manualmente em MDX** com um layout de seção fixo, não wrappers `<APIPage />` gerados automaticamente. O arquivo `apps/docs/openapi.json` commitado é o **contrato legível por máquina e artefato de validação**, não a fonte de verdade da prosa.
+
+## Fluxo seguro (padrão)
+
+1. **Build normal da documentação** (`pnpm run build`) executa `build:pre`, que **não** reexporta o OpenAPI de `apps/api` nem reescreve `openapi.json`. Usa o que já está commitado (e constrói o registro de busca).
+
+2. Quando o contrato da API muda, atualize o artefato **deliberadamente**:
+   - De `apps/api`: `pnpm run openapi:export` (escreve `apps/docs/openapi.json`). O CI deve permanecer verde: o arquivo exportado deve corresponder ao repositório (`verify-openapi` no GitHub Actions).
+   - Opcional: de `apps/docs`, sincronize exportação + normalização de segurança em uma etapa: `pnpm run build:pre:sync` (define `DOCS_SYNC_OPENAPI=1`).
+
+3. **Não** execute regeneração em massa da REST a menos que você realmente precise de atualizações de scaffolding. O modo seguro apenas cria páginas de operação ausentes:
+
+   ```bash
+   CONFIRM_BOOTSTRAP=1 pnpm run api:regenerate-rest-reference
+   ```
+
+   Alias: `pnpm run api:bootstrap` (mesmo script; ainda requer `CONFIRM_BOOTSTRAP=1`).
+   Para sobrescrever também as páginas de operação existentes, opte explicitamente:
+
+   ```bash
+   CONFIRM_BOOTSTRAP=1 BOOTSTRAP_OVERWRITE=1 pnpm run api:regenerate-rest-reference
+   ```
+
+   Depois **edite** as páginas para clareza: exemplos, casos de borda, links para guias e redação.
+
+4. Execute `pnpm lint` em `apps/docs`, ele verifica regras de tom do OpenAPI, **paridade REST** (toda operação pública de merchant tem uma documentação), **títulos** obrigatórios, links internos e **política** (sem caminhos de ingressão de provedor ou identificadores internos de fornecedor em docs/OpenAPI públicos).
+
+## Política: internos do provedor
+
+- **Webhooks de provedor de entrada** (ingressão de processador de cartão / dinheiro móvel) **não** fazem parte da API pública de merchant. Eles não devem aparecer em `openapi.json`, MDX REST ou guias de alto nível. O lint aplica isso.
+- Descreva apenas **webhooks de saída voltados para o merchant** e **sua** superfície de integração.
+
+## Frontmatter (obrigatório para cada página de operação)
+
+Cada arquivo deve incluir:
+
+| Campo           | Exemplo                    | Notas                                |
+| --------------- | -------------------------- | ------------------------------------ |
+| `title`         | Título humano curto        | Espelha `summary` do OpenAPI inicialmente |
+| `description`   | Uma linha                  | Busca / meta                         |
+| `method`        | `get`                      | Verbo HTTP em minúsculo              |
+| `path`          | `/accounts/balance`        | Deve corresponder exatamente à chave de caminho do OpenAPI |
+| `operationId`   | `AccountsController_getBalance` | Corresponde ao `operationId` do Nest |
+| `full`          | `true`                     | Mantém layout amplo da API           |
+
+## Seções obrigatórias (títulos)
+
+O lint aplica estes títulos:
+
+`## Overview`, `## Authentication`, `## Endpoint`, `## Request`, `## Responses`, `## Errors`, `## Example`, `## OpenAPI`
+
+(Páginas em francês podem usar o conjunto de títulos localizado; veja as regras do lint.)
+
+## O que excluímos
+
+- **Rotas internas e de formato admin** não são listadas na referência REST pública. O filtro de rota pública exclui rotas de agente, ingressão de provedor de webhook, medição/faturas e lista/detalhe de conta (`GET /accounts`, `GET /accounts/{id}`). **Rotas de plataforma somente leitura** (`organizations`, `merchants`, `providers`) são incluídas no contrato público e na lista de permissões do SDK.
+
+## URLs legadas
+
+Marcadores mais antigos usavam caminhos planos como `/api/AccountsController_getBalance`. O aplicativo **redireciona** esses para o caminho agrupado canônico `/api/balances/AccountsController_getBalance`.
+
+## Referência de scripts
+
+| Script                                                      | Função |
+| ----------------------------------------------------------- | ------ |
+| `lib/scripts/pre-build.ts`                                  | Build do registro; exportação **opcional** do OpenAPI quando `DOCS_SYNC_OPENAPI=1` (`build:pre:sync`). **Não** sobrescreve MDX REST. |
+| `lib/scripts/bootstrap-manual-api-reference.ts`           | Regenera scaffolding de operação + `meta.json` a partir de `openapi.json`; padrão é **apenas ausentes** (`CONFIRM_BOOTSTRAP=1`), sobrescrever completamente requer `BOOTSTRAP_OVERWRITE=1`. |
+| `lib/scripts/manual-api/render-operation-mdx.ts`            | Template para uma página de operação |
+| `lib/scripts/manual-api/_expected-public-operations.json`   | Lista gerada de strings `METHOD /path` (saída do bootstrap) |

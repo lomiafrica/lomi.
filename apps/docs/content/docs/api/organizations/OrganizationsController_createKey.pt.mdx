@@ -1,0 +1,52 @@
+---
+title: "Gerar segredo da organização"
+description: "Gerar segredo da organização"
+full: true
+method: post
+path: /organizations/{id}/keys
+operationId: OrganizationsController_createKey
+---
+
+## Visão Geral
+
+Gerar segredo da organização
+
+Crée une clé secrète pour un espace auquel le marchand appartient déjà.
+
+## Endpoint
+
+`POST /organizations/{id}/keys`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão do esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/organizations/ID/keys" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_createKey`
+- **Operação**: `POST /organizations/{id}/keys`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

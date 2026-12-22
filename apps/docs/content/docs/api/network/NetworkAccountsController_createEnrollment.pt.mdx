@@ -1,0 +1,93 @@
+---
+title: "Criar inscrição"
+description: "Criar inscrição"
+full: true
+method: post
+path: /network/enrollments
+operationId: NetworkAccountsController_createEnrollment
+---
+
+## Visão geral
+
+Criar inscrição
+
+Convida um membro. Envie apenas `email` para obter uma `url` de convite hospedada que a pessoa completa (conta, detalhes comerciais, método de pagamento, KYC). Envie também `legal_name`, `country`, `terms_accepted_at` e `terms_version` para criar a Conta de Membro nesta chamada, com identificadores comerciais opcionais e um método de pagamento bancário, SPI ou dinheiro móvel (Wave ou MTN MoMo).
+
+### Quando usar
+
+Use quando um vendedor ou criador se cadastra na sua plataforma e deve poder receber dinheiro.
+
+### Bom saber
+
+Um email que já possui uma conta lomi. retorna 409 `account_exists_requires_member_consent`; nada é alterado nessa conta e `error.details.invite_url` é o convite que seu proprietário aceita. Nenhuma senha ou link de login é retornado. Emite `NETWORK_ENROLLMENT_CREATED`. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Veja também
+
+[Listar ou consultar inscrições](/api/network/NetworkAccountsController_lookupEnrollment) · [Enviar documento KYC](/api/network/NetworkAccountsController_uploadDocument) · [Onboarding de membros](/build/platform/network#onboarding-members)
+
+## Endpoint
+
+`POST /network/enrollments`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreateEnrollmentDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `email` | Sim | `string` | - |
+| `legal_name` | Não | `string` | Nome legal ou comercial. Com país e termos, o operador cria a conta do membro nesta chamada. Omita para receber apenas um convite hospedado. |
+| `country` | Não | `string` | - |
+| `business_identifier` | Não | `string` | - |
+| `tax_identifier` | Não | `string` | - |
+| `registry_identifier` | Não | `string` | - |
+| `contact_phone` | Não | `string` | - |
+| `terms_accepted_at` | Não | `string` | Quando a pessoa aceitou os termos da Rede. Obrigatório quando legal_name é enviado. |
+| `terms_version` | Não | `string` | - |
+| `payout` | Não | `EnrollmentPayoutDto` | - |
+| `send_email` | Não | `boolean` | Ao abrir um convite hospedado (apenas email), enviar o link de onboarding por email. Padrão é true quando Resend está configurado. |
+
+Exemplo de corpo:
+
+```json
+{
+  "email": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Inscrição (objeto: network_enrollment): &#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status, account_created &#125; |
+| `409` | account_exists_requires_member_consent: o email já possui uma conta lomi.. Nada é criado ou alterado nela. error.details.invite_url é o convite que o proprietário aceita enquanto conectado; error.details.invite_email_sent indica se foi enviado por email (send_email: false pula o email). |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createEnrollment`
+- **Operação**: `POST /network/enrollments`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

@@ -13,24 +13,9 @@ Update a company file draft
 
 Updates draft fields while the file is draft or documents_ready. A file in needs_founder can be updated too, and that reply returns it to in_progress for staff. Any other status returns 400 code locked. Unknown fields are rejected.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `PATCH /company-formations/&#123;id&#125;` (Update a company file draft).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /company-formations/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -39,11 +24,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - |  |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -85,7 +65,6 @@ Exemple de corps :
   "activity": "string"
 }
 ```
-
 
 ## Réponses
 

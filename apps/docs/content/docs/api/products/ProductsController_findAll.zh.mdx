@@ -1,0 +1,57 @@
+---
+title: "列出产品"
+description: "列出产品"
+full: true
+method: get
+path: /products
+operationId: ProductsController_findAll
+---
+
+## Overview
+
+列出产品
+
+返回包含嵌入式价格选项的目录产品。
+
+### When to use this
+
+用于填充店面管理或以编程方式选择行项目。
+
+## Endpoint
+
+`GET /products`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `offset` | query | No | - | 分页偏移量 |
+| `limit` | query | No | - | 最大结果数 |
+| `isActive` | query | No | - | 按活动状态筛选 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/products?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_findAll`
+- **Operation**: `GET /products`
+
+完整架构和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

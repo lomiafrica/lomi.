@@ -1,0 +1,64 @@
+---
+title: "更新计量表"
+description: "更新计量表"
+full: true
+method: patch
+path: /meters/{id}
+operationId: MetersController_update
+---
+
+## Overview
+
+更新计量表
+
+开启或关闭计量表。筛选和聚合设置会被存储，不会改变单位消耗方式。
+
+### 何时使用
+
+当需要保留历史用量记录时，停用计量表。
+
+### 另请参阅
+
+[获取计量表](/api/meters/MetersController_findOne)
+
+## Endpoint
+
+`PATCH /meters/{id}`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - | 计量表 ID |
+
+### 请求体
+
+_此操作无 application/json 请求体。_
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织缺少资源，**429** 表示速率限制。如需对创建类调用进行安全重试，请在流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/meters/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `MetersController_update`
+- **操作**: `PATCH /meters/{id}`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

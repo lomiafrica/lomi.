@@ -1,0 +1,86 @@
+---
+title: "更新 Radar 设置"
+description: "更新 Radar 设置"
+full: true
+method: patch
+path: /organizations/radar-settings
+operationId: OrganizationsController_updateRadarSettings
+---
+
+## Overview
+
+更新 Radar 设置
+
+启用或禁用 Radar 筛查，并更新组织的监控/阻止模式或卡网络直通设置。
+
+### When to use this
+
+在商户入驻欺诈筛查或更改风险交易处理方式时使用。
+
+### Good to know
+
+Radar 是可选功能。当 `mode` 为 `block` 时，命中阻止规则的交易会在完成前被拒绝。
+
+### See also
+
+[获取 Radar 设置](/api/organizations/OrganizationsController_getRadarSettings) · [列出风险评估](/api/risk-assessments/RadarController_listAssessments)
+
+## Endpoint
+
+`PATCH /organizations/radar-settings`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥作为 Operator，请求目标为关联的 Member Account。 |
+
+### Request body
+
+JSON 请求负载。
+
+Schema: `UpdateRadarSettingsDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `enabled` | No | `boolean` | - |
+| `mode` | No | `enum ("monitor", "block")` | - |
+| `stripe_radar_passthrough` | No | `boolean` | - |
+
+Example body:
+
+```json
+{
+  "enabled": true,
+  "mode": "monitor",
+  "stripe_radar_passthrough": true
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。如需在创建类调用中安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/organizations/radar-settings" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"mode":"monitor","stripe_radar_passthrough":true}'
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_updateRadarSettings`
+- **Operation**: `PATCH /organizations/radar-settings`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

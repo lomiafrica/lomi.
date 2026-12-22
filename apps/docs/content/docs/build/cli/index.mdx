@@ -3,6 +3,12 @@ title: lomi. CLI
 description: Install and use lomi. command-line tool for authentication, project scaffolding, local webhook development, payments, and AI agent rules.
 ---
 
+<Callout type="info">
+Start here for the CLI. This hub covers install, auth, and common commands.
+</Callout>
+<Callout type="info">
+CLI quickstart content lives in this hub (merged from quickstart-command).
+</Callout>
 import { Callout } from '@/components/docs/docs-callout';
 
 The **lomi. CLI** is distributed via **npm** as `lomi.cli`. It helps you authenticate with lomi., scaffold SDK projects, test webhooks locally, create checkout sessions and payment links, and install AI agent rules.
@@ -10,7 +16,7 @@ The **lomi. CLI** is distributed via **npm** as `lomi.cli`. It helps you authent
 <Callout type="info" title="Who this is for">
   The lomi. CLI is for **developers integrating** the hosted merchant API from your terminal: authenticate, scaffold SDK projects, test webhooks, and create sandbox checkouts.
 
-  First-run (npm install, login, first checkout) lives on the [CLI quickstart](/start/cli-quickstart). This page is the full install reference (Homebrew, source, platforms) and the rest of the command set.
+  First-run (npm install, login, first checkout) lives on the [CLI quickstart](/build/cli). This page is the full install reference (Homebrew, source, platforms) and the rest of the command set.
 
   It is **not** for operating lomi.’s internal platform, the admin dashboard, or self-hosting payment processing. Merchants who only use the web dashboard do not need the CLI.
 </Callout>
@@ -200,10 +206,77 @@ These flags work with any command:
 <div className="not-prose my-8">
 
 <Cards className="gap-4">
-  <Card title="Quickstart command" href="/build/cli/quickstart-command" description="Run lomi quickstart for connectivity checks and next steps." />
+  <Card title="Quickstart command" href="/build/cli" description="Run lomi quickstart for connectivity checks and next steps." />
   <Card title="Authenticate" href="/build/cli/auth" description="Browser device flow, profiles, and CI tokens." />
   <Card title="Initialize a project" href="/build/cli/init" description="SDK client, examples, and .env scaffolding." />
   <Card title="Command reference" href="/build/cli/commands" description="Every command, flag, and typical workflow." />
 </Cards>
 
 </div>
+
+
+## Usage
+
+```bash filename="Terminal"
+lomi quickstart
+```
+
+Machine-readable output for scripts and agents:
+
+```bash filename="Terminal"
+lomi quickstart --json
+```
+
+Skip API checks (offline or docs-only):
+
+```bash filename="Terminal"
+lomi quickstart --skip-probe
+```
+
+## What it checks
+
+Unless `--skip-probe` is set, quickstart runs:
+
+1. `GET /`, API connectivity
+2. `GET /me`, identity and environment
+3. `GET /accounts/balance`, authenticated balance read
+
+## JSON response shape
+
+```json
+{
+  "status": "ready",
+  "profile": "default",
+  "organization": "Your Org",
+  "environment": "sandbox",
+  "probe": { "passed": 3, "failed": 0 },
+  "next_steps": [
+    {
+      "command": "lomi checkout create --amount 10000 ...",
+      "description": "Create a sandbox test checkout session"
+    }
+  ]
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli" hint="Install to webhook">
+    CLI quickstart
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/commands" hint="Every command">
+    Command reference
+  </DocsNextStep>
+</DocsNextSteps>
+
+
+## What to run next
+
+| Goal | Command |
+| --- | --- |
+| Full integration check | `lomi probe` |
+| List recent transactions | `lomi transactions list --json` |
+| Refund a transaction | `lomi refunds create --transaction-id <id> --amount 5000 --json` |
+| Scaffold a project | `lomi init` |
+| Local webhook server | `lomi dev` |
+
+Full reference: [Command reference](/build/cli/commands).

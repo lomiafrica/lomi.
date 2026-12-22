@@ -1,0 +1,69 @@
+---
+title: "Obter saldo do comerciante"
+description: "Obter saldo do comerciante"
+full: true
+method: get
+path: /merchants/{id}/balance
+operationId: MerchantsController_getBalance
+---
+
+## Visão geral
+
+Obter saldo do comerciante
+
+Retorna o saldo da conta de um comerciante na moeda solicitada.
+
+### Quando usar
+
+Use quando o ID do comerciante for a chave de escopo para exibições de carteira ou tesouraria.
+
+### Informações úteis
+
+Requer `currency_code` (XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD ou ZAR).
+
+### Consulte também
+
+[Saldos de conta](/api/balances/AccountsController_getBalance)
+
+## Endpoint
+
+`GET /merchants/{id}/balance`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID do comerciante |
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `currency_code` | query | Sim | - |  |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `400` | currency_code ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/merchants/value/balance?currency_code=XOF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MerchantsController_getBalance`
+- **Operação**: `GET /merchants/{id}/balance`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

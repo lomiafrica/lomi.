@@ -13,24 +13,13 @@ Submit dispute evidence
 
 Attach written evidence (and optional file metadata) to a card dispute before the due date.
 
-
 ### When to use this
 
 Use this endpoint when your flow needs `POST /disputes/&#123;id&#125;/evidence` (Submit dispute evidence).
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /disputes/{id}/evidence`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -39,11 +28,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Dispute ID |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -55,7 +39,6 @@ _No query parameters._
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

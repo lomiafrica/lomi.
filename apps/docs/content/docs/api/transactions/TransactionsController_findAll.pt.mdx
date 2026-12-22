@@ -1,0 +1,74 @@
+---
+title: "Listar transações"
+description: "Listar transações"
+full: true
+method: get
+path: /transactions
+operationId: TransactionsController_findAll
+---
+
+## Visão geral
+
+Listar transações
+
+Retorna transações do ledger com filtros para status, provedor, método, moeda e intervalo de tempo.
+
+### Quando usar
+
+Use como o feed principal de reconciliação para pagamentos, reembolsos e saques visíveis para sua organização.
+
+### Consulte também
+
+Consulte também [Ciclo de vida de pagamento e saque](/build/reliability/payment-lifecycle) para semântica de status.
+
+## Endpoint
+
+`GET /transactions`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `isPos` | query | Não | - | Apenas transações de ponto de venda (TPV) |
+| `endDate` | query | Não | - | Até esta data (formato ISO 8601) |
+| `startDate` | query | Não | - | A partir desta data (formato ISO 8601) |
+| `pageSize` | query | Não | - | Número de itens por página |
+| `page` | query | Não | - | Número da página |
+| `paymentMethod` | query | Não | - | Filtrar por código de método de pagamento (separados por vírgulas para múltiplos valores) |
+| `currency` | query | Não | - | Filtrar por código de moeda (separados por vírgulas para múltiplos valores) |
+| `type` | query | Não | - | Filtrar por tipo de transação (separados por vírgulas para múltiplos valores) |
+| `status` | query | Não | - | Filtrar por status de transação (separados por vírgulas para múltiplos valores) |
+| `provider` | query | Não | - | Filtrar por código de provedor de pagamento |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como o Operador e a requisição direciona para a Conta de Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/transactions?isPos=true&endDate=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TransactionsController_findAll`
+- **Operação**: `GET /transactions`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

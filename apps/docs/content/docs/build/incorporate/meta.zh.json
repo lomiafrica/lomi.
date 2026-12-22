@@ -1,0 +1,10 @@
+{
+  "title": "Incorporation",
+  "description": "通过单一引导文件、合作伙伴门户、API、SDK 或 MCP 在非洲各地注册公司。",
+  "icon": "Landmark",
+  "pages": [
+    "index",
+    "founders",
+    "partners"
+  ]
+}

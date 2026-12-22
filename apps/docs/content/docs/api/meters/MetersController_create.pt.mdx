@@ -1,0 +1,58 @@
+---
+title: "Criar um medidor"
+description: "Criar um medidor"
+full: true
+method: post
+path: /meters
+operationId: MetersController_create
+---
+
+## Visão geral
+
+Criar um medidor
+
+Criar um produto de uso já cria um medidor. Eventos consomem a soma de `quantity`. Use este endpoint quando esse produto precisar de outro medidor. A agregação armazenada não altera o saldo.
+
+### Quando usar
+
+Após o produto de uso existir, quando você precisar de um segundo medidor. Um pacote normal não precisa desta chamada.
+
+### Consulte também
+
+[Guia de cobrança por uso](/build/billing/usage-billing) · [Registrar evento de uso](/api/usage/UsageEventsController_ingest) · [Listar medidores](/api/meters/MetersController_findAll)
+
+## Endpoint
+
+`POST /meters`
+
+## Requisição
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/meters" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `MetersController_create`
+- **Operação**: `POST /meters`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

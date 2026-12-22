@@ -1,0 +1,482 @@
+---
+title: '处理 Webhook'
+description: 'Webhook 提供关于 lomi. 账户中事件的实时更新。本指南说明如何安全地接收和处理这些通知。'
+---
+
+<Callout type="info">
+Webhook 可靠性指南已整合到本 Webhook 指南中。
+</Callout>
+有关一般介绍和设置指南，请参阅 [设置 Webhook](/build/reliability)。
+
+操作行为（重试、重复事件、投递日志）：[Webhook 可靠性](/build/reliability/handling-webhooks)。
+
+## 准备工作
+
+- 接受 `POST` 请求并接收 JSON 正文的 HTTPS 端点
+- 从仪表板获取的 Webhook **签名密钥**（`whsec_…`），保存为 `LOMI_WEBHOOK_SECRET`，lomi. 不会在投递时发送
+- 保留 **原始请求正文** 以供 HMAC 验证的中间件（见下文）
+- 在解析 JSON 或运行针对自身 API 的身份验证中间件之前，先验证 `X-Lomi-Signature`
+- 在几秒内返回 **`200`** / **`204`**，然后异步处理事件
+- 根据顶层事件 `id` 去重（重复事件是正常的）
+
+<Callout type="warn" title="原始正文：先验证再解析">
+  签名验证必须使用 lomi. 发送的**原始字节**。在 `express.json()` 之后重新序列化 JSON 会改变空格或键顺序，从而破坏 HMAC。
+
+  **错误做法：** `app.post('/webhook', express.json(), …)` 然后对 `req.body` 执行 `JSON.stringify` 来计算 MAC。
+
+  **正确做法：** `app.post('/webhook', express.raw({ type: 'application/json' }), …)`，将 `req.body`（一个 `Buffer`）传入验证器，签名匹配后再执行 `JSON.parse`。
+</Callout>
+
+## 设置摘要
+
+### 配置端点
+
+确保已准备好专用的 HTTPS 端点，用于接收带有 JSON 正文的 POST 请求。
+
+```typescript filename="Basic Express setup for webhooks"
+import express from 'express';
+import crypto from 'crypto';
+
+const app = express();
+
+// Define your webhook handling function
+async function handleWebhook(req: express.Request, res: express.Response) {
+  const LOMI_WEBHOOK_SECRET = process.env.LOMI_WEBHOOK_SECRET;
+  if (!LOMI_WEBHOOK_SECRET) {
+    console.error('Webhook secret is not configured.');
+    return res.status(500).send('Webhook configuration error');
+  }
+
+  // Verify signature (implementation below)
+  const signature = req.headers['x-lomi-signature'] as string;
+  if (
+    !signature ||
+    !verifySignature(req.body, signature, LOMI_WEBHOOK_SECRET)
+  ) {
+    return res.status(400).send('Invalid signature');
+  }
+
+  // Respond quickly to acknowledge receipt
+  res.status(200).json({ received: true });
+
+  // Process the event asynchronously
+  const event = JSON.parse(req.body.toString());
+  try {
+    await processWebhookEvent(event);
+  } catch (error) {
+    console.error('Error processing webhook event:', error);
+    // Log the error, but don't fail the response to lomi.
+  }
+}
+
+// Use express.raw() middleware to access the raw body for signature verification
+app.post(
+  '/your-webhook-endpoint',
+  express.raw({ type: 'application/json' }),
+  handleWebhook,
+);
+
+// Your signature verification function (see below)
+function verifySignature(
+  payload: Buffer,
+  signature: string,
+  secret: string,
+): boolean {
+  // ... implementation ...
+  return true; // Placeholder
+}
+
+// Your event processing logic
+async function processWebhookEvent(event: any): Promise<void> {
+  console.log(`Processing event: ${event.id}, Type: ${event.event}`);
+  // Add your business logic here based on event.event
+}
+
+// Start the server...
+```
+
+### 验证签名
+
+始终验证 `X-Lomi-Signature` 标头，确保请求确实来自 lomi. 且未被篡改。
+
+```typescript filename="Webhook signature verification function"
+import crypto from 'crypto';
+
+function verifySignature(
+  payload: Buffer, // Raw request body (Buffer)
+  signatureHeader: string,
+  secret: string,
+): boolean {
+  if (!payload || !signatureHeader || !secret) {
+    return false;
+  }
+
+  try {
+    const hmac = crypto
+      .createHmac('sha256', secret)
+      .update(payload)
+      .digest('hex');
+
+    // Use timing-safe comparison
+    return crypto.timingSafeEqual(
+      Buffer.from(signatureHeader),
+      Buffer.from(hmac),
+    );
+  } catch (error) {
+    console.error('Error during signature verification:', error);
+    return false;
+  }
+}
+```
+
+<h2 id="webhook-signing-vs-authorization">签名密钥与 Authorization 标头（避免 401 失败）</h2>
+
+管理 Webhook 使用您的**商户 API 密钥**（`X-API-Key`），但 **lomi. 在向您的 URL 投递事件时不会发送该密钥（或 `Authorization: Bearer …`）**。[`lomi listen`](/build/cli/listen) 遵循相同规则：转发使用全新的 HTTP 客户端，绝不会附加 CLI API 密钥。
+
+对于 **出站** Webhook HTTP 请求，仅会包含以下内容：
+
+| 标头 | 用途 |
+| ------ | ------- |
+| `Content-Type` | `application/json` |
+| `X-Lomi-Signature` | 使用该端点的 Webhook 签名密钥对**原始** JSON 正文进行 HMAC-SHA256（**十六进制**） |
+| `X-Lomi-Event` | 与 JSON 正文中顶层的 `"event"` 值相同 |
+| `X-Lomi-Timestamp` | lomi. 构建信封时的 ISO-8601 时间（与正文中的 `timestamp` 值相同） |
+| `User-Agent` | `lomi.-Webhook/1.0` |
+
+**`whsec_…` 签名密钥**供**您**在原始正文上验证 `X-Lomi-Signature`，而不是 lomi. 放在 `Authorization` 中的令牌。
+
+**重放窗口（可选）：** `X-Lomi-Timestamp` 仅供参考。HMAC 仍仅覆盖原始正文，因此您可以保持现有验证器不变。如果要拒绝延迟的重放，可将该标头解析为 ISO-8601，并丢弃超过 **300 秒** 的请求。不要切换到 `t=…,v1=…` 的签名载荷方案，这会破坏所有已部署的验证器。
+
+**如果投递日志显示 HTTP 401**，或响应正文如 `Authentication required`，该响应几乎总是**来自您自己的服务器或代理**（框架身份验证中间件、API 网关、Cloudflare Access、全局 Bearer 规则等），**在** Webhook 处理程序运行之前。lomi. 无法满足 POST 请求上的自定义 Bearer 或 API 密钥门禁。
+
+**您需要做的更改：** 暴露一个**专用**的 Webhook 路由（路径或子域名），**不**使用全局 API 密钥中间件，先使用端点密钥验证 `X-Lomi-Signature`，然后返回 `2xx`。您的其他 REST 路由仍可正常要求 Bearer 或 API 密钥。
+
+相关：投递日志会捕获您端点的 HTTP 状态和响应正文；请参阅 [Webhooks](/api/webhooks)。
+
+## 处理事件
+
+签名验证通过后，您可以安全地处理事件载荷。
+
+```typescript filename="Processing webhook events"
+interface LomiWebhookEvent {
+  id: string; // UUID: use for idempotency/dedupe
+  event: string; // e.g., 'PAYMENT_SUCCEEDED'
+  timestamp: string;
+  data: unknown; // Structure depends on the event type
+  /** Mirrors API host `NODE_ENV` (e.g. `production`, `development`), not a checkout sandbox discriminator */
+  lomi_environment: string;
+}
+
+async function processWebhookEvent(event: LomiWebhookEvent): Promise<void> {
+  // Optional: Check if event ID has already been processed for idempotency
+  if (await hasEventBeenProcessed(event.id)) {
+    console.log(`Event ${event.id} already processed. Skipping.`);
+    return;
+  }
+
+  console.log(`Processing event: ${event.id}, Type: ${event.event}`);
+
+  switch (event.event) {
+    case 'PAYMENT_SUCCEEDED':
+      const transaction = event.data; // Contains transaction object
+      console.log(
+        `Payment succeeded for transaction: ${transaction.transaction_id}`,
+      );
+      // Example: Fulfill order, grant access, update database
+      // await fulfillOrder(transaction.metadata?.order_id, transaction);
+      break;
+
+    case 'PAYMENT_FAILED':
+      const failedTxn = event.data;
+      console.log(
+        `Payment failed for transaction: ${failedTxn.transaction_id}`,
+      );
+      // Example: Notify customer, update order status to failed
+      // await handleFailedPayment(failedTxn.metadata?.order_id, failedTxn);
+      break;
+
+    case 'SUBSCRIPTION_CREATED':
+      const subscription = event.data;
+      console.log(`Subscription created: ${subscription.subscription_id}`);
+      // Example: Provision service for new subscription
+      break;
+
+    case 'SUBSCRIPTION_RENEWED':
+      const renewed = event.data;
+      console.log(`Subscription renewed: ${renewed.subscription_id}`);
+      // Example: Extend access for the new billing period
+      break;
+
+    case 'SUBSCRIPTION_CANCELLED':
+      const cancelledSub = event.data;
+      console.log(`Subscription cancelled: ${cancelledSub.subscription_id}`);
+      // Example: Revoke access at period end or immediately
+      break;
+
+    // Add cases for other events you subscribe to...
+
+    default:
+      console.warn(`Unhandled event type: ${event.event}`);
+  }
+
+  // Optional: Mark event as processed
+  await markEventAsProcessed(event.id);
+}
+
+// Placeholder functions for idempotency checks (implement with your database/cache)
+async function hasEventBeenProcessed(eventId: string): Promise<boolean> {
+  // Check your storage if eventId exists
+  return false; // Replace with actual check
+}
+async function markEventAsProcessed(eventId: string): Promise<void> {
+  // Store eventId in your storage
+}
+```
+
+## 最佳实践
+
+### 快速响应
+
+**先确认再处理的设计：** 将 Webhook `POST` 视为传输层。验证 `X-Lomi-Signature`，持久化或入队任何绝对不能丢失的信封内容，然后立即向 lomi. 返回 **`200`** / **`204`**。任何涉及外部供应商、重量级 SQL 或多步 saga 逻辑的操作都应在 HTTP 生命周期从 lomi. 的角度成功完成后执行。
+
+通过返回 `2xx` 状态码（例如 `200`）来确认收到 Webhook，**最坏情况下应在几秒内完成**：但**常规目标是亚秒级延迟**。原因：lomi. 的每个出站 POST 都受**约四秒**的客户端读取超时保护；超出该预算会将本次投递标记为失败，并可能消耗您有限的自动重试次数（[完整矩阵](/build/reliability/handling-webhooks)）。之后将繁重工作推迟到**您自己的**队列中执行。
+
+```typescript filename="Responding quickly and processing asynchronously"
+async function handleWebhook(req: express.Request, res: express.Response) {
+  // ... (Verify signature) ...
+  if (!isValidSignature) {
+    return res.status(400).send('Invalid signature');
+  }
+
+  // Acknowledge receipt immediately
+  res.status(200).json({ received: true });
+
+  // Add event to a background queue for processing
+  const event = JSON.parse(req.body.toString());
+  backgroundQueue.add('process-webhook', event);
+}
+```
+
+### 处理重复事件（幂等性）
+
+网络问题、自动重试、仪表板的手动重放以及 lomi. 端的幂等性保障都意味着您应该预期**随时间推移会出现重复的 POST**。这是正常现象而非例外，应从一开始就将去重功能嵌入您的模式和工作流，而不是将其视为罕见的错误。
+
+- **检查载荷 `id`：** 存储已处理投递的顶层 `id`（UUID）。如果已处理则跳过。
+- **数据库约束：** 在数据库中使用适当的唯一约束（例如基于交易 ID 的订单更新），以防止数据层出现重复操作。
+
+```typescript filename="Idempotency check example"
+async function processWebhookEvent(event: LomiWebhookEvent): Promise<void> {
+  const isProcessed = await database.checkIfEventProcessed(event.id);
+  if (isProcessed) {
+    console.log(`Event ${event.id} is a duplicate, skipping.`);
+    return;
+  }
+
+  // ... process the event ...
+
+  await database.markEventAsProcessed(event.id);
+}
+```
+
+### 错误处理
+
+在 `processWebhookEvent` 函数中实现健壮的错误处理。
+
+- **记录错误：** 记录处理过程中遇到的详细错误。
+- **重试逻辑（内部）：** 对于处理过程中的瞬时错误（例如临时数据库不可用），考虑在后台作业处理程序中实现内部重试逻辑。
+- **监控：** 监控您的 Webhook 端点故障和后台队列的处理错误。
+- **不要让 `200 OK` 响应失败：** 即使内部处理稍后失败，也要确保已向 lomi. 发送 `200 OK` 响应。lomi. 只关心成功的投递确认。
+
+### 日志记录
+
+记录用于调试的关键信息：
+
+- 记录收到 Webhook 事件（包括事件 ID 和类型）。
+- 记录签名验证的结果。
+- 记录事件处理的开始和结束。
+- 记录处理过程中的任何错误及相关上下文（但除非必要且已正确保护，否则避免直接记录完整的原始载荷或敏感数据）。
+
+```typescript filename="Example logging within handler"
+async function handleWebhook(req: express.Request, res: express.Response) {
+  const eventId = JSON.parse(req.body.toString())?.id || 'unknown';
+  console.log(`Received webhook request for event ID (potential): ${eventId}`);
+
+  // ... (Verify signature) ...
+  if (!isValidSignature) {
+    console.warn(`Invalid signature for event ID: ${eventId}`);
+    return res.status(400).send('Invalid signature');
+  }
+  console.log(`Signature verified for event ID: ${eventId}`);
+
+  res.status(200).json({ received: true });
+
+  // ... (Process asynchronously) ...
+}
+```
+
+## Webhook 事件
+
+创建或更新 Webhook 时，您会将其订阅到特定事件类型。lomi. 仅发送您订阅的事件的通知。
+
+| 事件枚举 | 描述 | 数据载荷类型 |
+| --- | --- | --- |
+| `PAYMENT_CREATED` | 已发起新的支付尝试。 | `Transaction` |
+| `PAYMENT_SUCCEEDED` | 一次性支付成功。 | `Transaction` |
+| `PAYMENT_FAILED` | 一次性支付尝试失败。 | `Transaction` |
+| `SUBSCRIPTION_CREATED` | 已创建新订阅。 | `Subscription` |
+| `SUBSCRIPTION_UPDATED` | 订阅发生变更（暂停、恢复、计划变更、计划取消等）。 | `Subscription`（含 `previous_attributes`） |
+| `SUBSCRIPTION_RENEWED` | 订阅成功续订。 | `Subscription` |
+| `SUBSCRIPTION_CANCELLED` | 订阅已取消或过期。 | `Subscription` |
+| `REFUND_COMPLETED` | 退款已成功处理（Wave、MTN、卡、π-SPI 和手动）。 | `Refund` |
+| `REFUND_FAILED` | 退款尝试失败。 | `Refund` |
+| `REFUND_CREATED` | 已创建退款尝试。 | `Refund` |
+| `PAYOUT_CREATED` | 已创建支付或提现（`pending`）。 | `Payout` |
+| `PAYOUT_COMPLETED` | 支付达到 `completed`。 | `Payout` |
+| `PAYOUT_FAILED` | 支付达到 `failed`。 | `Payout` |
+| `DISPUTE_CREATED` | 已开启卡纠纷。 | `Dispute` |
+| `DISPUTE_UPDATED` | 纠纷状态或证据已变更。 | `Dispute` |
+| `DISPUTE_CLOSED` | 纠纷达到终态。 | `Dispute` |
+| `test.webhook` | 通过 API 生成的测试事件。 | `TestPayload` |
+
+### `SUBSCRIPTION_UPDATED` 载荷
+
+非终态订阅变更使用结构化事件信封：`object` 中为当前状态，`previous_attributes` 中为变更内容，`context` 中为可选的调试信息。
+
+```json filename="Example webhook payload (SUBSCRIPTION_UPDATED)"
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "event": "SUBSCRIPTION_UPDATED",
+  "timestamp": "2026-06-11T14:30:00.000Z",
+  "data": {
+    "object": {
+      "subscription_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "status": "paused",
+      "price_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cancel_at_period_end": false,
+      "next_billing_date": "2026-07-01",
+      "plan_name": "Pro Monthly",
+      "billing_interval": "month"
+    },
+    "previous_attributes": {
+      "status": "active"
+    },
+    "context": {
+      "source": "merchant_api",
+      "actor": "merchant"
+    }
+  }
+}
+```
+
+从 `data.object` 协调权益。使用 `previous_attributes` 分支逻辑（例如计划升级与暂停）。`context.source` 为 `merchant_api`、`customer_portal` 或 `cron`。
+
+Webhook 订阅和 JSON 载荷使用 **SCREAMING_SNAKE_CASE** 事件名称（例如 `PAYMENT_SUCCEEDED`）。某些文档或 OpenAPI 工具可能会显示点分名称（例如 `payment.succeeded`）作为同一逻辑事件的人类可读别名。在配置端点和比较请求正文中的 `event` 时，请使用上方的枚举值。
+
+有关重试、幂等性和投递日志，请参阅 [Webhook 可靠性](/build/reliability/handling-webhooks)。
+
+## 测试 Webhook
+
+您可以使用 API、`curl`、[测试指南](/build/reliability/testing) 或 CLI 测试端点。
+
+### 创建测试用 Webhook
+
+将端点指向测试接收器，例如 [Webhook.site](https://webhook.site/) 或 ngrok 等本地隧道。
+
+```bash filename="Terminal"
+curl -X POST "https://api.lomi.africa/webhooks" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -d '{
+    "url": "YOUR_TEST_WEBHOOK_URL",
+    "authorized_events": ["PAYMENT_SUCCEEDED", "test.webhook"],
+    "description": "Test Endpoint"
+  }'
+```
+
+从响应中记录 `id` 和 `secret`。
+
+### 发送测试事件
+
+使用 `POST /webhooks/{id}/test` 发送预定义的 `test.webhook` 事件。
+
+```bash filename="Terminal"
+curl -X POST "https://api.lomi.africa/webhooks/YOUR_WEBHOOK_ID/test" \
+  -H "X-API-Key: YOUR_API_KEY"
+```
+
+确认事件已到达，并使用存储的密钥验证签名。
+
+## 监控
+
+使用 lomi. 仪表板（**开发者 -> Webhooks**）监控投递尝试、查看最近事件、检查端点的响应代码，并手动重试失败的投递。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/security-best-practices" hint="Secrets and raw body">
+    安全最佳实践
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Retries and fail states">
+    错误处理
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Exact requests and responses">
+    API 参考
+  </DocsNextStep>
+</DocsNextSteps>
+
+## 重试与投递日志
+
+操作调试几乎总是从 lomi. 在线路上看到的内容开始。您端点的响应代码、正文片段和时间会被写入 **Webhook 投递日志**，您可以从仪表板或 [Webhooks](/api/webhooks) API 读取这些日志。使用它们可以：
+
+- 确认您的端点是否返回非 2xx
+- 检查延迟和载荷大小
+- 调试签名或解析问题
+
+### 获取投递日志
+
+```bash
+curl -X GET "https://api.lomi.africa/webhooks/YOUR_WEBHOOK_ID/logs?limit=10&failed=true" \
+  -H "X-API-Key: YOUR_API_KEY"
+```
+
+`GET /webhooks/{id}/logs` 接受 `limit`（最大 100）、`offset`、`success` 和 `failed`。
+
+### 重试失败的投递
+
+```bash
+curl -X POST "https://api.lomi.africa/webhooks/YOUR_WEBHOOK_ID/logs/YOUR_LOG_ID/retry" \
+  -H "X-API-Key: YOUR_API_KEY"
+```
+
+手动重试针对特定的失败日志条目。自动重试受限：`4xx` 通常是该序列的终态，而 `5xx` 和超时可能会重试。参见 [超时与重试](#timeouts-retries-and-client-errors)。
+
+<h2 id="timeouts-retries-and-client-errors">超时、重试与客户端错误</h2>
+
+以下各节描述 lomi. 当前如何投递 Webhook，以便您规划**超时**、**重试**和**不可重试的客户端错误**。产品行为可能会演变；如有疑问，请依赖投递日志和**幂等**处理程序。
+
+### 每次尝试的 HTTP 超时
+
+lomi. 的 Webhook HTTP 客户端等待您的服务器完成 HTTP 响应**约 4 秒**（每次请求 `timeout: 4000` 毫秒）。
+
+- 目标是在验证 `X-Lomi-Signature` 后立即发送 **`200` / `204`**（远低于 ~1 秒），然后将业务逻辑入队到其他地方。
+- 如果超过约 4 秒，从 lomi. 的角度看，该次投递因超时而**失败**（受重试影响，见下文）。
+
+### lomi. 何时重试（何时不重试）
+
+在**每次失败的尝试**中，lomi. 会按如下方式对 HTTP 响应进行分类：
+
+| 结果 | 是否重试 |
+|---------|----------|
+| **2xx** | 否，已投递 |
+| **4xx 客户端错误**（`400`–`499`，含 **`401 Unauthorized`**） | **不再尝试**该次投递（“不可重试的客户端错误”） |
+| **5xx** 和瞬时/网络错误 | **是**：受退避和尝试上限限制 |
+
+实际操作中：**先修复配置和身份验证问题**（这些问题通常表现为 `4xx`），再期望自动恢复，lomi. 不会持续重试配置错误的 URL。
+
+### 重试尝试限制
+
+对于**可重试**的失败（超时、`5xx`、瞬时网络故障），lomi. 在某些路径上最多可能尝试投递 **四** 次，或在投递排队时最多尝试 **五** 次，并采用**指数退避**（尝试之间初始延迟约 **3–5 秒**）。
+
+您无需在处理程序中区分投递路径，**始终**以幂等方式处理事件，但尝试次数有助于在中断后读取投递日志。
+
+### 载荷信封（`lomi_environment`）
+
+JSON 字段 **`lomi_environment`** 反映部署环境（`production`、`development` 等）。它**不是**区分**实时**与**测试**流量的替代方案，请使用您的 API 密钥环境和 Webhook 端点配置来区分。

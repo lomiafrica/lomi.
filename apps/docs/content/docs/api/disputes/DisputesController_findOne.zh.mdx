@@ -1,0 +1,64 @@
+---
+title: "获取争议"
+description: "获取争议"
+full: true
+method: get
+path: /disputes/{id}
+operationId: DisputesController_findOne
+---
+
+## Overview
+
+获取争议
+
+通过 ID 返回单个争议，包括关联的交易和客户快照字段。
+
+### When to use this
+
+在 `DISPUTE_CREATED` 之后或从争议列表中深入查看某行时使用。
+
+### See also
+
+[列出争议](/api/disputes/DisputesController_findAll) · [争议指南](/build/money/disputes)
+
+## Endpoint
+
+`GET /disputes/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 争议 ID |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID (`acct_...`)。存在时，API 密钥作为 Operator，请求目标为关联的 Member Account。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/disputes/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DisputesController_findOne`
+- **Operation**: `GET /disputes/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

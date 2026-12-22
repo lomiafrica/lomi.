@@ -1,0 +1,133 @@
+---
+title: 'Reservas de eventos'
+description: 'Crea eventos con entradas o citas, publica un escritorio, invita a invitados y escanea códigos de admisión.'
+---
+
+La API de Eventos es un escritorio de reservas: crea un evento, vende o invita entradas, luego escanea un código de admisión en la puerta. Las escrituras requieren que **Booking** esté conectado en la organización. Hasta que lo esté, la API devuelve **403** con `Turn on Booking to use the desk.`
+
+Una hora de inicio con `capacity: 1` es una cita. Una capacidad mayor es un evento con entradas.
+
+## Flujo de trabajo
+
+| Paso | Llamada | Notas |
+| --- | --- | --- |
+| Crear | `POST /events` | Requiere `Idempotency-Key`. Devuelve el escritorio. |
+| Añadir tipos | `POST /events/{id}/types` | Opcional. Entrada o paquete adicional. |
+| Publicar | `POST /events/{id}/publish` | Omite `published` o envía `true`. Envía `false` para retirar la página. |
+| Invitar | `POST /events/{id}/invites` | Envía entradas por correo sin cargo. El invitado se guarda como cliente. |
+| Escritorio | `GET /events` / `GET /events/{id}` | Vendidas, restantes, escaneadas, compradores recientes. |
+| Escanear | `POST /events/{id}/scan` | El primer escaneo admite. Un segundo escaneo ya está usado. |
+| PIN de puerta | `POST /events/door-pin` | 4–6 dígitos para la página de verificación. No es el PIN de pago. |
+
+## Crear un evento
+
+`title`, `price_amount`, y `capacity` son obligatorios. La moneda predeterminada es **XOF**. `price_amount` puede ser `0` para un evento gratuito.
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-night-market-1" \
+  -d '{
+    "title": "Night market",
+    "price_amount": 5000,
+    "capacity": 200,
+    "currency": "XOF",
+    "venue": "Plateau",
+    "starts_at": "2026-11-14T19:00:00.000Z"
+  }'
+```
+
+Restricciones:
+
+| Campo | Regla |
+| --- | --- |
+| `title` | Obligatorio, máximo 200 caracteres |
+| `price_amount` | Lo que paga el cliente. 10000 son 10000 en XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD y ZAR. |
+| `capacity` | Entero, ≥ 1 |
+| `venue` | Opcional, máximo 200 caracteres |
+| `ticket_name` | Opcional, máximo 80 caracteres |
+| `currency` | Opcional, predeterminado `XOF` |
+| `starts_at` | Marca de tiempo ISO opcional |
+
+Un reintento con el mismo `Idempotency-Key` y cuerpo devuelve el primer escritorio. Otras escrituras de eventos no requieren ese encabezado.
+
+## Tipos de entrada
+
+Añade una entrada o paquete con nombre después de crear. `seats` es cuántos códigos QR emite una venta (1–20, predeterminado 1). `capacity` es cuántos de ese tipo se pueden vender.
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/types" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"General","price_amount":5000,"capacity":100,"seats":1}'
+```
+
+## Invitar invitados
+
+Envía entradas por correo sin cargo. `count` es 1–20 (predeterminado 1). El invitado se guarda como cliente.
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/invites" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Awa","email":"awa@example.com","count":2}'
+```
+
+## Escanear en la puerta
+
+Los códigos de admisión tienen el formato `ADM_` más 14 caracteres de `2-9A-HJKMNP-TV-Z` (sin `I`, `L`, `O`, `U`). Envía ese código, o una cadena de hasta 32 caracteres que lo contenga. Una URL de verificación completa suele ser demasiado larga para `POST /events/{id}/scan`.
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/scan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"code":"ADM_2A3B4C5D6E7F8G"}'
+```
+
+| Resultado | Significado |
+| --- | --- |
+| Primer escaneo | Admite el código |
+| Segundo escaneo | Ya usado |
+| `Unknown ticket` | El código no coincide con `ADM_…` |
+| `Ticket is not for this event` | El código pertenece a otro evento de esta organización |
+
+## PIN de puerta
+
+`POST /events/door-pin` establece el PIN que admite entradas en la página de verificación alojada. **No** es el PIN de pago y no mueve dinero. El teléfono de la puerta almacena el PIN en el navegador. La API almacena un hash y devuelve `{ "door_pin": "set" }`.
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/door-pin" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"pin":"2468"}'
+```
+
+El PIN debe tener **4 a 6 dígitos**. Un formato incorrecto devuelve `The door PIN is 4 to 6 digits.`
+
+## MCP
+
+MCP alojado y stdio exponen el mismo escritorio como **`lomi_events`**. Pasa `action` (`list`, `get`, `create`, `publish`, `scan`, `door_pin`, `add_type`, `invite`). Las descripciones de acciones de escritura listan los campos del cuerpo. `create` aún necesita `header_Idempotency-Key`. Consulta [MCP](/build/mcp).
+
+## API relacionada
+
+- [Crear un evento](/api/events/EventsApiController_create)
+- [Listar eventos](/api/events/EventsApiController_list)
+- [Obtener un escritorio de evento](/api/events/EventsApiController_get)
+- [Publicar un evento](/api/events/EventsApiController_publish)
+- [Añadir un tipo de entrada](/api/events/EventsApiController_addType)
+- [Invitar a un invitado](/api/events/EventsApiController_invite)
+- [Escanear una entrada](/api/events/EventsApiController_scan)
+- [Establecer el PIN de puerta](/api/events/EventsApiController_doorPin)
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout" hint="Pago de entrada con cargo">
+    Checkout alojado
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="Confirmar el pago">
+    Manejo de webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/api/events/EventsApiController_create" hint="Solicitud exacta">
+    API de Eventos
+  </DocsNextStep>
+</DocsNextSteps>

@@ -1,0 +1,424 @@
+---
+title: 'CI/CD'
+description: '本指南涵盖将 lomi. 集成到 CI/CD 管道的最佳实践，确保可靠部署和自动化测试。'
+---
+
+## 环境设置
+
+### 环境变量
+
+```yaml filename="Example .env file for CI"
+# .env.ci
+LOMI_SECRET_KEY=lomi_sk_test_... # 使用专用的测试密钥
+LOMI_WEBHOOK_SECRET=whsec_... # 测试 webhook 密钥
+LOMI_API_URL=https://sandbox.api.lomi.africa # 指向沙箱环境
+LOMI_ENV=test
+```
+
+### 密钥管理
+
+确保您的 CI/CD 环境安全加载所需的密钥。切勿将密钥直接提交到您的代码仓库。
+
+```typescript filename="Loading secrets in Node.js"
+// config/secrets.ts
+export function loadSecrets(): void {
+  const requiredSecrets = ['LOMI_SECRET_KEY', 'LOMI_WEBHOOK_SECRET'];
+
+  for (const secret of requiredSecrets) {
+    if (!process.env[secret]) {
+      console.warn(`Warning: Missing recommended secret: ${secret}`);
+      // 根据您的设置，您可能需要抛出错误：
+      // throw new Error(`Missing required secret: ${secret}`);
+    }
+  }
+}
+
+// 在应用程序或测试设置的早期调用 loadSecrets()
+```
+
+## GitHub Actions
+
+### 测试工作流
+
+在推送和拉取请求时，针对 lomi. 沙箱环境运行集成测试。
+
+```yaml filename=".github/workflows/test.yml"
+name: Test
+
+on:
+  push:
+    branches: [main, develop] # 在 main 和 develop 分支上触发
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3 # 使用最新版本
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18' # 使用当前的 LTS 版本
+          cache: 'npm' # 缓存 npm 依赖
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+        env:
+          LOMI_SECRET_KEY: ${{ secrets.LOMI_TEST_SECRET_KEY }} # 使用 GitHub 密钥
+          LOMI_WEBHOOK_SECRET: ${{ secrets.LOMI_TEST_WEBHOOK_SECRET }}
+          LOMI_API_URL: 'https://sandbox.api.lomi.africa'
+          LOMI_ENV: test
+```
+
+### 部署工作流
+
+仅在推送到主分支时使用生产密钥部署您的应用程序。
+
+```yaml filename=".github/workflows/deploy.yml"
+name: Deploy
+
+on:
+  push:
+    branches: [main] # 仅在推送到 main 时触发
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production # 可选：定义 GitHub 环境以应用保护规则
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      # 示例：部署到 AWS（请替换为您的部署提供商）
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-1 # 您的区域
+
+      - name: Install, Build, and Deploy
+        run: |
+          npm ci
+          npm run build
+          npm run deploy # 您的部署脚本
+        env:
+          LOMI_SECRET_KEY: ${{ secrets.LOMI_PROD_SECRET_KEY }}
+          LOMI_WEBHOOK_SECRET: ${{ secrets.LOMI_PROD_WEBHOOK_SECRET }}
+          LOMI_API_URL: 'https://api.lomi.africa'
+          LOMI_ENV: production
+```
+
+## 自动化测试
+
+### 部署前检查
+
+在部署前，运行检查以确保基本连接性和配置正确。
+
+```typescript filename="Example pre-deployment check script"
+// scripts/pre-deploy-check.ts
+import { LomiSDK } from '@lomi./sdk'; // 假设您的 SDK 包名
+
+async function runPreDeploymentChecks(): Promise<void> {
+  console.log('Running pre-deployment checks...');
+  const apiKey = process.env.LOMI_SECRET_KEY;
+  const apiUrl = process.env.LOMI_API_URL;
+
+  if (!apiKey || !apiUrl) {
+    throw new Error('LOMI_SECRET_KEY and LOMI_API_URL must be set');
+  }
+
+  const lomi = new LomiSDK({
+    apiKey: apiKey,
+    baseUrl: apiUrl,
+  });
+
+  try {
+    // 1. 验证 API 连接性（例如，获取提供商列表）
+    console.log('Checking API connectivity...');
+    const providers = await lomi.providers.list();
+    if (!providers || providers.data.length === 0) {
+      throw new Error('Failed to fetch providers or no providers available.');
+    }
+    console.log(`Successfully fetched ${providers.data.length} providers.`);
+
+    // 2. 可选：如果适用，测试 webhook 端点连接性
+    // 注意：SDK 可能没有直接的 webhook 测试方法。
+    // 您可能需要自定义检查或依赖集成测试。
+    // 示例占位符：
+    // console.log('Checking webhook endpoint...');
+    // const webhookTestResult = await checkMyWebhookEndpoint();
+    // if (!webhookTestResult.success) throw new Error('Webhook endpoint check failed');
+
+    console.log('Pre-deployment checks passed!');
+  } catch (error) {
+    console.error('Pre-deployment check failed:', error);
+    process.exit(1); // 以错误代码退出
+  }
+}
+
+runPreDeploymentChecks();
+```
+
+### 集成测试
+
+编写模拟涉及 lomi. 交互的用户流程的测试。
+
+```typescript filename="Example integration test (using Jest)"
+// tests/integration/payment.test.ts
+import { LomiSDK } from '@lomi./sdk';
+// 假设设置/拆卸逻辑存在于其他地方
+
+describe('Payment Integration', () => {
+  let lomi: LomiSDK;
+
+  beforeAll(() => {
+    // 确保测试所需的 env 变量已设置
+    if (!process.env.LOMI_TEST_SECRET_KEY || !process.env.TEST_MERCHANT_ID) {
+      throw new Error('Missing test environment variables');
+    }
+    lomi = new LomiSDK({
+      apiKey: process.env.LOMI_TEST_SECRET_KEY,
+      baseUrl: 'https://sandbox.api.lomi.africa',
+    });
+    // await setupTestEnvironment(); // 您的测试设置
+  });
+
+  it('should process a test payment end-to-end', async () => {
+    // 创建结账会话
+    const sessionResponse = await lomi.checkoutSessions.create({
+      merchant_id: process.env.TEST_MERCHANT_ID!, // 使用测试商户 ID
+      amount: 1000, // 测试的最小金额
+      currency_code: 'XOF',
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      metadata: { test_order_id: `e2e_${Date.now()}` },
+    });
+    const sessionId = sessionResponse.data.checkout_session_id;
+    expect(sessionId).toBeDefined();
+
+    // 模拟支付（需要测试助手或特定端点）
+    // 此部分高度依赖 lomi. 的测试功能
+    // await lomi.testing.simulatePayment(sessionId, 'succeeded');
+
+    // 验证成功（留出处理时间）
+    // await new Promise(r => setTimeout(r, 5000)); // 如有需要则等待
+    // const updatedSession = await lomi.checkoutSessions.get(sessionId);
+    // expect(updatedSession.data.status).toBe('completed');
+  }, 30000); // 为 E2E 测试增加超时时间
+});
+```
+
+## 部署策略
+
+选择一种在部署期间将风险降至最低的策略。
+
+### 蓝绿部署
+
+维护两个相同的生产环境（蓝和绿）。部署到非活动环境，测试，然后切换流量。
+
+```typescript filename="Conceptual blue-green deployment script"
+// scripts/deploy-blue-green.ts
+async function blueGreenDeploy(newVersion: string): Promise<void> {
+  const currentActive = await getActiveEnvironment(); // 例如，'blue'
+  const inactiveEnv = currentActive === 'blue' ? 'green' : 'blue';
+
+  // 1. 部署到非活动环境
+  console.log(`Deploying version ${newVersion} to ${inactiveEnv}...`);
+  await deployToEnvironment(inactiveEnv, newVersion);
+
+  // 2. 在非活动环境上运行健康检查
+  console.log(`Running health checks on ${inactiveEnv}...`);
+  const health = await checkHealth(inactiveEnv);
+  if (!health.ok) {
+    console.error(
+      `Health check failed for ${inactiveEnv}. Rolling back deployment.`,
+    );
+    // await rollbackDeployment(inactiveEnv); // 可选回滚
+    throw new Error('Health check failed on inactive environment');
+  }
+
+  // 3. 切换流量
+  console.log(`Switching traffic to ${inactiveEnv}...`);
+  await switchTraffic(inactiveEnv);
+
+  // 4. 监控新的活动环境
+  console.log(`Monitoring ${inactiveEnv}...`);
+  // await monitorDeployment(inactiveEnv);
+
+  // 5. 可选：在一段时间后拆除旧环境
+}
+```
+
+### 金丝雀部署
+
+在新版本完全发布之前，逐步将其推广到一小部分用户/流量。
+
+```typescript filename="Conceptual canary deployment script"
+// scripts/deploy-canary.ts
+async function canaryDeploy(newVersion: string): Promise<void> {
+  // 1. 部署新版本，与当前版本并行并限制流量（例如，10%）
+  console.log(`Deploying canary version ${newVersion} with 10% traffic...`);
+  await deployCanaryVersion(newVersion, '10%');
+
+  // 2. 在定义的时间段内监控指标（错误率、延迟）
+  console.log('Monitoring canary metrics...');
+  const metricsOk = await monitorCanaryMetrics({
+    duration: '1h',
+    errorThreshold: 0.05,
+  });
+
+  if (!metricsOk) {
+    console.error('Canary metrics failed. Rolling back canary...');
+    await rollbackCanary(newVersion);
+    throw new Error('Canary deployment failed metrics check');
+  }
+
+  // 3. 逐步增加新版本的流量
+  console.log('Canary metrics OK. Gradually increasing traffic...');
+  await scaleCanaryTraffic(newVersion, '50%');
+  await monitorCanaryMetrics({ duration: '30m' }); // 再次监控
+  await scaleCanaryTraffic(newVersion, '100%'); // 全面发布
+
+  // 4. 停用旧版本
+  console.log('Canary deployment successful. Decommissioning old version...');
+  await decommissionOldVersion();
+}
+```
+
+## 监控
+
+持续监控您的集成健康状况。
+
+### 健康检查
+
+设置 API 连接性和关键功能的自动化检查。
+
+```typescript filename="Conceptual health check function"
+// monitoring/healthCheck.ts
+import { LomiSDK } from '@lomi./sdk';
+// import db from './database'; // 您的数据库连接
+
+export async function checkServiceHealth(): Promise<{
+  status: string;
+  errors: string[];
+}> {
+  const errors: string[] = [];
+  const lomi = new LomiSDK({
+    apiKey: process.env.LOMI_SECRET_KEY!,
+    baseUrl: process.env.LOMI_API_URL!,
+  });
+
+  try {
+    // 检查 lomi. API 状态（例如，列出提供商）
+    await lomi.providers.list();
+  } catch (error: any) {
+    errors.push(`lomi. API check failed: ${error.message}`);
+  }
+
+  // try {
+  //   // 检查数据库健康状况
+  //   await db.raw('SELECT 1');
+  // } catch (error: any) {
+  //   errors.push(`Database check failed: ${error.message}`);
+  // }
+
+  // 检查必要的内部服务...
+
+  return {
+    status: errors.length === 0 ? 'healthy' : 'unhealthy',
+    errors: errors,
+  };
+}
+```
+
+### 指标收集
+
+跟踪与支付和 webhook 相关的关键指标。
+
+```typescript filename="Conceptual metrics collection"
+// monitoring/metrics.ts
+export function collectMetrics(): Record<string, any> {
+  // 示例指标（具体实现取决于您的监控工具）
+  return {
+    // 支付指标
+    payments_processed_total: getTotalPayments(),
+    payments_succeeded_rate: getSuccessRate(),
+    payment_api_latency_ms: getAverageApiLatency(),
+
+    // Webhook 指标
+    webhooks_received_total: getTotalWebhooksReceived(),
+    webhook_verification_failures_total: getWebhookVerificationFailures(),
+    webhook_processing_latency_ms: getAverageWebhookProcessingTime(),
+
+    // 系统指标
+    // system_error_rate: getErrorRate(),
+    // system_cpu_usage: getCPUUsage(),
+  };
+}
+```
+
+## 回滚程序
+
+制定计划，以便在部署引入问题时快速回滚到之前的稳定版本。
+
+### 自动回滚
+
+将回滚步骤集成到您的部署工作流中。
+
+```typescript filename="Conceptual automated rollback script"
+// scripts/rollback.ts
+async function automaticRollback(
+  failedDeploymentId: string,
+  previousVersion: string,
+): Promise<void> {
+  console.log(
+    `Rolling back deployment ${failedDeploymentId} to version ${previousVersion}...`,
+  );
+  try {
+    // 1. 停止向失败版本的流量（如果适用）
+    // await stopTraffic(failedDeploymentId);
+
+    // 2. 重新部署之前的稳定版本
+    await deployToEnvironment('production', previousVersion);
+
+    // 3. 验证回滚成功
+    const health = await checkHealth('production');
+    if (!health.ok) {
+      throw new Error('Rollback verification failed');
+    }
+    console.log(`Rollback to ${previousVersion} successful and verified.`);
+
+    // 4. 通知团队
+    // await notifyTeam(`Rollback completed for deployment ${failedDeploymentId}. Restored version ${previousVersion}.`);
+  } catch (error: any) {
+    console.error(`Automatic rollback failed: ${error.message}`);
+    // await notifyTeam(`CRITICAL: Automatic rollback failed for deployment ${failedDeploymentId}. Manual intervention required.`);
+    throw error; // 重新抛出以表示 CI 失败
+  }
+}
+```
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/testing" hint="需要自动化什么">
+    测试指南
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/security-best-practices" hint="密钥和原始正文">
+    安全最佳实践
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="精确的请求和响应">
+    API 参考
+  </DocsNextStep>
+</DocsNextSteps>

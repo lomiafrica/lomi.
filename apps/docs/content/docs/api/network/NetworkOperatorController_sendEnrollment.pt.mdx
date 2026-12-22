@@ -1,0 +1,88 @@
+---
+title: "Reenviar inscrição"
+description: "Reenviar inscrição"
+full: true
+method: post
+path: /network/enrollments/{id}/send
+operationId: NetworkOperatorController_sendEnrollment
+---
+
+## Visão geral
+
+Reenviar inscrição
+
+Envia novamente o link de convite para um convite aberto e não expirado.
+
+### Quando usar
+
+Use quando o membro informar que nunca recebeu o e-mail.
+
+### Informações úteis
+
+Limitado a 5 por minuto. Convites expirados precisam de uma nova Criação de inscrição. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Consulte também
+
+[Criar inscrição](/api/network/NetworkAccountsController_createEnrollment) · [Listar ou consultar inscrições](/api/network/NetworkAccountsController_lookupEnrollment)
+
+## Endpoint
+
+`POST /network/enrollments/{id}/send`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | ID da inscrição |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `SendNetworkEnrollmentDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `email` | Não | `string` | Enviar para este endereço em vez do e-mail do convite. |
+
+Exemplo de corpo:
+
+```json
+{
+  "email": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Inscrição (objeto: network_enrollment) com invite_email_sent e sent_to |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments/value/send" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_sendEnrollment`
+- **Operação**: `POST /network/enrollments/{id}/send`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

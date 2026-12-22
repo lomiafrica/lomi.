@@ -2,9 +2,8 @@
   "title": "Soldes",
   "description": "Lecture des soldes et vérifications de disponibilité pour réconciliation et préparation des virements.",
   "pages": [
-    "index",
+    "AccountsController_checkAvailableBalance",
     "AccountsController_getBalance",
-    "AccountsController_getBalanceBreakdown",
-    "AccountsController_checkAvailableBalance"
+    "AccountsController_getBalanceBreakdown"
   ]
 }

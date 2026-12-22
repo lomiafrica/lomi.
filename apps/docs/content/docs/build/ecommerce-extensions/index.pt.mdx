@@ -1,0 +1,96 @@
+---
+title: Visão Geral
+description:
+  Plugins oficiais e mantidos para checkout hospedado com lomi. WooCommerce,
+  Magento 2, PrestaShop e Shopify usam o mesmo contrato de API pública para
+  sessões de checkout e webhooks de comerciante.
+---
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+import { Callout } from '@/components/docs/docs-callout';
+
+Instale lomi. na sua loja sem escrever a lógica de checkout você mesmo. Estes módulos criam **sessões de checkout hospedadas**, redirecionam os compradores para o Checkout lomi., e então confirmam o pagamento via **URLs de retorno** e **webhooks de comerciante**.
+
+## Contrato técnico compartilhado
+
+WooCommerce, Magento 2 e PrestaShop se comunicam apenas com a **API pública** do lomi. (`/checkout-sessions`). Eles **não** chamam RPC do Supabase ou endpoints Nest internos.
+
+| Preocupação | Contrato |
+| --- | --- |
+| URL Base | `https://api.lomi.africa` (produção) ou `https://sandbox.api.lomi.africa` (teste) |
+| Autenticação | `X-API-Key`, chave **secreta** do comerciante do painel |
+| Criar sessão | `POST /checkout-sessions` |
+| Confirmar sessão | `GET /checkout-sessions/{id}` |
+| Estado pago | `status` da sessão **`completed`**, com valor/moeda verificado contra o carrinho/pedido |
+| Webhooks | `X-Lomi-Event` (ex. `PAYMENT_SUCCEEDED`), `X-Lomi-Signature`, **HMAC-SHA256 hex** sobre o corpo JSON **bruto** |
+
+Para a redação canônica mantida ao lado do código-fonte, veja:
+
+- [Contrato técnico compartilhado](#contrato-técnico-compartilhado) (esta página)
+- [Verificar pagamentos](/build/reliability/verify-payments) e [Manipular webhooks](/build/reliability/handling-webhooks)
+
+Antes de entrar em produção, leia também [Integração API](/start/first-payment), [Autenticação](/api/authentication) e [Webhooks](/build/reliability) para gerenciamento de assinaturas de saída.
+
+## Onde obter cada plugin
+
+| Plataforma | Artefato de instalação |
+| --- | --- |
+| WooCommerce | **[Baixar dos docs](/build/ecommerce-extensions/woocommerce#step-2--download-the-plugin)** (`woo-lomi.zip`), configuração passo a passo com capturas de tela |
+| Magento 2 | Composer VCS de [magento](https://github.com/lomiafrica/magento) ou copiar para `app/code/Lomi/Payments/` |
+| PrestaShop | Compactar a pasta `lomi/` de [prestashop](https://github.com/lomiafrica/prestashop) |
+| Shopify | [Painel](https://dashboard.lomi.africa) → **Configurações → Métodos de pagamento → Conectores** (instalação personalizada, sem zip) |
+| Bubble | [Editor Bubble](https://bubble.io/home/plugins) → **Plugins → Adicionar plugins → lomi.** (ou sincronização GitHub), configuração passo a passo [setup](/build/ecommerce-extensions/bubble) |
+
+## Escolha sua plataforma
+
+<Cards>
+  <Card
+    title="WooCommerce"
+    description="Gateway de pagamento WordPress / WooCommerce"
+    href="/build/ecommerce-extensions/woocommerce"
+  />
+  <Card
+    title="Magento 2"
+    description="Módulo de checkout hospedado Lomi_Payments"
+    href="/build/ecommerce-extensions/magento"
+  />
+  <Card
+    title="PrestaShop"
+    description="Módulo PrestaShop 1.7+"
+    href="/build/ecommerce-extensions/prestashop"
+  />
+  <Card
+    title="Shopify"
+    description="App personalizado, pagar no carrinho com dinheiro móvel e cartões"
+    href="/build/ecommerce-extensions/shopify"
+  />
+  <Card
+    title="Bubble"
+    description="Plugin no-code Bubble.io, checkout redirecionado ou incorporado"
+    href="/build/ecommerce-extensions/bubble"
+  />
+</Cards>
+
+<Callout type="info">
+  **Shopify** é distribuído como um **app de instalação personalizada** (não pagamentos da App Store). Habilite-o em [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Configurações → Métodos de pagamento → Conectores**, então instale na sua loja via OAuth.
+</Callout>
+
+## Outras formas de integrar
+
+Não está em uma plataforma suportada, ou construindo um fluxo personalizado? Estas opções oferecem o mesmo checkout hospedado sem um plugin de loja:
+
+- **[Widget de incorporação](/build/accept/checkout)**, um botão de checkout drop-in e modal para qualquer site (incluindo Bubble e HTML personalizado).
+- **[Checkout hospedado](/build/accept/checkout)**, a página lomi. para onde seus plugins redirecionam os compradores.
+- **[Storefront](https://store.lomi.africa)**, páginas de produtos do comerciante e fluxos de assinatura (`display_on_storefront` em produtos do catálogo).
+- **[CLI](/build/cli)**, criar e testar sessões de checkout do seu terminal.
+- **[MCP](/build/mcp)**, conduzir checkout de agentes de IA e fluxos de trabalho de IDE.
+
+## Plugin, incorporação ou API?
+
+| Você quer… | Use |
+| --- | --- |
+| Adicionar pagamentos a uma loja suportada (Woo, Magento, PrestaShop, Shopify, Bubble) | O **plugin** para aquela plataforma |
+| Adicionar um botão de checkout a um site personalizado ou página no-code | **[Widget de incorporação](/build/accept/checkout)** |
+| Controle total do seu próprio backend | A **[API pública](/start/first-payment)** (`POST /checkout-sessions`) |
+| Vender de um catálogo de produtos hospedado (sem plugin de loja) | **[Storefront](https://store.lomi.africa)** com [Produtos](/build/billing/products) (`display_on_storefront`) |
+| Automatizar ou testar de um terminal ou agentes de IA | **[CLI](/build/cli)** ou **[MCP](/build/mcp)** |

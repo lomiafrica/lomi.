@@ -1,0 +1,111 @@
+---
+title: "Criar sessão de checkout"
+description: "Criar sessão de checkout"
+full: true
+method: post
+path: /checkout-sessions
+operationId: CheckoutSessionsController_create
+---
+
+## Visão geral
+
+Criar sessão de checkout
+
+Cria uma sessão de checkout hospedada para que o comprador conclua o pagamento na experiência de checkout hospedada. As sessões expiram; crie uma nova sessão se o link expirar.
+
+### Quando usar
+
+Use para e-commerce, faturas ou qualquer fluxo em que você deseja que a lomi. hospede a coleta de pagamento e retorne o cliente ao seu site.
+
+### Bom saber
+
+Prefira sessões de checkout em vez de cobranças ad-hoc quando precisar de uma experiência consistente do comprador em todos os métodos de pagamento. Para produtos pay_what_you_want, o valor deve estar dentro dos limites minimum_amount e maximum_amount do preço vinculado (unidade × quantidade).
+
+### Consulte também
+
+[Links de pagamento](/api/payment-links/PaymentLinksController_create) · [Recuperar sessão de checkout](/api/checkout-sessions/CheckoutSessionsController_findOne)
+
+## Endpoint
+
+`POST /checkout-sessions`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta da Rede lomi. (`acct_...`). Quando presente, a chave de API atua como o Operador e a solicitação direciona para a Conta de Membro conectada. |
+
+### Corpo da requisição
+
+Payload da sessão: forneça `amount` (e campos opcionais do produto) ou `line_items` para um carrinho multi-produto.
+
+Esquema: `object`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `amount` | Sim | `number` | - |
+| `currency_code` | Não | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | Opcional. Retorna para default_currency da organização quando omitido. |
+| `title` | Não | `string` | - |
+| `description` | Não | `string` | - |
+| `customer_id` | Não | `string` | - |
+| `customer_email` | Não | `string` | - |
+| `customer_name` | Não | `string` | - |
+| `customer_phone` | Não | `string` | - |
+| `customer_city` | Não | `string` | - |
+| `customer_country` | Não | `string` | - |
+| `customer_address` | Não | `string` | - |
+| `customer_postal_code` | Não | `string` | - |
+| `product_id` | Não | `string` | - |
+| `price_id` | Não | `string` | - |
+| `subscription_id` | Não | `string` | - |
+| `allow_quantity` | Não | `boolean` | - |
+| `quantity` | Não | `number` | - |
+| `success_url` | Não | `string` | - |
+| `cancel_url` | Não | `string` | - |
+| `allow_coupon_code` | Não | `boolean` | - |
+| `require_billing_address` | Não | `boolean` | Quando verdadeiro, exibe e exige o endereço de cobrança no checkout. Padrão falso quando não definido. |
+| `require_email` | Não | `boolean` | Quando verdadeiro, exibe e exige o e-mail do cliente. Padrão verdadeiro quando não definido. |
+| `require_phone` | Não | `boolean` | Quando verdadeiro, exibe e exige o telefone do cliente. Padrão verdadeiro quando não definido. |
+| `require_name` | Não | `boolean` | Quando verdadeiro, exibe e exige o nome do cliente. Padrão verdadeiro quando não definido. |
+| `fields` | Não | `array<object>` | Esquema opcional de campos de checkout ordenados. Quando fornecido, substitui os booleanos require_*. |
+| `payment_link_id` | Não | `string` | - |
+| `metadata` | Não | `object` | - |
+| `line_items` | Não | `array<object>` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "amount": 10000
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+| `400` | Requisição inválida, parâmetros inválidos ou ausentes |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":10000}'
+```
+
+## OpenAPI
+
+- **operationId**: `CheckoutSessionsController_create`
+- **Operação**: `POST /checkout-sessions`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

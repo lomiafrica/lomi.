@@ -13,20 +13,13 @@ Connect your **WordPress / WooCommerce** store to **lomi. hosted checkout**. Cus
   **Store owners and admins**: you only need WordPress, a lomi. account, and this page. You do **not** need GitHub or command-line tools.
 </Callout>
 
-<Callout type="info" title="Related products">
-  - **API keys**: [Dashboard → Developers → API keys](/start/api-keys)
-  - **Webhooks**: [Dashboard webhooks](/build/reliability) — subscribe to **`PAYMENT_SUCCEEDED`** and **`REFUND_COMPLETED`**
-  - **Hosted checkout**: [Checkout](/build/accept/checkout), where shoppers pay after redirect
-  - **Subscriptions**: [Subscriptions](/build/billing/subscriptions), recurring products via checkout
-</Callout>
-
 ## Before you start
 
 | Requirement | Details |
 | --- | --- |
 | WordPress | **6.2+** |
 | WooCommerce | **9.6+** (install from **Plugins → Add New** if needed) |
-| Store currency | **XOF**, **USD**, or **EUR** |
+| Store currency | XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL |
 | lomi. account | [Create one free](https://dashboard.lomi.africa) |
 | HTTPS | Required in production (for webhooks and checkout return URLs) |
 
@@ -186,10 +179,6 @@ See also [Verify payments](/build/reliability/verify-payments).
 
 The lomi. **branding card** (pay-with image, payment icons, secure-checkout hint) is rendered by the plugin. The **payment option row** around it (radio button, border, spacing) is controlled by WooCommerce and your WordPress theme.
 
-<Callout type="info" title="Recommended setup">
-  Use the **WooCommerce Checkout block** (not the legacy `[woocommerce_checkout]` shortcode). Block checkout is more consistent across themes and is what we test most often.
-</Callout>
-
 ### What we support
 
 | Checkout type | Support level | Notes |
@@ -216,10 +205,6 @@ Popular builder themes (Astra, Divi, Elementor, etc.) may add checkout CSS that 
 3. Temporarily switch to **Storefront** or **Twenty Twenty-Four**: if lomi. looks correct there, the issue is theme-specific CSS.
 4. Check **Appearance → Customize → Additional CSS** for rules targeting `.wc-block-checkout` or `.payment_method_*`.
 5. Contact [lomi. support](https://lomi.africa/contact) with your theme name, WooCommerce version, and a screenshot, include whether you use Blocks or classic checkout.
-
-<Callout type="warn" title="Theme changes">
-  Switching themes can change payment-option layout. That is expected in the WordPress ecosystem; not a sign that lomi. is misconfigured. Re-test checkout after any theme or WooCommerce major update.
-</Callout>
 
 ---
 

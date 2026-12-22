@@ -1,0 +1,58 @@
+---
+title: "Obtener un medidor"
+description: "Obtener un medidor"
+full: true
+method: get
+path: /meters/{id}
+operationId: MetersController_findOne
+---
+
+## Overview
+
+Obtener un medidor
+
+Devuelve un medidor por ID. Los eventos consumen la suma de `quantity`. La agregación almacenada no modifica el balance.
+
+### When to use this
+
+Úselo cuando tenga un ID de medidor y necesite su nombre, producto o estado activo.
+
+### See also
+
+[Listar medidores](/api/meters/MetersController_findAll) · [Balance del medidor](/api/meters/MetersController_getBalance)
+
+## Endpoint
+
+`GET /meters/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | ID del medidor |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/meters/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `MetersController_findOne`
+- **Operation**: `GET /meters/{id}`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

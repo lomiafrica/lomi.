@@ -13,36 +13,15 @@ Answer a request from the filing partner
 
 Text, a document uploaded first with POST /company-formations/&#123;id&#125;/documents, or both. When no request is left open the file goes back to the partner; for an API partner the answers are sent back and the filing resubmitted (TEST files only), or handed to staff when they cannot be mapped. An 11-digit NIN in the text of an NIN request is stored as a sealed document, not as text.
 
-
 ### When to use this
 
 Use this endpoint when your flow needs `POST /company-formations/&#123;id&#125;/info-requests/&#123;requestId&#125;/answer` (Answer a request from the filing partner).
-
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
 
 ## Endpoint
 
 `POST /company-formations/{id}/info-requests/{requestId}/answer`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -69,7 +48,6 @@ Example body:
   "document_public_id": "doc_7K2M9P4Q6R8S2T"
 }
 ```
-
 
 ## Responses
 

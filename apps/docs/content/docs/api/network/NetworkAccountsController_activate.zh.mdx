@@ -1,0 +1,89 @@
+---
+title: "激活会员账户"
+description: "激活会员账户"
+full: true
+method: post
+path: /network/accounts/{account}/activate
+operationId: NetworkAccountsController_activate
+---
+
+## Overview
+
+激活会员账户
+
+将会员状态设置为激活，并授予邀请时请求的功能（对于 API 邀请，`transfer.receive` 和 `payout.request`），适用于测试和生产环境。
+
+### 使用时机
+
+当 KYC 已获批准且会员可以开始收款，或需要恢复受限会员时使用。
+
+### 注意事项
+
+在 KYC 状态为 `approved` 或 `starter_business`，或组织验证状态为 `verified` 或 `starter` 之前会返回 400 拒绝。获取 KYC 状态接口会返回 `activation_block` 及原因。触发 `NETWORK_MEMBERSHIP_ACTIVE` 事件。需要不带 `Lomi-Account` 的操作员密钥。
+
+### 另请参阅
+
+[获取 KYC 状态](/api/network/NetworkAccountsController_getKyc) · [上传 KYC 文档](/api/network/NetworkAccountsController_uploadDocument)
+
+## Endpoint
+
+`POST /network/accounts/{account}/activate`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- |
+| `account` | 是 | - | 会员账户 ID（acct_...） |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的 schema 版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求体
+
+JSON 请求负载。
+
+Schema: `ActivateNetworkAccountDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `metadata` | 否 | `object` | 存储在会员审计事件中。 |
+
+请求体示例：
+
+```json
+{
+  "metadata": {}
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 会员资格（对象：network_membership）：&#123; account, membership_status, kyc_status, verification_status, capabilities: &#123; test, live &#125; &#125; |
+| `400` | KYC 未获批准，或会员资格无法激活 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需对创建类调用进行安全重试，请在流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/activate" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"metadata":{}}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_activate`
+- **操作**: `POST /network/accounts/{account}/activate`
+
+完整 schema 和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

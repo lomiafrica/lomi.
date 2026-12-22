@@ -1,0 +1,64 @@
+---
+title: "Obter cobrança de cartão incorporada"
+description: "Obter cobrança de cartão incorporada"
+full: true
+method: get
+path: /charge/card/{id}
+operationId: ChargesController_getCardCharge
+---
+
+## Visão geral
+
+Obter cobrança de cartão incorporada
+
+Recupera o status da cobrança de cartão e a transação vinculada, quando presente.
+
+### Quando usar
+
+Use após a confirmação do cliente para consultar o status.
+
+### Consulte também
+
+[Criar cobrança de cartão](/api/charge/ChargesController_createCardCharge)
+
+## Endpoint
+
+`GET /charge/card/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | ID do pagamento com cartão (pi_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta da rede lomi. (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Cobrança de cartão |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/charge/card/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_getCardCharge`
+- **Operação**: `GET /charge/card/{id}`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

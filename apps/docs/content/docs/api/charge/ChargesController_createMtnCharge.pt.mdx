@@ -1,0 +1,96 @@
+---
+title: "Criar cobrança MTN"
+description: "Criar cobrança MTN"
+full: true
+method: post
+path: /charge/mtn
+operationId: ChargesController_createMtnCharge
+---
+
+## Visão geral
+
+Criar cobrança MTN
+
+Inicia uma cobrança MTN RequestToPay voltada para o pagador. Com uma chave de API de **teste**, a transação é concluída no ledger sem chamar o sandbox da MTN. As respostas incluem **`next_action`** (`await_webhook` com `status`) junto com `data.status`. Use uma sessão de checkout, a menos que seu aplicativo precise bloquear este rail.
+
+### Quando usar
+
+Use para cobrança MTN iniciada pelo servidor quando você **não** estiver usando uma sessão de checkout hospedada.
+
+### Bom saber
+
+Cobranças em produção exigem que a MTN esteja conectada à sua organização e um MSISDN válido. Reembolsos em pagamentos MTN em produção usam a API de reembolso de Disbursement via [Criar reembolso](/api/refunds/RefundsController_create).
+
+### Consulte também
+
+[Mobile money](/build/payment-channels) · [Cobranças diretas](/build/accept/direct-charges) · [Criar cobrança Wave](/api/charge/ChargesController_createWaveCharge) · [Criar reembolso](/api/refunds/RefundsController_create) · [Transações](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`POST /charge/mtn`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID da conta lomi. Network opcional (`acct_...`). Quando presente, a chave de API atua como o Operador e a requisição direciona para a Conta de Membro conectada. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `CreateMtnChargeDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `amount` | Sim | `number` | - |
+| `currency` | Sim | `string` | - |
+| `organizationId` | Não | `string` | - |
+| `merchantId` | Não | `string` | - |
+| `customer` | Sim | `CustomerDto` | - |
+| `description` | Não | `string` | - |
+| `countryCode` | Não | `string` | - |
+| `productId` | Não | `string` | - |
+| `subscriptionId` | Não | `string` | - |
+| `quantity` | Não | `number` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "amount": 1000,
+  "currency": "XOF",
+  "customer": {
+    "name": "...",
+    "phoneNumber": "..."
+  }
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Cobrança MTN iniciada |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer":{"name":"...","phoneNumber":"..."}}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createMtnCharge`
+- **Operação**: `POST /charge/mtn`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

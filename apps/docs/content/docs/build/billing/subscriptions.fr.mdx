@@ -16,10 +16,6 @@ L’API Subscriptions permet de lister et récupérer des **instances d’abonne
   Les SDK exposent des helpers **`/subscriptions`** pour lister, récupérer, mettre à jour et résilier des abonnements. Exemples par route et transitions de statut : **[Abonnements](/api/subscriptions)**. Les champs immuables et les règles d’annulation suivent les descriptions OpenAPI de chaque opération.
 </Callout>
 
-<Callout type="info">
-  Pour les parcours d’inscription (essais, types de premier paiement, montants de session), voir **[Comportement du tunnel : Abonnements](/build/accept/checkout-behavior#subscription-checkout)**.
-</Callout>
-
 ## Comment les abonnements sont créés
 
 Les instances d’abonnement sont créées lorsqu’un client achète un **produit récurrent** via :
@@ -51,10 +47,6 @@ Le mobile money n’expose pas de jeton hors session comme les cartes. Sans moye
 3. Si le client ne paie pas à temps, le **traitement des impayés** peut passer l’abonnement en `past_due`, `paused` ou `cancelled` selon `failed_payment_action` du produit.
 
 Cela correspond au fonctionnement des rails mobile money en production (approbation PIN, pas de mandat permanent). C’est intentionnel, pas une fonctionnalité carte manquante.
-
-<Callout type="info">
-  **Raccourci support :** « Pourquoi mon abonnement Wave ne s’est pas débité automatiquement ? » → Les renouvellements mobile money exigent que le client ouvre le lien de renouvellement et approuve le paiement. Les cartes se renouvellent automatiquement si un moyen de paiement a été enregistré à l’inscription.
-</Callout>
 
 Votre intégration doit :
 

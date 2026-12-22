@@ -83,7 +83,7 @@ lomi update
 
 ### `lomi quickstart`
 
-Golden-path connectivity check and recommended next steps. See [Quickstart command](/build/cli/quickstart-command).
+Golden-path connectivity check and recommended next steps. See [Quickstart command](/build/cli).
 
 ```bash
 lomi quickstart
@@ -204,7 +204,7 @@ lomi charges hold \
 | Flag | Description |
 | --- | --- |
 | `--amount` | Amount to block |
-| `--currency` | `XOF`, `USD`, or `EUR` |
+| `--currency` | Public API currency enum (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL) |
 | `--customer-id` | Existing customer. Otherwise pass `--email` and `--name` |
 | `--description` | Optional description |
 
@@ -320,7 +320,7 @@ After creation, prints the checkout URL and a ready-to-paste HTML embed snippet 
 <button id="pay">Pay</button>
 ```
 
-See [Embed checkout widget](/build/accept/embed-widget) for inline mode and self-hosted `dist/lomi.js`.
+See [Embed checkout widget](/build/accept/checkout) for inline mode and self-hosted `dist/lomi.js`.
 
 ### `lomi payments create`
 

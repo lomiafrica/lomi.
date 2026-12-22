@@ -13,7 +13,6 @@ Cancel embedded card charge
 
 Cancels a card charge before completion.
 
-
 ### When to use this
 
 Use when the buyer abandons checkout.
@@ -22,19 +21,9 @@ Use when the buyer abandons checkout.
 
 [Create card charge](/api/charge/ChargesController_createCardCharge)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/card/{id}/cancel`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -43,11 +32,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | Card payment id (pi_...) |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -58,7 +42,6 @@ _No query parameters._
 ### Request body
 
 _No application/json body for this operation._
-
 
 ## Responses
 

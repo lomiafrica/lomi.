@@ -1,0 +1,131 @@
+---
+title: Shopify
+description:
+  Instala la app de lomi. para Shopify (instalación personalizada), habilita el pago desde el carrito y acepta dinero móvil y tarjetas mediante sesiones de pago alojadas y webhooks firmados.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+La app de lomi. para Shopify permite a los comerciantes aceptar **Wave, dinero móvil, tarjetas y más** desde la **página del carrito** mediante el checkout alojado de lomi. Los clientes pagan en lomi.; los pedidos de Shopify se crean como **borradores antes de la redirección** y se completan cuando el pago es exitoso.
+
+<Callout type="info">
+  Esta es una integración de **omisión del carrito** distribuida como una **app de instalación personalizada**. No es un método de pago nativo de Shopify en el checkout y no aparece en la Shopify App Store para pagos.
+</Callout>
+
+## Requisitos
+
+- Tienda Shopify con la app de lomi. instalada (enlace de instalación personalizada de lomi.)
+- Cuenta de comerciante de lomi. con **clave API secreta** y **secreto de firma de webhook**
+- Moneda de la tienda entre XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL
+- HTTPS en el host de la app. El host de producción aún no está activo, por lo que el panel deja Shopify desactivado.
+
+La distribución se realiza mediante **instalación personalizada** desde el [panel de lomi.](https://dashboard.lomi.africa) (no es una versión pública en GitHub).
+
+## Paso 1, Instalar la app
+
+### Desde el panel de lomi. (recomendado)
+
+La fila de Shopify en el panel muestra **Próximamente**. El interruptor permanece apagado y no hay botón de Instalar.
+
+`connect.lomi.africa` no resuelve, por lo que al abrir ese host se muestra un error de nombre. El enlace de instalación vuelve cuando la app está alojada y ese nombre apunta a ella. Hasta entonces, no envíes a un comerciante a `https://connect.lomi.africa/install`.
+
+## Paso 2, Conectar las claves API
+
+1. Abre la app integrada → **Configuración**.
+2. Pega tu **clave secreta de prueba** (`lomi_sk_test_…`) y **secreto de webhook de prueba** (`whsec_…`).
+3. Haz clic en **Conectar con lomi.**
+
+La app usa el prefijo de la clave para seleccionar la API de sandbox o live (claves de prueba → sandbox).
+
+## Paso 3, Verificar el estado de configuración
+
+El panel de **Estado de configuración** debe mostrar:
+
+- **Clave secreta API**: Configurada
+- **Conexión API**: `GET /me` exitoso
+- **Modo de prueba**: API de Sandbox (clave de prueba)
+
+Al cambiar a live, pega una **clave secreta live** y el **secreto de webhook live** correspondiente.
+
+## Paso 4, Conectar webhooks
+
+1. Copia la **URL del webhook** desde Configuración (`{app_host}/api/webhooks/lomi/payment-success`).
+2. En el panel → **Webhooks**, crea el endpoint.
+3. Habilita **`PAYMENT_SUCCEEDED`** y **`REFUND_COMPLETED`**.
+4. Pega el secreto de firma en la Configuración de la app.
+
+## Paso 5, Añadir el bloque del carrito
+
+**Tienda online → Temas → Personalizar → Carrito** → añade el bloque de app **Pagar con lomi.** → guardar.
+
+## Paso 6, Ejecutar un pago de prueba
+
+1. Añade artículos al carrito y haz clic en **Pagar con lomi.**
+2. Completa el pago de sandbox en el checkout alojado.
+3. Confirma que el borrador de pedido de Shopify se ha completado.
+
+## Pasar a producción
+
+Reemplaza la clave de prueba + secreto de webhook con las credenciales live (misma pantalla de Configuración) y ejecuta un pequeño pago real.
+
+## Resumen de configuración
+
+1. En la **Configuración** de la app, pega tu **clave secreta** y **secreto de webhook** de lomi.
+2. En [dashboard.lomi.africa](https://dashboard.lomi.africa) → **Webhooks**, crea un endpoint:
+   - URL: `{app_host}/api/webhooks/lomi/payment-success` (mostrado en Configuración)
+   - Evento: **`PAYMENT_SUCCEEDED`**
+   - Secreto de firma: mismo valor que en la Configuración de la app de Shopify
+3. Elige el **modo de envío**:
+   - **Solo subtotal**: cobra solo los artículos del carrito
+   - **Subtotal + tarifa de envío fija**: añade una cantidad fija de envío al borrador de pedido
+4. En **Tienda online → Temas → Personalizar → Carrito**, añade el bloque de app **Pagar con lomi.** y guarda.
+5. Prueba con un carrito que contenga uno o más artículos.
+
+## Flujo de pago
+
+1. El cliente añade artículos al carrito y hace clic en **Pagar con lomi.** en la página del carrito.
+2. El bloque del tema lee `/cart.js` y llama a **`POST /apps/lomi/cart-pay`** (proxy de app, firmado por Shopify).
+3. La app crea un **borrador de pedido** de Shopify con todos los artículos del carrito (y envío fijo opcional).
+4. La app llama a **`POST /checkout-sessions`** en lomi. con amount = total del borrador de pedido y metadata (`shopify_draft_order_id`, `shopify_shop`, etc.).
+5. El cliente completa el pago en el Checkout de lomi.
+6. lomi. envía el webhook **`PAYMENT_SUCCEEDED`** → la app completa el **borrador de pedido existente** en Shopify.
+7. El cliente llega a **`/shopify/order-complete`**; el carrito se vacía y se muestra la referencia del pedido.
+
+## Webhooks
+
+| Encabezado | Función |
+| --- | --- |
+| `X-Lomi-Event` | Debe ser `PAYMENT_SUCCEEDED` para completar el borrador de pedido |
+| `X-Lomi-Signature` | HMAC-SHA256 hex del **cuerpo en bruto**, secret = secreto de webhook del panel |
+
+Metadata utilizada para la conciliación:
+
+- `shopify_shop`
+- `shopify_draft_order_id`
+- `shopify_draft_order_name`
+- `shopify_checkout_session_id`
+
+## Limitaciones
+
+- No es un **Socio de pagos** / método de pago nativo del checkout (sin Shop Pay, sin pasarela de UI de checkout).
+- **Envío e impuestos** del checkout de Shopify no están disponibles en la página del carrito, usa solo subtotal o una **tarifa de envío fija** en la configuración de la app.
+- **Reembolsos** se gestionan en el panel de lomi., no automáticamente desde el Admin de Shopify.
+- **No** envíes este flujo de omisión del carrito a la Shopify App Store pública (política de Shopify sobre omisión del checkout).
+
+## QA de puesta en producción
+
+| Escenario | Esperado |
+| --- | --- |
+| Carrito de un artículo | Una línea en el borrador de pedido; el importe de lomi. coincide con el total del borrador |
+| Varios artículos / qty &gt; 1 | Todas las variantes y cantidades en el borrador de pedido |
+| Modo solo subtotal | Sin línea de envío en el borrador de pedido |
+| Modo envío fijo | Total del borrador = subtotal + tarifa configurada |
+| Pago exitoso | Borrador de pedido completado; carrito vaciado en la página de éxito |
+| Reintento de webhook | Sin pedidos duplicados en Shopify |
+| Cancelación en lomi. | El cliente vuelve a `/cart`; el borrador permanece abierto |
+
+## Relacionado
+
+- [Centro de comercio electrónico](/build/ecommerce-extensions)
+- [WooCommerce](/build/ecommerce-extensions/woocommerce): referencia para checkout alojado + contrato de webhook
+- [Webhooks](/build/reliability)

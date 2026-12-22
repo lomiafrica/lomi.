@@ -13,24 +13,13 @@ Retrieve product
 
 Returns a single product by ID including prices. Responds with **404** when unknown or inaccessible.
 
-
 ### When to use this
 
 Use before checkout composition or when validating a stored product ID.
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /products/{id}`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -39,13 +28,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `id` | Yes | - | UUID du produit |
-
-### Query parameters
-
-_No query parameters._
-
-
-
 
 ## Responses
 

@@ -1,0 +1,64 @@
+---
+title: "Criar ou recuperar uma sessão de pagamento de fatura"
+description: "Criar ou recuperar uma sessão de pagamento de fatura"
+full: true
+method: post
+path: /invoices/{id}/checkout-session
+operationId: InvoicesController_createCheckoutSession
+---
+
+## Visão geral
+
+Criar ou recuperar uma sessão de pagamento de fatura
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `POST /invoices/{id}/checkout-session` (Criar ou recuperar uma sessão de pagamento de fatura).
+
+## Endpoint
+
+`POST /invoices/{id}/checkout-session`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/invoices/value/checkout-session" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `InvoicesController_createCheckoutSession`
+- **Operação**: `POST /invoices/{id}/checkout-session`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

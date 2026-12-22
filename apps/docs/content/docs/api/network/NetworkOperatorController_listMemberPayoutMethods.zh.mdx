@@ -1,0 +1,69 @@
+---
+title: "列出成员支付方式"
+description: "列出成员支付方式"
+full: true
+method: get
+path: /network/accounts/{account}/payout-methods
+operationId: NetworkOperatorController_listMemberPayoutMethods
+---
+
+## Overview
+
+列出成员支付方式
+
+返回您创建的成员账户的支付方式。账户号码将被掩码。
+
+### 何时使用
+
+在发送支付前，用于检查成员将通过何种方式收到款项。
+
+### 须知
+
+自行开通 lomi. 账户的成员在其仪表板中管理支付方式：403 `kyc_not_owned_by_operator`。操作员密钥**不带** `Lomi-Account`。
+
+### 另请参阅
+
+[添加成员支付方式](/api/network/NetworkOperatorController_createMemberPayoutMethod)
+
+## Endpoint
+
+`GET /network/accounts/{account}/payout-methods`
+
+## Request
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `account` | 是 | - | 成员账户 ID (acct_...) |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | payout_method 对象列表 |
+| `403` | kyc_not_owned_by_operator |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/accounts/value/payout-methods" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_listMemberPayoutMethods`
+- **Operation**: `GET /network/accounts/{account}/payout-methods`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

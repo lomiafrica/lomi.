@@ -1,0 +1,73 @@
+---
+title: "Recomendación inteligente de forma jurídica y estimación de tarifas en 4 categorías"
+description: "Recomendación inteligente de forma jurídica y estimación de tarifas en 4 categorías"
+full: true
+method: get
+path: /company-formations/countries/{country}/recommend
+operationId: recommendCompanyFormationLegalForm
+---
+
+## Overview
+
+Recomendación inteligente de forma jurídica y estimación de tarifas en 4 categorías
+
+Recomienda la forma jurídica más adecuada y conforme a la normativa según el objetivo del fundador (solo, co_founders, investors, branch, lightweight) y calcula las tarifas estatutarias/notariales/variables en 4 categorías a partir de los datos opcionales de capital y alquiler anual.
+
+### When to use this
+
+Utiliza este endpoint cuando tu flujo necesite `GET /company-formations/countries/{country}/recommend` (Recomendación inteligente de forma jurídica y estimación de tarifas en 4 categorías).
+
+## Endpoint
+
+`GET /company-formations/countries/{country}/recommend`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `country` | Yes | - |  |
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `locale` | query | No | - |  |
+| `annual_rent` | query | No | - |  |
+| `capital_amount` | query | No | - |  |
+| `foreign_owned` | query | No | - |  |
+| `goal` | query | No | - |  |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Success |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Errors
+
+Errors follow the standard JSON error format (status code and machine-readable message). Validate inputs before calling; **401** indicates a missing/invalid key, **404** a missing resource for this organization, **429** rate limiting. For safe retries on create-style calls, send an idempotency key when your flow supports it.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/countries/value/recommend?locale=en&annual_rent=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `recommendCompanyFormationLegalForm`
+- **Operation**: `GET /company-formations/countries/{country}/recommend`
+
+Full schemas and **Try it**: [API reference](/api). Machine-readable contract: repo `apps/docs/openapi.json`.

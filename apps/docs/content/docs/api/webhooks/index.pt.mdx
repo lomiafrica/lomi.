@@ -1,0 +1,37 @@
+---
+title: 'Webhooks'
+description: 'Crie endpoints de webhook, envie eventos de teste, inspecione logs de entrega e tente novamente entregas com falha.'
+index: true
+---
+
+Webhooks são a fonte operacional de verdade para eventos que terminam fora do caminho de redirecionamento do navegador. Esta seção inclui gerenciamento de endpoints e operações de log de entrega.
+
+## O que pertence aqui
+
+- Criar e atualizar endpoints de webhook.
+- Enviar um evento de teste para validar seu manipulador.
+- Listar logs de entrega ao depurar.
+- Tentar novamente uma entrega com falha a partir de um log conhecido.
+- Remover endpoints que não devem mais receber eventos.
+
+## Notas de confiabilidade
+
+Verifique assinaturas com o corpo bruto da solicitação, armazene IDs de eventos processados e torne o cumprimento idempotente. Redirecionamentos são úteis para a experiência do cliente, mas webhooks são mais seguros para reconciliação final.
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.

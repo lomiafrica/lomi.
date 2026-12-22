@@ -1,0 +1,17 @@
+{
+  "title": "客户",
+  "pages": [
+    "CustomersController_block",
+    "CustomersController_create",
+    "CustomersController_createPortalSession",
+    "CustomersController_findAll",
+    "CustomersController_findOne",
+    "CustomersController_getPortalAudit",
+    "CustomersController_getSubscriptions",
+    "CustomersController_getTransactions",
+    "CustomersController_remove",
+    "CustomersController_topBySpend",
+    "CustomersController_unblock",
+    "CustomersController_update"
+  ]
+}

@@ -1,0 +1,58 @@
+---
+title: '支付链接如何工作？'
+description: '创建可重复使用或一次性支付 URL，客户可通过电子邮件、聊天、发票、二维码和社交渠道打开。'
+---
+
+支付链接让您无需构建结账流程即可接受付款。创建链接、与客户分享，然后从仪表板或 webhook 协调已完成的付款。
+
+<DocsScreenshot name="build/payment-links" alt="lomi. 仪表板中的支付链接列表" />
+
+## 何时使用支付链接
+
+使用支付链接用于：
+
+- 发票和服务付款。
+- 活动门票、押金、捐款或小型目录。
+- 通过 WhatsApp、电子邮件、短信或社交媒体销售。
+- 在构建完整应用结账之前快速的无代码支付流程。
+
+当每个付款都应从您的后端订单流程创建时，请改用[托管结账](/build/accept/checkout)。
+
+## 链接类型
+
+| 类型 | 最佳用途 | 说明 |
+| --- | --- | --- |
+| 产品链接 | 销售已知产品或订阅 | 金额来自产品或价格 |
+| 即时链接 | 收取自定义金额 | 金额直接在链接上设置 |
+
+## 创建支付链接
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payment-links" \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "link_type": "instant",
+    "title": "Consulting deposit",
+    "currency_code": "XOF",
+    "amount": 50000,
+    "success_url": "https://example.com/thanks"
+  }'
+```
+
+将返回的 URL 分享给客户。
+
+从仪表板，Charge → Send to customer 对一个金额执行相同的操作。输入姓名和电子邮件。lomi. 保存客户并通过电子邮件发送链接。客户打开页面并选择已启用的支付方式。在他们付款之前不会收取任何费用。必须被阻止和稍后释放的卡存款是[卡扣款](/build/accept/card-holds)，而不是此链接。
+
+## 我应该验证什么？
+
+- 链接在预期环境中打开：测试或生产。
+- 金额、货币、标题和描述清晰。
+- 成功 URL 将客户发送到有用的地方。
+- 您的 webhook 或仪表板流程捕获已完成的交易。
+
+## 相关 API
+
+- [创建支付链接](/api/payment-links/PaymentLinksController_create)
+- [列出支付链接](/api/payment-links/PaymentLinksController_findAll)
+- [结账行为](/build/accept/checkout-behavior)

@@ -1,0 +1,63 @@
+---
+title: "Contagem de cobertura de empresas parceiras em toda a África"
+description: "Contagem de cobertura de empresas parceiras em toda a África"
+full: true
+method: get
+path: /company-formations/network/map
+operationId: getCompanyFormationNetworkMap
+---
+
+## Visão geral
+
+Contagem de cobertura de empresas parceiras em toda a África
+
+Contagem agregada pública por país africano de empresas parceiras distintas que responderam, demonstraram interesse, estão em negociações ou são parceiras ativas, além dos totais pan-africanos.
+
+### Quando usar
+
+Use para renderizar um mapa de cobertura de parceiros em todo o continente sem autenticar ou expor nomes de empresas.
+
+### Informações úteis
+
+Apenas contagens; nenhum nome de empresa é retornado e o interesse não é um acordo assinado. Retorna 503 se o diretório de parceiros estiver temporariamente inacessível.
+
+### Consulte também
+
+[Todos os países](/api/company-formations/listCompanyFormationCountries) · [Oferta por país](/api/company-formations/getCompanyFormationOffer)
+
+## Endpoint
+
+`GET /company-formations/network/map`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Replica a info.version do OpenAPI (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `503` | service_unavailable: o banco de dados de parceiros não está acessível. Os chamadores mantêm sua última cópia. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/network/map" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `getCompanyFormationNetworkMap`
+- **Operação**: `GET /company-formations/network/map`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

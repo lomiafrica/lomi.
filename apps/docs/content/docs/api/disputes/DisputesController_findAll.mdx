@@ -13,7 +13,6 @@ List disputes
 
 Returns card payment disputes for your organization with optional status and date filters.
 
-
 ### When to use this
 
 Use for support queues, reconciliation, and automation on `DISPUTE_*` webhooks.
@@ -22,26 +21,11 @@ Use for support queues, reconciliation, and automation on `DISPUTE_*` webhooks.
 
 [Get dispute](/api/disputes/DisputesController_findOne) · [Disputes guide](/build/money/disputes)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /disputes`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
@@ -58,8 +42,6 @@ _No path parameters beyond the URL pattern._
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Account` | header | No | - | Optional lomi. Network account id (`acct_...`). When present, the API key acts as the Operator and the request targets the connected Member Account. |
-
-
 
 ## Responses
 

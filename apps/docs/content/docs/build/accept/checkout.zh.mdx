@@ -1,0 +1,331 @@
+---
+title: '如何使用结账？'
+description: '创建结账会话，将客户重定向到 lomi.，然后通过重定向、仪表板记录和 webhook 确认结果。'
+---
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+<Callout type="info">
+嵌入/小部件结账在本页介绍（以前是单独的嵌入小部件指南）。
+</Callout>
+托管结账是大多数团队推荐的首次集成方式。您的服务器创建会话，客户在 lomi. 托管的页面上付款，您的系统确认结果。
+
+不要将创建响应视为已付款。实时移动支付是异步的。
+
+<TaskSurfaces task="take-a-payment" />
+
+## 何时使用托管结账
+
+当您需要以下功能时，请使用托管结账：
+
+- 包含多种支付方式的完整支付页面。
+- 减少您自己应用中的支付 UI 和合规工作。
+- 清晰的成功和取消重定向流程。
+- 支持基于产品或基于金额的结账。
+- 从沙盒测试到实时支付的可靠路径。
+
+## 创建结账会话
+
+您的服务器调用 `POST /checkout-sessions` 并将客户重定向到 `checkout_url`。
+
+**API 参考（完整请求模式）：** [创建结账会话](/api/checkout-sessions/CheckoutSessionsController_create)
+
+**必填字段：**
+
+| 字段 | 说明 |
+| --- | --- |
+| `currency_code` | 必填；XOF、USD、EUR、XAF、GHS、KES、MAD、ZAR、GBP、CAD、NGN、BWP、GMD、LSL、MGA、MWK、NAD、RWF、ZMW、BRL 之一。Wave/SPI 费用仅支持 XOF。 |
+| `amount` | 必填，除非您传递 `product_id` 或 `line_items` |
+| `product_id` / `price_id` | 基于目录的结账；金额从价格中获取 |
+| `success_url` / `cancel_url` | 支付或取消后将客户发送到哪里 |
+| `customer_email` | 可选，预填托管表单 |
+| `require_name` / `require_email` / `require_phone` / `require_billing_address` | 可选，控制结账表单字段；参见 [结账表单字段](/build/accept/checkout-behavior#checkout-form-fields) |
+
+传递 `metadata` 以存储您自己的订单 ID。每个可选字段请参见 API 页面。
+
+### 自定义金额产品
+
+当 `product_id` 或 `price_id` 指向 `pricing_model: pay_what_you_want` 的价格时：
+
+- **省略 `amount`**：会话使用建议单价（价格行上的 `amount`）× `quantity`。
+- **传递 `amount`**：必须是有效小计：单价在 `[minimum_amount, maximum_amount]` 范围内 × `quantity`。服务器会拒绝超出范围的值。
+- **托管结账**：买家可以在支付前更改单价；验证在客户端和服务器端运行。
+- **程序化流程**：当您已知所选总额时，在创建会话时设置 `amount`。
+
+### 多商品结账（`line_items`）
+
+当您传递 **`line_items`** 时，每一行必须是相同的产品类型，采用**标准**（固定）定价。一次性产品可以共享购物车。用量包可以共享购物车。API 返回 **400** 并附带以下错误之一：
+
+| 代码 | 含义 |
+|------|---------|
+| `line_items_pwyw_not_supported` | 某行使用 `pay_what_you_want`。请使用单产品会话。 |
+| `line_items_recurring_not_supported` | 某行是周期性产品。请在单独的会话中销售该计划。 |
+| `line_items_mixed_product_types` | 购物车混合了一次性产品和用量包。 |
+
+### 周期性（订阅）产品
+
+当 `product_id` 指向**周期性**产品时：
+
+- **省略 `amount`**：会话使用所选 `price_id` 的目录价格（订阅不乘以数量）。
+- **传递 `amount`**：必须与目录周期性价格匹配以进行验证（除非在支付时使用按比例计算的首次收费；参见 [结账行为：订阅结账](/build/accept/checkout-behavior#subscription-checkout)）。
+- **试用或 `non_initial` 注册**：客户在结账时可能支付 **$0**，但会话记录通常仍存储**目录价格**，因此 `create_checkout_session` 满足 `amount > 0`。除非省略 `amount` 并依赖产品派生的定价，否则不要传递 `amount: 0`。
+- 完成结账会创建**订阅**（`SUBSCRIPTION_CREATED` webhook），而不仅仅是一次性 `payment` 交易。
+
+示例：
+
+```typescript
+const subscriptionSession = await lomi.checkoutSessions.create({
+  product_id: 'prod_recurring_abc...',
+  price_id: 'price_monthly_xyz...',
+  currency_code: 'XOF',
+  customer_email: 'customer@example.com',
+  success_url: 'https://your-site.com/welcome',
+  allow_coupon_code: true,
+});
+```
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// 简单金额结账
+const session = await lomi.checkoutSessions.create({
+  amount: 10000,
+  currency_code: 'XOF',
+  title: 'Order #12345',
+  description: 'Payment for items in cart',
+  customer_email: 'customer@example.com',
+  success_url: 'https://your-site.com/success',
+  cancel_url: 'https://your-site.com/cancel',
+  metadata: {
+    order_id: 'ORD-12345',
+  },
+});
+
+// 基于产品的结账
+const productSession = await lomi.checkoutSessions.create({
+  product_id: 'prod_abc123...',
+  currency_code: 'XOF',
+  quantity: 2,
+  allow_coupon_code: true,
+  success_url: 'https://your-site.com/success',
+});
+
+// 自定义金额和数量的 PWYW 产品
+const pwywSession = await lomi.checkoutSessions.create({
+  product_id: 'prod_tip_jar...',
+  currency_code: 'XOF',
+  amount: 1500,
+  quantity: 2,
+  success_url: 'https://your-site.com/success',
+});
+
+console.log(`Redirect to: ${session.checkout_url}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+# 简单金额结账
+session = client.checkout_sessions.create({
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Order #12345",
+    "description": "Payment for items in cart",
+    "customer_email": "customer@example.com",
+    "success_url": "https://your-site.com/success",
+    "cancel_url": "https://your-site.com/cancel",
+    "metadata": {
+        "order_id": "ORD-12345"
+    }
+})
+
+# 自定义金额和数量的 PWYW 产品
+pwyw_session = client.checkout_sessions.create({
+    "product_id": "prod_tip_jar...",
+    "currency_code": "XOF",
+    "amount": 1500,
+    "quantity": 2,
+    "success_url": "https://your-site.com/success"
+})
+
+print(f"Redirect to: {session['checkout_url']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/checkout-sessions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "title": "Order #12345",
+    "description": "Payment for items in cart",
+    "customer_email": "customer@example.com",
+    "success_url": "https://your-site.com/success",
+    "cancel_url": "https://your-site.com/cancel",
+    "metadata": {
+      "order_id": "ORD-12345"
+    }
+  }'
+```
+</Tab>
+
+</Tabs>
+
+### 响应
+
+```json
+{
+  "id": "cs_abc123...",
+  "checkout_url": "https://checkout.lomi.africa/cs_abc123...",
+  "status": "open",
+  "amount": 10000,
+  "currency_code": "XOF",
+  "title": "Order #12345",
+  "customer_email": "customer@example.com",
+  "expires_at": "2024-01-15T11:30:00Z",
+  "created_at": "2024-01-15T10:30:00Z"
+}
+```
+
+---
+
+## 使用嵌入而非重定向
+
+要让客户留在您的页面上，请使用嵌入 SDK 和相同的 `checkout_url`：
+
+```javascript
+import { loadLomiCheckout } from '@lomi./embed';
+
+loadLomiCheckout({
+  checkoutUrl: session.checkout_url,
+  mode: 'modal',
+  onComplete: (payload) => console.log(payload.transactionId),
+});
+```
+
+有关模态、内联和自托管设置，请参见 [嵌入结账小部件](/build/accept/checkout)。
+
+## 确认支付
+
+使用重定向来改善客户体验，而非最终对账。您的服务器在履行订单前应依赖 webhook 或服务器端 API 读取。
+
+确认：
+
+- 结账会话状态。
+- 相关交易状态。
+- 金额、货币、客户和元数据。
+- webhook 事件签名和事件 ID。
+
+## 常见变体
+
+| 变体 | 使用场景 |
+| --- | --- |
+| 固定金额 | 您的后端已知金额 |
+| 产品结账 | 金额应来自产品或价格 |
+| 订阅结账 | 客户正在开始周期性计划 |
+| 启用优惠券的结账 | 您允许折扣码 |
+| 测试结账 | 您正在使用 `lomi_sk_test_...` 进行验证 |
+
+## 列出和检索会话
+
+使用 API 参考按 ID 列出或获取会话：
+
+- [列出结账会话](/api/checkout-sessions/CheckoutSessionsController_findAll)
+- [获取结账会话](/api/checkout-sessions/CheckoutSessionsController_findOne)
+
+## Webhook
+
+商家 webhook 订阅（lomi. 调用**您的** URL）使用 [Webhook](/build/reliability) 中记录的 **`webhook_event`** 枚举。HTTP 正文字段 `` `event` `` 和 `` `X-Lomi-Event` `` 标头使用这些值（例如 `` `PAYMENT_SUCCEEDED` ``）。
+
+对于**您的**服务器上的结账结果，至少订阅：
+
+| `authorized_events` 值 | 触发时机 |
+| ------------------------- | ------------- |
+| `` `PAYMENT_SUCCEEDED` `` | 支付完成；有效载荷 `` `data` `` 遵循交易形状（参见 [Webhook](/build/reliability)）。 |
+| `` `PAYMENT_FAILED` `` | 支付尝试失败（包括某些提供商失败路径）。 |
+
+在 `` `webhook_event` `` 枚举中**没有**单独的 `` `checkout.session.*` `` 事件。未成功收费的会话过期反映在**会话**和**交易**记录上（例如状态 `` `expired` ``）；请使用 `` `GET /checkout-sessions/{id}` `` 或使用 `` `status=expired` `` / `` `completed` `` 列出，而不是期望名为 `checkout.session.expired` 的商家 webhook。
+
+---
+
+## 相关 API
+
+- [创建结账会话](/api/checkout-sessions/CheckoutSessionsController_create)
+- [列出结账会话](/api/checkout-sessions/CheckoutSessionsController_findAll)
+- [获取结账会话](/api/checkout-sessions/CheckoutSessionsController_findOne)
+- [结账行为](/build/accept/checkout-behavior)
+- [Webhook](/build/reliability)
+
+## 何时使用嵌入、重定向或支付元素
+
+| 方法 | 最佳用途 |
+| --- | --- |
+| **重定向**（[托管结账](/build/accept/checkout)） | 最简单的集成；客户短暂离开您的网站 |
+| **嵌入**（本指南） | 相同的结账 UI，留在您的页面上 |
+| **支付元素** | 您拥有 UI；在您的布局中收集卡或移动支付 |
+
+## 第 1 步：创建结账会话
+
+您的服务器创建会话并将 `checkout_url` 返回给浏览器。
+
+**curl**
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/checkout-sessions" \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000,
+    "currency_code": "XOF",
+    "success_url": "https://example.com/success",
+    "cancel_url": "https://example.com/cancel"
+  }'
+```
+
+**TypeScript SDK**
+
+```typescript
+import { lomiApi } from './lib/lomi/client';
+
+const session = await lomiApi.createCheckoutSession({
+  success_url: 'https://example.com/success',
+  cancel_url: 'https://example.com/cancel',
+  amount: 10000,
+  currency_code: 'XOF',
+});
+
+// 将 session.checkout_url 传递给嵌入 SDK
+```
+
+**CLI**
+
+```bash
+lomi checkout create
+```
+
+CLI 打印重定向 URL 和可直接粘贴的嵌入代码片段。
+
+## 第 2 步：安装 @lomi./embed
+
+```bash
+npm install @lomi./embed
+```

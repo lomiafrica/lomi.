@@ -1,0 +1,10 @@
+{
+  "title": "Incorporar",
+  "description": "Registre empresas en África desde un solo archivo guiado, portal de socios, API, SDK o MCP.",
+  "icon": "Landmark",
+  "pages": [
+    "index",
+    "founders",
+    "partners"
+  ]
+}

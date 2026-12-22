@@ -13,7 +13,6 @@ Create Switch charge (server-side card authorization)
 
 Authorizes a card from server-supplied credentials and routes it across acquiring rails. May return a redirect URL for 3DS authentication or signal `retry_other_rail` to fall back to another rail. Requires a PCI-DSS-compliant integration. Utilisez une session de checkout, sauf si votre application doit verrouiller ce rail.
 
-
 ### Quand l’utiliser
 
 Utilisez lorsque votre intégration est conforme PCI-DSS et soumet les informations de carte côté serveur, plutôt que de collecter les cartes via le checkout hébergé ou Payment Elements.
@@ -26,31 +25,11 @@ La soumission des informations de carte brutes nécessite une intégration confo
 
 [Créer un encaissement carte](/api/charge/ChargesController_createCardCharge) · [Encaissements directs](/build/accept/direct-charges)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /charge/switch`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -94,7 +73,6 @@ Exemple de corps :
   "cvv": "123"
 }
 ```
-
 
 ## Réponses
 

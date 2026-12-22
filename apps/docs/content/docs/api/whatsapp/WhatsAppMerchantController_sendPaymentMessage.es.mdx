@@ -1,0 +1,65 @@
+---
+title: "Enviar un enlace de pago por WhatsApp"
+description: "Envía un enlace de pago alojado al número de WhatsApp conectado."
+full: true
+method: post
+path: /whatsapp/payment-messages
+operationId: WhatsAppMerchantController_sendPaymentMessage
+---
+
+## Overview
+
+Envía un enlace `pay.lomi.africa` a `to` en el número conectado. Utiliza una plantilla aprobada, por lo que el cliente no necesita haber escrito primero.
+
+Pasa `amount` como lo que paga el cliente (`5000` XOF es 5000, `10` USD es 10.00), o `checkout_session_id` (UUID) para un checkout que ya creaste. `Idempotency-Key` opcional al crear un checkout.
+
+Cuando el cliente envía un mensaje al número, lomi. también puede responder en ese chat con un botón de pago. Esa ruta es `inbound_payment_link` en `GET /whatsapp`.
+
+## Endpoint
+
+`POST /whatsapp/payment-messages`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Idempotency-Key` | header | No | string | Reproduce la respuesta original cuando se crea un checkout. |
+
+### Body
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `to` | Yes | string | Número de WhatsApp del cliente. |
+| `amount` | No | number | Lo que paga el cliente. 10000 es 10000 en XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD y ZAR. |
+| `currency_code` | No | `XOF` \| `USD` \| `EUR` | Moneda del cargo. |
+| `title` | No | string | Etiqueta en el enlace de pago. |
+| `checkout_session_id` | No | uuid | Checkout existente para enviar en lugar de crear uno. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Enlace de pago enviado en el número conectado |
+| `401` | Clave API inválida o faltante |
+
+## Errors
+
+Los errores siguen el formato JSON estándar. **401** significa que la clave falta o es inválida. **400** significa que `to` falta, o que ni `amount` ni `checkout_session_id` pueden construir un enlace.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/whatsapp/payment-messages" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"+2250100000000","amount":1500,"currency_code":"XOF"}'
+```
+
+## OpenAPI
+
+- **operationId**: `WhatsAppMerchantController_sendPaymentMessage`
+- **Operation**: `POST /whatsapp/payment-messages`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

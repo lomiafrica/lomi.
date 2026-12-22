@@ -13,20 +13,13 @@ Connect your **Bubble.io** app to **lomi. hosted checkout**. Shoppers pay on a s
   **No-code makers**: you only need a Bubble app, a lomi. account, and this page. Server actions pick the correct API host from your key, so there is no base URL to configure.
 </Callout>
 
-<Callout type="info" title="Related products">
-  - **API keys**: [Dashboard → Developers → API keys](/start/api-keys)
-  - **Webhooks**: [Dashboard webhooks](/build/reliability) — subscribe to **`PAYMENT_SUCCEEDED`** and **`REFUND_COMPLETED`**
-  - **Hosted checkout**: [Checkout](/build/accept/checkout), where shoppers pay after redirect
-  - **Embed widget**: [Embed widget](/build/accept/embed-widget), alternative when you want a button on a Bubble page
-</Callout>
-
 ## Before you start
 
 | Requirement | Details |
 | --- | --- |
 | Bubble app | Any paid plan that supports installed plugins |
 | Plugin API version | **4** (set in the plugin **Shared** tab) |
-| Store currency | **XOF**, **USD**, or **EUR** |
+| Store currency | XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL |
 | lomi. account | [Create one free](https://dashboard.lomi.africa) |
 | HTTPS | Bubble apps are HTTPS by default (required for webhooks and return URLs) |
 
@@ -107,7 +100,7 @@ See also [Verify payments](/build/reliability/verify-payments).
 
 **Refunds**: issue from the [dashboard](https://dashboard.lomi.africa); the `REFUND_COMPLETED` webhook updates your Thing.
 
-**Embed mode**: set the **lomi. Pay button** (or **Open checkout embed**) to `embed` to keep shoppers in your app; listen for `oncomplete` or the `lomi:checkout-complete` window event. This reuses the [embed widget](/build/accept/embed-widget).
+**Embed mode**: set the **lomi. Pay button** (or **Open checkout embed**) to `embed` to keep shoppers in your app; listen for `oncomplete` or the `lomi:checkout-complete` window event. This reuses the [embed widget](/build/accept/checkout).
 
 **Webhook headers**: `X-Lomi-Event`, `X-Lomi-Signature` (HMAC-SHA256 hex of the raw body). Details: [Handling webhooks](/build/reliability/handling-webhooks) and [Webhooks](/build/reliability).
 

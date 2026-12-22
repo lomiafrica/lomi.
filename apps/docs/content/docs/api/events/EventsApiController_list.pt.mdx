@@ -1,0 +1,43 @@
+---
+title: "Listar eventos"
+description: "Listar eventos"
+full: true
+method: get
+path: /events
+operationId: EventsApiController_list
+---
+
+## Visão geral
+
+Cada linha é uma mesa de evento: vendidos, restantes, escaneados e compradores recentes.
+
+## Endpoint
+
+`GET /events`
+
+## Requisição
+
+Sem parâmetros de caminho, parâmetros de consulta ou corpo da requisição.
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `403` | Ingressos desativados |
+
+## Erros
+
+**403** significa que os ingressos estão desativados. **401** significa que a chave da API está ausente ou inválida. **429** significa muitas requisições.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_list`
+- **Operation**: `GET /events`

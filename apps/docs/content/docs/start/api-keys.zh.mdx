@@ -1,0 +1,75 @@
+---
+title: '我的 API 密钥在哪里？'
+description: '查找您的测试和正式密钥，了解每个密钥的用途，并安全地存储它们。'
+---
+
+API 密钥将您的应用程序连接到 lomi.。在构建时使用测试密钥，仅在集成验证通过后切换到正式密钥。
+
+<DocsScreenshot name="start/api-keys" alt="仪表板设置中的测试和正式 API 密钥" />
+
+## 密钥在哪里？
+
+打开仪表板并前往 **设置 -> 访问令牌** 或您账户对应的开发者/API 设置页面。
+
+您将看到测试和正式环境各自的密钥：
+
+| 密钥 | 前缀 | 使用场景 |
+| --- | --- | --- |
+| 秘密测试密钥 | `lomi_sk_test_...` | 构建时在您的服务器上使用 |
+| 秘密正式密钥 | `lomi_sk_live_...` | 生产环境中的服务器 |
+| 可发布测试密钥 | `lomi_pk_test_...` | 测试模式下的浏览器/移动端卡片流程 |
+| 可发布正式密钥 | `lomi_pk_live_...` | 正式模式下的浏览器/移动端卡片流程 |
+
+## 我应该使用哪个密钥？
+
+仅在您控制的服务器、脚本、工作进程和 CI 任务中使用秘密密钥。切勿在前端代码、移动应用、公共仓库、日志、截图或支持消息中暴露秘密密钥。
+
+仅在指南明确要求时使用可发布密钥，例如使用 Payment Elements 进行嵌入式卡片确认。
+
+## 环境变量
+
+将密钥存储在运行时环境中：
+
+```bash filename=".env.example"
+LOMI_SECRET_KEY=lomi_sk_test_xxxxxxxxxxxxxxxxxxxxxx
+LOMI_PUBLISHABLE_KEY=lomi_pk_test_xxxxxxxxxxxxxxxxxxxxxx
+LOMI_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxx
+```
+
+上线时，将测试密钥替换为正式密钥，并将原始 HTTP 调用指向 `https://api.lomi.africa`。
+
+## 验证密钥是否有效
+
+```bash
+curl -sS \
+  -H "X-API-Key: $LOMI_SECRET_KEY" \
+  "https://sandbox.api.lomi.africa/accounts"
+```
+
+如果请求返回 `401`，请检查您是否复制了完整的秘密密钥，以及您的服务器是否正确加载了环境变量。
+
+## 请求头 [#request-headers]
+
+在商户 REST 调用中发送这些请求头。请求头名称不区分大小写。
+
+| 请求头 | 必需 | 使用场景 |
+| --- | --- | --- |
+| `X-API-Key`（或 `X-API-KEY`） | 是 | 每个商户请求。别名：`x-lomi-api-key`。也接受 `Authorization: Bearer <secret>`。 |
+| `Content-Type` | JSON 请求体时 | `application/json` 用于带请求体的 POST/PATCH |
+| `Idempotency-Key` | 涉及资金移动的写入操作 | `POST /payment-requests`、`POST /refunds`、`POST /payouts`、`POST /settlements/instant` 和 `POST /charge/*` 必需。推荐用于 `POST /checkout-sessions`（可选，以便现有商户应用无需此字段即可创建托管页面）。参见 [幂等性密钥](/build/reliability/idempotency-keys)。 |
+| `X-Scenario-Key` | 否 | 沙箱**直接** Wave/MTN 模式（`pending` 或 `failed`）。托管结账和卡片忽略此字段。参见 [模拟错误](/build/reliability/testing)。 |
+| `Lomi-Account` | 否 | lomi. 网络：操作员密钥指向成员 `acct_...`。参见 [网络](/build/platform/network)。 |
+
+响应包含 `X-Request-Id`（错误响应体中也包含 `request_id`）。您无需发送追踪请求头。
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="沙箱中的首次入账">
+    创建测试支付
+  </DocsNextStep>
+  <DocsNextStep href="/api/authentication" hint="密钥如何发送">
+    API 认证
+  </DocsNextStep>
+  <DocsNextStep href="/api/errors" hint="状态码和响应结构">
+    错误
+  </DocsNextStep>
+</DocsNextSteps>

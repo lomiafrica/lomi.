@@ -13,7 +13,6 @@ Activate Member Account
 
 Sets the membership to active and grants the capabilities requested on the invite (for API invites, `transfer.receive` and `payout.request`) in test and live.
 
-
 ### When to use this
 
 Use when KYC is approved and the member can start receiving money, or to reinstate a restricted member.
@@ -26,19 +25,9 @@ Refused with 400 until KYC is `approved` or `starter_business`, or the organizat
 
 [Get KYC status](/api/network/NetworkAccountsController_getKyc) · [Upload KYC document](/api/network/NetworkAccountsController_uploadDocument)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/activate`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `account` | Yes | - | Member Account id (acct_...) |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -76,7 +60,6 @@ Example body:
   "metadata": {}
 }
 ```
-
 
 ## Responses
 

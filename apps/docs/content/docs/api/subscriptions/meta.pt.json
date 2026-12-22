@@ -1,0 +1,12 @@
+{
+  "title": "Assinaturas",
+  "pages": [
+    "SubscriptionsController_cancel",
+    "SubscriptionsController_changePlan",
+    "SubscriptionsController_findAll",
+    "SubscriptionsController_findOne",
+    "SubscriptionsController_getUsage",
+    "SubscriptionsController_resume",
+    "SubscriptionsController_update"
+  ]
+}

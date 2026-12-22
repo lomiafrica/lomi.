@@ -1,0 +1,483 @@
+---
+title: 'Gestión de webhooks'
+description: 'Los webhooks proporcionan actualizaciones en tiempo real sobre eventos en tu cuenta de lomi. Esta guía explica cómo recibir y procesar estas notificaciones de forma segura.'
+---
+
+<Callout type="info">
+La guía de fiabilidad de webhooks está integrada en esta guía de webhooks.
+</Callout>
+Para una introducción general y guía de configuración, consulta [Configurar webhooks](/build/reliability).
+
+Comportamiento operativo (reintentos, eventos duplicados, registros de entrega): [Fiabilidad de webhooks](/build/reliability/handling-webhooks).
+
+## Qué necesitas
+
+- Un endpoint HTTPS que acepte `POST` con un cuerpo JSON
+- El **secreto de firma** del webhook (`whsec_…`) desde el panel, almacenado como `LOMI_WEBHOOK_SECRET`, que lomi. no envía en la entrega
+- Middleware que preserve el **cuerpo de la solicitud en bruto** para HMAC (ver más abajo)
+- Verificar `X-Lomi-Signature` **antes** de analizar el JSON o ejecutar middleware de autenticación destinado a tu propia API
+- Devolver **`200`** / **`204`** en unos segundos, luego procesar el evento de forma asíncrona
+- Deduplicar por el `id` del evento de nivel superior (los duplicados son normales)
+
+<Callout type="warn" title="Cuerpo en bruto: verifica antes de analizar">
+  La verificación de firma debe usar los **bytes exactos** que lomi. envió. Volver a serializar JSON después de `express.json()` cambia el espaciado o el orden de las claves y rompe el HMAC.
+
+  **Incorrecto:** `app.post('/webhook', express.json(), …)` y luego `JSON.stringify(req.body)` para el MAC.
+
+  **Correcto:** `app.post('/webhook', express.raw({ type: 'application/json' }), …)` y pasar `req.body` (un `Buffer`) al verificador, luego `JSON.parse` solo después de que coincida la firma.
+</Callout>
+
+## Resumen de configuración
+
+### Configura tu endpoint
+
+Asegúrate de tener un endpoint HTTPS dedicado listo para recibir solicitudes POST con un cuerpo JSON.
+
+```typescript filename="Basic Express setup for webhooks"
+import express from 'express';
+import crypto from 'crypto';
+
+const app = express();
+
+// Define your webhook handling function
+async function handleWebhook(req: express.Request, res: express.Response) {
+  const LOMI_WEBHOOK_SECRET = process.env.LOMI_WEBHOOK_SECRET;
+  if (!LOMI_WEBHOOK_SECRET) {
+    console.error('Webhook secret is not configured.');
+    return res.status(500).send('Webhook configuration error');
+  }
+
+  // Verify signature (implementation below)
+  const signature = req.headers['x-lomi-signature'] as string;
+  if (
+    !signature ||
+    !verifySignature(req.body, signature, LOMI_WEBHOOK_SECRET)
+  ) {
+    return res.status(400).send('Invalid signature');
+  }
+
+  // Respond quickly to acknowledge receipt
+  res.status(200).json({ received: true });
+
+  // Process the event asynchronously
+  const event = JSON.parse(req.body.toString());
+  try {
+    await processWebhookEvent(event);
+  } catch (error) {
+    console.error('Error processing webhook event:', error);
+    // Log the error, but don't fail the response to lomi.
+  }
+}
+
+// Use express.raw() middleware to access the raw body for signature verification
+app.post(
+  '/your-webhook-endpoint',
+  express.raw({ type: 'application/json' }),
+  handleWebhook,
+);
+
+// Your signature verification function (see below)
+function verifySignature(
+  payload: Buffer,
+  signature: string,
+  secret: string,
+): boolean {
+  // ... implementation ...
+  return true; // Placeholder
+}
+
+// Your event processing logic
+async function processWebhookEvent(event: any): Promise<void> {
+  console.log(`Processing event: ${event.id}, Type: ${event.event}`);
+  // Add your business logic here based on event.event
+}
+
+// Start the server...
+```
+
+### Verificar firmas
+
+Siempre verifica el encabezado `X-Lomi-Signature` para asegurarte de que la solicitud proviene realmente de lomi. y no ha sido manipulada.
+
+```typescript filename="Webhook signature verification function"
+import crypto from 'crypto';
+
+function verifySignature(
+  payload: Buffer, // Raw request body (Buffer)
+  signatureHeader: string,
+  secret: string,
+): boolean {
+  if (!payload || !signatureHeader || !secret) {
+    return false;
+  }
+
+  try {
+    const hmac = crypto
+      .createHmac('sha256', secret)
+      .update(payload)
+      .digest('hex');
+
+    // Use timing-safe comparison
+    return crypto.timingSafeEqual(
+      Buffer.from(signatureHeader),
+      Buffer.from(hmac),
+    );
+  } catch (error) {
+    console.error('Error during signature verification:', error);
+    return false;
+  }
+}
+```
+
+<h2 id="webhook-signing-vs-authorization">Secreto de firma vs encabezados de autorización (evitar fallos 401)</h2>
+
+La gestión de webhooks usa tu **clave API de comerciante** (`X-API-Key`), pero **lomi. no envía esa clave (ni `Authorization: Bearer …`) al entregar eventos a tu URL.** [`lomi listen`](/build/cli/listen) sigue la misma regla: los reenvíos usan un cliente HTTP nuevo y nunca adjuntan la clave API del CLI.
+
+Para las solicitudes HTTP de webhook **salientes**, espera solo:
+
+| Encabezado | Propósito |
+| ------ | ------- |
+| `Content-Type` | `application/json` |
+| `X-Lomi-Signature` | HMAC-SHA256 (**hex**) del cuerpo JSON **en bruto** usando el secreto de firma del webhook de este endpoint |
+| `X-Lomi-Event` | El mismo valor que `"event"` de nivel superior en el cuerpo JSON |
+| `X-Lomi-Timestamp` | Instante ISO-8601 cuando lomi. construyó el sobre (mismo valor que `timestamp` del cuerpo) |
+| `User-Agent` | `lomi.-Webhook/1.0` |
+
+El secreto de firma **`whsec_…`** es para que **tú** verifiques `X-Lomi-Signature` en el cuerpo en bruto, no un token que lomi. coloca en `Authorization`.
+
+**Ventana de repetición (opcional):** `X-Lomi-Timestamp` es informativo. El HMAC aún cubre solo el cuerpo en bruto, por lo que puedes mantener los verificadores existentes sin cambios. Si quieres rechazar repeticiones retrasadas, analiza el encabezado como ISO-8601 y descarta solicitudes con más de **300 segundos**. No cambies a un esquema de carga firmada `t=…,v1=…`; eso rompería todos los verificadores enviados.
+
+**Si los registros de entrega muestran HTTP 401**, o un cuerpo de respuesta como `Authentication required`, esa respuesta casi siempre proviene **de tu propio servidor o proxy** (middleware de autenticación del framework, puerta de enlace API, Cloudflare Access, una regla Bearer general, etc.) **antes** de que se ejecute tu controlador de webhook. lomi. no puede satisfacer una puerta de clave Bearer o API personalizada en POST.
+
+**Qué cambiar en tu lado:** expón una ruta de webhook **dedicada** (ruta o subdominio) **sin** middleware de clave API global, verifica `X-Lomi-Signature` primero usando el secreto del endpoint, luego devuelve `2xx`. Tus otras rutas REST pueden seguir requiriendo Bearer o claves API normalmente.
+
+Relacionado: los registros de entrega capturan el estado HTTP y el cuerpo de respuesta de tu endpoint; consulta [Webhooks](/api/webhooks).
+
+## Procesamiento de eventos
+
+Una vez verificada la firma, puedes procesar de forma segura la carga del evento.
+
+```typescript filename="Processing webhook events"
+interface LomiWebhookEvent {
+  id: string; // UUID: use for idempotency/dedupe
+  event: string; // e.g., 'PAYMENT_SUCCEEDED'
+  timestamp: string;
+  data: unknown; // Structure depends on the event type
+  /** Mirrors API host `NODE_ENV` (e.g. `production`, `development`), not a checkout sandbox discriminator */
+  lomi_environment: string;
+}
+
+async function processWebhookEvent(event: LomiWebhookEvent): Promise<void> {
+  // Optional: Check if event ID has already been processed for idempotency
+  if (await hasEventBeenProcessed(event.id)) {
+    console.log(`Event ${event.id} already processed. Skipping.`);
+    return;
+  }
+
+  console.log(`Processing event: ${event.id}, Type: ${event.event}`);
+
+  switch (event.event) {
+    case 'PAYMENT_SUCCEEDED':
+      const transaction = event.data; // Contains transaction object
+      console.log(
+        `Payment succeeded for transaction: ${transaction.transaction_id}`,
+      );
+      // Example: Fulfill order, grant access, update database
+      // await fulfillOrder(transaction.metadata?.order_id, transaction);
+      break;
+
+    case 'PAYMENT_FAILED':
+      const failedTxn = event.data;
+      console.log(
+        `Payment failed for transaction: ${failedTxn.transaction_id}`,
+      );
+      // Example: Notify customer, update order status to failed
+      // await handleFailedPayment(failedTxn.metadata?.order_id, failedTxn);
+      break;
+
+    case 'SUBSCRIPTION_CREATED':
+      const subscription = event.data;
+      console.log(`Subscription created: ${subscription.subscription_id}`);
+      // Example: Provision service for new subscription
+      break;
+
+    case 'SUBSCRIPTION_RENEWED':
+      const renewed = event.data;
+      console.log(`Subscription renewed: ${renewed.subscription_id}`);
+      // Example: Extend access for the new billing period
+      break;
+
+    case 'SUBSCRIPTION_CANCELLED':
+      const cancelledSub = event.data;
+      console.log(`Subscription cancelled: ${cancelledSub.subscription_id}`);
+      // Example: Revoke access at period end or immediately
+      break;
+
+    // Add cases for other events you subscribe to...
+
+    default:
+      console.warn(`Unhandled event type: ${event.event}`);
+  }
+
+  // Optional: Mark event as processed
+  await markEventAsProcessed(event.id);
+}
+
+// Placeholder functions for idempotency checks (implement with your database/cache)
+async function hasEventBeenProcessed(eventId: string): Promise<boolean> {
+  // Check your storage if eventId exists
+  return false; // Replace with actual check
+}
+async function markEventAsProcessed(eventId: string): Promise<void> {
+  // Store eventId in your storage
+}
+```
+
+## Mejores prácticas
+
+### Responder rápidamente
+
+**Diseño de reconocimiento primero:** Trata el `POST` del webhook como un shim de transporte. Valida `X-Lomi-Signature`, persiste o encola lo que absolutamente necesites para no perder el sobre, luego devuelve **`200`** / **`204`** a lomi. inmediatamente. Cualquier cosa que toque proveedores externos, SQL pesado o lógica de saga de varios pasos debe ejecutarse **después** de que el ciclo de vida HTTP se complete con éxito desde el punto de vista de lomi.
+
+Reconoce la recepción del webhook devolviendo un código de estado `2xx` (por ejemplo, `200`) **en un pequeño número de segundos en el peor de los casos**: pero **apunta a una latencia sub-segundo** de forma rutinaria. Razón: cada POST saliente de lomi. está protegido por un **tiempo de espera de lectura del cliente de aproximadamente cuatro segundos**; exceder ese presupuesto marca la entrega como fallida para esa ronda y puede consumir uno de tus reintentos automáticos limitados ([matriz completa](/build/reliability/handling-webhooks)). Aplaza el trabajo pesado a tu propia cola después.
+
+```typescript filename="Responding quickly and processing asynchronously"
+async function handleWebhook(req: express.Request, res: express.Response) {
+  // ... (Verify signature) ...
+  if (!isValidSignature) {
+    return res.status(400).send('Invalid signature');
+  }
+
+  // Acknowledge receipt immediately
+  res.status(200).json({ received: true });
+
+  // Add event to a background queue for processing
+  const event = JSON.parse(req.body.toString());
+  backgroundQueue.add('process-webhook', event);
+}
+```
+
+### Manejar duplicados (idempotencia)
+
+Problemas de red, reintentos automáticos, repeticiones manuales desde el panel y salvaguardas de idempotencia en el lado de lomi. significan que debes esperar **POST duplicados con el tiempo**. Eso es normal en lugar de excepcional, incorpora la deduplicación en tu esquema y flujos de trabajo desde el primer día en lugar de tratarlo como un error raro.
+
+- **Verificar `id` de la carga:** Almacena el `id` de nivel superior (UUID) de las entregas procesadas. Omite si ya se manejó.
+- **Restricciones de base de datos:** Usa restricciones únicas en tu base de datos cuando sea apropiado (por ejemplo, en una actualización de pedido basada en el ID de transacción) para prevenir operaciones duplicadas en la capa de datos.
+
+```typescript filename="Idempotency check example"
+async function processWebhookEvent(event: LomiWebhookEvent): Promise<void> {
+  const isProcessed = await database.checkIfEventProcessed(event.id);
+  if (isProcessed) {
+    console.log(`Event ${event.id} is a duplicate, skipping.`);
+    return;
+  }
+
+  // ... process the event ...
+
+  await database.markEventAsProcessed(event.id);
+}
+```
+
+### Manejo de errores
+
+Implementa un manejo de errores robusto dentro de tu función `processWebhookEvent`.
+
+- **Registrar errores:** Registra errores detallados encontrados durante el procesamiento.
+- **Lógica de reintentos (interna):** Para errores transitorios durante el procesamiento (por ejemplo, indisponibilidad temporal de la base de datos), considera lógica de reintentos interna dentro de tu controlador de trabajos en segundo plano.
+- **Monitoreo:** Monitorea tu endpoint de webhook para fallos y tu cola en segundo plano para errores de procesamiento.
+- **No fallar la respuesta `200 OK`:** Incluso si tu procesamiento interno falla después, asegúrate de haber enviado ya la respuesta `200 OK` a lomi. lomi. solo se preocupa por el reconocimiento de entrega exitosa.
+
+### Registro
+
+Registra información clave para depuración:
+
+- Registra la recepción de eventos de webhook (incluyendo el ID y tipo del evento).
+- Registra el resultado de la verificación de firma.
+- Registra el inicio y fin del procesamiento del evento.
+- Registra cualquier error durante el procesamiento con contexto relevante (pero evita registrar la carga en bruto completa o datos sensibles directamente a menos que sea necesario y esté debidamente asegurado).
+
+```typescript filename="Example logging within handler"
+async function handleWebhook(req: express.Request, res: express.Response) {
+  const eventId = JSON.parse(req.body.toString())?.id || 'unknown';
+  console.log(`Received webhook request for event ID (potential): ${eventId}`);
+
+  // ... (Verify signature) ...
+  if (!isValidSignature) {
+    console.warn(`Invalid signature for event ID: ${eventId}`);
+    return res.status(400).send('Invalid signature');
+  }
+  console.log(`Signature verified for event ID: ${eventId}`);
+
+  res.status(200).json({ received: true });
+
+  // ... (Process asynchronously) ...
+}
+```
+
+## Eventos de webhook
+
+Al crear o actualizar un webhook, te suscribes a tipos de eventos específicos. lomi. solo envía notificaciones para los eventos a los que te suscribiste.
+
+| Enum de evento | Descripción | Tipo de carga de datos |
+| --- | --- | --- |
+| `PAYMENT_CREATED` | Se ha iniciado un nuevo intento de pago. | `Transaction` |
+| `PAYMENT_SUCCEEDED` | Un pago de una sola vez es exitoso. | `Transaction` |
+| `PAYMENT_FAILED` | Un intento de pago de una sola vez falló. | `Transaction` |
+| `SUBSCRIPTION_CREATED` | Se crea una nueva suscripción. | `Subscription` |
+| `SUBSCRIPTION_UPDATED` | Una suscripción cambió (pausa, reanudación, cambio de plan, cancelación programada, etc.). | `Subscription` (con `previous_attributes`) |
+| `SUBSCRIPTION_RENEWED` | Una suscripción se renueva exitosamente. | `Subscription` |
+| `SUBSCRIPTION_CANCELLED` | Una suscripción se cancela o expira. | `Subscription` |
+| `REFUND_COMPLETED` | Un reembolso se procesa exitosamente (Wave, MTN, tarjetas, π-SPI, y manual). | `Refund` |
+| `REFUND_FAILED` | Un intento de reembolso falló. | `Refund` |
+| `REFUND_CREATED` | Se creó un intento de reembolso. | `Refund` |
+| `PAYOUT_CREATED` | Se creó un pago o retiro (`pending`). | `Payout` |
+| `PAYOUT_COMPLETED` | Un pago alcanzó `completed`. | `Payout` |
+| `PAYOUT_FAILED` | Un pago alcanzó `failed`. | `Payout` |
+| `DISPUTE_CREATED` | Se abrió una disputa de tarjeta. | `Dispute` |
+| `DISPUTE_UPDATED` | El estado o evidencia de la disputa cambió. | `Dispute` |
+| `DISPUTE_CLOSED` | Una disputa alcanzó un estado terminal. | `Dispute` |
+| `test.webhook` | Un evento de prueba generado vía la API. | `TestPayload` |
+
+### Carga `SUBSCRIPTION_UPDATED`
+
+Los cambios de suscripción no terminales usan un sobre de evento estructurado: estado actual en `object`, qué cambió en `previous_attributes`, y `context` opcional para depuración.
+
+```json filename="Example webhook payload (SUBSCRIPTION_UPDATED)"
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "event": "SUBSCRIPTION_UPDATED",
+  "timestamp": "2026-06-11T14:30:00.000Z",
+  "data": {
+    "object": {
+      "subscription_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "status": "paused",
+      "price_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cancel_at_period_end": false,
+      "next_billing_date": "2026-07-01",
+      "plan_name": "Pro Monthly",
+      "billing_interval": "month"
+    },
+    "previous_attributes": {
+      "status": "active"
+    },
+    "context": {
+      "source": "merchant_api",
+      "actor": "merchant"
+    }
+  }
+}
+```
+
+Reconcilia los derechos desde `data.object`. Usa `previous_attributes` para ramificar la lógica (por ejemplo, actualización de plan vs pausa). `context.source` es `merchant_api`, `customer_portal`, o `cron`.
+
+Las suscripciones de webhook y las cargas JSON usan nombres de evento **SCREAMING_SNAKE_CASE** (por ejemplo `PAYMENT_SUCCEEDED`). Algunos documentos o herramientas OpenAPI pueden mostrar nombres con puntos (por ejemplo `payment.succeeded`) como alias legible para el mismo evento lógico. Usa los valores de enum anteriores al configurar endpoints y al comparar `event` en los cuerpos de solicitud.
+
+Para reintentos, idempotencia y registros de entrega, consulta [Fiabilidad de webhooks](/build/reliability/handling-webhooks).
+
+## Pruebas de webhooks
+
+Puedes probar endpoints con la API, `curl`, la [guía de pruebas](/build/reliability/testing), o el CLI.
+
+### Crear un webhook para pruebas
+
+Apunta el endpoint a un receptor de prueba como [Webhook.site](https://webhook.site/) o un túnel local como ngrok.
+
+```bash filename="Terminal"
+curl -X POST "https://api.lomi.africa/webhooks" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -d '{
+    "url": "YOUR_TEST_WEBHOOK_URL",
+    "authorized_events": ["PAYMENT_SUCCEEDED", "test.webhook"],
+    "description": "Test Endpoint"
+  }'
+```
+
+Nota el `id` y `secret` de la respuesta.
+
+### Enviar un evento de prueba
+
+Usa `POST /webhooks/{id}/test` para enviar un evento `test.webhook` predefinido.
+
+```bash filename="Terminal"
+curl -X POST "https://api.lomi.africa/webhooks/YOUR_WEBHOOK_ID/test" \
+  -H "X-API-Key: YOUR_API_KEY"
+```
+
+Confirma que el evento llegó y verifica la firma con el secreto almacenado.
+
+## Monitoreo
+
+Usa el Panel de lomi. (**Desarrolladores -> Webhooks**) para monitorear intentos de entrega, ver eventos recientes, verificar códigos de respuesta de tu endpoint, y reintentar manualmente entregas fallidas.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/security-best-practices" hint="Secrets and raw body">
+    Prácticas de seguridad
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/error-handling" hint="Retries and fail states">
+    Manejo de errores
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="Exact requests and responses">
+    Referencia de API
+  </DocsNextStep>
+</DocsNextSteps>
+
+## Reintentos y registros de entrega
+
+La depuración operativa casi siempre comienza con lo que lomi. vio en el cable. El código de respuesta de tu endpoint, fragmento de cuerpo y tiempos se escriben en los **registros de entrega de webhook**, que puedes leer desde el Panel o la API de [Webhooks](/api/webhooks). Úsalos para:
+
+- confirmar si tu endpoint devolvió no-2xx
+- inspeccionar latencia y tamaño de carga
+- depurar problemas de firma o análisis
+
+### Obtener registros de entrega
+
+```bash
+curl -X GET "https://api.lomi.africa/webhooks/YOUR_WEBHOOK_ID/logs?limit=10&failed=true" \
+  -H "X-API-Key: YOUR_API_KEY"
+```
+
+`GET /webhooks/{id}/logs` acepta `limit` (máx 100), `offset`, `success`, y `failed`.
+
+### Reintentar una entrega fallida
+
+```bash
+curl -X POST "https://api.lomi.africa/webhooks/YOUR_WEBHOOK_ID/logs/YOUR_LOG_ID/retry" \
+  -H "X-API-Key: YOUR_API_KEY"
+```
+
+El reintento manual es para una entrada de registro fallida específica. Los reintentos automáticos permanecen limitados: `4xx` suele ser terminal para esa secuencia, mientras que `5xx` y tiempos de espera pueden reintentar. Consulta [tiempos de espera y reintentos](#timeouts-retries-and-client-errors).
+
+<h2 id="timeouts-retries-and-client-errors">Tiempos de espera, reintentos y errores de cliente</h2>
+
+Las secciones siguientes describen cómo lomi. entrega webhooks hoy para que puedas planificar **tiempos de espera**, **reintentos** y **errores de cliente no reintentables**. El comportamiento del producto puede evolucionar; en caso de duda, confía en los registros de entrega y manejadores **idempotentes**.
+
+### Tiempo de espera HTTP por intento
+
+El cliente HTTP de webhook de lomi. espera **aproximadamente 4 segundos** (`timeout: 4000` ms por solicitud) a que tu servidor termine la respuesta HTTP.
+
+- Apunta a enviar **`200` / `204` inmediatamente** después de verificar `X-Lomi-Signature` (bien por debajo de ~1 s), luego encola la lógica de negocio en otro lugar.
+- Si excedes ~4 s, desde el punto de vista de lomi. la entrega **falló por tiempo de espera** para ese intento (sujeto a reintentos, ver abajo).
+
+### Cuándo reintenta lomi. (y cuándo no)
+
+En **cada intento fallido**, lomi. clasifica la respuesta HTTP de la siguiente manera:
+
+| Resultado | ¿Reintenta? |
+|---------|----------|
+| **2xx** | No, entregado |
+| **4xx errores de cliente** (`400`–`499`, incl. **`401 Unauthorized`**) | **Sin más intentos** para esa entrega ("error de cliente no reintentable") |
+| **5xx** y errores transitorios/red | **Sí**: sujeto a retroceso y límites de intentos |
+
+En la práctica: **soluciona problemas de configuración y autenticación** (que a menudo aparecen como `4xx`) antes de esperar curación automática, lomi. no seguirá reintentando una URL mal configurada.
+
+### Límites de intentos de reintento
+
+Para fallos **reintentables** (tiempos de espera, `5xx`, fallos de red transitorios), lomi. puede intentar la entrega hasta **cuatro** veces en algunos caminos, o hasta **cinco** veces cuando la entrega está en cola, con **retroceso exponencial** (retraso inicial de aproximadamente **3–5 segundos** entre intentos).
+
+No necesitas distinguir caminos de entrega en tu controlador, **siempre** procesa eventos de forma idempotente, pero los conteos de intentos ayudan cuando lees registros de entrega después de una interrupción.
+
+### Sobre de carga (`lomi_environment`)
+
+El campo JSON **`lomi_environment`** refleja el entorno de despliegue (`production`, `development`, etc.). **No** es un sustituto para distinguir tráfico **en vivo** vs **de prueba**, usa el entorno de tu clave API y la configuración del endpoint de webhook para eso.
+```

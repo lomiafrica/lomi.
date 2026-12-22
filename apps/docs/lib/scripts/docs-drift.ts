@@ -41,7 +41,7 @@ async function checkAllFrenchSiblings(errors: string[]): Promise<void> {
   const frFiles = new Set(files.filter((f) => f.endsWith('.fr.mdx')));
 
   for (const file of files) {
-    if (/\.(fr|es|zh)\.mdx$/.test(file)) continue;
+    if (/\.(fr|es|pt|zh)\.mdx$/.test(file)) continue;
     const frSibling = file.replace(/\.mdx$/, '.fr.mdx');
     if (!frFiles.has(frSibling)) {
       errors.push(`Missing French sibling: ${frSibling} (for ${file})`);
@@ -65,7 +65,7 @@ const INTERNAL_LINK_RE = /\]\(\/(start|build|api|resources)\/([^)\s#]+)/g;
 
 function slugFromMdxFile(relativeToContent: string): string {
   const withoutExt = relativeToContent.replace(/\.mdx$/, '');
-  return withoutExt.replace(/\.fr$/, '');
+  return withoutExt.replace(/\.(fr|es|pt|zh)$/, '');
 }
 
 async function collectValidSlugs(): Promise<Set<string>> {
@@ -300,7 +300,7 @@ async function checkMcpManifestParity(errors: string[]): Promise<void> {
 async function collectDocumentedRestOperations(): Promise<Map<string, string>> {
   const docFiles = (
     await glob('content/docs/api/*/*.mdx', { cwd: DOCS_ROOT })
-  ).filter((file) => !file.endsWith('.fr.mdx') && !/\/index\.mdx$/.test(file));
+  ).filter((file) => !/\.(fr|es|pt|zh)\.mdx$/.test(file) && !/\/index\.mdx$/.test(file));
 
   const documented = new Map<string, string>();
 

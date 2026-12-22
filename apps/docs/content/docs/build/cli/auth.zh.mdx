@@ -1,0 +1,136 @@
+---
+title: '身份验证'
+description: '使用浏览器设备流程登录 lomi. CLI，管理配置文件，并在 CI 中使用令牌。'
+---
+
+大多数调用 lomi. API 的 CLI 命令都需要身份验证。CLI 使用**设备授权流程**（OAuth 2.0 设备授权），您在浏览器中进行授权，CLI 将令牌本地存储。
+
+## 用法
+
+```bash filename="Terminal"
+lomi login
+```
+
+### 选项
+
+| 标志 | 描述 |
+| --- | --- |
+| `--no-browser` | 打印验证 URL 而不是打开浏览器 |
+| `--profile <name>` | 将令牌保存到指定配置文件下（例如 `sandbox`） |
+
+### 示例：sandbox 配置文件
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi switch sandbox
+```
+
+## 工作原理
+
+<Steps>
+
+### 1. 设备授权开始
+
+CLI 调用 Supabase `cli-auth` 边缘函数并接收：
+
+- 一个**用户代码**，用于在浏览器中输入
+- 一个**验证 URL**（dashboard 设备验证页面）
+
+### 2. 您在浏览器中授权
+
+按 Enter 打开浏览器（或使用 `--no-browser` 手动访问 URL）。登录您的 lomi. 账户并批准 CLI。
+
+### 3. CLI 轮询完成状态
+
+在您授权时，CLI 会轮询身份验证服务。成功后，它会收到一个**API 密钥**，用作 CLI 令牌。
+
+### 4. 令牌全局保存
+
+令牌存储在您的全局配置文件中：
+
+| 平台 | 配置路径 |
+| --- | --- |
+| macOS | `~/Library/Application Support/lomi/config.json` |
+| Linux | `~/.config/lomi/config.json` |
+
+使用 `LOMI_CONFIG_DIR` 覆盖目录。
+
+</Steps>
+
+<Callout type="info" title="与 LOMI_SECRET_KEY 不同">
+  `lomi login` 生成的 CLI 令牌用于认证**CLI 命令**。您应用的密钥 API 密钥（`.env` 中的 `LOMI_SECRET_KEY`）通过 [`lomi init`](/build/cli/init) 单独配置。
+</Callout>
+
+## 检查身份验证
+
+```bash filename="Terminal"
+lomi whoami     # 当前配置文件
+lomi status     # 令牌 + API 连接性
+```
+
+`lomi status` 使用 `GET /accounts/balance` 验证存储的令牌。
+
+## 配置文件
+
+使用命名配置文件来分离 sandbox 和生产 CLI 会话：
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi login --profile production
+
+lomi list-profiles
+lomi switch sandbox
+lomi logout --profile sandbox
+```
+
+## 登出
+
+```bash filename="Terminal"
+lomi logout
+lomi logout --profile sandbox
+```
+
+从 `config.json` 中清除给定配置文件的 CLI 令牌。
+
+## CI 和无头环境
+
+在非交互式环境中，显式设置令牌：
+
+```bash filename="Terminal"
+export LOMI_ACCESS_TOKEN=your_cli_token
+lomi status
+```
+
+当在终端中运行 `lomi login` 且您可以在另一台设备上打开 URL 时，您也可以传递 `--no-browser`。
+
+对于无头项目设置：
+
+```bash filename="Terminal"
+lomi init --yes \
+  --environment sandbox \
+  --language ts \
+  --api-key lomi_sk_test_xxx \
+  --skip-package-install
+```
+
+## 故障排除
+
+| 问题 | 修复 |
+| --- | --- |
+| 浏览器未打开 | 从终端复制验证 URL |
+| 代码已过期 | 再次运行 `lomi login` 获取新的用户代码 |
+| `未认证` | 运行 `lomi login` 或设置 `LOMI_ACCESS_TOKEN` |
+| 错误的环境 | 使用 `--profile` + `lomi switch`，或 `-a https://sandbox.api.lomi.africa` |
+| `API URL 必须使用 https。只有 localhost 可以使用 http。` | 使用 `https://sandbox.api.lomi.africa` 或 `https://api.lomi.africa`。`http` 仅适用于 localhost 上的本地 API。 |
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/init" hint="SDK 脚手架">
+    初始化项目
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/configuration" hint="配置文件和环境">
+    配置
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/commands" hint="所有命令">
+    命令参考
+  </DocsNextStep>
+</DocsNextSteps>

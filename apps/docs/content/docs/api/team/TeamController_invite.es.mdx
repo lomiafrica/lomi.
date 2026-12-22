@@ -1,0 +1,50 @@
+---
+title: "Invitar miembro del equipo"
+description: "Invitar miembro del equipo"
+full: true
+method: post
+path: /team/invitations
+operationId: TeamController_invite
+---
+
+## Overview
+
+Invita por correo electrónico o teléfono. Usa `role_key` (`staff`, `cashier`, `manager`) o `role_id`. El `role` heredado Admin/Member sigue funcionando. Las invitaciones por teléfono se reclaman la próxima vez que la persona abre lomi. POS.
+
+## Endpoint
+
+`POST /team/invitations`
+
+## Request
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/team/invitations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `TeamController_invite`
+- **Operation**: `POST /team/invitations`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repo `apps/docs/openapi.json`.

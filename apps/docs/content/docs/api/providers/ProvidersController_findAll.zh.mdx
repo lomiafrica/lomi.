@@ -1,0 +1,58 @@
+---
+title: "列出支付提供商"
+description: "列出支付提供商"
+full: true
+method: get
+path: /providers
+operationId: ProvidersController_findAll
+---
+
+## Overview
+
+列出支付提供商
+
+返回为您的组织配置的支付提供商的连接状态。
+
+### When to use this
+
+在渲染结账选项之前，用于显示启用的支付通道（card、Wave、MTN、SPI）。
+
+### See also
+
+[选择集成](/build/choose-integration) · [移动支付](/build/payment-channels)
+
+## Endpoint
+
+`GET /providers`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `provider_code` | query | No | - | 按提供商筛选。使用 CARD 筛选卡支付（Visa、Mastercard、Apple Pay、Google Pay）。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 提供商设置 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效密钥，**404** 表示本组织缺少资源，**429** 表示速率限制。对于支持幂等性的创建类调用，请在流程中发送幂等性密钥以实现安全重试。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/providers?provider_code=CARD" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ProvidersController_findAll`
+- **Operation**: `GET /providers`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

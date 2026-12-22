@@ -1,0 +1,322 @@
+---
+title: 订阅
+description: 管理 recurring 客户订阅。
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+Subscriptions API 列出并检索 **subscription instances**（recurring 计划上的客户）。这些通常在客户通过 Checkout sessions 或 Payment links 购买 recurring 产品时创建。
+
+<TaskSurfaces task="bill-monthly" />
+
+<DocsScreenshot name="build/subscriptions" alt="lomi. 仪表板中的订阅详情" />
+
+<Callout type="info">
+  SDK 提供 **`/subscriptions`** 辅助方法，用于列出、检索、更新和取消订阅。有关特定路由示例和状态转换，请参阅 **[Subscriptions](/api/subscriptions)**。不可变字段和仅取消规则遵循每个操作的 OpenAPI 描述。
+</Callout>
+
+## 订阅如何创建
+
+当客户通过以下方式购买 **recurring 产品** 时创建 subscription instances：
+
+- [Hosted checkout](/build/accept/checkout) 或 [payment links](/build/accept/payment-links) 带有 recurring `product_id`
+- 您的 storefront 订阅流程
+
+没有独立的 "create subscription" API 用于注册，checkout 或 link 流程在首次成功支付后（或产品上的 trial 规则）创建实例。
+
+监控 **webhook events** 以跟踪每个 billing cycle 的支付确认。监听 `SUBSCRIPTION_RENEWED` 和与续费相关的 `PAYMENT_FAILED` 事件，请参阅 [Checkout behavior: Subscription checkout](/build/accept/checkout-behavior#subscription-checkout)。
+
+## 续费和失败支付
+
+lomi. 使用 **两种续费路径**，取决于客户如何支付：
+
+### 卡订阅（自动）
+
+当注册保存了卡支付方式（`provider_customer_id` + `provider_payment_method_id`）时，续费在 `next_billing_date` 上 **off-session** 运行。每日任务对保存的卡收费并记录续费交易。
+
+- Webhook：成功时 **`SUBSCRIPTION_RENEWED`**
+- Webhook：续费失败时 **`PAYMENT_FAILED`**（配置了 processor retry/dunning）
+
+### Wave / MTN 订阅（手动续费 checkout）
+
+Mobile money 不像卡那样暴露 saved off-session token。当不存在卡支付方式时，lomi. **不自动扣款** 钱包。相反：
+
+1. **Notification crons** 在 `next_billing_date` 之前通过邮件或消息发送 **hosted renewal checkout link**。
+2. 客户在该 link 上支付；webhooks 确认周期。
+3. 如果客户未及时支付，**overdue processing** 可能根据产品的 `failed_payment_action` 将订阅设置为 `past_due`、`paused` 或 `cancelled`。
+
+这与生产环境中 async mobile-money rails 的工作方式一致（PIN 批准，无 standing mandate）。这是有意为之，并非缺少卡功能。
+
+您的集成应：
+
+1. **监听 `SUBSCRIPTION_RENEWED`**：成功的 billing cycle；延长访问权限或发送收据。
+2. **监听续费交易的 `PAYMENT_FAILED`**，客户可能需要支付续费 checkout link 或在 [customer portal](/build/billing/customer-portal) 中更新卡。
+3. 当 webhooks 延迟时，通过 `GET /subscriptions`（可选使用 `customer_id` 或 `status` 过滤器）**轮询或列出订阅**；仅使用 API 响应中的 `status` 和 `next_billing_date`。
+
+通过 [Subscriptions API](/api/subscriptions) 中记录的 `POST /subscriptions/{id}/cancel` 或 `PATCH /subscriptions/{id}` 取消或暂停。
+
+Prepaid usage packs（API 调用、席位或其他单位）在 **[Usage billing](/build/billing/usage-billing)** 中记录。客户在 checkout 时支付 pack。事件消耗单位。这些 packs 与 recurring checkout subscriptions 保持分离。
+
+## 列出订阅
+
+**API 参考：** [List subscriptions](/api/subscriptions/SubscriptionsController_findAll)，支持 `page` 和 `pageSize`。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+const subscriptions = await lomi.subscriptions.list({
+  page: 1,
+  pageSize: 20,
+});
+
+subscriptions.forEach(sub => {
+  console.log(`${sub.id}: ${sub.status} - ${sub.amount} ${sub.currency_code}`);
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+subscriptions = client.subscriptions.list(page=1, pageSize=20)
+
+for sub in subscriptions:
+    print(f"{sub['id']}: {sub['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions?page=1&pageSize=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 获取客户的订阅
+
+**API 参考：** [Subscriptions by customer](/api/customers/CustomersController_getSubscriptions)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const customerSubs = await lomi.customers.getSubscriptions('cus_abc123...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+customer_subs = client.subscriptions.get_by_customer('cus_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions/customer/cus_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 获取订阅
+
+**API 参考：** [Get subscription](/api/subscriptions/SubscriptionsController_findOne)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const subscription = await lomi.subscriptions.get('sub_abc123...');
+console.log(`Status: ${subscription.status}`);
+console.log(`Next billing: ${subscription.current_period_end}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+subscription = client.subscriptions.get('sub_abc123...')
+print(f"Status: {subscription['status']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/subscriptions/sub_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 订阅生命周期
+
+当客户完成 **recurring** 产品的 checkout 时创建订阅（hosted checkout、payment link、storefront 订阅流程，或带有 `product_type: recurring` 的 API session）。典型状态流程：
+
+| Status | 含义 |
+|--------|---------|
+| `pending` | 已创建但尚未激活（注册时很少见）。 |
+| `trial` | 免费 trial 进行中；trial 结束前不收费。 |
+| `active` | 已支付并按计划续费。 |
+| `past_due` | 续费支付失败；可能应用重试或商户操作。 |
+| `paused` | 计费已暂停（例如，当产品配置为暂停时，支付失败后）。 |
+| `cancelled` | 由商户或客户取消。 |
+| `expired` | 固定期限订阅结束或 trial 在没有支付方式的情况下转换。 |
+
+**首次支付** 行为由产品上的 `first_payment_type` 控制：
+
+| Value | 首次 checkout 收费 |
+|-------|------------------------|
+| `initial` | 完整的 recurring 价格（或如果与 proration 规则结合，则按比例计算的金额）。 |
+| `non_initial` | 注册时 **$0**；首次收费在第一个 billing date。 |
+| `prorated` | 当前 billing period 剩余时间的部分金额。 |
+
+**Trials**（`trial_enabled` + `trial_period_days`）：注册收费为 **$0**。卡 processor 保存卡以供以后计费；mobile money 可以在没有立即收费的情况下完成注册。trial 结束后，状态变为 `active`，计费在 `next_billing_date` 开始。
+
+**续费** 对 saved card payment methods 自动运行。如果没有保存的方法（mobile money 常见），lomi. 可能回退到 **manual renewal checkout link** 供客户使用。
+
+---
+
+## 商户拥有的计费 UI
+
+如果客户在 **您的** 应用中管理订阅（而不是 lomi. customer portal）：
+
+1. 当他们取消、暂停、升级或恢复时调用 lomi. API（`POST /subscriptions/{id}/cancel`、`PATCH /subscriptions/{id}` 等）。
+2. 监听 **`SUBSCRIPTION_UPDATED`** 和 **`SUBSCRIPTION_CANCELLED`** webhooks（无论更改来自您的 API、portal 还是 cron，事件相同）。
+3. 当您需要权威状态时，使用 `GET /subscriptions/{id}` 协调权益。
+4. 对于失败的续费，使用 [customer portal retry payment](/build/billing/customer-portal#failed-payment-recovery) headless endpoint 或将客户重定向到 hosted portal billing/subscriptions 页面。
+
+lomi. 是计费的 source of truth；您的应用不应仅在数据库中取消而不调用 API。
+
+---
+
+## 取消订阅
+
+**API 参考：** [Cancel subscription](/api/subscriptions/SubscriptionsController_cancel)
+
+传递 `cancel_at_period_end: true` 以在 billing period 结束时取消；省略或设置为 `false` 以立即取消。可选的 `cancellation_reason` 用于您的记录。
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+// 立即取消
+const cancelled = await lomi.subscriptions.cancel('sub_abc123...');
+
+// 在 period end 取消
+const scheduledCancel = await lomi.subscriptions.cancel('sub_abc123...', {
+  cancel_at_period_end: true,
+  cancellation_reason: 'Customer requested cancellation',
+});
+
+console.log(`Subscription will cancel at: ${scheduledCancel.cancel_at}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+# 立即取消
+cancelled = client.subscriptions.cancel('sub_abc123...')
+
+# 在 period end 取消
+scheduled_cancel = client.subscriptions.cancel('sub_abc123...', {
+    "cancel_at_period_end": True,
+    "cancellation_reason": "Customer requested cancellation"
+})
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "cancel_at_period_end": true,
+    "cancellation_reason": "Customer requested cancellation"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## 取消已计划的取消
+
+**API 参考：** [Uncancel subscription](/api/subscriptions/SubscriptionsController_resume)
+
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../resume" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+---
+
+## 更改计划
+
+**API 参考：** [Change subscription plan](/api/subscriptions/SubscriptionsController_changePlan)
+
+```bash
+curl -X POST "https://api.lomi.africa/subscriptions/sub_abc123.../change-plan" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"price_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}'
+```
+
+---
+
+## Webhooks
+
+订阅这些 **SCREAMING_SNAKE_CASE** 事件（与 [Webhooks](/build/reliability) 相同）：
+
+| Event | 描述 |
+|-------|-------------|
+| `SUBSCRIPTION_CREATED` | 成功注册后创建新订阅（包括 trial 注册）。 |
+| `SUBSCRIPTION_UPDATED` | 订阅已更改（暂停、恢复、计划更改、计划取消、取消取消等）。Payload 包含 `previous_attributes`。 |
+| `SUBSCRIPTION_RENEWED` | billing cycle 成功续费。 |
+| `SUBSCRIPTION_CANCELLED` | 订阅已取消或过期。 |
+
+续费 **支付失败** 不会发出单独的 subscription webhook。监听失败续费交易的 **`PAYMENT_FAILED`**，并通过 API 监控订阅 `status`（`past_due`、`paused` 等）。
+
+lomi. 不为 trial 卡设置发出 webhook（`setup_intent.succeeded`）。当注册完成时监听 **`SUBSCRIPTION_CREATED`**，而不是卡表单首次加载时。
+
+**客户通知：** 当 `customer_notifications.subscription_signups.email` 启用（默认：开启）时，Trial 和 $0 注册（无已完成的支付交易）会触发 **subscription signup confirmation** 邮件。Paid initial 注册会收到标准交易收据。
+
+---
+
+## 相关 API
+
+- [List subscriptions](/api/subscriptions/SubscriptionsController_findAll)
+- [Get subscription](/api/subscriptions/SubscriptionsController_findOne)
+- [Subscriptions by customer](/api/customers/CustomersController_getSubscriptions)
+- [Cancel subscription](/api/subscriptions/SubscriptionsController_cancel)
+- [Uncancel subscription](/api/subscriptions/SubscriptionsController_resume)
+- [Change plan](/api/subscriptions/SubscriptionsController_changePlan)
+- [Update subscription](/api/subscriptions/SubscriptionsController_update)
+- [Checkout behavior: subscriptions](/build/accept/checkout-behavior#subscription-checkout)
+- [Customer portal](/build/billing/customer-portal)

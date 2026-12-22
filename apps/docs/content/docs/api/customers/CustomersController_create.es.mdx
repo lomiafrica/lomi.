@@ -1,0 +1,89 @@
+---
+title: "Crear un cliente"
+description: "Crear un cliente"
+full: true
+method: post
+path: /customers
+operationId: CustomersController_create
+---
+
+## Overview
+
+Crear un cliente
+
+Crea un registro de cliente asociado a tu organización para compras recurrentes e informes.
+
+### When to use this
+
+Úsalo cuando tengas una identidad de cliente estable en tu sistema y quieras almacenar tarjetas, suscripciones o un historial de transacciones limpio.
+
+### See also
+
+[Listar clientes](/api/customers/CustomersController_findAll) · [Actualizar cliente](/api/customers/CustomersController_update)
+
+## Endpoint
+
+`POST /customers`
+
+## Request
+
+### Headers
+
+| Nombre | En | Obligatorio | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | ID de cuenta de red lomi. opcional (`acct_...`). Si se proporciona, la clave API actúa como Operador y la solicitud se dirige a la Cuenta Miembro conectada. |
+
+### Request body
+
+Carga útil JSON de la solicitud.
+
+Esquema: `object`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `name` | Sí | `string` | - |
+| `email` | No | `string` | - |
+| `phone_number` | No | `string` | - |
+| `whatsapp_number` | No | `string` | - |
+| `country` | No | `string` | - |
+| `city` | No | `string` | - |
+| `address` | No | `string` | - |
+| `postal_code` | No | `string` | - |
+| `is_business` | No | `boolean` | - |
+| `metadata` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "name": "Jane Doe"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Creado correctamente |
+| `400` | Solicitud incorrecta, parámetros inválidos o faltantes |
+| `401` | Clave API inválida o ausente |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante o inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/customers" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Jane Doe"}'
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_create`
+- **Operation**: `POST /customers`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

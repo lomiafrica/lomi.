@@ -1,0 +1,81 @@
+---
+title: 'Ouvir webhooks'
+description: 'Use lomi listen para receber webhooks de sandbox via relay em nuvem sem ngrok.'
+---
+
+`lomi listen` abre uma conexão Server-Sent Events (SSE) com a API do lomi. e transmite eventos de webhook reais para sua máquina. Opcionalmente, encaminha-os para um manipulador HTTP local.
+
+Requer [`lomi login`](/build/cli/auth) com um perfil **sandbox** (recomendado).
+
+## Uso
+
+```bash filename="Terminal"
+# Imprimir eventos no terminal
+lomi listen
+
+# Encaminhar para seu manipulador de webhook local
+lomi listen http://localhost:3000/api/webhooks
+```
+
+### Opções
+
+| Flag | Descrição |
+| --- | --- |
+| `FORWARD_URL` | URL opcional para POST de payloads de webhook assinados |
+| `--allow-production` | Optar por ouvir em um perfil de produção (requer API `CLI_LISTEN_ALLOW_PRODUCTION=true`) |
+
+## Fluxo de trabalho
+
+<Steps>
+
+### Fazer login (sandbox)
+
+```bash filename="Terminal"
+lomi login --profile sandbox
+lomi switch sandbox
+```
+
+### Iniciar escuta
+
+```bash filename="Terminal"
+lomi listen http://localhost:3000/webhooks
+```
+
+Ao conectar, a CLI imprime sua organização. Se o stream incluir um segredo de webhook, ele informa que o segredo foi recebido e **não** imprime o valor. Copie `LOMI_WEBHOOK_SECRET` do [dashboard](https://dashboard.lomi.africa) (**Desenvolvedores → Webhooks**) para `.env`:
+
+```dotenv filename=".env"
+LOMI_WEBHOOK_SECRET=whsec_...
+```
+
+### Disparar um evento de teste
+
+```bash filename="Terminal"
+lomi webhooks list
+lomi webhooks test <webhook-id>
+```
+
+Os eventos aparecem no terminal e são encaminhados para sua URL local com os cabeçalhos de webhook do stream (`X-Lomi-Signature`, `X-Lomi-Event`). O encaminhamento usa um **cliente HTTP novo**: ele **não** anexa sua chave de API da CLI (`X-API-KEY`). Seu manipulador deve verificar o segredo de assinatura, não uma chave de API. Veja [Tratamento de webhooks](/build/reliability/handling-webhooks).
+
+</Steps>
+
+## Comparação com `lomi dev`
+
+| | `lomi listen` | `lomi dev` |
+| --- | --- | --- |
+| Recebe eventos reais de sandbox | Sim | Apenas se o dashboard apontar para localhost/ngrok |
+| Requer ngrok | Não | Frequentemente sim para E2E |
+| Executa servidor HTTP local | Não (encaminhamento opcional) | Sim (`:4242/webhook`) |
+
+Use **`lomi listen`** como o caminho principal de integração. Use **`lomi dev`** quando você precisar apenas de um receptor local.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/cli/dev" hint="Apenas receptor local">
+    Servidor de desenvolvimento local
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="Inscrições de eventos">
+    Webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/build/cli/init" hint="Andaime do SDK">
+    Inicializar um projeto
+  </DocsNextStep>
+</DocsNextSteps>

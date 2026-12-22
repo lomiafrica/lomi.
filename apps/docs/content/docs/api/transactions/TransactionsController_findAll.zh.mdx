@@ -1,0 +1,74 @@
+---
+title: "列出交易"
+description: "列出交易"
+full: true
+method: get
+path: /transactions
+operationId: TransactionsController_findAll
+---
+
+## Overview
+
+列出交易
+
+返回带有状态、提供商、方法、货币和时间范围筛选的分类账交易。
+
+### When to use this
+
+用作贵组织可见的付款、退款和支出对账的主要数据源。
+
+### See also
+
+有关状态语义，请参阅[付款和支出生命周期](/build/reliability/payment-lifecycle)。
+
+## Endpoint
+
+`GET /transactions`
+
+## Request
+
+### Query parameters
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `isPos` | query | No | - | 仅限 POS（销售点）交易 |
+| `endDate` | query | No | - | 截止到此日期（ISO 8601 格式） |
+| `startDate` | query | No | - | 从此日期开始（ISO 8601 格式） |
+| `pageSize` | query | No | - | 每页项目数 |
+| `page` | query | No | - | 页码 |
+| `paymentMethod` | query | No | - | 按支付方式代码筛选（多个值用逗号分隔） |
+| `currency` | query | No | - | 按货币代码筛选（多个值用逗号分隔） |
+| `type` | query | No | - | 按交易类型筛选（多个值用逗号分隔） |
+| `status` | query | No | - | 按交易状态筛选（多个值用逗号分隔） |
+| `provider` | query | No | - | 按支付提供商代码筛选 |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | No | - | 可选的 lomi. Network 账户 ID（`acct_...`）。存在时，API 密钥充当运营商，请求针对关联的成员账户。 |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/transactions?isPos=true&endDate=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TransactionsController_findAll`
+- **Operation**: `GET /transactions`
+
+完整模式和**试用**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

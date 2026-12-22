@@ -1,0 +1,66 @@
+---
+title: "完成草稿发票"
+description: "完成草稿发票"
+full: true
+method: post
+path: /invoices/{id}/finalize
+operationId: InvoicesController_finalize
+---
+
+## 概览
+
+完成草稿发票
+
+将发票标记为已发送并创建托管结账会话。不会向客户发送电子邮件。
+
+### 使用场景
+
+当您的流程需要 `POST /invoices/{id}/finalize`（完成草稿发票）时，使用此端点。
+
+## 端点
+
+`POST /invoices/{id}/finalize`
+
+## 请求
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - |  |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求体
+
+_此操作没有 application/json 请求体。_
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+
+## 错误
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/invoices/value/finalize" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `InvoicesController_finalize`
+- **操作**: `POST /invoices/{id}/finalize`
+
+完整模式和**试用**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

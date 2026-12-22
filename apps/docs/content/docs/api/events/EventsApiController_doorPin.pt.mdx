@@ -1,0 +1,49 @@
+---
+title: "Definir o PIN da porta"
+description: "Definir o PIN da porta"
+full: true
+method: post
+path: /events/door-pin
+operationId: EventsApiController_doorPin
+---
+
+## Visão geral
+
+Define o PIN que permite a entrada de ingressos na página de verificação. Não é o PIN de pagamento e não movimenta dinheiro. Requer Ticketing. O telefone da porta salva este PIN no navegador.
+
+## Endpoint
+
+`POST /events/door-pin`
+
+## Requisição
+
+### Corpo da requisição
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `pin` | Sim | `string` | PIN da porta para a página de verificação |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `403` | Ticketing está desativado |
+
+## Erros
+
+**403** significa que o Ticketing está desativado. **401** significa que a chave da API está ausente ou inválida. **429** significa muitas requisições.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/door-pin" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"pin":"1234"}'
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_doorPin`
+- **Operation**: `POST /events/door-pin`

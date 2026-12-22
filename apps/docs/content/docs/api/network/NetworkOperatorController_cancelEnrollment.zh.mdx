@@ -1,0 +1,76 @@
+---
+title: "取消注册"
+description: "取消注册"
+full: true
+method: post
+path: /network/enrollments/{id}/cancel
+operationId: NetworkOperatorController_cancelEnrollment
+---
+
+## Overview
+
+取消注册
+
+取消一个开放的邀请（`created` 或 `opened`），使其链接停止工作。`id` 是来自列出注册的注册 id。
+
+### 何时使用
+
+当邀请发送给了错误的人，或者卖家在完成之前离开了您的平台时使用。
+
+### 须知
+
+已完成、已过期或已取消的邀请将返回 400 `enrollment_not_cancellable`。Operator secret key **不带** `Lomi-Account`。
+
+### 另请参阅
+
+[列出或查找注册](/api/network/NetworkAccountsController_lookupEnrollment)
+
+## Endpoint
+
+`POST /network/enrollments/{id}/cancel`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 注册 id |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+_此操作没有 application/json 正文。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 注册（对象：network_enrollment） |
+| `400` | enrollment_not_cancellable |
+| `404` | 未找到注册 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。在调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments/value/cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_cancelEnrollment`
+- **Operation**: `POST /network/enrollments/{id}/cancel`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读合同：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,158 @@
+---
+title: "幂等性密钥"
+description: "幂等性确保 API 请求在因网络错误或超时而重试时，不会意外执行多次。这对于创建支付或退款等操作至关重要，以防止重复操作。"
+---
+
+## 工作原理
+
+当你发起可能产生变更的 API 请求（如 `POST`、`PATCH`、`DELETE`）时，可以在请求头中包含唯一的 `Idempotency-Key`。
+
+1.  **生成唯一密钥：** 为每个要执行的不同操作创建一个唯一字符串（如 UUID）。此密钥代表执行该操作的_意图_。
+2.  **包含请求头：** 在请求中发送 `Idempotency-Key` 头。
+3.  **首次请求：** lomi. 正常处理请求，并将结果与你的密钥关联存储。
+4.  **后续请求（相同密钥）：** 如果 lomi. 在 24 小时内收到带有**相同密钥**的另一个请求，它将不会重新处理该操作，而是返回原始请求的**相同响应**（成功或错误）。
+
+`Idempotency-Key` 是资金移动写入操作的**必需项**：`POST /payment-requests`、`POST /refunds`、`POST /payouts`、`POST /settlements/instant` 和 `POST /charge/*`。缺少密钥将返回 `400` `idempotency_key_required`。`POST /checkout-sessions` 接受可选密钥（建议用于重试）。创建托管结账页面不会扣款。
+
+当响应来自幂等性缓存时，API 会添加 `Idempotency-Cache-Hit: true`。相同密钥但不同请求体将返回 `409` `idempotency_key_reused`。正在进行的重复请求将返回 `409` `idempotency_in_progress`（使用相同密钥重试）。
+
+## 使用幂等性密钥
+
+在 API 调用中包含 `Idempotency-Key` 头。大多数 lomi. SDK 都提供了便捷的传递方式。
+
+```typescript filename="Using idempotency key with Node.js SDK"
+import { LomiSDK } from '@lomi./sdk';
+import { v4 as uuidv4 } from 'uuid';
+
+const lomi = new LomiSDK({ apiKey: process.env.LOMI_SECRET_KEY! });
+
+// 在发起请求前生成唯一密钥
+const idempotencyKey = uuidv4(); // 例如：'f47ac10b-58cc-4372-a567-0e02b2c3d479'
+
+try {
+  const session = await lomi.checkoutSessions.createCheckoutSession(
+    {
+      merchant_id: 'your_merchant_id',
+      amount: 1000,
+      currency_code: 'XOF',
+      success_url: 'https://example.com/success',
+      cancel_url: 'https://example.com/cancel',
+      // ... 其他参数
+    },
+    {
+      // 在请求选项中传递密钥
+      idempotencyKey: idempotencyKey,
+    },
+  );
+  console.log(
+    'Checkout session created/retrieved:',
+    session.data.checkout_session_id,
+  );
+  // 存储与操作关联的密钥和结果（会话 ID）
+} catch (error) {
+  console.error('Failed to create checkout session:', error);
+  // 处理错误
+}
+```
+
+```typescript filename="Using idempotency key with direct API calls (fetch)"
+import { v4 as uuidv4 } from 'uuid';
+
+const idempotencyKey = uuidv4();
+const apiKey = process.env.LOMI_SECRET_KEY;
+const apiUrl = 'https://api.lomi.africa/checkout-sessions'; // 使用正确的端点
+
+async function createSessionDirectly() {
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Idempotency-Key': idempotencyKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        merchant_id: 'your_merchant_id',
+        amount: 1000,
+        currency_code: 'XOF',
+        success_url: 'https://example.com/success',
+        cancel_url: 'https://example.com/cancel',
+        // ... 其他参数
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      // 处理 API 错误（response.status, data.error）
+      console.error(`API Error (${response.status}):`, data.error);
+      return;
+    }
+
+    console.log(
+      'Checkout session created/retrieved:',
+      data.data.checkout_session_id,
+    );
+  } catch (networkError) {
+    console.error('Network error during request:', networkError);
+    // 如适用，在此处实现重试逻辑，重用相同的 idempotencyKey
+  }
+}
+
+createSessionDirectly();
+```
+
+## 生成密钥
+
+每个不同操作的密钥必须唯一。
+
+- **UUID：** 推荐方法。为每个请求尝试生成标准的 UUID v4。
+  ```typescript
+  import { v4 as uuidv4 } from 'uuid';
+  const key = uuidv4();
+  ```
+- **确定性密钥：** 你可以根据操作的唯一方面创建密钥（如用户 ID + 订单 ID + 时间戳），但需确保生成的密钥对于每个_预期_操作都是真正唯一的。注意冲突。
+
+## 密钥生命周期
+
+- lomi. 会将幂等性密钥及其对应响应存储 **24 小时**。
+- 24 小时后，密钥过期，可能被重用，但使用 UUID 等唯一密钥通常更安全。
+- 在 24 小时内使用与_不同_请求体相同的密钥发送请求可能会导致错误。
+
+## 错误处理
+
+如果使用已成功处理的幂等性密钥重试请求，将收到原始成功响应（HTTP `200 OK`）。
+
+如果原始请求失败（如 HTTP `400 Bad Request`），使用相同密钥重试将返回原始错误响应。你无法仅通过使用相同密钥重试来修复请求。
+
+特定幂等性相关错误（如果正确使用 UUID 则较少发生）：
+
+- **`409` `idempotency_key_reused`：** 密钥在 24 小时内被用于不同的请求体。
+- **`409` `idempotency_in_progress`：** 使用此密钥的请求仍在运行。请使用相同密钥重试。
+- **`400` `idempotency_key_required`：** 资金移动写入操作缺少该头。
+
+## 最佳实践
+
+1.  **用于变更请求：** 主要将幂等性密钥用于可能导致问题的 `POST`、`PATCH` 和 `DELETE` 请求。
+2.  **正确生成密钥：** 使用 UUID v4 等可靠方法确保每个操作尝试的唯一性。
+3.  **重试网络错误：** 当请求因网络错误或超时失败（未从 lomi. 收到明确的成功或失败响应）时，使用**完全相同的幂等性密钥**重试请求。
+4.  **不重试客户端错误：** 不要使用相同幂等性密钥重试 `4xx` 状态码（`429 Rate Limit Exceeded` 除外）的失败请求。先修复请求中的根本问题，并为更正后的请求生成_新_密钥。
+5.  **存储密钥（可选）：** 你可以将幂等性密钥与操作的内部记录一起存储（如在订单数据库中），以便跟踪和调试重试。
+
+## 常见场景
+
+- **创建支付/结账会话：** 防止初始请求超时但实际已被 lomi. 处理时对客户重复扣款。
+- **创建退款：** 防止意外多次退款同一笔交易。
+- **创建客户/产品/Webhook：** 避免因重试创建重复资源。
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/reliability/error-handling" hint="重试与失败状态">
+    错误处理
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/handling-webhooks" hint="解析前先验证">
+    处理 Webhook
+  </DocsNextStep>
+  <DocsNextStep href="/api" hint="精确请求与响应">
+    API 参考
+  </DocsNextStep>
+</DocsNextSteps>

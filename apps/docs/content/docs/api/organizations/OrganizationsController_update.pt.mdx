@@ -1,0 +1,81 @@
+---
+title: "Definir o email de suporte"
+description: "Definir o email de suporte"
+full: true
+method: patch
+path: /organizations/{id}
+operationId: OrganizationsController_update
+---
+
+## Visão geral
+
+Definir o email de suporte
+
+Define o email de suporte voltado para o cliente em faturas e recibos. Grava imediatamente. Não altera o email de login e não envia um link de confirmação.
+
+### Quando usar
+
+Use quando um comerciante solicita alterar o email de suporte e não deve esperar o link de confirmação do painel.
+
+### Observações
+
+Requer permissão para gravar configurações da organização. O id é um `org_` id público ou o UUID da organização. Este não é o email de login.
+
+### Consulte também
+
+[Recuperar organização](/api/organizations/OrganizationsController_findOne)
+
+## Endpoint
+
+`PATCH /organizations/{id}`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | `string` | Id público da organização (`org_...`) ou UUID |
+
+### Corpo da requisição
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `email` | Sim | `string` | Email de suporte voltado para o cliente. Máximo 320 caracteres. |
+
+Exemplo de corpo:
+
+```json
+{
+  "email": "support@example.com"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Email de suporte salvo |
+| `400` | Email inválido |
+| `403` | Organização não disponível para este comerciante |
+| `404` | Organização não encontrada |
+
+## Erros
+
+Os erros seguem o formato JSON padrão. **400** é um email inválido. **403** significa que este comerciante não pode gravar naquela organização. **404** significa que a organização não foi encontrada.
+
+## Exemplo
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/organizations/org_23456789ABCDEF" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"support@example.com"}'
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_update`
+- **Operação**: `PATCH /organizations/{id}`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

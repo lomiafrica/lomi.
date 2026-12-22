@@ -1,0 +1,67 @@
+---
+title: "Añadir precio de producto"
+description: "Añadir precio de producto"
+full: true
+method: post
+path: /products/{id}/prices
+operationId: ProductsController_addPrice
+---
+
+## Overview
+
+Añadir precio de producto
+
+Añade otro punto de precio a un producto existente (variantes de divisa, ciclo de facturación o importe).
+
+### When to use this
+
+Úselo al expandirse a nuevos mercados o al añadir una segunda opción de facturación al mismo producto.
+
+### See also
+
+[Recuperar producto](/api/products/ProductsController_findOne)
+
+## Endpoint
+
+`POST /products/{id}/prices`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID du produit |
+
+### Request body
+
+_No application/json body for this operation._
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Creado correctamente |
+| `400` | Solicitud incorrecta, parámetros no válidos o faltantes |
+| `401` | Clave API no válida o faltante |
+| `404` | Recurso no encontrado |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/no válida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products/value/prices" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_addPrice`
+- **Operation**: `POST /products/{id}/prices`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

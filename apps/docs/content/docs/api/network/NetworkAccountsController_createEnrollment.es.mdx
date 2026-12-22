@@ -1,0 +1,93 @@
+---
+title: "Crear inscripción"
+description: "Crear inscripción"
+full: true
+method: post
+path: /network/enrollments
+operationId: NetworkAccountsController_createEnrollment
+---
+
+## Overview
+
+Crear inscripción
+
+Invita a un miembro. Envía solo `email` para obtener una URL de invitación alojada que la persona completa (cuenta, datos comerciales, método de pago, KYC). Envía también `legal_name`, `country`, `terms_accepted_at` y `terms_version` para crear la Cuenta de Miembro en esta llamada, con identificadores comerciales opcionales y un método de pago bancario, SPI o de dinero móvil (Wave o MTN MoMo).
+
+### Cuándo usar esto
+
+Úsalo cuando un vendedor o creador se registre en tu plataforma y deba poder recibir dinero.
+
+### Bueno saber
+
+Un correo electrónico que ya tiene una cuenta lomi. devuelve 409 `account_exists_requires_member_consent`; no se cambia nada en esa cuenta y `error.details.invite_url` es la invitación que su propietario acepta. No se devuelve contraseña ni enlace de inicio de sesión. Emite `NETWORK_ENROLLMENT_CREATED`. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Listar o buscar inscripciones](/api/network/NetworkAccountsController_lookupEnrollment) · [Subir documento KYC](/api/network/NetworkAccountsController_uploadDocument) · [Incorporación de miembros](/build/platform/network#onboarding-members)
+
+## Endpoint
+
+`POST /network/enrollments`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `CreateEnrollmentDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `email` | Sí | `string` | - |
+| `legal_name` | No | `string` | Nombre legal o comercial. Con country y terms, el operador crea la cuenta de miembro en esta llamada. Omítelo para recibir solo una invitación alojada. |
+| `country` | No | `string` | - |
+| `business_identifier` | No | `string` | - |
+| `tax_identifier` | No | `string` | - |
+| `registry_identifier` | No | `string` | - |
+| `contact_phone` | No | `string` | - |
+| `terms_accepted_at` | No | `string` | Cuándo la persona aceptó los términos de la Red. Requerido cuando se envía legal_name. |
+| `terms_version` | No | `string` | - |
+| `payout` | No | `EnrollmentPayoutDto` | - |
+| `send_email` | No | `boolean` | Al abrir una invitación alojada (solo email), enviar el enlace de incorporación por correo electrónico. Por defecto es true cuando Resend está configurado. |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "email": "string"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Inscripción (objeto: network_enrollment): &#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status, account_created &#125; |
+| `409` | account_exists_requires_member_consent: el correo electrónico ya tiene una cuenta lomi.. No se crea ni se cambia nada en ella. error.details.invite_url es la invitación que el propietario acepta mientras está conectado; error.details.invite_email_sent indica si se envió por correo electrónico (send_email: false omite el correo). |
+
+## Errors
+
+Los errores siguen el formato JSON de error estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo create, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/enrollments" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_createEnrollment`
+- **Operation**: `POST /network/enrollments`
+
+Esquemas completos y **Pruébalo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

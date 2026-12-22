@@ -13,7 +13,6 @@ Upload KYC document
 
 Stores an identity, business registration, or address document on a Member Account and returns the KYC status. An identity upload moves KYC that is not yet approved to pending and starts the automatic review.
 
-
 ### When to use this
 
 Use when your platform already collected the seller documents and created the account with Create enrollment.
@@ -26,19 +25,9 @@ Only accounts your enrollment created accept operator uploads; members who opene
 
 [Get KYC status](/api/network/NetworkAccountsController_getKyc) · [Activate Member Account](/api/network/NetworkAccountsController_activate)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/accounts/{account}/documents`
-
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Request
 
@@ -47,11 +36,6 @@ Base URLs:
 | Name | Required | Schema | Description |
 | --- | --- | --- | --- |
 | `account` | Yes | - | Member Account id (acct_...) |
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -82,7 +66,6 @@ Example body:
   "file_name": "national-id.jpg"
 }
 ```
-
 
 ## Responses
 

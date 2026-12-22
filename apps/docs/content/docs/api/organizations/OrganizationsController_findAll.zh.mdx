@@ -1,0 +1,52 @@
+---
+title: "列出组织"
+description: "列出组织"
+full: true
+method: get
+path: /organizations
+operationId: OrganizationsController_findAll
+---
+
+## Overview
+
+列出组织
+
+返回对已认证 API 密钥可见的组织（通常是您当前活跃的组织）。
+
+### 使用场景
+
+用于读取组织配置文件字段、定价模式以及与集成密钥相关的设置。
+
+### 另请参阅
+
+[组织指标](/api/organizations/OrganizationsController_getMetrics) · [组织指南](/build/platform/organizations)
+
+## Endpoint
+
+`GET /organizations`
+
+## Request
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需在创建类调用中安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/organizations" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `OrganizationsController_findAll`
+- **Operation**: `GET /organizations`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

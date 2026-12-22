@@ -1,0 +1,82 @@
+---
+title: "Cancelar assinatura"
+description: "Cancelar assinatura"
+full: true
+method: post
+path: /subscriptions/{id}/cancel
+operationId: SubscriptionsController_cancel
+---
+
+## Visão geral
+
+Cancelar assinatura
+
+Cancela uma assinatura ativa; o motivo opcional é armazenado para análises e contexto de chargeback.
+
+### Quando usar
+
+Use quando o cliente encerra o serviço ou você aplica cancelamentos por política.
+
+### Consulte também
+
+[Recuperar assinatura](/api/subscriptions/SubscriptionsController_findOne)
+
+## Endpoint
+
+`POST /subscriptions/{id}/cancel`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da assinatura |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `object`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `cancel_at_period_end` | Não | `boolean` | - |
+| `cancellation_reason` | Não | `string` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "cancel_at_period_end": true,
+  "cancellation_reason": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+| `404` | Recurso não encontrado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/subscriptions/value/cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"cancel_at_period_end":true,"cancellation_reason":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_cancel`
+- **Operação**: `POST /subscriptions/{id}/cancel`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

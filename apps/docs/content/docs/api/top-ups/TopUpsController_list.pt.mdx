@@ -1,0 +1,61 @@
+---
+title: "Listar recargas de saldo"
+description: "Listar recargas de saldo"
+full: true
+method: get
+path: /top-ups
+operationId: TopUpsController_list
+---
+
+## Visão geral
+
+Listar recargas de saldo
+
+Lista solicitações de recarga de saldo (canais bancário e de cartão) para a organização solicitante.
+
+### Quando usar este endpoint
+
+Use este endpoint quando seu fluxo precisar de `GET /top-ups` (Listar recargas de saldo).
+
+## Endpoint
+
+`GET /top-ups`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `offset` | query | Não | - |  |
+| `limit` | query | Não | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Linhas de recarga, mais recentes primeiro. |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/top-ups?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TopUpsController_list`
+- **Operação**: `GET /top-ups`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

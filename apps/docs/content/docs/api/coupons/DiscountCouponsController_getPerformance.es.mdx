@@ -1,0 +1,60 @@
+---
+title: "Métricas de rendimiento del cupón"
+description: "Métricas de rendimiento del cupón"
+full: true
+method: get
+path: /coupons/{id}/performance
+operationId: DiscountCouponsController_getPerformance
+---
+
+## Overview
+
+Métricas de rendimiento del cupón
+
+Devuelve métricas de uso y rendimiento de un cupón (canjes, impacto en ingresos) para informes.
+
+### When to use this
+
+Úselo en paneles de marketing para medir la efectividad de la campaña.
+
+### See also
+
+[Recuperar cupón](/api/coupons/DiscountCouponsController_findOne)
+
+## Endpoint
+
+`GET /coupons/{id}/performance`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | UUID del cupón |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Indicadores de rendimiento |
+| `401` | Clave API inválida o faltante |
+| `404` | Recurso no encontrado |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/coupons/value/performance" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `DiscountCouponsController_getPerformance`
+- **Operation**: `GET /coupons/{id}/performance`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

@@ -13,24 +13,9 @@ Mettre à jour un client
 
 Met à jour un client. N'envoyez que les champs à modifier. Réponse 404 si le client n'existe pas ou n'est pas accessible avec cette clé API.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `PATCH /customers/&#123;id&#125;` (Mettre à jour un client).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /customers/{id}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -39,11 +24,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `id` | Oui | - | UUID du client |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -79,7 +59,6 @@ Exemple de corps :
   "phone_number": "string"
 }
 ```
-
 
 ## Réponses
 

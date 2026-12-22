@@ -13,31 +13,11 @@ Lister les abonnements
 
 Renvoie tous les abonnements de l'organisation du marchand authentifié. Les abonnements sont créés automatiquement lorsque les clients effectuent des paiements récurrents.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /subscriptions` (Lister les abonnements).
-
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /subscriptions`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -47,8 +27,6 @@ _Pas d’autre paramètre dans l’URL._
 | `customer_id` | query | Non | - | Filtrer par UUID client |
 | `pageSize` | query | Non | - | Nombre d'éléments par page |
 | `page` | query | Non | - | Numéro de page |
-
-
 
 ## Réponses
 

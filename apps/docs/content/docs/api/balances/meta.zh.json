@@ -1,0 +1,8 @@
+{
+  "title": "余额",
+  "pages": [
+    "AccountsController_checkAvailableBalance",
+    "AccountsController_getBalance",
+    "AccountsController_getBalanceBreakdown"
+  ]
+}

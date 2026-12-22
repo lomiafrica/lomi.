@@ -1,0 +1,61 @@
+---
+title: '¿Qué es π-SPI?'
+description: 'Cobertura de π-SPI en los ocho países de la UEMOA, checkout, cargos y pagos en XOF.'
+docType: explanation
+---
+
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+**π-SPI** es el sistema instantáneo de cuenta a cuenta de la BCEAO para la UEMOA. La moneda es **XOF**. En la API el identificador sigue siendo `SPI`.
+
+## Países
+
+| Código | País |
+| --- | --- |
+| BJ | Benín |
+| BF | Burkina Faso |
+| CI | Costa de Marfil |
+| GW | Guinea-Bisáu |
+| ML | Malí |
+| NE | Níger |
+| SN | Senegal |
+| TG | Togo |
+
+Una cuenta bancaria en uno de estos países es un destino π-SPI. Los pagos en euros y dólares permanecen en el rail de tesorería.
+
+## En resumen
+
+| | |
+| --- | --- |
+| Aprobación | El pagador escanea un QR del comerciante o confirma una solicitud enviada a su alias |
+| Liquidación | Tras la confirmación del banco, luego `available_at` |
+| Directo vs alojado | Checkout alojado, `POST /payment-requests` (XOF devuelve `qr_payload`), y `POST /charge/spi` |
+| Reembolso | No aparece en `POST /refunds` |
+| Mín / máx | - |
+
+Mismas columnas que [Métodos de pago](/build/payment-channels#channel-capabilities).
+
+## Dónde aparece
+
+- **Pagos del panel.** Una cuenta bancaria de la UEMOA se marca como π-SPI. La retirada se envía cuando el banco confirma, no en varios días hábiles.
+- **lomi.** La misma cuenta muestra π-SPI en la pantalla de retirada. El pago por QR sigue el estado π-SPI de la organización.
+- **Checkout.** π-SPI se ofrece cuando la organización lo tiene conectado y el entorno puede aceptar el pago. El pagador introduce su alias.
+- **Facturas.** Una solicitud de pago necesita el alias del cliente. La factura muestra ese alias y el QR cuando están en los detalles del pago.
+
+## Pagos
+
+Las retiradas en XOF con `rail: "bank"` o `rail: "spi"` son transferencias de crédito π-SPI a un método de pago registrado. Consulta [Pagos](/build/money/payouts).
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/payment-channels" hint="Cobertura por país">
+    Métodos de pago
+  </DocsNextStep>
+  <DocsNextStep href="/build/payment-channels" hint="Wave, MTN y SPI">
+    Dinero móvil
+  </DocsNextStep>
+  <DocsNextStep href="/api/providers/ProvidersController_findAll" hint="Canales conectados">
+    API de proveedores
+  </DocsNextStep>
+</DocsNextSteps>

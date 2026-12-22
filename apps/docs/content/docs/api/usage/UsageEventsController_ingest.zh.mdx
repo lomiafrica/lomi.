@@ -1,0 +1,62 @@
+---
+title: "记录使用事件"
+description: "记录使用事件"
+full: true
+method: post
+path: /usage/events
+operationId: UsageEventsController_ingest
+---
+
+## Overview
+
+记录使用事件
+
+幂等的使用事件摄取。事件异步处理，并在匹配时更新计量表余额。
+
+### 何时使用
+
+每当发生可计费使用时从您的应用调用；对每个逻辑事件使用稳定的 `transaction_id`。
+
+### 须知
+
+返回 `202 Accepted`。通过 webhook 或轮询 `GET /usage/events/{id}` 确认 `processing_status`。
+
+### 另请参阅
+
+[使用计费指南](/build/billing/usage-billing) · [创建计量表](/api/meters/MetersController_create) · [创建使用订阅](/api/usage/UsageEventsController_createUsageSubscription)
+
+## Endpoint
+
+`POST /usage/events`
+
+## Request
+
+### 请求正文
+
+_此操作没有 application/json 正文。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `202` | 已接受 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/usage/events" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_ingest`
+- **Operation**: `POST /usage/events`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,65 @@
+---
+title: "Listar clientes"
+description: "Listar clientes"
+full: true
+method: get
+path: /customers
+operationId: CustomersController_findAll
+---
+
+## Visão geral
+
+Listar clientes
+
+Retorna um diretório de clientes paginado com filtros opcionais, como texto de pesquisa e atividade.
+
+### Quando usar
+
+Use para pesquisa no estilo CRM, listas de back-office e exportação de registros de compradores.
+
+## Endpoint
+
+`GET /customers`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `pageSize` | query | Não | - | Número de itens por página |
+| `page` | query | Não | - | Número da página |
+| `status` | query | Não | - | Filtrar por atividade (active = pelo menos uma transação, inactive = nenhuma transação) |
+| `type` | query | Não | - | Filtrar por tipo de cliente |
+| `search` | query | Não | - | Pesquisa por nome ou e-mail |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a solicitação é direcionada à Conta de Membro conectada. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo oferecer suporte.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/customers?pageSize=1&page=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CustomersController_findAll`
+- **Operação**: `GET /customers`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

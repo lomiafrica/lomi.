@@ -1,0 +1,88 @@
+---
+title: "设置会员费用规则"
+description: "设置会员费用规则"
+full: true
+method: post
+path: /network/accounts/{account}/fee-rule
+operationId: NetworkOperatorController_setMemberFeeRule
+---
+
+## Overview
+
+设置会员费用规则
+
+为单个会员账户指定专属费用规则。`fee_rule_id: null` 将清除该规则，使网络默认规则生效。
+
+### When to use this
+
+用于与单个会员协商费率。
+
+### Good to know
+
+该规则必须属于您的网络。使用不带 `Lomi-Account` 的运营商密钥。
+
+### See also
+
+[创建费用规则](/api/network/NetworkOperatorController_createFeeRule) · [检索会员账户](/api/network/NetworkOperatorController_retrieveAccount)
+
+## Endpoint
+
+`POST /network/accounts/{account}/fee-rule`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `account` | Yes | - | 会员账户 ID (acct_...) |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### Request body
+
+JSON 请求负载。
+
+模式：`SetMemberFeeRuleDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `fee_rule_id` | Yes | `string` | 此会员的费用规则 ID。null 将清除该规则，使网络默认规则生效。 |
+
+请求示例：
+
+```json
+{
+  "fee_rule_id": "string"
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 会员（对象：network_account） |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/fee-rule" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_rule_id":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setMemberFeeRule`
+- **Operation**: `POST /network/accounts/{account}/fee-rule`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

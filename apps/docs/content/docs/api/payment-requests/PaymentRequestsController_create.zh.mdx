@@ -1,0 +1,82 @@
+---
+title: "创建付款请求"
+description: "创建付款请求"
+full: true
+method: post
+path: /payment-requests
+operationId: PaymentRequestsController_create
+---
+
+## Overview
+
+创建付款请求
+
+创建面向付款人的请求，包含金额、过期时间和用于对账的元数据。
+
+### 使用场景
+
+用于“支付此发票”或 POS 风格的请求，付款人在其设备上确认。
+
+### 另请参阅
+
+[检索付款请求](/api/payment-requests/PaymentRequestsController_findOne) · [交易](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`POST /payment-requests`
+
+## Request
+
+### 请求体
+
+JSON 请求负载。
+
+Schema: `object`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `amount` | 是 | `number` | - |
+| `currency_code` | 是 | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | - |
+| `description` | 否 | `string` | - |
+| `customer_id` | 否 | `string` | - |
+| `expiry_date` | 是 | `string` | - |
+| `payment_reference` | 否 | `string` | - |
+| `metadata` | 否 | `object` | - |
+
+请求体示例：
+
+```json
+{
+  "amount": 0,
+  "currency_code": "XOF",
+  "expiry_date": "string"
+}
+```
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 错误请求，参数无效或缺失 |
+| `401` | API 密钥无效或缺失 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payment-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":0,"currency_code":"XOF","expiry_date":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentRequestsController_create`
+- **Operation**: `POST /payment-requests`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

@@ -1,0 +1,83 @@
+---
+title: "Crear producto"
+description: "Crear producto"
+full: true
+method: post
+path: /products
+operationId: ProductsController_create
+---
+
+## Overview
+
+Crear producto
+
+Crea un producto de catálogo con al menos un precio en una sola solicitud. Admite pay_what_you_want mediante pricing_model y minimum_amount/maximum_amount en los precios anidados. Para un producto de uso, el importe del precio es el precio del paquete e included_units indica cuántas unidades compra ese pago.
+
+### When to use this
+
+Úselo al incorporar datos de catálogo para checkout, suscripciones o enlaces de pago respaldados por SKUs.
+
+### See also
+
+[Listar productos](/api/products/ProductsController_findAll) · [Enlaces de pago](/api/payment-links/PaymentLinksController_create)
+
+## Endpoint
+
+`POST /products`
+
+## Request
+
+### Request body
+
+Carga útil JSON de la solicitud.
+
+Schema: `CreateProductDto`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `name` | Sí | `string` | Nombre del producto |
+| `product_type` | Sí | `string` | `one_time`, `recurring` o `usage_based` |
+| `prices` | Sí | `array` | Al menos un precio. `amount` es lo que paga el cliente. Para un producto de uso, `included_units` indica cuántas unidades compra ese pago. |
+| `usage_unit` | No | `string` | Etiqueta de unidad en un producto de uso |
+| `meter_code` | No | `string` | Nombre del medidor. Por defecto es un slug del nombre del producto. |
+
+Cuerpo de ejemplo:
+
+```json
+{
+  "name": "API calls",
+  "product_type": "usage_based",
+  "usage_unit": "call",
+  "prices": [
+    { "amount": 5000, "currency_code": "XOF", "included_units": 1000 }
+  ]
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Creado correctamente |
+| `400` | Solicitud incorrecta, parámetros inválidos o faltantes |
+| `401` | Clave API inválida o faltante |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"API calls","product_type":"usage_based","usage_unit":"call","prices":[{"amount":5000,"currency_code":"XOF","included_units":1000}]}'
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_create`
+- **Operation**: `POST /products`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

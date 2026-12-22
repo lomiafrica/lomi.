@@ -1,0 +1,100 @@
+---
+title: "Actualizar regla de comisión"
+description: "Actualizar regla de comisión"
+full: true
+method: patch
+path: /network/fee-rules/{id}
+operationId: NetworkOperatorController_updateFeeRule
+---
+
+## Overview
+
+Actualizar regla de comisión
+
+Cambia únicamente los campos que envíes. Establece `status` en `archived` para retirar una regla, o `is_default: true` para convertirla en la regla predeterminada de la red.
+
+### When to use this
+
+Úsalo cuando la plataforma modifique un precio sin crear una nueva regla.
+
+### Good to know
+
+Los cambios se aplican solo a los pagos nuevos. Clave secreta del operador **sin** `Lomi-Account`.
+
+### See also
+
+[Listar reglas de comisión](/api/network/NetworkOperatorController_listFeeRules) · [Reglas de comisión](/build/platform/network#fee-rules)
+
+## Endpoint
+
+`PATCH /network/fee-rules/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | Id de la regla de comisión |
+
+### Headers
+
+| Name | In | Required | Schema | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Request body
+
+Carga útil JSON de la solicitud.
+
+Schema: `UpdateNetworkFeeRuleDto`
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | No | `string` | - |
+| `fee_type` | No | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | No | `number` | - |
+| `percent_bps` | No | `number` | - |
+| `currency_code` | No | `string` | - |
+| `min_amount` | No | `number` | - |
+| `max_amount` | No | `number` | - |
+| `status` | No | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | No | `object` | - |
+| `is_default` | No | `boolean` | - |
+
+Example body:
+
+```json
+{
+  "name": "string",
+  "fee_type": "fixed",
+  "fixed_amount": 0
+}
+```
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Regla de comisión (objeto: network_fee_rule) |
+| `404` | Regla de comisión no encontrada |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valida las entradas antes de llamar; **401** indica una clave ausente/inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envía una clave de idempotencia cuando tu flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/network/fee-rules/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"string","fee_type":"fixed","fixed_amount":0}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_updateFeeRule`
+- **Operation**: `PATCH /network/fee-rules/{id}`
+
+Esquemas completos y **Try it**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

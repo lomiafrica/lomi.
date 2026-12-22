@@ -1,0 +1,91 @@
+---
+title: "Establecer capacidad de miembro"
+description: "Establecer capacidad de miembro"
+full: true
+method: post
+path: /network/accounts/{account}/capabilities
+operationId: NetworkOperatorController_setCapability
+---
+
+## Overview
+
+Establecer capacidad de miembro
+
+Otorga, restringe o revoca una capacidad (por ejemplo `payment.create`, `transfer.receive`, `payout.request`, `customer.read`) para el entorno de la clave.
+
+### Cuándo usar esto
+
+Úselo cuando un miembro deba comenzar o dejar de realizar una acción a través de su plataforma, como aceptar pagos bajo su propio nombre.
+
+### Información útil
+
+Se aplica únicamente al entorno de la clave (prueba o producción). Las claves de capacidad desconocidas devuelven 400. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Capacidades](/build/platform/network#capabilities) · [Recuperar cuenta de miembro](/api/network/NetworkOperatorController_retrieveAccount)
+
+## Endpoint
+
+`POST /network/accounts/{account}/capabilities`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `account` | Sí | - | ID de la cuenta de miembro (acct_...) |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión de esquema. Replica OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `SetNetworkCapabilityDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `capability` | Sí | `string` | Clave de capacidad, p. ej. payment.create, transfer.receive, payout.request, customer.read, account.login_link. |
+| `status` | No | `enum ("active", "restricted", "revoked")` | - |
+| `metadata` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "capability": "payment.create"
+}
+```
+
+## Respuestas
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Capacidad (objeto: network_capability): &#123; account, capability, environment, status &#125; |
+| `400` | Capacidad desconocida |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/capabilities" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"capability":"payment.create"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_setCapability`
+- **Operación**: `POST /network/accounts/{account}/capabilities`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

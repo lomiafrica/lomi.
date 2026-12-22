@@ -1,0 +1,289 @@
+---
+title: 'Como testar no sandbox?'
+description: 'Use chaves de teste, métodos de pagamento de teste, saldos de teste e verificação de webhooks antes de alternar para o modo live.'
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+O **ambiente de teste** do lomi. permite executar fluxos completos de pagamento, checkout hospedado, formulários de cartão incorporados e dinheiro móvel, sem movimentar dinheiro real ou tocar em saldos live. Esta página é a **referência de credenciais e métodos de teste**: quais números de cartão de teste usar, como o Wave e o MTN se comportam no modo de teste, e o que esperar no seu dashboard e webhooks.
+
+Como estruturar testes: [Guia de testes](/build/reliability/testing). Matriz de cenários (recusas, Mobile Money pendente, falhas de webhook): [Simular erros](/build/reliability/testing).
+
+Para chaves de API, URLs base e limites de taxa, consulte **[Autenticação](/start/api-keys)**. Para sua primeira requisição autenticada, consulte **[Integração de API](/start/first-payment)**.
+
+<Callout type="warn">
+  Transações de teste nunca afetam saldos live, tesouraria ou pagamentos. E-mails de recibo do cliente e mensagens do WhatsApp não são enviados no modo de teste.
+</Callout>
+
+<Callout type="warn">
+  Não faça testes de carga no sandbox. Os limites de taxa ainda se aplicam; o sandbox é para correção, não para capacidade. O sandbox não pode abrir uma disputa de cartão: não há gatilho de teste. Disputas só aparecem de eventos de rede de cartões live. Consulte [Disputas](/build/money/disputes).
+</Callout>
+
+## Ambiente de teste em resumo
+
+| | Teste | Live |
+| --- | --- | --- |
+| **URL base da API** | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
+| **Chave secreta** | `lomi_sk_test_…` | `lomi_sk_live_…` |
+| **Chave publicável** | `lomi_pk_test_…` | `lomi_pk_live_…` |
+| **Saldos** | Apenas **saldo de teste** no dashboard | Saldo real do comerciante |
+| **Respostas** | `"environment": "test"` nos recursos | `"environment": "live"` |
+
+O ambiente é determinado pela **chave de API**, não pelo hostname: uma chave de teste sempre cria e lê dados de teste, mesmo que você chame o host da API de produção por engano (a chave ainda o mantém no escopo de teste).
+
+## Como o modo de teste é escolhido
+
+| O que define o ambiente | O que acontece em seguida |
+| --- | --- |
+| **Chave de API de teste ou live** | Recursos recebem `"environment": "test"` ou `"live"` |
+| **Link de pagamento ou sessão de checkout** | O checkout hospedado usa o ambiente daquele link ou sessão |
+| **Mesmo ambiente em todo o fluxo** | **Saldo de teste** vs contas live; pagamentos são executados como **cartão**, **Wave** ou **MTN** naquele ambiente |
+
+**API**
+
+Toda requisição autenticada com uma chave secreta de teste é executada no modo de teste. Sessões de checkout criadas, payment intents, links de pagamento e transações incluem `"environment": "test"`.
+
+**Checkout hospedado**
+
+O ambiente no **link de pagamento** ou **sessão de checkout** controla o ledger e o modo do formulário de cartão. Crie links e sessões no modo **Teste** no [dashboard](https://lomi.africa/portal) para que os clientes permaneçam no sandbox.
+
+**Dashboard**
+
+Alterne entre **Teste / Live** no portal. Links de pagamento, códigos QR e itens do catálogo criados no modo de teste só aparecem em relatórios de teste e saldos de teste.
+
+## Saldos de teste e efeitos colaterais
+
+Quando uma transação de teste atinge **`completed`**:
+
+- Seu **saldo de teste** aumenta (ledger de teste interno), não seu saldo sacável live.
+- A tesouraria da plataforma e os floats dos canais live **não** são atualizados.
+- Os metadados da transação podem incluir flags indicando um crédito no ledger de teste.
+
+**E-mails** e notificações **WhatsApp** do cliente são ignorados para transações de teste.
+
+Para saber como os saldos live funcionam após a conclusão, consulte **[Saldo e liquidação](/build/money/balance-and-settlement)**.
+
+## Testando pagamentos com cartão
+
+Pagamentos com cartão no sandbox usam **números de cartão de teste** que imitam o comportamento real do emissor, aprovações, recusas e desafios de autenticação, sem cobrar ninguém. Use-os apenas com chaves de API de teste e sessões de checkout de teste.
+
+<Callout type="info">
+  Nunca insira detalhes reais de cartão no modo de teste e nunca use números de teste em produção. Cartões reais no teste são proibidos; números de teste no live não funcionarão.
+</Callout>
+
+### Como os pagamentos com cartão são concluídos no teste
+
+| Fluxo | O que você faz | O que o lomi. faz |
+| --- | --- | --- |
+| **Checkout hospedado** | Abra uma URL de checkout de teste → **Cartão** → insira um número de teste | Cria uma transação **pendente**, depois **concluída** + crédito no saldo de teste após confirmação bem-sucedida do cartão |
+| **API de cobrança de cartão** | `POST /charge/card` com `lomi_sk_test_…` → confirme com `lomi_pk_test_…` no cliente | O mesmo: pendente até a confirmação, depois concluída e saldo de teste creditado |
+
+O formulário de cartão no checkout hospedado sempre corresponde ao ambiente no link de pagamento ou sessão de checkout (teste vs live).
+
+### Como inserir cartões de teste
+
+Ao testar no navegador ou no formulário de cartão do seu app:
+
+- **Número do cartão:** use um valor das tabelas abaixo (espaços são opcionais; `4242 4242 4242 4242` e `4242424242424242` são equivalentes).
+- **Validade:** qualquer data **futura**, como `12/34`.
+- **CVC:** quaisquer três dígitos para a maioria das marcas; **quatro dígitos** para números de teste American Express.
+- **Nome do titular e campos de cobrança:** quaisquer valores que seu formulário aceite.
+
+Para testar **falhas de validação de CVC**, você deve inserir um CVC. Se deixar o CVC vazio, a verificação pode ser ignorada e um cartão de teste "CVC incorreto" não se comportará conforme documentado.
+
+### Pagamentos bem-sucedidos por marca de cartão
+
+Estes números completam uma cobrança padrão no modo de teste quando a confirmação é bem-sucedida.
+
+| Marca | Número do cartão |
+| --- | --- |
+| Visa | `4242 4242 4242 4242` |
+| Visa (débito) | `4000 0566 5556 5556` |
+| Mastercard | `5555 5555 5555 4444` |
+| Mastercard (série 2) | `2223 0031 2200 3222` |
+| Mastercard (débito) | `5200 8282 8282 8210` |
+| Mastercard (pré-pago) | `5105 1051 0510 5100` |
+| American Express | `3782 822463 10005` |
+| Discover | `6011 1111 1111 1117` |
+| Diners Club | `3056 930009 02004` |
+| JCB | `3566 0020 2036 0505` |
+| UnionPay | `6200 0000 0000 0005` |
+
+Para QA do dia a dia, **`4242 4242 4242 4242`** (Visa) é a escolha padrão.
+
+### Pagamentos recusados e com falha
+
+Use estes números para verificar mensagens de erro, estados de checkout com falha e tratamento de webhook `PAYMENT_FAILED`. A transação **não** deve atingir `completed` e seu **saldo de teste não deve** aumentar.
+
+| Cenário | Número do cartão | Resultado típico |
+| --- | --- | --- |
+| Recusa genérica | `4000 0000 0000 0002` | Cartão recusado |
+| Fundos insuficientes | `4000 0000 0000 9995` | Fundos insuficientes |
+| Cartão perdido | `4000 0000 0000 9987` | Cartão perdido |
+| Cartão roubado | `4000 0000 0000 9979` | Cartão roubado |
+| Cartão expirado | `4000 0000 0000 0069` | Cartão expirado |
+| CVC incorreto | `4000 0000 0000 0127` | CVC incorreto (insira qualquer CVC de 3 dígitos) |
+| Número de cartão incorreto | `4242 4242 4242 4241` | Número inválido |
+| Erro de processamento | `4000 0000 0000 0119` | Erro de processamento |
+| Limite de velocidade excedido | `4000 0000 0000 6975` | Limite de velocidade |
+| Recusa após salvar o cartão | `4000 0000 0000 0341` | Salvamento bem-sucedido; cobranças posteriores falham |
+
+Consulte **[Erros](/api/errors)** para saber como as falhas aparecem nas respostas da API.
+
+### Autenticação forte do cliente (3D Secure)
+
+Alguns cartões de teste disparam uma **etapa de autenticação** (redirecionamento ou modal) antes que o pagamento seja bem-sucedido. Use-os para testar cartões salvos, assinaturas e fluxos de checkout que devem lidar com resultados de "autenticar" vs "pagamento falhou".
+
+| Cenário | Número do cartão | O que esperar |
+| --- | --- | --- |
+| Autenticação necessária (na sessão) | `4000 0025 0000 3155` | O cliente deve concluir a autenticação; é bem-sucedido após o desafio |
+| Sempre requer autenticação | `4000 0027 6000 3184` | Autenticação em todo pagamento |
+| Já configurado para fora da sessão | `4000 0038 0000 0446` | Na sessão pode exigir autenticação; fora da sessão pode ser bem-sucedido sem nova solicitação |
+| Autenticação necessária, depois fundos insuficientes | `4000 0082 6000 3178` | A autenticação pode ser bem-sucedida; a cobrança ainda é recusada por fundos insuficientes |
+| 3D Secure necessário (sucesso) | `4000 0000 0000 3220` | Autenticação necessária; pagamento é bem-sucedido após a conclusão |
+| 3D Secure necessário (recusado após autenticação) | `4000 0084 0000 1629` | Autenticação necessária; pagamento é recusado após a autenticação |
+| 3D Secure opcional (sucesso) | `4000 0000 0000 3055` | Pode autenticar; o pagamento pode ser bem-sucedido sem desafio |
+| 3D Secure sem atrito | `4000 0000 0322 0000` | Autenticação com sucesso sem atrito |
+| Não inscrito no 3D Secure | `4242 4242 4242 4242` | Sem desafio; Visa bem-sucedido comum |
+| 3D Secure não suportado (Amex) | `3782 822463 10005` | O pagamento prossegue sem 3D Secure nesta marca |
+
+Teste fluxos de autenticação no seu **checkout hospedado** ou **formulário de cartão incorporado**, não apenas via chamadas de API do lado do servidor, para que os clientes vejam a mesma interface de desafio que na produção.
+
+### Referência rápida: números mais usados
+
+| Objetivo | Use este número |
+| --- | --- |
+| Caminho feliz | `4242 4242 4242 4242` |
+| Recusa dura | `4000 0000 0000 0002` |
+| Desafio 3D Secure | `4000 0025 0000 3155` |
+| CVC incorreto | `4000 0000 0000 0127` |
+| Fundos insuficientes | `4000 0000 0000 9995` |
+
+### Formulários de cartão incorporados
+
+Para **[lomi Payment Elements](/build/accept/payment-elements)** ou a API de Payment Intents: crie um payment intent com **`lomi_sk_test_…`**, monte a interface do cartão com **`lomi_pk_test_…`**, e confirme usando o **`client_secret`** retornado. Use os números de teste acima no campo do cartão.
+
+## Testando dinheiro móvel
+
+### Wave
+
+No modo de teste, o lomi. cria uma transação **concluída** e credita seu **saldo de teste** assim que o registro de checkout do Wave é criado. O cliente ainda pode ver a interface de pagamento do Wave, mas o saldo de teste do seu dashboard é atualizado sem esperar por um débito real da carteira.
+
+**Como testar:**
+
+1. Crie um link de pagamento ou sessão de checkout de **teste** com o Wave habilitado.
+2. Abra o checkout hospedado e selecione **Wave**.
+3. Insira um número de telefone válido no formato **E.164** (por exemplo `+225 07 00 00 00 00` para a Costa do Marfim).
+4. Conclua ou cancele na tela do Wave; verifique a transação e o saldo de teste no dashboard.
+
+### MTN
+
+No modo de teste, o lomi. marca a transação MTN como **concluída** e credita seu **saldo de teste** quando o pagamento é iniciado-**sem chamar o sandbox do MTN**. Nenhum MSISDN real ou credenciais de sandbox são necessárias para o fluxo do ledger.
+
+**Testar reembolsos:** `POST /refunds` (ou a caixa de diálogo de reembolso do dashboard) em uma transação MTN de teste concluída atualiza seu saldo de teste imediatamente. **Nenhuma chamada da API de Disbursement do MTN** é feita no modo de teste.
+
+**Como testar pagamentos:**
+
+1. Use um link de pagamento ou sessão de **teste** com o MTN habilitado.
+2. Insira qualquer MSISDN válido para seu país (formato internacional).
+3. Confirme que a transação aparece como concluída na visualização de teste do dashboard.
+
+**Cenários de cobrança direta (`X-Scenario-Key`, apenas chave de teste):** Em `POST /charge/mtn` e `POST /charge/wave`, envie `X-Scenario-Key: pending` para manter a cobrança em `PENDING` sem auto-completar, ou `failed` para simular um erro `400`. Omita o cabeçalho para o comportamento padrão de teste. O checkout hospedado e as cobranças de cartão não leem este cabeçalho.
+
+```bash
+# MTN: pending (sem auto-completar)
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: pending" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+
+# Wave: simular falha
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "X-Scenario-Key: failed" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer_phone":"+2250700000000"}'
+```
+
+Para integração MTN live e MSISDNs de sandbox, consulte o [portal do desenvolvedor MTN](https://momodeveloper.mtn.com/).
+
+**Países suportados (checkout hospedado)**
+
+| País | Prefixo de discagem | Ambiente alvo do MTN |
+| --- | --- | --- |
+| Costa do Marfim (CI) | `+225` | `mtnivorycoast` |
+| Camarões (CM) | `+237` | `mtncameroon` |
+| Gana (GH) | `+233` | `mtnghana` |
+| Uganda (UG) | `+256` | `mtnuganda` |
+| Zâmbia (ZM) | `+260` | `mtnzambia` |
+| Benin (BJ) | `+229` | `mtnbenin` |
+| Congo (CG) | `+242` | `mtncongo` |
+| Essuatíni (SZ) | `+268` | `mtnswaziland` |
+| Guiné (GN) | `+224` | `mtnguineaconakry` |
+| África do Sul (ZA) | `+27` | `mtnsouthafrica` |
+| Libéria (LR) | `+231` | `mtnliberia` |
+| Nigéria (NG) | `+234` | `mtnnigeria` |
+
+### Cartão vs dinheiro móvel no teste
+
+| Método | Quando o saldo de teste é creditado | Dinheiro real movimentado |
+| --- | --- | --- |
+| **Cartões** | Após confirmação bem-sucedida do cartão | Nunca |
+| **Wave** | Quando a transação de teste é criada | Nunca |
+| **MTN** | Quando a transação de teste é criada | Nunca |
+
+## Pagamentos no modo de teste
+
+`POST /payouts` com uma **chave de API de teste** se comporta da seguinte forma:
+
+| `rail` | `destination` | Chave de teste |
+| --- | --- | --- |
+| `wave` | `self` ou `beneficiary` | **`400`**: Pagamentos Wave são apenas live; nenhuma chamada da API Wave |
+| `bank`, `spi` | `self` | Segue os registros de saque de teste quando aplicável |
+| `spi` | `beneficiary` | Pode criar registros de beneficiário pendentes (sem transferência Wave live) |
+
+Pagamentos **Wave** de beneficiário exigem `recipient.name` e `recipient.phone` em uma chave **live**. O número de telefone não precisa corresponder a um `payout_method_id` registrado. Consulte **[Pagamentos](/build/money/payouts)**.
+
+`GET /payouts` com uma chave de teste retorna apenas **saques de teste**; linhas de pagamento de beneficiário live não são incluídas na lista.
+
+## Webhooks no teste
+
+1. No dashboard (**Desenvolvedores → Webhooks**), adicione um endpoint enquanto estiver no modo **Teste**.
+2. Use o **segredo de assinatura** mostrado para aquele endpoint de teste para verificar assinaturas no **corpo bruto da requisição**.
+3. Pagamentos de teste bem-sucedidos emitem eventos como **`PAYMENT_SUCCEEDED`** com `"environment": "test"` quando aplicável.
+4. Use **Testar webhook** no dashboard para enviar um payload de amostra `PAYMENT_SUCCEEDED` sem fazer um pagamento.
+
+Consulte **[Webhooks](/build/reliability)** para detalhes de gerenciamento de assinatura e verificação. Para padrões de teste automatizado de webhooks, consulte o **[Guia de testes](/build/reliability/testing)**.
+
+## Solução de problemas
+
+| Sintoma | Causa provável | O que tentar |
+| --- | --- | --- |
+| Dados live nas respostas da API | Usando `lomi_sk_live_…` | Alterne para `lomi_sk_test_…` e `https://sandbox.api.lomi.africa` |
+| Pagamento com cartão falha imediatamente | Número de teste de recusa ou regra de CVC incorreta | Use `4242…` com qualquer validade futura e qualquer CVC de 3 dígitos |
+| Cartão confirma mas sem saldo de teste | Webhook não chegando na sua stack; ambiente incorreto na sessão | Garanta link/sessão de teste; verifique o status da transação no dashboard |
+| Chave de teste mas checkout parece "live" | Link de pagamento criado no modo **Live** | Recrie o link no modo **Teste** (dashboard ou com uma chave de API de teste) |
+| Wave/MTN mostra sucesso, saldo inalterado | Visualizando saldo **live** em vez de **teste** | Alterne o dashboard para Teste |
+| Erros de cobrança/reembolso MTN live | Referência do provedor ou saldo de desembolso ausente | Garanta que o pagamento foi concluído com a referência RequestToPay; verifique a carteira de desembolso do MTN |
+| Sem e-mail do cliente | Esperado no teste | Notificações estão desabilitadas para transações de teste |
+
+## Quando estou pronto para o modo live?
+
+Mude para chaves live apenas quando sua integração estiver verificada de ponta a ponta. Consulte [O que verificar antes do live?](/start/go-live).
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/first-payment" hint="Primeira requisição no sandbox">
+    Faça um pagamento de teste
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/checkout" hint="API de checkout hospedado">
+    Sessões de checkout
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability" hint="Assinaturas de eventos">
+    Webhooks
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/testing" hint="Automação e CI">
+    Guia de testes
+  </DocsNextStep>
+</DocsNextSteps>

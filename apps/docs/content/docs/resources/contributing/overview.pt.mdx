@@ -1,0 +1,379 @@
+---
+title: 'Como contribuir'
+description: 'Esta seção fornece diretrizes e melhores práticas para ajudá-lo a começar a contribuir com o projeto lomi.'
+---
+
+<Callout type="info">
+As melhores práticas para contribuidores estão incluídas neste overview.
+</Callout>
+Estamos empolgados que você tenha interesse em ajudar a melhorar o lomi. Seja corrigindo bugs, adicionando novos recursos, melhorando a documentação ou relatando problemas, suas contribuições são valiosas e somos gratos pela sua ajuda.
+
+## Como contribuir
+
+Existem muitas maneiras de contribuir:
+
+- **Relatar bugs**: Se encontrar um bug, por favor reporte-o em [GitHub Issues](https://github.com/lomiafrica/lomi./issues).
+- **Sugerir melhorias**: Tem uma ideia para um novo recurso ou melhoria? Compartilhe-a via [GitHub Issues](https://github.com/lomiafrica/lomi./issues).
+- **Escrever código**: Contribua diretamente para a base de código corrigindo bugs ou implementando novos recursos. Veja o guia de [Melhores práticas](/resources/contributing/overview).
+- **Melhorar a documentação**: Ajude-nos a tornar nossa documentação mais clara e abrangente.
+- **Suporte à comunidade**: Responda perguntas e ajude outros usuários na [comunidade Discord](https://discord.gg/33syDfh9).
+
+### Links
+
+Antes de começar, familiarize-se com estes documentos importantes:
+
+- **[Código de Conduta](/resources/contributing/code-of-conduct)**: Nossas expectativas de comportamento dentro da comunidade.
+- **[Melhores práticas](/resources/contributing/overview)**: Passos detalhados para contribuir com código e documentação.
+- **[Estratégia de ramificação](/resources/contributing/branching-strategy)**: Como gerenciamos branches para desenvolvimento e releases.
+
+Agradecemos seu interesse e esperamos ouvir de você!
+
+---
+
+# Primeiros passos
+
+Pronto para fazer sua primeira contribuição para o lomi.? Este guia irá orientá-lo na busca de uma issue, configuração do seu ambiente de desenvolvimento, realização de alterações e envio delas.
+
+## Pré-requisitos
+
+Antes de começar, certifique-se de ter o seguinte instalado:
+
+- **[Git](https://git-scm.com/)**: Para controle de versão.
+- **[Node.js](https://nodejs.org/)**: Recomendamos a versão LTS mais recente.
+- **[bun](https://bun.sh/)**: Nosso gerenciador de pacotes preferido para gerenciar dependências no monorepo.
+
+<Steps>
+
+### Encontrar uma issue para trabalhar
+
+Antes de mergulhar no código, é útil encontrar uma issue existente ou propor uma nova:
+
+- Navegue pelas [issues abertas](https://github.com/lomiafrica/lomi./issues) no repositório principal.
+- Procure por issues marcadas com `good first issue` se você for novo.
+- Se tiver uma nova ideia ou correção de bug, considere criar uma nova issue para discuti-la primeiro.
+- Não hesite em fazer perguntas nos comentários da issue se algo não estiver claro.
+
+### Fazer fork do repositório
+
+Comece fazendo fork do repositório principal do lomi. no GitHub:
+
+1. Vá para o [repositório lomi.](https://github.com/lomiafrica/lomi.).
+2. Dê-nos uma estrela!
+3. Clique no botão "Fork" no canto superior direito.
+
+### Clonar seu fork
+
+Clone seu repositório forked para sua máquina local:
+
+```bash filename="Terminal"
+git clone https://github.com/beloved_anon/lomi.git
+cd lomi.
+```
+
+Substitua `<beloved_anon>` pelo seu nome de usuário real do GitHub.
+
+### Configurar remote upstream
+
+Adicione o repositório original do lomi. como o remote `upstream`. Isso permite que você mantenha seu fork sincronizado com o projeto principal.
+
+```bash filename="Terminal"
+git remote add upstream https://github.com/lomiafrica/lomi./
+```
+
+Verifique os remotes:
+
+```bash filename="Terminal"
+git remote -v
+# origin  https://github.com/<YOUR_USERNAME>/lomi./ (fetch)
+# origin  https://github.com/<YOUR_USERNAME>/lomi./ (push)
+# upstream https://github.com/lomiafrica/lomi./ (fetch)
+# upstream https://github.com/lomiafrica/lomi./ (push)
+```
+
+### Instalar dependências e configurar ambiente
+
+Instale as dependências do projeto usando `bun` a partir da raiz do monorepo:
+
+```bash filename="Terminal"
+bun install
+```
+
+Não existe um `.env.example` na raiz. Copie o arquivo de exemplo para o app em que está trabalhando:
+
+```bash filename="Terminal"
+# Serviço API
+cp apps/api/.env.example apps/api/.env.local
+
+# Site de documentação
+cp apps/docs/.env.example apps/docs/.env
+
+# Outros apps: veja o README de cada app (ex: apps/dashboard/README.md)
+```
+
+Revise cada arquivo e adicione segredos do seu time ou dashboard sandbox.
+
+### Comandos de desenvolvimento local
+
+Aqui estão alguns comandos comuns que você usará durante o desenvolvimento:
+
+```bash filename="Terminal"
+# Da raiz do monorepo: inicia apenas o servidor dev do dashboard (contribuidores).
+# Para outros apps, cd em apps/<app> e use os scripts do package.json daquele app.
+bun run dev
+
+# Construir e servir o site de documentação localmente
+bun run docs:dev
+
+# Executar verificações de linting em todo o projeto
+bun run lint
+
+# Executar linters e corrigir problemas automaticamente
+bun run lint:fix
+```
+
+### Criar uma branch
+
+Antes de fazer alterações, crie uma nova branch baseada na branch `develop`. Siga nossa [Estratégia de ramificação](/resources/contributing/branching-strategy) para convenções de nomenclatura.
+
+```bash filename="Terminal"
+# Buscar as últimas alterações do upstream
+git fetch upstream
+
+# Fazer checkout da branch develop
+git checkout develop
+
+# Puxar as últimas alterações para develop
+git pull upstream develop
+
+# Criar sua branch de feature ou bugfix
+git checkout -b <BRANCH_TYPE>/<SHORT_DESCRIPTION>
+# Exemplo: git checkout -b feature/add-cool-new-thing
+# Exemplo: git checkout -b fix/resolve-that-bug
+```
+
+### Fazer suas alterações
+
+Agora você pode começar a fazer suas alterações de código ou documentação dentro do pacote ou app apropriado nos diretórios `packages/` ou `apps/`.
+
+- **Alterações de código**: Escreva seu código, garantindo que siga nossos [Padrões de código](/resources/contributing/overview#code-standards) e [Melhores práticas](/resources/contributing/overview).
+- **Alterações de documentação**: Atualize ou adicione documentação em `apps/docs/content/docs/`. Use Markdown (`.mdx`).
+
+**Mantenha sua branch atualizada:**
+
+Periodicamente, mantenha sua branch atualizada com as últimas alterações da branch `develop` do upstream:
+
+```bash filename="Terminal"
+# Buscar as últimas alterações do upstream
+git fetch upstream
+
+# Fazer rebase da sua branch na branch develop mais recente
+# Certifique-se de ter commitado ou stashed suas alterações locais primeiro!
+git rebase upstream/develop
+
+# Você pode precisar resolver conflitos durante o processo de rebase.
+# Após resolver conflitos: git add . ; git rebase --continue
+# Se ficar preso: git rebase --abort
+```
+
+### Testar suas alterações
+
+Certifique-se de que suas alterações passem em todos os testes relevantes e atendam aos nossos padrões de qualidade.
+
+```bash filename="Terminal"
+# Exemplo: Executando testes para um pacote específico
+# Substitua <package_name> pelo pacote real, ex: @lomi/api
+bun --filter <package_name> test
+
+# Executar testes específicos usando um padrão (ex: testes relacionados a 'payment')
+bun test -- --grep "payment"
+
+# Executar todos os testes no monorepo
+bun test
+
+# Executar testes e gerar um relatório de cobertura
+bun run test:coverage
+```
+
+Escreva testes para suas alterações. Veja a seção [Padrões de código](/resources/contributing/overview#code-standards) para um exemplo.
+
+### Fazer commit das suas alterações
+
+Faça commit das suas alterações usando uma mensagem descritiva que siga nossas [Diretrizes de mensagem de commit](/resources/contributing/branching-strategy). Aderir ao formato ajuda a automatizar releases e changelogs.
+
+**Formato de mensagem de commit:**
+
+```text filename="Commit Message Format"
+<type>(<scope>): <description>
+
+# Exemplos:
+# feat(api): add support for webhook signature verification
+# fix(docs): correct typo in getting started guide
+# chore(deps): update dependency xyz
+```
+
+**Exemplo de commit:**
+
+```bash filename="Terminal"
+git add .
+git commit -m "feat(payments): implement new payment provider"
+```
+
+Veja [Melhores práticas](/resources/contributing/overview) para exemplos de boas e más mensagens de commit.
+
+### Enviar suas alterações
+
+Envie sua branch para seu fork no GitHub:
+
+```bash filename="Terminal"
+git push origin <BRANCH_NAME>
+```
+
+### Enviar um pull request (PR)
+
+1.  Vá para seu fork no GitHub (`https://github.com/<YOUR_USERNAME>/lomi.`).
+2.  Você deve ver um prompt para criar um Pull Request da sua branch recentemente enviada. Clique em "**Compare & pull request**".
+3.  Certifique-se de que o repositório base seja `lomiafrica/lomi.` e a branch base seja `develop`.
+4.  O repositório head deve ser seu fork, e a branch compare deve ser sua branch de feature/fix.
+5.  **Escreva um título claro para o PR:** Use o mesmo formato das mensagens de commit (`<type>(<scope>): <description>`).
+6.  **Preencha o template do PR:** Forneça uma descrição clara das suas alterações, incluindo:
+    - **Alterações:** O que você alterou e por quê?
+    - O código segue as diretrizes de estilo deste projeto.
+    - Você realizou uma auto-revisão do seu próprio código.
+    - Áreas difíceis de entender estão comentadas.
+    - A documentação está atualizada.
+    - As alterações não geram novos avisos.
+    - Os testes comprovam que a correção é eficaz ou que o recurso funciona.
+    - Novos e existentes testes unitários passam localmente (`bun test`).
+    - Alterações dependentes são mescladas e publicadas em módulos downstream.
+    - Commits são squashed quando necessário e têm mensagens significativas.
+7.  Envie o Pull Request.
+
+</Steps>
+
+## Processo de revisão
+
+Seu PR será revisado pelos mantenedores.
+
+### Durante a revisão:
+
+- **Responder ao feedback:** Aborde comentários e perguntas prontamente.
+- **Fazer alterações:** Envie novos commits para sua branch do PR para incorporar as alterações solicitadas. Evite force-pushing a menos que solicitado.
+- **Manter atualizado:** Se `develop` avançar significativamente, faça rebase da sua branch para resolver conflitos.
+
+### Após o merge:
+
+- **Celebre!** 🎉 Obrigado pela sua contribuição.
+- **Limpeza:** Você pode excluir com segurança sua branch de feature do seu fork.
+- **Mantenha-se envolvido:** Fique de olho em issues relacionadas ou acompanhe se necessário. Monitore o deployment se aplicável.
+
+## Paridade de superfície de produto (API, docs, website)
+
+Quando você alterar a API pública do merchant ou adicionar uma página de produto de marketing, mantenha estas superfícies alinhadas:
+
+1. **Exportar OpenAPI** de `apps/api`: `pnpm openapi:export:all` (commita `apps/docs/openapi.json` e `agent-openapi.json`).
+2. **Docs drift**: `cd apps/docs && pnpm docs:drift`.
+3. **Parity worker** (gate completo): `cd apps/docs && pnpm parity` (allowlist, construir sidebar, mirrors do website, superfície de produto, manifesto MCP).
+4. **Mirrors do website**: `cd apps/website && node scripts/build/sync-openapi.mjs`, depois commitar `public/openapi.json` e `public/agent-openapi.json` no repositório `lomiafrica/website` e atualizar o ponteiro do submódulo do monorepo.
+5. **Ferramentas MCP** (se a allowlist mudou): `cd apps/mcp && pnpm generate`.
+
+O CI executa `.github/workflows/app-parity.yml` em alterações de API/docs/website; um cron semanal posta falhas em `#devops` quando `SLACK_WEBHOOK_URL` está configurado.
+
+<DocsNextSteps>
+  <DocsNextStep href="/resources/contributing/code-of-conduct" hint="Como trabalhamos juntos">
+    Código de conduta
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/branching-strategy" hint="Onde as alterações são aplicadas">
+    Estratégia de ramificação
+  </DocsNextStep>
+  <DocsNextStep href="/resources/contributing/code-reviews" hint="O que os mantenedores procuram">
+    Revisões de código
+  </DocsNextStep>
+</DocsNextSteps>
+
+## Estilo de código
+
+Mantenha código limpo e legível. Usamos Prettier e ESLint para formatação e linting automáticos (`bun run lint:fix`).
+
+### Formatação e Legibilidade
+
+```typescript filename="Code Style Example"
+// Bom: Formatação legível e consistente, nomes significativos
+function isValidAmount(amount: number, maxAmount: number = 1000000): boolean {
+  return amount > 0 && amount <= maxAmount;
+}
+
+// Ruim: Formatação ruim, nomes curtos e pouco claros, números mágicos
+# function validate(a){return a>0&&a<=1000000}
+```
+
+## Padrões de código
+
+Mantenha alta qualidade de código seguindo estes padrões:
+
+### TypeScript
+
+Use TypeScript para segurança de tipos e clareza.
+
+```typescript filename="TypeScript Example"
+// Bom: Interface e tipos claros
+interface PaymentRequest {
+  amount: number; // O dinheiro em currency_code. 10000 USD = 10000. 11.99 EUR = 11.99. 10000 XOF = 10000 francos.
+  currency: string; // Código de moeda ISO 4217 (ex: 'XOF')
+  providerCode: string; // Identificador único para o provedor de pagamento
+}
+
+async function processPayment(request: PaymentRequest): Promise<PaymentResult> {
+  // Implementação...
+  // Use tipos também para valores de retorno
+}
+```
+
+## Segurança
+
+A segurança é primordial. Siga estas diretrizes para proteger os dados dos usuários e a integridade do sistema.
+
+### Variáveis de ambiente
+
+Nunca commite chaves ou segredos sensíveis diretamente no código. Use variáveis de ambiente.
+
+```bash filename=".env.example"
+# .env.example - Forneça um template para as variáveis necessárias
+LOMI_SECRET_KEY=
+LOMI_WEBHOOK_SECRET=
+NODE_ENV=development
+```
+
+```bash filename=".gitignore"
+# .gitignore - Garanta que arquivos de ambiente locais não sejam rastreados
+.env
+.env.local
+*.log
+```
+
+Consulte a [documentação de Ambiente da API](/start/api-keys) para gerenciar chaves de API.
+
+### Tratamento de dados sensíveis
+
+Evite registrar informações sensíveis como chaves de API, senhas ou dados pessoais de usuários. Se necessário, certifique-se de que sejam devidamente redigidas.
+
+```typescript filename="Redaction Example"
+// Exemplo: Redigir informações sensíveis em logs
+const sanitizeData = (data: any) => {
+  const masked = { ...data };
+  // Defina chaves sensíveis específicas para seu contexto
+  const sensitiveKeys = [
+    'apiKey',
+    'secretKey',
+    'password',
+    'authorization',
+    'phoneNumber',
+  ];
+  sensitiveKeys.forEach((key) => {
+    if (masked[key]) masked[key] = '[REDACTED]';
+  });
+  return masked;
+};
+```
+
+Sempre valide e sanitize a entrada do usuário para prevenir ataques de injeção.
+Considere práticas como [Verificação de Assinatura de Webhook](/build/reliability/handling-webhooks) para garantir a integridade dos dados.

@@ -13,7 +13,6 @@ Restreindre, suspendre ou résilier
 
 Operator API key, no Lomi-Account header. Changes the membership status. Emits NETWORK_MEMBERSHIP_RESTRICTED or NETWORK_MEMBERSHIP_TERMINATED. To make the member active again, call POST /network/accounts/&#123;account&#125;/activate.
 
-
 ### Quand l’utiliser
 
 Utilisez quand votre équipe risque ou support agit sur un vendeur.
@@ -26,19 +25,9 @@ Utilisez quand votre équipe risque ou support agit sur un vendeur.
 
 [Activer le compte membre](/api/network/NetworkAccountsController_activate)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /network/accounts/{account}`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -47,11 +36,6 @@ URLs de base :
 | Nom | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- |
 | `account` | Oui | - | Member Account id (acct_...) |
-
-### Paramètres de requête
-
-_Aucun paramètre de requête._
-
 
 ### En-têtes
 
@@ -78,7 +62,6 @@ Exemple de corps :
   "status": "restricted"
 }
 ```
-
 
 ## Réponses
 

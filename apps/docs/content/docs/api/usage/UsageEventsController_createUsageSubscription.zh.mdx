@@ -1,0 +1,58 @@
+---
+title: "创建用量订阅"
+description: "创建用量订阅"
+full: true
+method: post
+path: /usage/subscriptions
+operationId: UsageEventsController_createUsageSubscription
+---
+
+## Overview
+
+创建用量订阅
+
+将客户注册到用量包。余额在支付前为零，支付前事件将被拒绝。
+
+### When to use this
+
+在创建用量包后。发送结账以便客户在事件消耗单位前完成支付。
+
+### See also
+
+[用量计费指南](/build/billing/usage-billing) · [产品指南](/build/billing/products) · [订阅用量](/api/subscriptions/SubscriptionsController_getUsage)
+
+## Endpoint
+
+`POST /usage/subscriptions`
+
+## Request
+
+### Request body
+
+_此操作没有 application/json 请求体。_
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | 创建成功 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/usage/subscriptions" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_createUsageSubscription`
+- **Operation**: `POST /usage/subscriptions`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

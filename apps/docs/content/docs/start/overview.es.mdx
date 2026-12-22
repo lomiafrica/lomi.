@@ -1,0 +1,106 @@
+---
+title: '¿Qué es lomi.?'
+description: 'lomi. es infraestructura de pagos para África. Una integración para aceptar pagos, enviar pagos y automatizar flujos financieros.'
+---
+
+lomi. es infraestructura de pagos para África. Te ofrece un solo lugar para aceptar pagos con tarjeta y dinero móvil, enviar enlaces de pago, ejecutar un checkout alojado, gestionar clientes y suscripciones, recibir webhooks y conciliar transacciones y pagos.
+
+<DocsStartHere title="Empieza aquí">
+  <DocsStartColumn heading="Aceptar un pago" lead="Envía un cliente al checkout o a un enlace de pago.">
+    <a href="/start/create-account">Crear una cuenta</a>
+    <a href="/start/first-payment">Realizar un pago de prueba</a>
+    <a href="/build/accept/checkout">Checkout alojado</a>
+    <a href="/build/accept/payment-links">Enlaces de pago</a>
+  </DocsStartColumn>
+  <DocsStartColumn heading="Crear una integración" lead="Llama a lomi. desde tu app, el terminal o un agente.">
+    <a href="/start/integration-journey">Recorrido de integración</a>
+    <a href="/build/cli">Inicio rápido con CLI</a>
+    <a href="/build/sdks">Inicio rápido con SDK</a>
+    <a href="/build/mcp">MCP</a>
+  </DocsStartColumn>
+</DocsStartHere>
+
+## ¿Cuándo debo usar lomi.?
+
+Usa lomi. cuando quieras:
+
+- Aceptar Wave, Apple Pay, Google Pay, SPI, tarjetas y otros métodos de pago locales a través de una sola integración.
+- Enviar un cliente a un checkout alojado en lugar de construir la recaudación de pagos desde cero.
+- Crear enlaces de pago para facturas, servicios, eventos, donaciones o ventas de productos.
+- Ejecutar pagos recurrentes y suscripciones de clientes.
+- Recibir eventos de webhook confiables para pagos, reembolsos, suscripciones y estados de checkout.
+- Hacer seguimiento de saldos, transacciones, reembolsos y pagos desde un solo panel.
+
+## Complejidad de pagos
+
+El panorama de pagos en África está fragmentado entre muchos proveedores. Esto suele obligar a los comerciantes a mantener múltiples integraciones o depender de procesadores de código cerrado, lo que aumenta el tiempo de desarrollo, el costo de transacción y la sobrecarga de mantenimiento.
+
+lomi. aborda esto con:
+
+- **APIs**: una integración para múltiples métodos de pago.
+- **Panel**: un back-office web para vender bienes, servicios, suscripciones y más.
+- **lomi. POS**: la app móvil para comerciantes para vender sobre la marcha y retirar ganancias.
+- **Control**: conciliación, reembolsos, pagos, checkout alojado, enlaces de pago, elementos integrables, APIs de cargo directo e informes.
+
+> **Comienza [creando una cuenta](https://dashboard.lomi.africa).**
+
+## Transparencia y cumplimiento
+
+lomi. está construido para ofrecer visibilidad en tarifas, flujos de transacciones y procesamiento de pagos:
+
+- **Producción**: los pagos se ejecutan en lomi., [crea una cuenta](https://dashboard.lomi.africa). El stack **no es autoalojable hoy**.
+- **Código abierto**: las herramientas de integración y la documentación se publican progresivamente, consulta [código abierto](/resources/open-source).
+- **Gobernanza comunitaria**: hoja de ruta y aportes de producto a través de issues y pull requests de GitHub.
+- **Cumplimiento**: licencia BCEAO (en proceso), PCI DSS nivel 4, socios de tarjetas certificados, GDPR y MACP con flujos de datos a través de Ciudad del Cabo y Dublín.
+
+Para la visión completa del producto, consulta el [manifiesto](/resources/manifesto).
+
+## ¿Qué puedo construir primero?
+
+La mayoría de los equipos deberían comenzar con uno de estos caminos:
+
+| Objetivo | Mejor punto de partida |
+| --- | --- |
+| Seguir el camino completo de sandbox a producción | [Recorrido de integración](/start/integration-journey) |
+| Comparar API, SDK, CLI y MCP | [Cómo usar lomi.](/start/integration-journey#how-you-call-lomi) |
+| Ejecutar desde el terminal | [Inicio rápido con CLI](/build/cli) |
+| Llamar la API desde tu app | [Inicio rápido con SDK](/build/sdks) |
+| Dejar que un asistente de IA llame a lomi. | [MCP](/build/mcp) |
+| Ver qué métodos de pago están activos | [Métodos de pago](/build/payment-channels) |
+| Aceptar un primer pago en línea | [Realizar un pago de prueba](/start/first-payment) |
+| Agregar checkout a una app o tienda | [Checkout alojado](/build/accept/checkout) |
+| Vender sin escribir código de checkout | [Enlaces de pago](/build/accept/payment-links) |
+| Vender entradas o citas | [Reservas de eventos](/build/accept/events) |
+| Definir tu catálogo antes del checkout | [Productos](/build/billing/products) |
+| Comparar todas las opciones de integración | [Elegir una integración](/build/choose-integration) |
+| Conectar tu backend a eventos | [Webhooks](/build/reliability) |
+| Permitir que los clientes gestionen la facturación | [Portal de clientes](/build/billing/customer-portal) |
+| Tienda WooCommerce o Shopify | [Extensiones de comercio electrónico](/build/ecommerce-extensions) |
+
+## ¿Cómo encaja la plataforma?
+
+El flujo típico es:
+
+1. Crea una cuenta y completa el proceso de incorporación.
+2. Obtén tus claves API de prueba desde el panel (o ejecuta `lomi login` para acceso CLI).
+3. Crea una sesión de checkout con `lomi checkout create`, un enlace de pago o una solicitud de pago.
+4. Deja que el cliente pague con un método compatible.
+5. Confirma el resultado desde la API, el panel o el webhook.
+6. Pasa a las claves de producción cuando tu integración esté lista.
+
+La referencia de API tiene los detalles exactos de solicitud y respuesta. Las guías de producto explican qué producto usar y cómo implementar el flujo.
+
+<DocsNextSteps>
+  <DocsNextStep href="/start/create-account" hint="Abrir el panel">
+    Crear una cuenta
+  </DocsNextStep>
+  <DocsNextStep href="/start/integration-journey" hint="Sandbox a producción">
+    Recorrido de integración
+  </DocsNextStep>
+  <DocsNextStep href="/start/first-payment" hint="Primer dinero en sandbox">
+    Realizar un pago de prueba
+  </DocsNextStep>
+  <DocsNextStep href="/build/choose-integration" hint="Elegir un producto">
+    Elegir una integración
+  </DocsNextStep>
+</DocsNextSteps>

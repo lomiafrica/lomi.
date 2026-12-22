@@ -1,0 +1,39 @@
+---
+title: 'Assinaturas'
+description: 'Gerencie assinaturas recorrentes e operações de assinatura no escopo do cliente.'
+index: true
+---
+
+As assinaturas abrangem a cobrança recorrente criada por meio de checkout, links de pagamento ou fluxos de trabalho do backend. As operações de assinatura no escopo do cliente também estão aqui, para que a referência da API tenha um único lugar para cobrança recorrente.
+
+## O que pertence aqui
+
+- Listar e recuperar instâncias de assinatura.
+- Atualizar metadados da assinatura ou campos suportados.
+- Cancelar uma assinatura.
+- Inspecionar assinaturas de um cliente específico.
+- Usar operações no escopo do cliente quando seu portal do cliente ou ferramentas administrativas precisarem delas.
+
+## Guias relacionados
+
+- [Criar assinaturas](/build/billing/subscriptions)
+- [Portal do cliente](/build/billing/customer-portal)
+- [Comportamento do checkout](/build/accept/checkout-behavior)
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo a suportar.

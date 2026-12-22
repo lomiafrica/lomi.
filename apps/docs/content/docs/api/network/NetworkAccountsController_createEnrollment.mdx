@@ -13,7 +13,6 @@ Create enrollment
 
 Invites a member. Send `email` alone to get a hosted invite `url` the person completes (account, business details, payout method, KYC). Send `legal_name`, `country`, `terms_accepted_at`, and `terms_version` as well to create the Member Account in this call, with optional business identifiers and a bank, SPI, or mobile money payout method (Wave or MTN MoMo).
 
-
 ### When to use this
 
 Use when a seller or creator signs up on your platform and should be able to receive money.
@@ -26,31 +25,11 @@ An email that already has a lomi. account returns 409 `account_exists_requires_m
 
 [List or look up enrollments](/api/network/NetworkAccountsController_lookupEnrollment) · [Upload KYC document](/api/network/NetworkAccountsController_uploadDocument) · [Onboarding members](/build/platform/network#onboarding-members)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /network/enrollments`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -85,7 +64,6 @@ Example body:
   "email": "string"
 }
 ```
-
 
 ## Responses
 

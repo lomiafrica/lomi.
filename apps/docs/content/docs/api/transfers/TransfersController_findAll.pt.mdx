@@ -1,0 +1,69 @@
+---
+title: "Listar transferências"
+description: "Listar transferências"
+full: true
+method: get
+path: /transfers
+operationId: TransfersController_findAll
+---
+
+## Visão geral
+
+Listar transferências
+
+Retorna transferências criadas pela sua organização Operadora, incluindo transferências de destino, transferências separadas, taxas de operador liquidadas e reversões.
+
+### Quando usar
+
+Use para reconciliação por `transfer_group` ou `destination`, ou para construir um extrato por membro. Filtre por `transfer_type` para isolar taxas ou reversões.
+
+### Consulte também
+
+[Recuperar transferência](/api/transfers/TransfersController_findOne) · [Criar transferência](/api/transfers/TransfersController_create)
+
+## Endpoint
+
+`GET /transfers`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `limit` | query | Não | - |  |
+| `cursor` | query | Não | - |  |
+| `transfer_type` | query | Não | - | Separados por vírgula: destination, separate, operator_fee, processing_fee_cover, fee_reversal, transfer_reversal, loss_cover |
+| `source_transaction_id` | query | Não | - |  |
+| `transfer_group` | query | Não | - |  |
+| `destination` | query | Não | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino de versão de esquema opcional. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Lista paginada de transferências |
+
+## Erros
+
+Os erros seguem o formato JSON de erro padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/transfers?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TransfersController_findAll`
+- **Operação**: `GET /transfers`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

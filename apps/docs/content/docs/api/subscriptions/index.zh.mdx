@@ -1,0 +1,39 @@
+---
+title: '订阅'
+description: '管理 recurring 订阅和客户范围的订阅操作。'
+index: true
+---
+
+订阅涵盖通过 checkout、payment links 或后端工作流创建的 recurring billing。客户范围的订阅操作也位于此处，因此 API 参考有一个 recurring billing 的统一位置。
+
+## 此处包含的内容
+
+- 列出和检索 subscription 实例。
+- 更新 subscription metadata 或支持的字段。
+- 取消 subscription。
+- 检查特定客户的 subscriptions。
+- 当您的 customer portal 或 admin tools 需要时，使用 customer-scoped operations。
+
+## 相关指南
+
+- [构建订阅](/build/billing/subscriptions)
+- [客户门户](/build/billing/customer-portal)
+- [Checkout 行为](/build/accept/checkout-behavior)
+
+## 请求
+
+### 标头
+
+| 名称 | 位置 | 必需 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的 schema version 固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## 响应
+
+| 状态 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## 错误
+
+错误遵循标准的 JSON error 格式（status code 和 machine-readable message）。在调用前验证输入；**401** 表示缺失/无效的 key，**404** 表示此 organization 缺少 resource，**429** 表示 rate limiting。对于 create-style 调用的安全重试，当您的 flow 支持时发送 idempotency key。

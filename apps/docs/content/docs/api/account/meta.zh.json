@@ -1,0 +1,7 @@
+{
+  "title": "账户",
+  "pages": [
+    "AccountController_deleteAccount",
+    "AccountController_export"
+  ]
+}

@@ -13,39 +13,21 @@ Account balances
 
 Returns current balances across currencies; optionally filter to one currency for simpler UI.
 
-
 ### When to use this
 
 Use for wallet surfaces, “available funds” displays, or pre-checking balances without fetching every account object.
-
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
 
 ## Endpoint
 
 `GET /accounts/balance`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
 
 ### Query parameters
 
 | Name | In | Required | Schema | Description |
 | --- | --- | --- | --- | --- |
 | `currency` | query | No | - | Filtrer par code devise (XOF, USD, EUR) |
-
-
 
 ## Responses
 

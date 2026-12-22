@@ -1,0 +1,91 @@
+---
+title: "Crear regla de comisión"
+description: "Crear regla de comisión"
+full: true
+method: post
+path: /network/fee-rules
+operationId: NetworkOperatorController_createFeeRule
+---
+
+## Overview
+
+Crear regla de comisión
+
+Crea una regla de comisión del operador. `fixed` usa `fixed_amount`, `percentage` usa `percent_bps` (250 = 2.5%), `blended` usa ambos, con `min_amount` y `max_amount` opcionales.
+
+### Cuándo usar esto
+
+Úselo cuando la plataforma establece o cambia su tasa de comisión. Envíe `is_default: true` para aplicarlo a todos los miembros sin su propia regla.
+
+### Buenas prácticas
+
+Las reglas se aplican solo a nuevos pagos. Clave secreta del operador **sin** `Lomi-Account`.
+
+### Ver también
+
+[Establecer regla de comisión del miembro](/api/network/NetworkOperatorController_setMemberFeeRule) · [Reglas de comisión](/build/platform/network#fee-rules)
+
+## Endpoint
+
+`POST /network/fee-rules`
+
+## Request
+
+### Headers
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Pin opcional de versión del esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+### Cuerpo de la solicitud
+
+Payload JSON de la solicitud.
+
+Esquema: `CreateNetworkFeeRuleDto`
+
+| Campo | Requerido | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `name` | No | `string` | - |
+| `fee_type` | Sí | `enum ("fixed", "percentage", "blended")` | - |
+| `fixed_amount` | No | `number` | Parte fija, en la unidad de la moneda. |
+| `percent_bps` | No | `number` | Parte porcentual en puntos básicos (250 = 2.5%). |
+| `currency_code` | No | `string` | - |
+| `min_amount` | No | `number` | - |
+| `max_amount` | No | `number` | - |
+| `status` | No | `enum ("active", "inactive", "archived")` | - |
+| `metadata` | No | `object` | - |
+| `is_default` | No | `boolean` | Hacer de esta la regla predeterminada para miembros sin la suya propia. |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "fee_type": "fixed"
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `201` | Regla de comisión (objeto: network_fee_rule) |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/fee-rules" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"fee_type":"fixed"}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkOperatorController_createFeeRule`
+- **Operación**: `POST /network/fee-rules`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

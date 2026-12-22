@@ -1,0 +1,82 @@
+---
+title: "Criar solicitação de pagamento"
+description: "Criar solicitação de pagamento"
+full: true
+method: post
+path: /payment-requests
+operationId: PaymentRequestsController_create
+---
+
+## Visão geral
+
+Criar solicitação de pagamento
+
+Cria uma solicitação voltada para o pagador com valor, expiração e metadados para reconciliação.
+
+### Quando usar
+
+Use para solicitações do tipo "pagar esta fatura" ou estilo PDV onde o pagador confirma em seu dispositivo.
+
+### Consulte também
+
+[Recuperar solicitação de pagamento](/api/payment-requests/PaymentRequestsController_findOne) · [Transações](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`POST /payment-requests`
+
+## Requisição
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Schema: `object`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `amount` | Sim | `number` | - |
+| `currency_code` | Sim | `enum ("XOF", "USD", "EUR", "XAF", "GHS", "KES", "MAD", "ZAR", "GBP", "CAD")` | - |
+| `description` | Não | `string` | - |
+| `customer_id` | Não | `string` | - |
+| `expiry_date` | Sim | `string` | - |
+| `payment_reference` | Não | `string` | - |
+| `metadata` | Não | `object` | - |
+
+Exemplo de corpo:
+
+```json
+{
+  "amount": 0,
+  "currency_code": "XOF",
+  "expiry_date": "string"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Criado com sucesso |
+| `400` | Requisição inválida, parâmetros inválidos ou ausentes |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/payment-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":0,"currency_code":"XOF","expiry_date":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `PaymentRequestsController_create`
+- **Operação**: `POST /payment-requests`
+
+Esquemas completos e **Teste**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

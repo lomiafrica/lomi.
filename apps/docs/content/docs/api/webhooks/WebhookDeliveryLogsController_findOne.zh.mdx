@@ -1,0 +1,56 @@
+---
+title: "检索 webhook 投递日志"
+description: "检索 webhook 投递日志"
+full: true
+method: get
+path: /webhooks/deliveries/{id}
+operationId: WebhookDeliveryLogsController_findOne
+---
+
+## Overview
+
+检索 webhook 投递日志
+
+返回单条投递尝试记录。
+
+### 何时使用
+
+当需要将一次失败与服务器返回的特定 HTTP 响应正文关联时使用。
+
+## Endpoint
+
+`GET /webhooks/deliveries/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | 日志 UUID |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | 成功 |
+| `401` | API 密钥无效或缺失 |
+| `404` | 资源未找到 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失或无效，**404** 表示该组织下资源不存在，**429** 表示速率限制。如需对创建类调用安全重试，请在流程支持时发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/webhooks/deliveries/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WebhookDeliveryLogsController_findOne`
+- **Operation**: `GET /webhooks/deliveries/{id}`
+
+完整模式与 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

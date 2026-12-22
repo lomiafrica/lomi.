@@ -1,0 +1,83 @@
+---
+title: "Actualizar webhook"
+description: "Actualizar webhook"
+full: true
+method: patch
+path: /webhooks/{id}
+operationId: WebhooksController_update
+---
+
+## Overview
+
+Actualizar webhook
+
+Modifica la URL de entrega, secretos, eventos suscritos o indicadores de ciclo de vida de una suscripción existente.
+
+### Cuándo usar
+
+Úselo al rotar secretos de firma sin volver a crear el registro del endpoint.
+
+### Buenas prácticas
+
+Coordine la rotación de secretos con su receptor para evitar rechazar cargas firmadas.
+
+### Ver también
+
+[Registros de entrega de webhooks](/api/webhooks/WebhookDeliveryLogsController_findAll)
+
+## Endpoint
+
+`PATCH /webhooks/{id}`
+
+## Request
+
+### Cuerpo de la solicitud
+
+Carga útil JSON de la solicitud.
+
+Esquema: `object`
+
+| Campo | Obligatorio | Tipo | Descripción |
+| --- | --- | --- | --- |
+| `url` | No | `string` | - |
+| `is_active` | No | `boolean` | - |
+| `authorized_events` | No | `array<string>` | - |
+| `metadata` | No | `object` | - |
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "url": "string",
+  "is_active": true,
+  "authorized_events": [
+    "string"
+  ]
+}
+```
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X PATCH "https://sandbox.api.lomi.africa/webhooks/id_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"string","is_active":true,"authorized_events":["string"]}'
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_update`
+- **Operation**: `PATCH /webhooks/{id}`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

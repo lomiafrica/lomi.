@@ -13,29 +13,13 @@ Hosted customer portal audit
 
 Liste les évènements portal (sessions, OTP, souscriptions self-service) pour ce client.
 
-
-### Quand l’utiliser
-
-Utilisez cet endpoint quand vous devez exécuter `GET /customers/&#123;id&#125;/portal-audit` (Hosted customer portal audit).
-
-
-
 ### Voir aussi
 
 [Create portal session](/api/customers/CustomersController_createPortalSession)
 
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /customers/{id}/portal-audit`
-
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
 
 ## Requête
 
@@ -52,8 +36,6 @@ URLs de base :
 | `eventType` | query | Non | - | Filtre sur customer_portal_audit_events.event_type |
 | `pageSize` | query | Non | - |  |
 | `page` | query | Non | - |  |
-
-
 
 ## Réponses
 

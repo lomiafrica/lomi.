@@ -1,0 +1,65 @@
+---
+title: "重试 Webhook 投递"
+description: "重试 Webhook 投递"
+full: true
+method: post
+path: /webhooks/{id}/deliveries/{deliveryId}/retry
+operationId: WebhooksController_retryDelivery
+---
+
+## 概览
+
+重试 Webhook 投递
+
+在修复接收端后，重新发送单次失败的投递尝试以便调试。
+
+### 使用场景
+
+用于支持工具；不能替代服务器上的幂等处理。
+
+### 另请参阅
+
+[Webhook 投递日志](/api/webhooks/WebhookDeliveryLogsController_findOne)
+
+## 端点
+
+`POST /webhooks/{id}/deliveries/{deliveryId}/retry`
+
+## 请求
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `deliveryId` | 是 | - | 投递日志 UUID |
+| `id` | 是 | - | Webhook UUID |
+
+### 请求体
+
+_此操作无 application/json 请求体。_
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 成功 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示缺失/无效密钥，**404** 表示此组织下资源不存在，**429** 表示速率限制。如需在创建类调用上安全重试，请在流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/webhooks/value/deliveries/value/retry" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_retryDelivery`
+- **操作**: `POST /webhooks/{id}/deliveries/{deliveryId}/retry`
+
+完整模式与 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

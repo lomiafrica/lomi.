@@ -13,7 +13,6 @@ Update webhook
 
 Patches delivery URL, secrets, subscribed events, or lifecycle flags for an existing subscription.
 
-
 ### When to use this
 
 Use when rotating signing secrets without re-creating the endpoint record.
@@ -26,31 +25,11 @@ Coordinate secret rotation with your receiver to avoid rejecting signed payloads
 
 [Webhook delivery logs](/api/webhooks/WebhookDeliveryLogsController_findAll)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Integration overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `PATCH /webhooks/{id}`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Request body
 
@@ -76,7 +55,6 @@ Example body:
   ]
 }
 ```
-
 
 ## Responses
 

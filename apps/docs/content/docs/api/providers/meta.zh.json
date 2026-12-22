@@ -1,0 +1,6 @@
+{
+  "title": "提供商",
+  "pages": [
+    "ProvidersController_findAll"
+  ]
+}

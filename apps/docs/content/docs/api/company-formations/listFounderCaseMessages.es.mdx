@@ -1,0 +1,64 @@
+---
+title: "Listar mensajes del hilo del caso"
+description: "Listar mensajes del hilo del caso"
+full: true
+method: get
+path: /company-formations/{id}/case-messages
+operationId: listFounderCaseMessages
+---
+
+## Overview
+
+Listar mensajes del hilo del caso
+
+Devuelve la conversación del expediente de la empresa: preguntas del equipo, respuestas del fundador y los archivos adjuntos de cada mensaje.
+
+### Cuándo usar este endpoint
+
+Úselo para mostrar el historial del expediente o para comprobar si el equipo ha solicitado algo antes de responder.
+
+### Ver también
+
+[Responder en el hilo del caso](/api/company-formations/postFounderCaseMessage) · [Obtener un expediente de empresa](/api/company-formations/getCompanyFormation)
+
+## Endpoint
+
+`GET /company-formations/{id}/case-messages`
+
+## Request
+
+### Parámetros de ruta
+
+| Nombre | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- |
+| `id` | Sí | - | Parámetro de ruta "id" para `/company-formations/&#123;id&#125;/case-messages`. |
+
+### Encabezados
+
+| Nombre | En | Requerido | Esquema | Descripción |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | No | - | Fijación opcional de la versión del esquema. Refleja OpenAPI info.version (actualmente 1.2.0). Las rutas permanecen sin versionar. |
+
+## Responses
+
+| Estado | Descripción |
+| --- | --- |
+| `200` | Éxito |
+
+## Errores
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave ausente/inválida, **404** un recurso ausente para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Ejemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value/case-messages" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `listFounderCaseMessages`
+- **Operación**: `GET /company-formations/{id}/case-messages`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

@@ -1,0 +1,90 @@
+---
+title: "Solicitar liquidação instantânea (Nitro)"
+description: "Solicitar liquidação instantânea (Nitro)"
+full: true
+method: post
+path: /settlements/instant
+operationId: SettlementsController_createInstant
+---
+
+## Visão geral
+
+Solicitar liquidação instantânea (Nitro)
+
+O modo rail registra uma taxa Nitro (1%, mínimo 500 XOF / 1 EUR / 1 USD) em um pagamento existente. O modo advance libera fundos de cartão retidos até o limite da organização. Requer `Idempotency-Key`. O modo advance está ativado por padrão quando o KYB da organização é aprovado.
+
+### Quando usar
+
+Use após criar um pagamento Wave ou SPI (rail) ou para liberar saldo de cartão retido (advance) quando o Nitro estiver habilitado para a organização.
+
+### Informações úteis
+
+O modo rail requer `payout_id`. O modo advance é apenas em produção, exclui transações contestadas e falha quando o limite da organização é excedido. Não é um empréstimo nem um seguro.
+
+### Consulte também
+
+[Obter liquidação instantânea](/api/settlements/SettlementsController_getInstant) · [Criar pagamento](/api/payouts/PayoutsUnifiedController_create)
+
+## Endpoint
+
+`POST /settlements/instant`
+
+## Requisição
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta lomi. Network (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta Membro conectada. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `object`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `mode` | Sim | `enum ("advance", "rail")` | - |
+| `amount` | Sim | `number` | - |
+| `currency_code` | Sim | `string` | - |
+| `payout_id` | Não | `string` | Obrigatório para o modo rail após a criação de um pagamento |
+| `confirmation_token` | Não | `string` | Token retornado pela primeira chamada (pré-visualização). Omita na primeira chamada para receber `requires_confirmation: true` e um `confirmation_token`; reenviar o mesmo corpo com `confirmation_token` para executar. |
+
+Exemplo de corpo:
+
+```json
+{
+  "mode": "advance",
+  "amount": 50000,
+  "currency_code": "XOF"
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Liquidação instantânea registrada |
+| `400` | Requisição inelegível ou inválida |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/settlements/instant" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"advance","amount":50000,"currency_code":"XOF"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SettlementsController_createInstant`
+- **Operação**: `POST /settlements/instant`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

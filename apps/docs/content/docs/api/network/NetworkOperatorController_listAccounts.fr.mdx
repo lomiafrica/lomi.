@@ -13,7 +13,6 @@ Lister les comptes membres
 
 Operator API key, no Lomi-Account header. Every member of your Network with membership status, capabilities, verification, and whether a payout method is on file.
 
-
 ### Quand l’utiliser
 
 Utilisez pour synchroniser vos vendeurs avec lomi. ou trouver ceux à qui il manque le KYC ou un moyen de versement.
@@ -26,26 +25,11 @@ Filtrez par `status` ou `search`, paginez avec `next_cursor`. Clé secrète Opé
 
 [Lire un compte membre](/api/network/NetworkOperatorController_retrieveAccount)
 
-
-## Authentification
-
-Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
-
 ## Endpoint
 
 `GET /network/accounts`
 
-URLs de base :
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Requête
-
-### Paramètres d’URL
-
-_Pas d’autre paramètre dans l’URL._
-
 
 ### Paramètres de requête
 
@@ -61,8 +45,6 @@ _Pas d’autre paramètre dans l’URL._
 | Nom | Emplacement | Obligatoire | Schéma | Description |
 | --- | --- | --- | --- | --- |
 | `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
-
-
 
 ## Réponses
 

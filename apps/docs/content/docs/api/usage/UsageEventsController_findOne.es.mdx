@@ -1,0 +1,58 @@
+---
+title: "Obtener un evento de uso"
+description: "Obtener un evento de uso"
+full: true
+method: get
+path: /usage/events/{id}
+operationId: UsageEventsController_findOne
+---
+
+## Overview
+
+Obtener un evento de uso
+
+Devuelve un evento de uso por ID, incluyendo el estado de procesamiento y detalles de error cuando falla.
+
+### When to use this
+
+Úselo después de la ingesta para confirmar el procesamiento o investigar un evento específico.
+
+### See also
+
+[Listar eventos de uso](/api/usage/UsageEventsController_findAll) · [Registrar evento de uso](/api/usage/UsageEventsController_ingest)
+
+## Endpoint
+
+`GET /usage/events/{id}`
+
+## Request
+
+### Path parameters
+
+| Name | Required | Schema | Description |
+| --- | --- | --- | --- |
+| `id` | Yes | - | ID del evento |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `200` | Éxito |
+
+## Errors
+
+Los errores siguen el formato JSON estándar (código de estado y mensaje legible por máquina). Valide las entradas antes de llamar; **401** indica una clave faltante/inválida, **404** un recurso faltante para esta organización, **429** limitación de tasa. Para reintentos seguros en llamadas de tipo creación, envíe una clave de idempotencia cuando su flujo lo admita.
+
+## Example
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/usage/events/value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `UsageEventsController_findOne`
+- **Operation**: `GET /usage/events/{id}`
+
+Esquemas completos y **Pruébelo**: [Referencia de API](/api). Contrato legible por máquina: repositorio `apps/docs/openapi.json`.

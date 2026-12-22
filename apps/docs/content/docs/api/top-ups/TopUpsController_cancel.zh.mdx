@@ -1,0 +1,52 @@
+---
+title: "取消待处理的充值"
+description: "取消待处理的充值"
+full: true
+method: delete
+path: /top-ups/{id}
+operationId: TopUpsController_cancel
+---
+
+## Overview
+
+取消待处理的充值
+
+### 何时使用此接口
+
+当您的流程需要 `DELETE /top-ups/{id}`（取消待处理的充值）时，请使用此端点。
+
+## Endpoint
+
+`DELETE /top-ups/{id}`
+
+## Request
+
+### Headers
+
+| 名称 | 位置 | 必需 | Schema | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `200` | 充值已取消。 |
+
+## Errors
+
+错误遵循标准的 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺失/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，当您的流程支持时，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X DELETE "https://sandbox.api.lomi.africa/top-ups/id_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `TopUpsController_cancel`
+- **Operation**: `DELETE /top-ups/{id}`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

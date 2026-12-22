@@ -1,0 +1,89 @@
+---
+title: '¿Cómo acepto tarjetas?'
+description: 'Elige el checkout alojado para la mayoría de flujos con tarjeta, o la recogida de tarjeta embebida cuando tu aplicación necesita control total de la interfaz.'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsScreenshot } from '@/components/docs/docs-screenshot';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Para la mayoría de equipos, los pagos con tarjeta deben comenzar con el checkout alojado. Usa la recogida de tarjeta embebida solo cuando tu producto necesite la entrada de tarjeta dentro de tu propia interfaz.
+
+## De un vistazo
+
+| | |
+| --- | --- |
+| Aprobación | 3DS alojado cuando el emisor lo requiere |
+| Liquidación | Disponible 3 días después de `completed`. Una empresa puede tener un retraso diferente, mostrado en el pago como `available_at` |
+| Directo vs alojado | Checkout alojado, enlaces de pago, o `POST /charge/card` con lomi. Elements |
+| Reembolso | Transacciones con tarjeta completadas |
+| Mín / máx | - |
+
+Mismas columnas que [Métodos de pago](/build/payment-channels#channel-capabilities).
+
+Las tarjetas funcionan en **checkout alojado** (más rápido) o flujos **embebidos** con [Payment Elements](/build/accept/payment-elements) y `POST /charge/card`.
+
+<DocsScreenshot name="build/cards" alt="Formulario de pago con tarjeta en el checkout alojado de lomi." />
+
+## ¿Qué flujo de tarjeta debo usar?
+
+| Flujo | Úsalo cuando |
+| --- | --- |
+| Checkout alojado | Quieres la experiencia con tarjeta más rápida y segura |
+| Enlaces de pago | Quieres una URL compartible compatible con tarjeta |
+| Cargo de tarjeta embebido | Eres dueño de la interfaz de checkout y puedes manejar la confirmación del cliente |
+| [Retención de tarjeta](/build/accept/card-holds) | Necesitas bloquear un depósito, luego capturarlo o liberarlo más tarde |
+| Payment Elements | Quieres primitivas de interfaz de tarjeta reutilizables en tu aplicación |
+
+## Checkout alojado (recomendado)
+
+1. Crea una sesión de checkout.
+2. El cliente selecciona **Tarjeta** e introduce los datos en la página de lomi.
+3. Maneja 3D Secure cuando la tarjeta de prueba o el emisor requiera autenticación.
+4. Verifica con webhooks antes de cumplir.
+
+## Cargo de tarjeta embebido
+
+1. `POST /charge/card` → recibe `client_secret`.
+2. Confirma con [lomi. Elements](/build/accept/payment-elements) en tu sitio (`lomi_pk_test_…` o `lomi_pk_live_…`).
+3. Sondea o usa webhook para el `transaction_status` final.
+
+Los importes de tarjeta comienzan en 1 000 F CFA (0,50 EUR/USD). El cambio (`POST /charge/switch`) no está disponible y devuelve `503`.
+
+Consulta [Charges API](/api/charge/ChargesController_createCardCharge) y la [aplicación de referencia de cargo directo](/build/accept/direct-charges#reference-implementation).
+
+## Tarjetas de prueba en sandbox
+
+| PAN | Comportamiento |
+| --- | --- |
+| `4242 4242 4242 4242` | Éxito |
+| Números de prueba de rechazo / autenticación | Consulta [Pagos en sandbox](/start/sandbox-payments#testing-card-payments) |
+
+<Callout type="warn">
+  Nunca uses números de tarjeta reales en modo de prueba ni números de prueba en modo en vivo.
+</Callout>
+
+## Notas de seguridad
+
+- Nunca manejes claves secretas en un navegador o aplicación móvil.
+- Trata los valores de `client_secret` como capacidades sensibles de corta duración.
+- Usa claves publicables solo donde el flujo de tarjeta las requiera.
+- Confirma el estado final desde webhooks o lecturas de API del lado del servidor.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout" hint="Recogida de tarjeta alojada">
+    Checkout alojado
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/payment-elements" hint="Interfaz de tarjeta en tu sitio">
+    Payment Elements
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/verify-payments" hint="Nunca confíes en el cliente">
+    Verificar pagos
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="Tarjetas de prueba">
+    Pagos en sandbox
+  </DocsNextStep>
+</DocsNextSteps>

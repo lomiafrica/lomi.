@@ -1,0 +1,57 @@
+---
+title: "Publicar um evento"
+description: "Publicar um evento"
+full: true
+method: post
+path: /events/{id}/publish
+operationId: EventsApiController_publish
+---
+
+## Visão geral
+
+Requer Ticketing. Omita published ou envie true para publicar. Envie published false para tirar a página do ar.
+
+## Endpoint
+
+`POST /events/{id}/publish`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | `string` | ID do evento |
+
+### Corpo da requisição
+
+Omita o corpo, ou envie `published: true`, para publicar. Envie `published: false` para tirar a página do ar.
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `published` | Não | `boolean` | - |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `403` | Ticketing está desativado |
+
+## Erros
+
+**403** significa que Ticketing está desativado. **401** significa que a chave de API está ausente ou inválida. **404** significa que este evento não pertence à organização. **429** significa muitas requisições.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/events/evt_EXAMPLE/publish" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: evt-1"
+```
+
+## OpenAPI
+
+- **operationId**: `EventsApiController_publish`
+- **Operação**: `POST /events/{id}/publish`

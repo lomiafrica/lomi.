@@ -1,0 +1,64 @@
+---
+title: "Retomar assinatura"
+description: "Retomar assinatura"
+full: true
+method: post
+path: /subscriptions/{id}/resume
+operationId: SubscriptionsController_resume
+---
+
+## Visão geral
+
+Retomar assinatura
+
+Remove um cancelamento agendado para o final do período para que a assinatura continue renovando.
+
+### Quando usar
+
+Use quando um cliente reverte um cancelamento pendente no final do período antes do término do ciclo de cobrança.
+
+### Consulte também
+
+[Cancelar assinatura](/api/subscriptions/SubscriptionsController_cancel)
+
+## Endpoint
+
+`POST /subscriptions/{id}/resume`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | UUID da assinatura |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/subscriptions/value/resume" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `SubscriptionsController_resume`
+- **Operação**: `POST /subscriptions/{id}/resume`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

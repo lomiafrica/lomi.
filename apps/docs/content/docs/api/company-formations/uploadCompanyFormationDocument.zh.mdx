@@ -1,0 +1,97 @@
+---
+title: "上传公司文件"
+description: "上传公司文件"
+full: true
+method: post
+path: /company-formations/{id}/documents
+operationId: uploadCompanyFormationDocument
+---
+
+## 概述
+
+上传公司文件
+
+将文件添加到档案中。存储的响应是文件元数据。文件字节不会返回。当状态为 needs_founder 时，上传也是创始人回复，不会替换书面说明。
+
+### 使用场景
+
+用于身份和公司文件，以及创始人应团队要求发送的额外文件。
+
+### 注意事项
+
+身份文件文本以加密形式存储。此路由不会返回解密后的文件。
+
+### 另请参阅
+
+[更新公司档案](/api/company-formations/updateCompanyFormation)
+
+## 端点
+
+`POST /company-formations/{id}/documents`
+
+## 请求
+
+### 路径参数
+
+| 名称 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- |
+| `id` | 是 | - |  |
+
+### 请求头
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | 否 | - | 可选的模式版本固定。回显 OpenAPI info.version（当前为 1.2.0）。路由保持未版本化。 |
+
+### 请求正文
+
+JSON 请求负载。
+
+模式：`UploadCompanyDocumentDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `kind` | 是 | `string` | - |
+| `filename` | 是 | `string` | - |
+| `mime` | 是 | `string` | - |
+| `text` | 是 | `string` | - |
+
+请求正文示例：
+
+```json
+{
+  "kind": "passport",
+  "filename": "passport.txt",
+  "mime": "text/plain",
+  "text": "string"
+}
+```
+
+## 响应
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | 创建成功 |
+| `400` | 验证失败，idempotency_key_required，idempotency_key_reused，invalid_transition，incomplete，checkout_blocked，variable_official_fee，payout_name_mismatch，或 unknown_route。正文为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `401` | 缺少或无效的 API 密钥。正文为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+| `403` | incorporate.africa（公司组建）未为此组织和环境启用。代码为 forbidden。正文为 &#123; error: &#123; code, message &#125;, request_id &#125;。 |
+
+## 错误
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前验证输入；**401** 表示缺少/无效的密钥，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，请在流程支持时发送幂等性密钥。
+
+## 示例
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/company-formations/value/documents" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"kind":"passport","filename":"passport.txt","mime":"text/plain","text":"string"}'
+```
+
+## OpenAPI
+
+- **operationId**: `uploadCompanyFormationDocument`
+- **操作**: `POST /company-formations/{id}/documents`
+
+完整模式和 **Try it**：[API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

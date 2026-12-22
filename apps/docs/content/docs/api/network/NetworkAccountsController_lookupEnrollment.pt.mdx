@@ -1,0 +1,72 @@
+---
+title: "Listar ou consultar matrículas"
+description: "Listar ou consultar matrículas"
+full: true
+method: get
+path: /network/enrollments
+operationId: NetworkAccountsController_lookupEnrollment
+---
+
+## Visão geral
+
+Listar ou consultar matrículas
+
+Com `email`, retorna o convite mais recente para esse endereço com o status do convite, `membership_status`, `public_account_id`, KYC e se há um método de pagamento cadastrado. Sem `email`, retorna uma página de convites (`object: list`) que você pode filtrar por `status`.
+
+### Quando usar
+
+Use para acompanhar um membro do convite até a ativação, ou para encontrar convites abertos para cancelar ou reenviar.
+
+### Bom saber
+
+Um convite ausente para um email retorna 404. `url` só é retornado enquanto o convite estiver aberto. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Veja também
+
+[Criar matrícula](/api/network/NetworkAccountsController_createEnrollment) · [Cancelar matrícula](/api/network/NetworkOperatorController_cancelEnrollment) · [Reenviar matrícula](/api/network/NetworkOperatorController_sendEnrollment)
+
+## Endpoint
+
+`GET /network/enrollments`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `limit` | query | Não | - |  |
+| `cursor` | query | Não | - |  |
+| `status` | query | Não | - | Listar apenas: created, opened, submitted, approved, completed, expired, cancelled separados por vírgula |
+| `email` | query | Não | - | Consultar o convite mais recente para este email |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Com email: matrícula (objeto: network_enrollment): &#123; email, url, status, membership_status, public_account_id, has_payout_method, kyc_status, verification_status &#125;. Sem email: &#123; object: list, data: [&#123; id, email, status, url, public_account_id, created_at, expires_at, completed_at &#125;], has_more, next_cursor &#125; |
+| `404` | Nenhuma matrícula para esse email |
+
+## Erros
+
+Os erros seguem o formato JSON padrão de erro (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/network/enrollments?limit=1&cursor=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_lookupEnrollment`
+- **Operação**: `GET /network/enrollments`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

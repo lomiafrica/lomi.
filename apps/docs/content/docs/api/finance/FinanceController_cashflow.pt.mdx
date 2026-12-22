@@ -1,0 +1,59 @@
+---
+title: "Fluxo de caixa diário em um intervalo de datas"
+description: "Fluxo de caixa diário em um intervalo de datas"
+full: true
+method: get
+path: /finance/cashflow
+operationId: FinanceController_cashflow
+---
+
+## Visão geral
+
+Fluxo de caixa diário em um intervalo de datas
+
+### Quando usar
+
+Use este endpoint quando seu fluxo precisar de `GET /finance/cashflow` (Fluxo de caixa diário em um intervalo de datas).
+
+## Endpoint
+
+`GET /finance/cashflow`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `end_date` | query | Não | - |  |
+| `start_date` | query | Não | - |  |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Fixação opcional da versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo a suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/finance/cashflow?end_date=value&start_date=value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `FinanceController_cashflow`
+- **Operação**: `GET /finance/cashflow`
+
+Esquemas completos e **Teste aqui**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

@@ -1,0 +1,57 @@
+---
+title: "Listar produtos"
+description: "Listar produtos"
+full: true
+method: get
+path: /products
+operationId: ProductsController_findAll
+---
+
+## Visão geral
+
+Listar produtos
+
+Retorna os produtos do catálogo com as opções de preço incorporadas.
+
+### Quando usar
+
+Use para popular administradores de vitrines ou selecionar itens de linha programaticamente.
+
+## Endpoint
+
+`GET /products`
+
+## Requisição
+
+### Parâmetros de consulta
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `offset` | query | Não | - | Deslocamento para paginação |
+| `limit` | query | Não | - | Número máximo de resultados |
+| `isActive` | query | Não | - | Filtrar por status ativo |
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Sucesso |
+| `401` | Chave de API inválida ou ausente |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/products?offset=1&limit=1" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `ProductsController_findAll`
+- **Operação**: `GET /products`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

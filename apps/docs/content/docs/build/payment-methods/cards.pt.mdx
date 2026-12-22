@@ -1,0 +1,89 @@
+---
+title: 'Como aceitar cartões?'
+description: 'Escolha o checkout hospedado para a maioria dos fluxos de cartão, ou a coleta de cartão incorporada quando seu aplicativo precisa de controle total da interface.'
+docType: how-to
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+import { DocsScreenshot } from '@/components/docs/docs-screenshot';
+import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
+
+<DocsAgentIndex />
+
+Para a maioria das equipes, os pagamentos com cartão devem começar com o checkout hospedado. Use a coleta de cartão incorporada apenas quando seu produto precisar de entrada de cartão dentro da sua própria interface.
+
+## Visão geral
+
+| | |
+| --- | --- |
+| Aprovação | 3DS hospedado quando o emissor exige |
+| Liquidação | Disponível 3 dias após `completed`. Uma empresa pode ter um atraso diferente, mostrado no pagamento como `available_at` |
+| Direto vs hospedado | Checkout hospedado, links de pagamento ou `POST /charge/card` com lomi. Elements |
+| Reembolso | Transações de cartão concluídas |
+| Mín / Máx | - |
+
+Mesmas colunas que [Métodos de pagamento](/build/payment-channels#channel-capabilities).
+
+Cartões funcionam no **checkout hospedado** (mais rápido) ou fluxos **incorporados** com [Payment Elements](/build/accept/payment-elements) e `POST /charge/card`.
+
+<DocsScreenshot name="build/cards" alt="Formulário de pagamento com cartão no checkout hospedado do lomi." />
+
+## Qual fluxo de cartão devo usar?
+
+| Fluxo | Use quando |
+| --- | --- |
+| Checkout hospedado | Você quer a experiência de cartão mais rápida e segura |
+| Links de pagamento | Você quer uma URL compartilhável com suporte a cartão |
+| Cobrança de cartão incorporada | Você possui a interface de checkout e pode lidar com a confirmação do cliente |
+| [Bloqueio de cartão](/build/accept/card-holds) | Você precisa bloquear um depósito, depois capturá-lo ou liberá-lo posteriormente |
+| Payment Elements | Você quer primitivas de interface de cartão reutilizáveis em sua aplicação |
+
+## Checkout hospedado (recomendado)
+
+1. Crie uma sessão de checkout.
+2. O cliente seleciona **Cartão** e insere os dados na página do lomi.
+3. Lide com o 3D Secure quando o cartão de teste ou o emissor exigir autenticação.
+4. Verifique com webhooks antes de cumprir.
+
+## Cobrança de cartão incorporada
+
+1. `POST /charge/card` → receba `client_secret`.
+2. Confirme com [lomi. Elements](/build/accept/payment-elements) no seu site (`lomi_pk_test_…` ou `lomi_pk_live_…`).
+3. Consulte ou use webhook para o `transaction_status` final.
+
+Valores de cartão começam em 1 000 F CFA (0,50 EUR/USD). A troca (`POST /charge/switch`) não está disponível e retorna `503`.
+
+Consulte [API de Cobranças](/api/charge/ChargesController_createCardCharge) e o [aplicativo de referência de cobrança direta](/build/accept/direct-charges#reference-implementation).
+
+## Cartões de teste do sandbox
+
+| PAN | Comportamento |
+| --- | --- |
+| `4242 4242 4242 4242` | Sucesso |
+| Números de teste de recusa / autenticação | Consulte [Pagamentos no sandbox](/start/sandbox-payments#testing-card-payments) |
+
+<Callout type="warn">
+  Nunca use números de cartão reais no modo de teste ou números de teste no modo ao vivo.
+</Callout>
+
+## Notas de segurança
+
+- Nunca manipule chaves secretas em um navegador ou aplicativo móvel.
+- Trate valores `client_secret` como capacidades sensíveis de curta duração.
+- Use chaves publicáveis apenas onde o fluxo de cartão exigir.
+- Confirme o estado final a partir de webhooks ou leituras de API do lado do servidor.
+
+<DocsNextSteps>
+  <DocsNextStep href="/build/accept/checkout" hint="Coleta de cartão hospedada">
+    Checkout hospedado
+  </DocsNextStep>
+  <DocsNextStep href="/build/accept/payment-elements" hint="Interface de cartão no seu site">
+    Payment Elements
+  </DocsNextStep>
+  <DocsNextStep href="/build/reliability/verify-payments" hint="Nunca confie no cliente">
+    Verificar pagamentos
+  </DocsNextStep>
+  <DocsNextStep href="/start/sandbox-payments" hint="Cartões de teste">
+    Pagamentos no sandbox
+  </DocsNextStep>
+</DocsNextSteps>

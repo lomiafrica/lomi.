@@ -1,0 +1,58 @@
+---
+title: "Criar ticket de suporte"
+description: "Criar ticket de suporte"
+full: true
+method: post
+path: /support-requests
+operationId: SupportRequestsController_create
+---
+
+## Visão geral
+
+Criar ticket de suporte
+
+Abre um ticket em Configurações → Suporte. A equipe lomi. vê no inbox administrativo e envia um e-mail de confirmação.
+
+### Quando usar
+
+Use quando um agente ou integração precisar registrar uma reclamação ou pedir ajuda em uma conta de comerciante ativa.
+
+### Consulte também
+
+[Listar tickets de suporte](/api/support-requests/SupportRequestsController_findAll) · [MCP](/build/mcp)
+
+## Endpoint
+
+`POST /support-requests`
+
+## Requisição
+
+### Corpo
+
+`category` (`account`, `billing`, `technical`, `feature`, `other`), `message` (obrigatório), `subject` opcional e ids de contexto opcionais (`transaction_id`, `customer_id` e similares) anexados à mensagem.
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Ticket criado |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/support-requests" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"category":"technical","message":"Checkout sessions stay open after a Wave pay.","subject":"Wave checkout hang"}'
+```
+
+## OpenAPI
+
+- **operationId**: `SupportRequestsController_create`
+- **Operation**: `POST /support-requests`
+
+Esquemas completos e **Try it**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

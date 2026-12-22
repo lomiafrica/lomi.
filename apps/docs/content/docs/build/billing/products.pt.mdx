@@ -1,0 +1,405 @@
+---
+title: Produtos
+description: Gerencie produtos, preços e configurações de assinaturas.
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Callout } from '@/components/docs/docs-callout';
+
+A API de Produtos permite gerenciar seu catálogo de produtos. Os produtos representam itens ou serviços que você vende, e cada produto pode ter até **3 preços ativos**.
+
+## Criar um produto
+
+Crie um produto com um ou mais preços. Pelo menos um preço é obrigatório.
+
+**Referência da API (esquema completo da requisição):** [Criar produto](/api/products/ProductsController_create)
+
+**Essenciais:**
+
+- `name`, `product_type` (`one_time`, `recurring`, `usage_based`) e um array `prices` são obrigatórios.
+- Cada preço precisa de `amount` e `currency_code`. Produtos recorrentes também precisam de `billing_interval` no preço.
+- `amount` é o que o cliente paga em `currency_code`. `10000` é 10.000 com `USD`, `EUR` ou `XOF`. USD e EUR podem usar duas casas decimais, como `9.99`. XOF é um número inteiro. Não converta para centavos.
+- Campos exclusivos de recorrência: `trial_enabled`, `trial_period_days`, `failed_payment_action`, `charge_day`, `first_payment_type`. Uma avaliação precisa de `trial_period_days`. O cliente insere um cartão agora. Esse cartão é cobrado quando a avaliação termina. `billing_interval: week` com `trial_period_days: 7` cobra uma semana depois, depois toda semana.
+- Depois que o produto existir, crie um link de pagamento com seu `product_id` e o `price_id` padrão. A página hospedada é `https://pay.lomi.africa/{link id}`.
+- Pacotes de uso: `amount` no preço é o que o cliente paga. `included_units` é quantas unidades esse pagamento compra. `usage_unit` é o rótulo da unidade. lomi. soma `quantity` em um medidor. Deixe `billing_interval` vazio. Veja [Faturamento por uso](/build/billing/usage-billing).
+
+<Callout type="info">
+  **Metadados opcionais** para produtos recorrentes (via `metadata` em criar/atualizar): `subscription_length` (`"automatic"` por padrão) e `fixed_charges` (número inteiro de ciclos de faturamento antes da expiração). Estes não são campos de API de nível superior; armazene-os em `metadata`.
+</Callout>
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+import { LomiSDK } from '@lomi./sdk';
+
+const lomi = new LomiSDK({
+  apiKey: process.env.LOMI_SECRET_KEY!,
+  environment: 'live',
+});
+
+// Produto de pagamento único
+const product = await lomi.products.create({
+  name: 'E-book Bundle',
+  description: 'Complete guide collection',
+  product_type: 'one_time',
+  prices: [
+    {
+      amount: 25000,
+      currency_code: 'XOF',
+      is_default: true,
+    },
+  ],
+  display_on_storefront: true,
+});
+
+// Produto de assinatura com avaliação
+const subscription = await lomi.products.create({
+  name: 'Premium Plan',
+  description: 'Monthly premium access',
+  product_type: 'recurring',
+  prices: [
+    {
+      amount: 10000,
+      currency_code: 'XOF',
+      billing_interval: 'month',
+      is_default: true,
+    },
+  ],
+  trial_enabled: true,
+  trial_period_days: 14,
+  failed_payment_action: 'continue',
+});
+
+// Preço semanal. O cliente insere um cartão agora. Esse cartão é cobrado 7 dias depois, depois toda semana.
+const weeklyFeed = await lomi.products.create({
+  name: 'Feed',
+  description: '10 USD a week. First week is not charged.',
+  product_type: 'recurring',
+  prices: [
+    {
+      amount: 10,
+      currency_code: 'USD',
+      billing_interval: 'week',
+      is_default: true,
+    },
+  ],
+  trial_enabled: true,
+  trial_period_days: 7,
+});
+
+// Pague o que quiser (apenas pagamento único)
+const tipJar = await lomi.products.create({
+  name: 'Community tip jar',
+  product_type: 'one_time',
+  prices: [
+    {
+      pricing_model: 'pay_what_you_want',
+      amount: 1000,
+      minimum_amount: 500,
+      maximum_amount: 5000,
+      currency_code: 'XOF',
+      is_default: true,
+    },
+  ],
+});
+
+// Pacote de uso: amount é o preço do pacote, included_units é o que esse pagamento compra
+const pack = await lomi.products.create({
+  name: 'API calls',
+  product_type: 'usage_based',
+  usage_unit: 'call',
+  prices: [
+    {
+      amount: 5000,
+      currency_code: 'XOF',
+      included_units: 1000,
+      is_default: true,
+    },
+  ],
+});
+
+console.log(`Product created: ${product.product_id}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+from lomi import LomiClient
+import os
+
+client = LomiClient(
+    api_key=os.environ["LOMI_SECRET_KEY"],
+    environment="test"
+)
+
+# Produto de pagamento único
+product = client.products.create({
+    "name": "E-book Bundle",
+    "description": "Complete guide collection",
+    "product_type": "one_time",
+    "prices": [
+        {
+            "amount": 25000,
+            "currency_code": "XOF",
+            "is_default": True
+        }
+    ],
+    "display_on_storefront": True
+})
+
+# Pague o que quiser (apenas pagamento único)
+tip_jar = client.products.create({
+    "name": "Community tip jar",
+    "product_type": "one_time",
+    "prices": [
+        {
+            "pricing_model": "pay_what_you_want",
+            "amount": 1000,
+            "minimum_amount": 500,
+            "maximum_amount": 5000,
+            "currency_code": "XOF",
+            "is_default": True
+        }
+    ]
+})
+
+# Pacote de uso: amount é o preço do pacote, included_units é o que esse pagamento compra
+pack = client.products.create({
+    "name": "API calls",
+    "product_type": "usage_based",
+    "usage_unit": "call",
+    "prices": [
+        {
+            "amount": 5000,
+            "currency_code": "XOF",
+            "included_units": 1000,
+            "is_default": True
+        }
+    ]
+})
+
+print(f"Product created: {product['product_id']}")
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "E-book Bundle",
+    "description": "Complete guide collection",
+    "product_type": "one_time",
+    "prices": [
+      {
+        "amount": 25000,
+        "currency_code": "XOF",
+        "is_default": true
+      }
+    ],
+    "display_on_storefront": true
+  }'
+
+# Pague o que quiser (apenas pagamento único)
+curl -X POST "https://api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Community tip jar",
+    "product_type": "one_time",
+    "prices": [
+      {
+        "pricing_model": "pay_what_you_want",
+        "amount": 1000,
+        "minimum_amount": 500,
+        "maximum_amount": 5000,
+        "currency_code": "XOF",
+        "is_default": true
+      }
+    ]
+  }'
+
+# Pacote de uso: amount é o preço do pacote, included_units é o que esse pagamento compra
+curl -X POST "https://api.lomi.africa/products" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "API calls",
+    "product_type": "usage_based",
+    "usage_unit": "call",
+    "prices": [
+      {
+        "amount": 5000,
+        "currency_code": "XOF",
+        "included_units": 1000,
+        "is_default": true
+      }
+    ]
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Listar produtos
+
+**Referência da API:** [Listar produtos](/api/products/ProductsController_findAll), suporta `isActive`, `limit` e `offset`.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const products = await lomi.products.list({
+  isActive: true,
+  limit: 20,
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+products = client.products.list(isActive=True, limit=20)
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/products?isActive=true&limit=20" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Obter um produto
+
+**Referência da API:** [Obter produto](/api/products/ProductsController_findOne), retorna o produto com todos os preços.
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const product = await lomi.products.get('prod_abc123...');
+console.log(`Default price: ${product.prices.find(p => p.is_default)?.amount}`);
+```
+</Tab>
+
+<Tab value="Python">
+```python
+product = client.products.get('prod_abc123...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X GET "https://api.lomi.africa/products/prod_abc123..." \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Adicionar um preço a um produto
+
+**Referência da API:** [Adicionar preço](/api/products/ProductsController_addPrice)
+
+<Callout type="warning">
+  Os produtos podem ter no máximo **3 preços ativos**. Você não pode modificar preços existentes, crie um novo.
+</Callout>
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const price = await lomi.products.addPrice('prod_abc123...', {
+  amount: 50000,
+  currency_code: 'XOF',
+  billing_interval: 'year',
+});
+
+console.log(`New price added: ${price.price_id}`);
+
+// Preço pague o que quiser
+const pwywPrice = await lomi.products.addPrice('prod_abc123...', {
+  pricing_model: 'pay_what_you_want',
+  amount: 1000,
+  minimum_amount: 500,
+  maximum_amount: 5000,
+  currency_code: 'XOF',
+});
+```
+</Tab>
+
+<Tab value="Python">
+```python
+price = client.products.add_price('prod_abc123...', {
+    "amount": 50000,
+    "currency_code": "XOF",
+    "billing_interval": "year"
+})
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/products/prod_abc123.../prices" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 50000,
+    "currency_code": "XOF",
+    "billing_interval": "year"
+  }'
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## Definir preço padrão
+
+**Referência da API:** [Definir preço padrão](/api/products/ProductsController_setDefaultPrice)
+
+<Tabs items={["TypeScript", "Python", "cURL"]}>
+
+<Tab value="TypeScript">
+```typescript
+const product = await lomi.products.setDefaultPrice('prod_abc123...', 'price_def456...');
+```
+</Tab>
+
+<Tab value="Python">
+```python
+product = client.products.set_default_price('prod_abc123...', 'price_def456...')
+```
+</Tab>
+
+<Tab value="cURL">
+```bash
+curl -X POST "https://api.lomi.africa/products/prod_abc123.../prices/price_def456.../default" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+</Tab>
+
+</Tabs>
+
+---
+
+## API relacionada
+
+- [Criar produto](/api/products/ProductsController_create)
+- [Listar produtos](/api/products/ProductsController_findAll)
+- [Obter produto](/api/products/ProductsController_findOne)
+- [Adicionar preço](/api/products/ProductsController_addPrice)
+- [Definir preço padrão](/api/products/ProductsController_setDefaultPrice)
+- [Finalizar compra com um produto](/build/accept/checkout)
+```

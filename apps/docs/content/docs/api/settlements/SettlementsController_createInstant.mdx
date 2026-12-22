@@ -13,7 +13,6 @@ Request an instant settlement (Nitro)
 
 Rail mode records a Nitro fee (1%, minimum 500 XOF / 1 EUR / 1 USD) on an existing payout. Advance mode unlocks held card funds up to the organization cap. Requires `Idempotency-Key`. Advance is on by default when the organization KYB is approved.
 
-
 ### When to use this
 
 Use after creating a Wave or SPI payout (rail) or to release held card balance (advance) when Nitro is enabled for the organization.
@@ -26,31 +25,11 @@ Rail requires `payout_id`. Advance is live-only, excludes disputed transactions,
 
 [Get instant settlement](/api/settlements/SettlementsController_getInstant) · [Create payout](/api/payouts/PayoutsUnifiedController_create)
 
-
-## Authentication
-
-Merchant routes require an API key in the `X-API-KEY` header (see [Overview](/api)). Use a **test** key against `https://sandbox.api.lomi.africa` and a **live** key against `https://api.lomi.africa`.
-
 ## Endpoint
 
 `POST /settlements/instant`
 
-Base URLs:
-
-- `https://sandbox.api.lomi.africa`
-- `https://api.lomi.africa`
-
 ## Request
-
-### Path parameters
-
-_No path parameters beyond the URL pattern._
-
-
-### Query parameters
-
-_No query parameters._
-
 
 ### Headers
 
@@ -81,7 +60,6 @@ Example body:
   "currency_code": "XOF"
 }
 ```
-
 
 ## Responses
 

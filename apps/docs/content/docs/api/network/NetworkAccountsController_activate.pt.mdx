@@ -1,0 +1,89 @@
+---
+title: "Ativar Conta de Membro"
+description: "Ativar Conta de Membro"
+full: true
+method: post
+path: /network/accounts/{account}/activate
+operationId: NetworkAccountsController_activate
+---
+
+## Visão Geral
+
+Ativar Conta de Membro
+
+Define a associação como ativa e concede as capacidades solicitadas no convite (para convites via API, `transfer.receive` e `payout.request`) em teste e produção.
+
+### Quando usar
+
+Use quando o KYC for aprovado e o membro puder começar a receber dinheiro, ou para reinstaurar um membro restrito.
+
+### Informações úteis
+
+Retorna 400 até que o KYC esteja `approved` ou `starter_business`, ou a verificação da organização esteja `verified` ou `starter`; Obter status KYC retorna `activation_block` com o motivo. Emite `NETWORK_MEMBERSHIP_ACTIVE`. Chave secreta do operador **sem** `Lomi-Account`.
+
+### Consulte também
+
+[Obter status KYC](/api/network/NetworkAccountsController_getKyc) · [Enviar documento KYC](/api/network/NetworkAccountsController_uploadDocument)
+
+## Endpoint
+
+`POST /network/accounts/{account}/activate`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `account` | Sim | - | ID da Conta de Membro (acct_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Não | - | Pino opcional de versão do esquema. Reflete OpenAPI info.version (atualmente 1.2.0). As rotas permanecem sem versão. |
+
+### Corpo da requisição
+
+Payload JSON da requisição.
+
+Esquema: `ActivateNetworkAccountDto`
+
+| Campo | Obrigatório | Tipo | Descrição |
+| --- | --- | --- | --- |
+| `metadata` | Não | `object` | Armazenado no evento de auditoria da associação. |
+
+Exemplo de corpo:
+
+```json
+{
+  "metadata": {}
+}
+```
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `201` | Associação (objeto: network_membership): &#123; account, membership_status, kyc_status, verification_status, capabilities: &#123; test, live &#125; &#125; |
+| `400` | KYC não aprovado, ou a associação não pode ser ativada |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo create, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/network/accounts/value/activate" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"metadata":{}}'
+```
+
+## OpenAPI
+
+- **operationId**: `NetworkAccountsController_activate`
+- **Operação**: `POST /network/accounts/{account}/activate`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

@@ -1,0 +1,263 @@
+---
+title: 'Go SDK'
+description: 'lomi. 支付 API 的官方 Go SDK。'
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 支付 API 的官方 Go SDK。适用于任何 Go 1.18+ 应用。
+
+## 安装
+
+```bash
+go get github.com/lomiafrica/lomi-go
+```
+
+## 快速开始
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    lomi "github.com/lomiafrica/lomi-go"
+)
+
+func main() {
+    configuration := lomi.NewConfiguration()
+    client := lomi.NewAPIClient(configuration)
+
+    // 配置身份验证
+    auth := context.WithValue(
+        context.Background(),
+        lomi.ContextAPIKeys,
+        map[string]lomi.APIKey{
+            "ApiKeyAuth": {Key: os.Getenv("LOMI_SECRET_KEY")},
+        },
+    )
+
+    // 现在对所有 API 调用使用 auth 上下文
+}
+```
+
+## 示例
+
+### 列出客户
+
+```go
+customers, _, err := client.CustomersAPI.ListCustomers(auth).Execute()
+if err != nil {
+    fmt.Printf("Error: %v\n", err)
+    return
+}
+
+for _, customer := range customers.Data {
+    fmt.Printf("%s: %s\n", *customer.Id, *customer.Name)
+}
+```
+
+### 创建客户
+
+```go
+customerData := lomi.CustomersCreate{
+    Name:        lomi.PtrString("Moussa Keita"),
+    Email:       lomi.PtrString("moussa@example.com"),
+    PhoneNumber: lomi.PtrString("+22370123456"),
+}
+
+customer, _, err := client.CustomersAPI.CreateCustomer(auth).
+    CustomersCreate(customerData).
+    Execute()
+
+if err != nil {
+    fmt.Printf("Error: %v\n", err)
+    return
+}
+
+fmt.Printf("Created customer: %s\n", *customer.Id)
+```
+
+### 创建结账会话
+
+```go
+sessionData := lomi.CheckoutSessionsCreate{
+    Amount:     lomi.PtrInt32(5000), // 5,000 F CFA
+    Currency:   lomi.PtrString("XOF"),
+    SuccessUrl: lomi.PtrString("https://yoursite.com/success"),
+    CancelUrl:  lomi.PtrString("https://yoursite.com/cancel"),
+}
+
+session, _, err := client.CheckoutSessionsAPI.CreateCheckoutSession(auth).
+    CheckoutSessionsCreate(sessionData).
+    Execute()
+
+if err != nil {
+    fmt.Printf("Error: %v\n", err)
+    return
+}
+
+// 将客户重定向到 session.Url
+fmt.Printf("Checkout URL: %s\n", *session.Url)
+```
+
+### 列出交易
+
+```go
+transactions, _, err := client.TransactionsAPI.ListTransactions(auth).Execute()
+if err != nil {
+    fmt.Printf("Error: %v\n", err)
+    return
+}
+
+for _, tx := range transactions.Data {
+    fmt.Printf("%s: %d %s - %s\n", *tx.Id, *tx.Amount, *tx.Currency, *tx.Status)
+}
+```
+
+### 创建支付链接
+
+```go
+linkData := lomi.PaymentLinksCreate{
+    Amount:      lomi.PtrInt32(10000),
+    Currency:    lomi.PtrString("XOF"),
+    Description: lomi.PtrString("Premium subscription"),
+    Reusable:    lomi.PtrBool(true),
+}
+
+link, _, err := client.PaymentLinksAPI.CreatePaymentLink(auth).
+    PaymentLinksCreate(linkData).
+    Execute()
+
+if err != nil {
+    fmt.Printf("Error: %v\n", err)
+    return
+}
+
+fmt.Printf("Share this link: %s\n", *link.Url)
+```
+
+## 错误处理
+
+```go
+customer, response, err := client.CustomersAPI.RetrieveCustomer(auth, "invalid_id").Execute()
+
+if err != nil {
+    // 检查 API 错误详情
+    if apiErr, ok := err.(*lomi.GenericOpenAPIError); ok {
+        fmt.Printf("API Error: %s\n", apiErr.Error())
+        fmt.Printf("Response body: %s\n", string(apiErr.Body()))
+    }
+
+    // 检查 HTTP 状态
+    if response != nil {
+        fmt.Printf("HTTP Status: %d\n", response.StatusCode)
+    }
+    return
+}
+```
+
+## Webhook 处理
+
+```go
+package main
+
+import (
+    "crypto/hmac"
+    "crypto/sha256"
+    "encoding/hex"
+    "encoding/json"
+    "io"
+    "log"
+    "net/http"
+    "os"
+)
+
+type WebhookEvent struct {
+    Type string                 `json:"type"`
+    Data map[string]interface{} `json:"data"`
+}
+
+func webhookHandler(w http.ResponseWriter, r *http.Request) {
+    signature := r.Header.Get("x-lomi-signature")
+    secret := os.Getenv("LOMI_WEBHOOK_SECRET")
+
+    body, err := io.ReadAll(r.Body)
+    if err != nil {
+        http.Error(w, "Failed to read body", http.StatusBadRequest)
+        return
+    }
+
+    // 验证签名
+    mac := hmac.New(sha256.New, []byte(secret))
+    mac.Write(body)
+    expectedSignature := hex.EncodeToString(mac.Sum(nil))
+
+    if !hmac.Equal([]byte(signature), []byte(expectedSignature)) {
+        http.Error(w, "Invalid signature", http.StatusBadRequest)
+        return
+    }
+
+    var event WebhookEvent
+    if err := json.Unmarshal(body, &event); err != nil {
+        http.Error(w, "Invalid JSON", http.StatusBadRequest)
+        return
+    }
+
+    switch event.Type {
+    case "PAYMENT_SUCCEEDED":
+        log.Printf("Payment succeeded: %v", event.Data)
+        // 处理支付
+
+    default:
+        log.Printf("Unhandled event: %s", event.Type)
+    }
+
+    w.WriteHeader(http.StatusOK)
+    json.NewEncoder(w).Encode(map[string]bool{"received": true})
+}
+
+func main() {
+    http.HandleFunc("/webhook", webhookHandler)
+    log.Println("Webhook listener running on :3000")
+    log.Fatal(http.ListenAndServe(":3000", nil))
+}
+```
+
+## 指针辅助函数
+
+SDK 为所有基本类型提供指针辅助函数：
+
+```go
+// 对可选字段使用这些辅助函数
+name := lomi.PtrString("Customer Name")
+amount := lomi.PtrInt32(5000)
+active := lomi.PtrBool(true)
+rate := lomi.PtrFloat64(0.025)
+```
+
+## 可用 API
+
+| API                   | Methods                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `CustomersAPI`        | `ListCustomers`, `CreateCustomer`, `RetrieveCustomer`, `UpdateCustomer`, `DeleteCustomer`                                    |
+| `CheckoutSessionsAPI` | `ListCheckoutSessions`, `CreateCheckoutSession`, `RetrieveCheckoutSession`, `UpdateCheckoutSession`, `DeleteCheckoutSession` |
+| `TransactionsAPI`     | `ListTransactions`, `RetrieveTransaction`                                                                                    |
+| `PaymentLinksAPI`     | `ListPaymentLinks`, `CreatePaymentLink`, `RetrievePaymentLink`, `UpdatePaymentLink`, `DeletePaymentLink`                     |
+| `ProductsAPI`         | `ListProducts`, `CreateProduct`, `RetrieveProduct`, `UpdateProduct`, `DeleteProduct`                                         |
+| `SubscriptionsAPI`    | `ListSubscriptions`, `CreateSubscription`, `RetrieveSubscription`, `UpdateSubscription`, `DeleteSubscription`                |
+| `RefundsAPI`          | `ListRefunds`, `CreateRefund`, `RetrieveRefund`                                                                              |
+| `PayoutsAPI`          | `ListPayouts`, `CreatePayout`, `RetrievePayout` (self and beneficiary via `destination`)                                   |
+| `ChargesAPI`          | `CreateWaveCharge`, `CreateMtnCharge`, `CreateCardCharge`, `GetCardCharge`, `CancelCardCharge`                               |
+| `PaymentRequestsAPI`  | `ListPaymentRequests`, `CreatePaymentRequest`, `RetrievePaymentRequest`                                                      |
+| `DiscountCouponsAPI`  | `ListDiscountCoupons`, `CreateDiscountCoupon`, `RetrieveDiscountCoupon`, `UpdateDiscountCoupon`, `DeleteDiscountCoupon`      |
+| `WebhookDeliveryLogsAPI`| `ListWebhookDeliveryLogs`, `RetrieveWebhookDeliveryLog`                                                                    |
+| `WebhooksAPI`         | `ListWebhooks`, `CreateWebhook`, `RetrieveWebhook`, `UpdateWebhook`, `DeleteWebhook`                                         |
+
+## 需要帮助？
+
+- [API 参考](/api) - 完整 API 文档
+- [GitHub Issues](https://github.com/lomiafrica/lomi./issues) - 报告错误
+- [Discord](https://discord.gg/yb4FnBmh) - 社区支持

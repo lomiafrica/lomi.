@@ -1,0 +1,96 @@
+---
+title: "创建直接移动支付扣款"
+description: "创建直接移动支付扣款"
+full: true
+method: post
+path: /charge/wave
+operationId: ChargesController_createWaveCharge
+---
+
+## Overview
+
+创建直接移动支付扣款
+
+在支持的支付通道上启动面向付款人的移动支付扣款；响应中包含客户的下一步操作。除了 `wave_launch_url` / `checkout_url` 外，请检查 **`next_action`**（`redirect` 带 `url`）。除非您的应用必须锁定此支付通道，否则请使用结账会话。
+
+### 何时使用
+
+当您**不**使用托管结账会话时，用于服务器发起的移动支付收款。
+
+### 注意事项
+
+请遵循响应中的提供商说明；用户体验因支付通道而异（USSD、应用跳转等）。
+
+### 另请参阅
+
+[移动支付](/build/payment-channels) · [直接扣款](/build/accept/direct-charges) · [创建结账会话](/api/checkout-sessions/CheckoutSessionsController_create) · [交易](/api/transactions/TransactionsController_findAll)
+
+## Endpoint
+
+`POST /charge/wave`
+
+## Request
+
+### Headers
+
+| 名称 | 位置 | 必填 | 模式 | 描述 |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | 否 | - | 可选的 lomi. 网络账户 ID（`acct_...`）。存在时，API 密钥作为运营商，请求目标为关联的成员账户。 |
+
+### Request body
+
+JSON 请求负载。
+
+模式：`CreateWaveChargeDto`
+
+| 字段 | 必填 | 类型 | 描述 |
+| --- | --- | --- | --- |
+| `amount` | 是 | `number` | 金额（XOF），范围 100 至 5,000,000（含） |
+| `currency` | 是 | `string` | Wave 必须为 XOF |
+| `organizationId` | 否 | `string` | - |
+| `merchantId` | 否 | `string` | - |
+| `customer` | 是 | `CustomerDto` | - |
+| `description` | 否 | `string` | - |
+| `successUrl` | 否 | `string` | - |
+| `errorUrl` | 否 | `string` | - |
+| `environment` | 否 | `enum ("live", "test")` | - |
+
+请求体示例：
+
+```json
+{
+  "amount": 1000,
+  "currency": "XOF",
+  "customer": {
+    "name": "...",
+    "phoneNumber": "..."
+  }
+}
+```
+
+## Responses
+
+| 状态码 | 描述 |
+| --- | --- |
+| `201` | Wave 扣款已发起 |
+| `400` | 输入无效或 Wave API 错误 |
+
+## Errors
+
+错误遵循标准 JSON 错误格式（状态码和机器可读消息）。调用前请验证输入；**401** 表示密钥缺失/无效，**404** 表示此组织缺少资源，**429** 表示速率限制。对于创建类调用的安全重试，如果您的流程支持，请发送幂等性密钥。
+
+## Example
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":1000,"currency":"XOF","customer":{"name":"...","phoneNumber":"..."}}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_createWaveCharge`
+- **Operation**: `POST /charge/wave`
+
+完整模式和 **Try it**： [API 参考](/api)。机器可读契约：仓库 `apps/docs/openapi.json`。

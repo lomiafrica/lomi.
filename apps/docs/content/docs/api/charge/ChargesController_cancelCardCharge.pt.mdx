@@ -1,0 +1,70 @@
+---
+title: "Cancelar cobrança de cartão incorporada"
+description: "Cancelar cobrança de cartão incorporada"
+full: true
+method: post
+path: /charge/card/{id}/cancel
+operationId: ChargesController_cancelCardCharge
+---
+
+## Visão geral
+
+Cancelar cobrança de cartão incorporada
+
+Cancela uma cobrança de cartão antes da conclusão.
+
+### Quando usar
+
+Use quando o comprador abandonar o checkout.
+
+### Consulte também
+
+[Criar cobrança de cartão](/api/charge/ChargesController_createCardCharge)
+
+## Endpoint
+
+`POST /charge/card/{id}/cancel`
+
+## Requisição
+
+### Parâmetros de caminho
+
+| Nome | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- |
+| `id` | Sim | - | ID do pagamento com cartão (pi_...) |
+
+### Cabeçalhos
+
+| Nome | Em | Obrigatório | Esquema | Descrição |
+| --- | --- | --- | --- | --- |
+| `Lomi-Account` | header | Não | - | ID opcional da conta da rede lomi. (`acct_...`). Quando presente, a chave de API atua como Operador e a requisição direciona para a Conta de Membro conectada. |
+
+### Corpo da requisição
+
+_Nenhum corpo application/json para esta operação._
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Cobrança de cartão cancelada |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X POST "https://sandbox.api.lomi.africa/charge/card/value/cancel" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+## OpenAPI
+
+- **operationId**: `ChargesController_cancelCardCharge`
+- **Operação**: `POST /charge/card/{id}/cancel`
+
+Esquemas completos e **Experimente**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

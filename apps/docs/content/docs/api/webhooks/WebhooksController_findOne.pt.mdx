@@ -1,0 +1,48 @@
+---
+title: "Recuperar webhook"
+description: "Recuperar webhook"
+full: true
+method: get
+path: /webhooks/{id}
+operationId: WebhooksController_findOne
+---
+
+## Visão geral
+
+Recuperar webhook
+
+Retorna uma assinatura de saída pelo ID para edição de formulários.
+
+### Quando usar
+
+Use antes de rotacionar segredos ou alterar o filtro de eventos.
+
+## Endpoint
+
+`GET /webhooks/{id}`
+
+## Requisição
+
+## Respostas
+
+| Status | Descrição |
+| --- | --- |
+| `200` | Le webhook |
+
+## Erros
+
+Os erros seguem o formato JSON padrão (código de status e mensagem legível por máquina). Valide as entradas antes de chamar; **401** indica uma chave ausente/inválida, **404** um recurso ausente para esta organização, **429** limitação de taxa. Para novas tentativas seguras em chamadas do tipo criação, envie uma chave de idempotência quando seu fluxo suportar.
+
+## Exemplo
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/webhooks/id_value" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `WebhooksController_findOne`
+- **Operação**: `GET /webhooks/{id}`
+
+Esquemas completos e **Testar**: [Referência da API](/api). Contrato legível por máquina: repositório `apps/docs/openapi.json`.

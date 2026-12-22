@@ -1,0 +1,36 @@
+---
+title: Pagos bancarios
+description: Añade tu banco una vez. La comisión de ese pago aparece antes de confirmar.
+---
+
+Añades tu cuenta bancaria una vez. Al pagar, la comisión por ese importe aparece antes de confirmar.
+
+## Añadir la cuenta
+
+Abre Pagar. Si aún no hay cuenta bancaria, la pantalla te pide añadir una y abre el formulario del banco. También puedes añadirla desde Ajustes, luego Pagos.
+
+Introduce el país del banco, el titular de la cuenta y el número de cuenta. Una cuenta UEMOA tiene 24 caracteres y también necesita el código SWIFT del banco. La cuenta debe estar a nombre de la empresa. Primero necesitas un PIN de pago. Al añadir la cuenta se solicita ese PIN.
+
+La cuenta se guarda desactivada. No puedes pagar hasta que se confirme. Una cuenta de la eurozona, Reino Unido o Vietnam se verifica con el banco: se rechaza un número que no existe o un nombre que no coincide con la empresa. Los bancos UEMOA no publican verificación de cuentas, por lo que se guarda un nombre distinto. El equipo recibe un correo para aceptarla o rechazarla. Se rechaza un número que el banco indica que no existe.
+
+Un banco en Benín, Burkina Faso, Costa de Marfil, Guinea-Bisáu, Mali, Níger, Senegal o Togo se paga en F CFA. Un banco de la eurozona se paga en euros. Un banco del Reino Unido se paga en libras. Un banco canadiense se paga en dólares canadienses. Un banco estadounidense se paga en dólares. Puedes retirar XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD o ZAR. Si ese saldo no coincide con la moneda del banco, el pago se convierte al tipo de cambio de Ajustes → Comisiones, que es del 2 %. No conviertes primero como paso separado.
+
+## Lo que pagas
+
+El importe que introduces es lo que sale de ese saldo. La comisión se descuenta de ese importe y tu banco recibe el resto en su moneda. Un saldo de 300 000 F CFA puede pagar 300 000 F CFA. La comisión se muestra debajo y el banco recibe 300 000 menos esa comisión. El pago no se rechaza porque la comisión está presente.
+
+Un pago bancario cobra actualmente solo el **coste de transferencia**: el cambio a la moneda del banco y la comisión de la red bancaria. No se añade la parte de lomi. La comisión se calcula al escribir el importe y esa comisión exacta es la que pagas.
+
+Un pago local a uno de esos bancos UEMOA es en F CFA. La comisión de red en esa transferencia local es cero. Si ya tienes F CFA, no hay cambio en ese envío. Si retiras dólares o euros a ese banco, el tipo de cambio anterior es la comisión.
+
+Un pago en euros a un banco de la eurozona, o un pago en dólares a un banco estadounidense, no tiene cambio ni comisión de red al retirar esa misma moneda, por lo que no hay nada extra que pagar. Un banco al que no llegan las redes locales se envía por transferencia internacional: el coste de transferencia es la comisión de 15 USD por transferencia, más el cambio si la moneda varía.
+
+Llega en 1 a 5 días hábiles. No es instantáneo.
+
+Cada pago bancario conserva el coste de transferencia, la parte de lomi. (actualmente 0) y la cotización de cambio de ese envío. Esos valores son los que se comprueban en esta página cuando cambia el coste.
+
+Wave en Costa de Marfil es un pago aparte, no esta comisión bancaria. Un número de Wave guardado es del 1 %. Un número que acabas de añadir permanece en una tarifa más alta durante 48 horas y luego baja al 1 %.
+
+La pantalla de pago muestra lo que recibes, el coste de transferencia, la comisión de lomi. y el total descontado del saldo. Confirma solo después de que la comisión aparezca en pantalla. Si no se puede calcular la comisión, la pantalla lo indica y no puedes confirmar hasta que cargue.
+
+A través de la API, envía `currency_code` como una de las monedas públicas de pago (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL). Si no coincide con la moneda del banco, el pago se convierte al tipo de cambio de la moneda y luego paga al banco en su moneda. El importe que envías es lo que sale de ese saldo. La primera llamada `POST /payouts` sin `confirmation_token` devuelve `transfer_amount` (lo que recibe el banco), `transfer_cost_amount`, `lomi_fee_amount`, `fee_amount` y `total_deduction`. `total_deduction` es ese débito. El pago que confirmas con el token se calcula de la misma forma, al tipo de cambio de ese momento.
