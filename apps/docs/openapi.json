@@ -7051,6 +7051,68 @@
         ]
       }
     },
+    "/company-formations/{id}/receipt": {
+      "get": {
+        "description": "Returns the incorporate.africa payment receipt as a base64 PDF data URL, in the lomi. receipt style. Available once the formation fees are paid; 409 conflict before that.",
+        "operationId": "CompanyFormationController_receipt",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "fr"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Path parameter \"id\" for `/company-formations/{id}/receipt`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is { error: { code, message }, request_id }."
+          },
+          "401": {
+            "description": "Missing or invalid API key. Body is { error: { code, message }, request_id }."
+          },
+          "403": {
+            "description": "incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is { error: { code, message }, request_id }."
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Download the payment receipt PDF of a paid company file",
+        "tags": [
+          "Company formation"
+        ]
+      }
+    },
     "/company-formations/{id}/progress": {
       "get": {
         "description": "Partner-facing state (submitted, assigned, info_requested, filed, registered, delivered), a one-line headline, the registry reference once filed, milestones, timeline, open info requests and messages. Query locale=fr for French copy. Never returns document contents; an NIN given as an answer reads back as [NIN sealed].",
