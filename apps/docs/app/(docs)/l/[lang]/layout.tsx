@@ -35,7 +35,6 @@ function getFirstPageUrl(node: Folder): string | undefined {
 const SECTION_LABEL_KEYS = {
   Start: 'section.start',
   Build: 'section.build',
-  Resources: 'section.resources',
   'First steps': 'section.firstSteps',
   'API reference': 'section.apiReference',
   'REST API': 'section.restApi',
@@ -158,7 +157,7 @@ export default async function Layout({
         tree={pageTree}
         tabs={tabs}
         sidebar={{
-          defaultOpenLevel: 1,
+          defaultOpenLevel: 0,
           banner: (
             <div key="docs-mobile-chrome" className="contents">
               <DocsMobileSearchBanner />

@@ -4,14 +4,12 @@ title: 'Fiabilidad'
 description: 'Webhooks, verificación de pagos, pruebas y las prácticas operativas que mantienen una integración segura en producción.'
 ---
 
-Usa esta carpeta para la capa operativa de una integración con lomi.: recibir eventos, confirmar pagos y probar rutas de fallo.
+Usa esta sección para la capa operativa de una integración con lomi.: recibir eventos, confirmar pagos y probar rutas de fallo.
 
-- **[Gestión de webhooks](/build/reliability/handling-webhooks):** recibir, verificar y suscribirse a eventos.
-- **[Receta de webhook con n8n](/build/reliability/n8n-webhooks):** verifica `X-Lomi-Signature` en n8n y envía WhatsApp o email.
-- **[Fiabilidad de webhooks](/build/reliability/handling-webhooks):** reintentos, duplicados, tiempos de espera y registros de entrega.
+- **[Gestión de webhooks](/build/reliability/handling-webhooks):** recibir, verificar y suscribirse a eventos, además de reintentos, deduplicación y registros de entrega.
 - **[Verificar pagos](/build/reliability/verify-payments):** confirma el estado con la API y webhooks, nunca solo desde la redirección del navegador.
 - **[Ciclo de vida de pagos](/build/reliability/payment-lifecycle):** cómo se conectan los estados de entrada y salida de dinero.
-- **[Pruebas](/build/reliability/testing):** cómo estructurar pruebas en sandbox y producción.
-- **[Simular errores](/build/reliability/testing):** la matriz de escenarios para rechazos, Mobile Money pendiente y fallos de webhook.
+- **[Pruebas](/build/reliability/testing):** cómo estructurar pruebas en sandbox y producción, incluidos rechazos, Mobile Money pendiente y fallos de webhook.
+- **[Receta de webhook con n8n](/build/reliability/n8n-webhooks):** verifica `X-Lomi-Signature` en n8n y envía notificaciones por WhatsApp o correo electrónico sin servidor propio.
 
 Las credenciales de prueba y números de tarjeta están disponibles en [Pagos en Sandbox](/start/sandbox-payments). Los códigos de error están en [Errores](/api/errors).

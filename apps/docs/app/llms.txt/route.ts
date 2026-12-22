@@ -391,7 +391,7 @@ export async function GET() {
     'Prefer section sidebars on the docs site for exhaustive lists. High-level areas:',
   );
   lines.push('');
-  const catOrder = ['start', 'build', 'api', 'resources'];
+  const catOrder = ['start', 'build', 'api'];
   const byCat = new Map<
     string,
     { title: string; url: string; description?: string }[]

@@ -4,14 +4,12 @@ title: 'Reliability'
 description: 'Webhooks, payment verification, testing, and the operational practices that keep an integration safe in production.'
 ---
 
-Use this folder for the operational layer of a lomi. integration: receive events, confirm payments, and test failure paths.
+Use this section for the operational layer of a lomi. integration: receive events, confirm payments, and test failure paths.
 
-- **[Handling webhooks](/build/reliability/handling-webhooks):** receive, verify, and subscribe to events.
-- **[n8n webhook recipe](/build/reliability/n8n-webhooks):** verify `X-Lomi-Signature` in n8n and send WhatsApp or email.
-- **[Webhook reliability](/build/reliability/handling-webhooks):** retries, duplicates, timeouts, and delivery logs.
+- **[Handling webhooks](/build/reliability/handling-webhooks):** receive, verify, and subscribe to events, plus retries, deduplication, and delivery logs.
 - **[Verify payments](/build/reliability/verify-payments):** confirm status with the API and webhooks, never from the browser redirect alone.
 - **[Payment lifecycle](/build/reliability/payment-lifecycle):** how money-in and money-out statuses connect.
-- **[Testing](/build/reliability/testing):** how to structure sandbox and production tests.
-- **[Simulate errors](/build/reliability/testing):** the scenario matrix for declines, pending Mobile Money, and webhook failures.
+- **[Testing](/build/reliability/testing):** sandbox and production testing, plus declines, pending Mobile Money, and webhook failure scenarios.
+- **[n8n webhook recipe](/build/reliability/n8n-webhooks):** verify `X-Lomi-Signature` in n8n and send WhatsApp or email notifications without a custom server.
 
 Test credentials and card numbers live on [Sandbox payments](/start/sandbox-payments). Error codes live on [Errors](/api/errors).

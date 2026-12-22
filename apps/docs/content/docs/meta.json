@@ -1,9 +1,3 @@
 {
-  "pages": [
-    "start",
-    "build",
-    "products",
-    "api",
-    "resources"
-  ]
+  "pages": ["start", "build", "api"]
 }

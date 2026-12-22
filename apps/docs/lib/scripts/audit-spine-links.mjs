@@ -13,7 +13,7 @@ const SPINE_FILES = [
   'build/choose-integration.mdx',
 ];
 
-const linkRe = /\]\(\/(start|build|resources)\/([^)\s#]+)/g;
+const linkRe = /\]\(\/(start|build)\/([^)\s#]+)/g;
 
 function expandSidebar(pages, prefix) {
   const out = [];

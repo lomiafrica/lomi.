@@ -15,7 +15,7 @@ function samePath(url: string, pathname: string): boolean {
   return left === right;
 }
 
-/** Top-level docs section: start | build | api | products | resources */
+/** Top-level docs section: start | build | api */
 function sectionKey(url: string): string {
   const parts = url.replace(/\/$/, '').split('/').filter(Boolean);
   return parts[0] ?? '';

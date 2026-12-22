@@ -1,6 +1,6 @@
 # lomi. documentation writing (agents)
 
-Condensed rules for AI assistants authoring or editing **docs.lomi.africa** content. Full guide: https://docs.lomi.africa/resources/contributing/writing-for-lomi-docs
+Condensed rules for AI assistants authoring or editing **docs.lomi.africa** content. Full guide: https://docs.lomi.africa/start/contributing/writing-for-lomi-docs
 
 ## Brand
 

@@ -5,16 +5,20 @@
   "icon": "Compass",
   "pages": [
     "overview",
+    "integration-journey",
     "create-account",
     "api-keys",
     "---首次支付---",
     "first-payment",
     "sandbox-payments",
     "go-live",
-    "---选择界面---",
-    "integration-journey",
-    "---政策---",
+    "---政策与支持---",
     "merchant-of-record",
-    "support"
+    "support",
+    "---开源与社区---",
+    "manifesto",
+    "community",
+    "open-source",
+    "contributing"
   ]
 }

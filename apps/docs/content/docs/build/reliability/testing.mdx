@@ -3,10 +3,7 @@ title: 'Testing guide'
 description: 'This guide covers best practices for testing your lomi. integration, ensuring your payment flows work correctly in both sandbox and production environments.'
 ---
 
-<Callout type="info">
-Error simulation belongs with testing (merged from simulate-errors).
-</Callout>
-This page is the **testing strategy** guide: how to set up a sandbox app, webhooks locally, and CI. Test card numbers and MoMo behavior live on [Sandbox payments](/start/sandbox-payments). The failure-path matrix lives on [Simulate errors](/build/reliability/testing).
+This page is the **testing strategy** guide: how to set up a sandbox app, webhooks locally, and CI. Test card numbers and MoMo behavior live on [Sandbox payments](/start/sandbox-payments).
 
 ## Test environment setup
 
@@ -425,7 +422,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
 
 ## Automation
 
-For CI and integration tests, see [Testing guide](/build/reliability/testing) and use sandbox `curl` recipes in [Sandbox payments](/start/sandbox-payments#api-and-hosted-checkout-recipes).
+
 
 <DocsNextSteps>
   <DocsNextStep href="/start/integration-journey" hint="Sandbox to live">

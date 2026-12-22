@@ -30,7 +30,7 @@ From `apps/docs`:
 pnpm lint && pnpm docs:drift && pnpm screenshots:verify
 ```
 
-See [Writing for lomi. docs](https://docs.lomi.africa/resources/contributing/writing-for-lomi-docs).
+See [Writing for lomi. docs](https://docs.lomi.africa/start/contributing/writing-for-lomi-docs).
 
 ## Publishing a release
 

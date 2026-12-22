@@ -61,7 +61,7 @@ const LLMS_REQUIRED_SLUGS = [
 /** Published fees must come from `@lomi./shared` via `<PricingTable />`, not MDX literals. */
 const FEE_LITERAL_RE = /[0-9]+(?:[.,][0-9]+)?\s*%\s*\+\s*[0-9]/;
 
-const INTERNAL_LINK_RE = /\]\(\/(start|build|api|resources)\/([^)\s#]+)/g;
+const INTERNAL_LINK_RE = /\]\(\/(start|build|api)\/([^)\s#]+)/g;
 
 function slugFromMdxFile(relativeToContent: string): string {
   const withoutExt = relativeToContent.replace(/\.mdx$/, '');
@@ -83,7 +83,7 @@ async function collectValidSlugs(): Promise<Set<string>> {
     addSlug(slugFromMdxFile(file));
   }
 
-  for (const segment of ['start', 'build', 'api', 'resources']) {
+  for (const segment of ['start', 'build', 'api']) {
     const dirs = await glob(`${segment}/*`, {
       cwd: CONTENT_ROOT,
       onlyDirectories: true,

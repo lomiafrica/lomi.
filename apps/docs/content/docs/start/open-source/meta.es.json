@@ -1,0 +1,10 @@
+{
+  "title": "Código abierto",
+  "description": "Repositorios de código abierto, licencias y laboratorios de protocolos.",
+  "pages": [
+    "stellar",
+    "interledger",
+    "pi-spi-sdk",
+    "agent-plugin"
+  ]
+}

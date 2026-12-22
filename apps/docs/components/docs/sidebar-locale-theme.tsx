@@ -466,6 +466,7 @@ export function DocsSidebarLocaleAndTheme({
                   </button>
                 );
               }),
+              'bottom',
             )}
           </div>
 
@@ -514,6 +515,7 @@ export function DocsSidebarLocaleAndTheme({
                   </button>
                 );
               }),
+              'bottom',
             )}
           </div>
 
