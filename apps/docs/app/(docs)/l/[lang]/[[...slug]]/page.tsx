@@ -26,8 +26,6 @@ import { Wrapper } from '@/components/preview/wrapper';
 import type { MDXComponents } from 'mdx/types';
 import { getMDXComponents } from '@/mdx-components';
 import Link from 'fumadocs-core/link';
-import { AutoTypeTable } from 'fumadocs-typescript/ui';
-import { createGenerator } from 'fumadocs-typescript';
 import { TOCItemType } from 'fumadocs-core/toc';
 import { getPageTreePeers } from 'fumadocs-core/page-tree';
 import { Card, Cards } from 'fumadocs-ui/components/card';
@@ -110,8 +108,6 @@ function PreviewRenderer({ preview }: { preview: string }): ReactNode {
 
   return null;
 }
-
-const generator = createGenerator();
 
 export const revalidate = false;
 
@@ -276,9 +272,6 @@ export default async function Page({
               },
               Banner,
               TypeTable,
-              AutoTypeTable: (props) => (
-                <AutoTypeTable generator={generator} {...props} />
-              ),
               Wrapper,
               // SAFETY: Callout accepts blockquote props used by MDX blockquotes.
               blockquote: Callout as FC<ComponentProps<'blockquote'>>,
