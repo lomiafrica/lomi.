@@ -60,12 +60,16 @@ jobs:
         working-directory: .
         run: |
           for i in $(seq 1 12); do
-            code=$(curl -s -o /tmp/studio.html -w '%{http_code}' https://studio.lomihq.com/ || true)
+            code=$(curl -s -D /tmp/studio.headers -o /tmp/studio.html -w '%{http_code}' https://studio.lomihq.com/ || true)
             if [ "$code" = "200" ] && grep -q 'brand studio' /tmp/studio.html; then
               echo "https://studio.lomihq.com is live (HTTP 200)."
               asset=$(grep -o '/assets/[^"]*\.js' /tmp/studio.html | head -n1)
               curl -sf -o /dev/null "https://studio.lomihq.com$asset"
               echo "Asset $asset loads."
+              exit 0
+            fi
+            if [ "$code" = "302" ] && grep -qi '^location:.*cloudflareaccess\.com/cdn-cgi/access/login/studio\.lomihq\.com' /tmp/studio.headers; then
+              echo "https://studio.lomihq.com is live behind Cloudflare Access (HTTP 302)."
               exit 0
             fi
             echo "attempt $i: HTTP $code"
