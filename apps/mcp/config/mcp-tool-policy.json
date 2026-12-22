@@ -433,6 +433,7 @@
         "get_quote": "GET /company-formations/{id}/quote",
         "submit": "POST /company-formations/{id}/submit",
         "create_checkout": "POST /company-formations/{id}/checkout",
+        "get_receipt": "GET /company-formations/{id}/receipt",
         "get_company_formation": "GET /company-formations/{id}",
         "list_company_formations": "GET /company-formations",
         "get_pricing": "GET /company-formations/pricing",

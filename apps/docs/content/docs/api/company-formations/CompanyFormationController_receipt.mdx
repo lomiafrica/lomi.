@@ -1,6 +1,6 @@
 ---
-title: "Download the payment receipt PDF of a paid company file"
-description: "Download the payment receipt PDF of a paid company file"
+title: "Get payment receipt PDF"
+description: "Get payment receipt PDF"
 full: true
 method: get
 path: /company-formations/{id}/receipt
@@ -9,14 +9,22 @@ operationId: CompanyFormationController_receipt
 
 ## Overview
 
-Download the payment receipt PDF of a paid company file
+Get payment receipt PDF
 
-Returns the incorporate.africa payment receipt as a base64 PDF data URL, in the lomi. receipt style. Available once the formation fees are paid; 409 conflict before that.
+Returns the payment receipt PDF for a paid company-formation file as a base64 data URL with itemized fees.
 
 
 ### When to use this
 
-Use this endpoint when your flow needs `GET /company-formations/&#123;id&#125;/receipt` (Download the payment receipt PDF of a paid company file).
+Use after formation fees are paid to display or download the official receipt.
+
+### Good to know
+
+Returns 409 when the formation fees have not been paid yet.
+
+### See also
+
+[Create company checkout](/api/company-formations/createCompanyFormationCheckout) · [Get a company file](/api/company-formations/getCompanyFormation)
 
 
 ## Authentication

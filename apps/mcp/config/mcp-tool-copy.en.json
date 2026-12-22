@@ -759,6 +759,10 @@
     "title": "Create company formation checkout",
     "description": "Open a lomi. checkout for the company file fee. Send idempotency_key. Returns the company file, including checkout.checkout_url when payment is open. Does not decrypt identity documents."
   },
+  "GET /company-formations/{id}/receipt": {
+    "title": "Get company formation payment receipt PDF",
+    "description": "Return the payment receipt PDF for a paid company formation file as a base64 data URL with itemized fees. Returns 409 before payment settles."
+  },
   "GET /company-formations/{id}": {
     "title": "Get a company file",
     "description": "Return one company file by its frm_ id, including status, people, document metadata, milestones, and the quote. Document bodies are not included and are not decrypted."
