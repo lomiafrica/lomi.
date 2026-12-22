@@ -1,0 +1,182 @@
+---
+title: '开源'
+description: 'lomi. 将集成工具和文档作为开源发布。支付处理运行在我们的托管平台上，目前不是自托管产品。'
+index: true
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. 遵循**托管优先**模式。商家通过我们的云 API、仪表板和结账系统进行集成。我们目前**不**提供自托管支付处理。
+
+我们的**长期方向**是逐步开放单体仓库，更多应用、更多源代码，最终为使用自己的提供商协议和合规性的自托管运营商提供支持路径。该未来状态目前尚不可用；请参阅[路线图](#roadmap)了解今天公开的内容。
+
+我们仍然发布源代码以实现透明度并提供集成工具（SDK、CLI、插件、文档）。与这一愿景一致，我们遵循**双重许可方法**。
+
+我们的项目主要根据**GNU Affero 通用公共许可证 (AGPL)** 获得许可，允许开源社区自由使用、修改和重新分发我们的软件。但是，AGPL 要求任何使用该软件的人，特别是将其作为服务提供时，**必须向公众提供源代码**。因此，如果您希望在不共享修改的情况下使用 **lomi.**，即将其合并到闭源产品中，或将其用于商业目的提供类似产品或服务，则**需要商业许可**。
+
+某些组件仅受我们的**商业许可**保护，专为需要额外功能或使用灵活性的企业而设计。这种**双重许可模式**让我们能够同时服务开源社区和企业合作伙伴。
+
+<Callout type="info">
+  有关两个许可证的完整条款，请参阅单体仓库 [LICENSE](https://github.com/lomiafrica/lomi.?tab=License-1-ov-file) 文件。
+</Callout>
+
+## 今天有哪些是开源的？
+
+| 领域 | 可用性 |
+| :--- | :--- |
+| 托管支付平台（API、仪表板、结账、合规） | 生产环境，[注册](https://dashboard.lomi.africa) |
+| API 和 webhook | 仅托管 |
+| SDK、CLI、MCP、插件 | 集成工具（源代码 + 包） |
+| 文档网站 | 开源（`apps/docs`） |
+| 商家仪表板、结账、店面 | 托管产品（源代码逐步开放） |
+| 管理 | 专有 |
+
+<Callout type="warn">
+  **目前不可自托管。** 运行支付处理需要 lomi. 的托管基础设施、支付合作伙伴协议、合规覆盖和运营堆栈。本地克隆仅用于**开发和贡献**，而非运营您自己的支付处理器。
+</Callout>
+
+## 托管平台
+
+对于生产支付，请使用 [dashboard.lomi.africa](https://dashboard.lomi.africa) 上的托管平台。您将获得内置支付方式、支付合作伙伴协议和合规覆盖、自动更新和专用支持。
+
+### 快速对比
+
+| 功能 | 开源工具 | 托管平台 |
+| :------ | :-----------------: | :-------------: |
+| API 和 webhook | 集成托管 API | 是 |
+| 内置支付方式 | - | 是 |
+| 商家仪表板和结账 | - | 是 |
+| SDK、CLI、MCP、插件 | 源代码 + 包 | 是 |
+| 自托管支付堆栈 | 在路线图中 | - |
+| 自动更新 | - | 是 |
+| 专用支持 | 社区 | 是 |
+
+### 支持选项
+
+托管平台包括：
+
+- 24/7 技术支持
+- 优先问题解决
+- 实施协助
+
+### 资源
+
+- [GitHub 上的单体仓库](https://github.com/lomiafrica/lomi.)
+- [贡献](/start/contributing)
+- [宣言](/start/manifesto)
+- [社区](/start/community)
+- [状态页面](https://status.lomi.africa)
+
+## 路线图
+
+我们正在逐步开源单体仓库。**自托管完整支付堆栈是一个长期目标**，我们目前不支持在生产环境中这样做。路径如下：发布更多源代码 → 记录运营商要求（提供商、合作伙伴协议、合规性）→ 当堆栈完整且可以在没有 lomi. 托管服务的情况下安全运行时，提供支持的自托管选项。
+
+今天开放的内容：
+
+- **目前开源**：
+  - 文档网站：**`apps/docs`**（本网站）
+  - CLI（**`apps/cli`**），集成工具；基于托管 API 构建，而非平台操作
+  - API 服务：**`apps/api`**
+  - SDK：**`apps/sdks`**
+  - 电商插件：`apps/plugins/` 下的独立仓库，[woo](https://github.com/lomiafrica/woo)，[magento](https://github.com/lomiafrica/magento)，[prestashop](https://github.com/lomiafrica/prestashop)，[shopify](https://github.com/lomiafrica/shopify)，[bubble](https://github.com/lomiafrica/bubble)
+  - MCP 服务器（**`apps/mcp`**），集成工具；在您的 IDE 中使用商家 API，而非平台操作
+  - 代理插件（**`apps/tools/agent-plugin`**），托管 MCP 的市场打包；[lomiafrica/agent-plugin](https://github.com/lomiafrica/agent-plugin)
+  - 事件样板（独立仓库）：**[lomiafrica/events](https://github.com/lomiafrica/events/)**
+
+- **即将开放**：
+  - 商家仪表板：**`apps/dashboard`**
+
+- **专有**：
+  - 管理仪表板：**`apps/admin`**
+
+- **托管产品（源代码尚未完全公开）**：
+  - 结账：**`apps/checkout`**
+  - 店面：**`apps/storefront`**
+  - 客户门户：**`apps/customers`**
+  - 营销网站：**`apps/website`**
+
+许多文件，特别是数据库迁移和核心支付逻辑，即使在 AGPL 许可的应用中也标记为 `/* @proprietary license */`。
+
+## 单体仓库布局
+
+```text filename="项目结构"
+└── lomi./
+    ├── README.md
+    ├── CONTRIBUTING.md
+    ├── LICENSE
+    ├── pnpm-workspace.yaml
+    ├── tooling/          # 共享 eslint、knip、tsconfig、postcss、脚本（非包）
+    ├── packages/
+    │   ├── ui/           # @lomi./ui — 共享 React 原语（工作区内部）
+    │   ├── shared/       # @lomi./shared — 格式助手、json-value、生成的数据库类型
+    │   ├── queries/      # @lomi./queries — 注入的 RPC 包装器
+    │   ├── pay/          # @lomi./pay — 托管结账/店面表单 chrome（React 19）
+    │   └── receipt-pdf/  # @lomi./receipt-pdf — 收据 PDF（工作区内部）
+    └── apps/
+        ├── admin/        # 内部管理（专有）
+        ├── api/          # NestJS 支付 API（开源）
+        ├── checkout/     # 托管结账（托管产品）
+        ├── cli/          # Rust CLI（集成工具；开源）
+        ├── customers/    # 客户门户（托管产品）
+        ├── dashboard/    # 商家仪表板（即将开放）
+        ├── design/       # 共享设计资产
+        ├── docs/         # 开发者文档（开源，此应用）
+        ├── pos/          # lomi. 商家手机应用
+        ├── mcp/          # MCP 服务器（集成工具；开源）
+        ├── plugins/      # WooCommerce、Magento、PrestaShop、Shopify、Bubble、参考
+        ├── sdks/         # TypeScript、Python、PHP、Go SDK（开源）
+        ├── storefront/   # 商家店面（托管产品）
+        ├── tools/        # 独立工具（agent-plugin、gsc-mcp、anti-slop、…）
+        └── website/      # 营销网站（托管产品）
+```
+
+## 商家仪表板（`apps/dashboard`）
+
+仪表板是商家后台（交易、支付链接、设置、分析）。目前是**托管产品**；源代码正在逐步开放。
+
+高级布局：
+
+```text filename="商家仪表板 (apps/dashboard)"
+└── apps/dashboard/
+    ├── package.json
+    ├── .env.example
+    ├── src/              # React 应用（Vite）
+    ├── supabase/         # 规范数据库迁移和边缘函数
+    │   └── migrations/
+    └── public/           # 静态资产
+```
+
+`supabase/migrations/` 下的数据库迁移是平台的模式真实来源。它们不是在没有 lomi. 托管服务和提供商协议的情况下运行您自己的支付堆栈的配方。
+
+## 贡献
+
+我们欢迎对开源领域和文档的贡献。在 [lomi. 单体仓库](https://github.com/lomiafrica/lomi.) 上打开问题或提交拉取请求。
+
+贡献前：
+
+1. 阅读我们的[行为准则](https://github.com/lomiafrica/lomi.?tab=coc-ov-file)
+2. 查看我们的[安全政策](https://github.com/lomiafrica/lomi.?tab=security-ov-file)
+3. 不要修改标记为 `/* @proprietary license */` 的文件
+
+请参阅[贡献](/start/contributing) 和单体仓库 [CONTRIBUTING.md](https://github.com/lomiafrica/lomi./blob/master/CONTRIBUTING.md)。
+
+## 需要帮助决定？
+
+如果您对开源与托管平台有疑问，请联系 [hello@lomi.africa](mailto:hello@lomi.africa)。
+
+要了解更多关于我们愿景的信息，请访问我们的[博客](https://lomi.africa/blog) 或使用[定价工具](https://lomi.africa/pricing)。
+
+## 有用链接
+
+- **Discord**：[Discord 社区](https://discord.gg/yb4FnBmh)
+- **X**：[@lomiafrica](https://twitter.com/lomiafrica)
+- **GitHub**：[问题](https://github.com/lomiafrica/lomi./issues) 和 [拉取请求](https://github.com/lomiafrica/lomi./blob/master/CONTRIBUTING.md)
+- **邮箱**：[hello@lomi.africa](mailto:hello@lomi.africa)
+## 项目
+
+| 项目 | 内容 |
+| --- | --- |
+| [Stellar](/start/open-source/stellar) | Testnet USDC 结算实验室 |
+| [Interledger](/start/open-source/interledger) | Open Payments / ILP-over-HTTP 沙箱 |
+| [pi-SPI SDK](/start/open-source/pi-spi-sdk) | pi-SPI 的 TypeScript SDK |
+| [代理插件和 MCP](/start/open-source/agent-plugin) | 托管 MCP + 结账技能打包 |

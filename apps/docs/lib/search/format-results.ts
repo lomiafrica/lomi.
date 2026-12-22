@@ -43,12 +43,7 @@ export function docsSectionFromUrl(url: string): DocsSearchTag | undefined {
         ? url
         : `/${url}`;
     const section = path.split('/').filter(Boolean)[0];
-    if (
-      section === 'start' ||
-      section === 'build' ||
-      section === 'api' ||
-      section === 'resources'
-    ) {
+    if (section === 'start' || section === 'build' || section === 'api') {
       return section;
     }
   } catch {

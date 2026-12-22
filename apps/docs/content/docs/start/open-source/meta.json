@@ -1,0 +1,10 @@
+{
+  "title": "Open source",
+  "description": "Open-source repositories, licensing, and protocol labs.",
+  "pages": [
+    "stellar",
+    "interledger",
+    "pi-spi-sdk",
+    "agent-plugin"
+  ]
+}

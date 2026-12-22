@@ -5,16 +5,20 @@
   "icon": "Compass",
   "pages": [
     "overview",
+    "integration-journey",
     "create-account",
     "api-keys",
     "---Primeiros pagamentos---",
     "first-payment",
     "sandbox-payments",
     "go-live",
-    "---Escolha uma superfície---",
-    "integration-journey",
-    "---Políticas---",
+    "---Políticas e suporte---",
     "merchant-of-record",
-    "support"
+    "support",
+    "---Código aberto e comunidade---",
+    "manifesto",
+    "community",
+    "open-source",
+    "contributing"
   ]
 }

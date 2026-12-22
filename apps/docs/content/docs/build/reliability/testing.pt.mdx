@@ -3,10 +3,7 @@ title: 'Guia de testes'
 description: 'Este guia aborda as melhores práticas para testar sua integração com a lomi., garantindo que seus fluxos de pagamento funcionem corretamente tanto em ambientes sandbox quanto em produção.'
 ---
 
-<Callout type="info">
-A simulação de erros pertence aos testes (mesclado de simulate-errors).
-</Callout>
-Esta página é o guia de **estratégia de testes**: como configurar um app sandbox, webhooks localmente e CI. Números de cartão de teste e comportamento MoMo estão em [Pagamentos sandbox](/start/sandbox-payments). A matriz de caminhos de falha está em [Simular erros](/build/reliability/testing).
+Esta página é o guia de **estratégia de testes**: como configurar um app sandbox, webhooks localmente e CI. Números de cartão de teste e comportamento MoMo estão em [Pagamentos sandbox](/start/sandbox-payments).
 
 ## Configuração do ambiente de teste
 
@@ -425,7 +422,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
 
 ## Automação
 
-Para CI e testes de integração, consulte [Guia de testes](/build/reliability/testing) e use receitas `curl` do sandbox em [Pagamentos sandbox](/start/sandbox-payments#api-and-hosted-checkout-recipes).
+
 
 <DocsNextSteps>
   <DocsNextStep href="/start/integration-journey" hint="Sandbox para produção">

@@ -4,14 +4,12 @@ title: 'Fiabilité'
 description: 'Webhooks, vérification des paiements, tests et pratiques opérationnelles pour une intégration sûre en production.'
 ---
 
-Ce dossier couvre la couche opérationnelle d’une intégration lomi. : recevoir les événements, confirmer les paiements, tester les cas d’échec.
+Cette section couvre la couche opérationnelle d’une intégration lomi. : recevoir les événements, confirmer les paiements et tester les cas d’échec.
 
-- **[Traiter les webhooks](/build/reliability/handling-webhooks) :** recevoir, vérifier et s’abonner aux événements.
-- **[Recette webhook n8n](/build/reliability/n8n-webhooks) :** vérifier `X-Lomi-Signature` dans n8n et envoyer WhatsApp ou e-mail.
-- **[Fiabilité des webhooks](/build/reliability/handling-webhooks) :** relances, doublons, délais et journaux de livraison.
+- **[Traiter les webhooks](/build/reliability/handling-webhooks) :** recevoir, vérifier et s’abonner aux événements, avec relances, déduplication et journaux de livraison.
 - **[Vérifier les paiements](/build/reliability/verify-payments) :** confirmer le statut via l’API et les webhooks, jamais via la seule redirection navigateur.
-- **[Cycle de vie des paiements](/build/reliability/payment-lifecycle) :** comment les statuts encaissement et décaissement s’articulent.
-- **[Tests](/build/reliability/testing) :** structurer les tests sandbox et production.
-- **[Simuler les erreurs](/build/reliability/testing) :** matrice des scénarios (refus, Mobile Money en attente, échecs webhook).
+- **[Cycle de vie des paiements](/build/reliability/payment-lifecycle) :** comment les statuts d’encaissement et de décaissement s’articulent.
+- **[Tests](/build/reliability/testing) :** structurer les tests sandbox et production, ainsi que les scénarios de refus, Mobile Money en attente et échecs webhook.
+- **[Recette webhook n8n](/build/reliability/n8n-webhooks) :** vérifier `X-Lomi-Signature` dans n8n et envoyer des notifications WhatsApp ou e-mail sans serveur dédié.
 
 Les identifiants et numéros de carte de test sont sur [Paiements sandbox](/start/sandbox-payments). Les codes d’erreur sont sur [Erreurs](/api/errors).

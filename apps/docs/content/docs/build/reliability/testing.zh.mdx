@@ -3,10 +3,7 @@ title: '测试指南'
 description: '本指南涵盖测试 lomi. 集成的最佳实践，确保您的支付流程在沙盒和生产环境中都能正常工作。'
 ---
 
-<Callout type="info">
-错误模拟属于测试范畴（已从 simulate-errors 合并）。
-</Callout>
-本页是**测试策略**指南：如何设置沙盒应用、本地 webhooks 和 CI。测试卡号和 MoMo 行为请参阅 [沙盒支付](/start/sandbox-payments)。失败路径矩阵请参阅 [模拟错误](/build/reliability/testing)。
+本页是**测试策略**指南：如何设置沙盒应用、本地 webhooks 和 CI。测试卡号和 MoMo 行为请参阅 [沙盒支付](/start/sandbox-payments)。
 
 ## 测试环境设置
 
@@ -425,7 +422,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
 
 ## 自动化
 
-有关 CI 和集成测试，请参阅 [测试指南](/build/reliability/testing)，并在 [沙盒支付](/start/sandbox-payments#api-and-hosted-checkout-recipes) 中使用沙盒 `curl` 配方。
+
 
 <DocsNextSteps>
   <DocsNextStep href="/start/integration-journey" hint="Sandbox to live">
