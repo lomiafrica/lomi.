@@ -1,0 +1,82 @@
+---
+title: "Download the payment receipt PDF of a paid company file"
+description: "Download the payment receipt PDF of a paid company file"
+full: true
+method: get
+path: /company-formations/{id}/receipt
+operationId: CompanyFormationController_receipt
+---
+
+## Aperçu
+
+Download the payment receipt PDF of a paid company file
+
+Returns the incorporate.africa payment receipt as a base64 PDF data URL, in the lomi. receipt style. Available once the formation fees are paid; 409 conflict before that.
+
+
+### Quand l’utiliser
+
+Utilisez cet endpoint quand vous devez exécuter `GET /company-formations/&#123;id&#125;/receipt` (Download the payment receipt PDF of a paid company file).
+
+
+## Authentification
+
+Les routes marchandes nécessitent une clé API dans l’en-tête `X-API-KEY` (voir [Vue d’ensemble](/api)). Utilisez une clé **test** avec `https://sandbox.api.lomi.africa` et une clé **live** avec `https://api.lomi.africa`.
+
+## Endpoint
+
+`GET /company-formations/{id}/receipt`
+
+URLs de base :
+
+- `https://sandbox.api.lomi.africa`
+- `https://api.lomi.africa`
+
+## Requête
+
+### Paramètres d’URL
+
+| Nom | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- |
+| `id` | Oui | - | Path parameter "id" for `/company-formations/&#123;id&#125;/receipt`. |
+
+### Paramètres de requête
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `locale` | query | Non | - |  |
+
+### En-têtes
+
+| Nom | Emplacement | Obligatoire | Schéma | Description |
+| --- | --- | --- | --- | --- |
+| `Lomi-Version` | header | Non | - | Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned. |
+
+
+
+## Réponses
+
+| Statut | Description |
+| --- | --- |
+| `200` | - |
+| `400` | Validation failed, idempotency_key_required, idempotency_key_reused, invalid_transition, incomplete, checkout_blocked, variable_official_fee, payout_name_mismatch, or unknown_route. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `401` | Missing or invalid API key. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+| `403` | incorporate.africa (company formation) is not enabled for this organization and environment. code is forbidden. Body is &#123; error: &#123; code, message &#125;, request_id &#125;. |
+
+## Erreurs
+
+Les erreurs suivent un format JSON standard. **401** : clé manquante ou invalide. **404** : ressource introuvable. **429** : trop de requêtes. Pour les créations, envoyez une clé d’idempotence si votre flux le permet.
+
+## Exemple
+
+```bash
+curl -sS -X GET "https://sandbox.api.lomi.africa/company-formations/value/receipt?locale=en" \
+  -H "X-API-KEY: $LOMI_SECRET_KEY"
+```
+
+## OpenAPI
+
+- **operationId**: `CompanyFormationController_receipt`
+- **Operation**: `GET /company-formations/{id}/receipt`
+
+Schémas complets et **Try it** : [référence API](/api).

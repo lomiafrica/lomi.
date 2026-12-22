@@ -3,6 +3,7 @@
   "pages": [
     "acceptFounderStatutoryAdjustment",
     "answerCompanyFormationInfoRequest",
+    "CompanyFormationController_receipt",
     "createCompanyFormation",
     "createCompanyFormationCheckout",
     "getCompanyFormation",
