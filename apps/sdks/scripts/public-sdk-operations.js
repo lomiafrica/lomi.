@@ -46,6 +46,7 @@ export const METHOD_NAME_BY_OP = {
   "POST /company-formations/{id}/documents": "uploadDocument",
   "POST /company-formations/{id}/submit": "submit",
   "POST /company-formations/{id}/checkout": "createCheckout",
+  "GET /company-formations/{id}/receipt": "getReceipt",
   "PATCH /company-formations/{id}": "update",
   "GET /company-formations/pricing": "getPricing",
   "GET /company-formations/{id}/progress": "getProgress",

@@ -1387,6 +1387,15 @@ export const EN_OPERATION_COPY = {
     related:
       '[Get a quote](/api/company-formations/getCompanyFormationQuote) · [Get a company file](/api/company-formations/getCompanyFormation)',
   },
+  CompanyFormationController_receipt: {
+    summary: 'Get payment receipt PDF',
+    body: 'Returns the payment receipt PDF for a paid company-formation file as a base64 data URL with itemized fees.',
+    whenToUse:
+      'Use after formation fees are paid to display or download the official receipt.',
+    caveats: 'Returns 409 when the formation fees have not been paid yet.',
+    related:
+      '[Create company checkout](/api/company-formations/createCompanyFormationCheckout) · [Get a company file](/api/company-formations/getCompanyFormation)',
+  },
   listCompanyFormationPricing: {
     summary: 'Coverage and price per country',
     body: 'Returns one row per country and legal form: open / quote_only / not_open, price when set, official fee, required documents, and whether checkout is open.',

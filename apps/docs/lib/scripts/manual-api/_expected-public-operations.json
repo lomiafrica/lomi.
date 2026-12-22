@@ -31,6 +31,7 @@
   "GET /company-formations/{id}/case-messages",
   "GET /company-formations/{id}/progress",
   "GET /company-formations/{id}/quote",
+  "GET /company-formations/{id}/receipt",
   "GET /company-formations/{id}/statutory-adjustments",
   "GET /coupons",
   "GET /coupons/{id}",
