@@ -10,8 +10,12 @@ on:
     paths:
       - "apps/dashboard"
       - "apps/dashboard/**"
+      - "apps/checkout"
+      - "apps/storefront"
+      - "packages"
       - ".github/scripts/check-authenticated-grants.mjs"
       - ".github/scripts/check-rls-enabled.mjs"
+      - ".github/scripts/check-rpc-execute-allowlist.mjs"
       - ".github/scripts/apt-with-retry.sh"
       - ".github/actions/setup-ipv6-warp/**"
       - ".github/workflows/app-check-supabase-grants.yml"
@@ -19,8 +23,12 @@ on:
     paths:
       - "apps/dashboard"
       - "apps/dashboard/**"
+      - "apps/checkout"
+      - "apps/storefront"
+      - "packages"
       - ".github/scripts/check-authenticated-grants.mjs"
       - ".github/scripts/check-rls-enabled.mjs"
+      - ".github/scripts/check-rpc-execute-allowlist.mjs"
       - ".github/scripts/apt-with-retry.sh"
       - ".github/actions/setup-ipv6-warp/**"
       - ".github/workflows/app-check-supabase-grants.yml"
@@ -54,6 +62,11 @@ jobs:
           ref: main
           token: ${{ secrets.REPO_CHECKOUT_PAT }}
           path: apps/dashboard
+
+      - name: Checkout public browser apps (RPC execute check)
+        run: bash .github/scripts/init-submodules.sh packages apps/checkout apps/storefront
+        env:
+          REPO_CHECKOUT_PAT: ${{ secrets.REPO_CHECKOUT_PAT }}
 
       # GitHub runners are IPv4-only; Supabase pooler is flaky (EAUTHQUERY).
       # Direct db.<ref>.supabase.co is IPv6-only — WARP provides IPv6 egress.
@@ -132,8 +145,19 @@ jobs:
       - name: Check Row Level Security enabled on all public tables
         run: node .github/scripts/check-rls-enabled.mjs
 
+      - name: Check public browser RPC execute grants and overload consistency
+        id: rpc_grants
+        run: |
+          set -euo pipefail
+          set +e
+          node .github/scripts/check-rpc-execute-allowlist.mjs
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
       - name: Notify Slack on grant drift
-        if: failure() && steps.grants.outputs.exit_code == '1'
+        if: failure() && (steps.grants.outputs.exit_code == '1' || steps.rpc_grants.outputs.exit_code == '1')
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
