@@ -13,21 +13,21 @@ Indiquez le pays de la banque, le nom du titulaire et le numéro de compte. Un c
 
 Le compte est enregistré désactivé. Vous ne pouvez pas retirer vers lui tant qu'il n'est pas confirmé. Un compte de la zone euro, du Royaume-Uni ou du Vietnam est vérifié auprès de la banque : un numéro qui n'existe pas, ou un nom qui n'est pas celui de l'entreprise, est refusé. Les banques de l'UEMOA ne publient pas cette vérification, donc un nom différent est quand même enregistré. L'équipe reçoit un email pour accepter ou refuser. Un numéro que la banque dit inexistant est refusé.
 
-Une banque au Bénin, au Burkina Faso, en Côte d'Ivoire, en Guinée-Bissau, au Mali, au Niger, au Sénégal ou au Togo est payée en F CFA. Une banque de la zone euro est payée en euros. Une banque américaine est payée en dollars. Vous pouvez retirer du XOF, de l'USD ou de l'EUR. Si ce solde n'est pas la devise de la banque, le virement convertit au taux affiché dans Réglages → Frais, qui est de 2 %. Vous n'avez pas à convertir d'abord dans une étape séparée.
+Chaque banque est payée dans la devise de son pays : banques UEMOA en `XOF`, CEMAC en `XAF`, corridors bancaires africains en devise locale (`NGN`, `GHS`, `KES`, `ZAR`, `MAD`, `RWF`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `ZMW`), zone euro et IBAN européens en `EUR`, Royaume-Uni en `GBP`, Canada en `CAD`, Brésil en `BRL`, États-Unis en `USD`, et reste du monde en `USD`. Vous pouvez retirer les 20 devises supportées (`XOF`, `USD`, `EUR`, `GBP`, `CAD`, `XAF`, `GHS`, `KES`, `MAD`, `ZAR`, `NGN`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `RWF`, `ZMW`, `BRL`). Si ce solde n'est pas la devise de la banque, le virement convertit au taux affiché dans Réglages → Frais (`0,5 %` sur XOF/EUR/XAF, `1 %` sur USD/GBP/CAD, `1,5 %` sur GHS/KES/MAD/ZAR). Vous n'avez pas à convertir d'abord dans une étape séparée.
 
 ## Ce que vous payez
 
 Le montant saisi est celui qui quitte ce solde. Les frais en sont déduits, et votre banque reçoit le reste dans sa devise. Un solde de 300 000 F CFA peut retirer 300 000 F CFA. Les frais s'affichent en dessous, et la banque reçoit 300 000 moins ces frais. Le retrait n'est pas refusé à cause des frais.
 
-Un virement bancaire facture aujourd'hui uniquement le **coût du virement** : le change vers la devise de la banque et les frais du réseau bancaire. La part lomi. n'est pas ajoutée. Les frais sont calculés quand vous saisissez le montant, et ce sont exactement ces frais que vous payez.
+Un virement bancaire standard facture le **coût du virement** (change éventuel vers la devise de la banque et frais du réseau bancaire), plus la **part lomi. de 0,5 %** à partir de `50 000 F CFA` (`100 $` / `100 €`). En dessous de ce seuil, seul le coût du virement s'applique. Les frais exacts s'affichent avant confirmation.
 
-Un virement local vers l'une de ces banques de l'UEMOA est en F CFA. Le réseau ne prend rien sur ce virement local. Si vous détenez déjà des F CFA, il n'y a pas de change sur cet envoi. Si vous retirez des dollars ou des euros vers cette banque, le taux de conversion ci-dessus est le frais.
+Un virement local vers une banque de l'UEMOA est en F CFA sans frais de réseau bancaire. Si vous détenez déjà des F CFA, il n'y a pas de change sur cet envoi. Si vous retirez des dollars ou des euros vers cette banque, le taux de conversion ci-dessus s'applique.
 
-Un retrait en euros vers une banque de la zone euro, ou en dollars vers une banque américaine, n'a ni change ni frais de réseau quand vous retirez cette même devise, donc il n'y a rien de plus à payer. Une banque que les réseaux locaux n'atteignent pas reçoit un virement international : le coût du virement est le frais de 15 USD, plus le change si la devise change.
+Un retrait en euros vers une banque de la zone euro, ou en dollars vers une banque américaine, n'a ni change ni frais de réseau bancaire quand vous retirez cette même devise. Une banque hors réseaux locaux reçoit un virement international : le coût du virement est le frais de 15 USD, plus le change si la devise change.
 
-L'argent arrive en 1 à 5 jours ouvrés. Ce n'est pas instantané.
+L'argent arrive en 1 à 5 jours ouvrés (souvent 1 à 3 jours ouvrés, et instantané sur les corridors locaux/SEPA instantanés pris en charge).
 
-Chaque virement bancaire conserve le coût du virement, la part lomi. (actuellement 0) et le cours du change de cet envoi. Ce sont ces chiffres qui servent à vérifier cette page quand le coût change.
+Chaque virement bancaire conserve le coût du virement, la part lomi. (`0,5 %` à partir de `50 000 F CFA` / `100 $` / `100 €`, `0` en dessous) et le cours du change de cet envoi. Ce sont ces chiffres qui servent à vérifier cette page quand le coût change.
 
 Wave en Côte d'Ivoire est un autre retrait, pas ces frais bancaires. Un numéro Wave déjà enregistré est à 1 %. Un numéro que vous venez d'ajouter reste à un taux plus élevé pendant 48 heures, puis passe à 1 %.
 

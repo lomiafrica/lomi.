@@ -13,21 +13,21 @@ Enter the country of the bank, the name on the account, and the account number. 
 
 The account is saved turned off. You cannot pay out to it until it is confirmed. A eurozone, UK, or Vietnam account is checked with the bank: a number that does not exist, or a name that is not the business, is refused. UEMOA banks do not publish an account check, so a different name is still saved. The team gets an email to accept or refuse it. A number the bank says does not exist is refused.
 
-A bank in Benin, Burkina Faso, Côte d'Ivoire, Guinea-Bissau, Mali, Niger, Senegal, or Togo is paid in F CFA. A eurozone bank is paid in euros. A UK bank is paid in pounds. A Canadian bank is paid in Canadian dollars. A US bank is paid in dollars. You can withdraw XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR. If that balance is not the bank's currency, the payout converts at the rate in Settings → Fees, which is 2%. You do not convert first as a separate step.
+Each bank is paid in its country's currency — UEMOA banks in `XOF`, CEMAC banks in `XAF`, local African bank corridors in their local currency (`NGN`, `GHS`, `KES`, `ZAR`, `MAD`, `RWF`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `ZMW`), Eurozone and European IBAN banks in `EUR`, UK banks in `GBP`, Canadian banks in `CAD`, Brazilian banks in `BRL`, US banks in `USD`, and remaining countries worldwide in `USD`. You can withdraw any of the 20 supported currencies (`XOF`, `USD`, `EUR`, `GBP`, `CAD`, `XAF`, `GHS`, `KES`, `MAD`, `ZAR`, `NGN`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `RWF`, `ZMW`, `BRL`). If that balance is not the bank's currency, the payout converts at the rate in Settings → Fees (`0.5%` on XOF/EUR/XAF, `1%` on USD/GBP/CAD, `1.5%` on GHS/KES/MAD/ZAR). You do not convert first as a separate step.
 
 ## What you pay
 
 The amount you enter is what leaves that balance. The fee comes out of that amount, and your bank receives the rest in its currency. A balance of 300,000 F CFA can pay out 300,000 F CFA. The fee is shown underneath, and the bank receives 300,000 minus that fee. The payout is not refused because the fee is there.
 
-A bank payout currently charges the **transfer cost** only: the exchange into the bank's currency and the bank network fee. The lomi. share is not added. The fee is calculated when you type the amount, and that exact fee is what you pay.
+A standard bank payout charges the **transfer cost** (the exchange into the bank's currency, if any, and the bank network fee) plus the **0.5% lomi. share** from `50,000 F CFA` (`$100` / `€100` / `100` in major ledgers). Below that threshold, only the transfer cost applies. The exact fee is calculated when you type the amount and shown before you confirm.
 
-A local payout to one of those UEMOA banks is in F CFA. The network fee on that local transfer is zero. If you already hold F CFA, there is no exchange on that send. If you withdraw dollars or euros to that bank, the conversion rate above is the fee.
+A local payout to a UEMOA bank is in F CFA with zero bank network fee. If you already hold F CFA, there is no exchange on that send. If you withdraw dollars or euros to that bank, the conversion rate above applies.
 
-A euro payout to a eurozone bank, or a dollar payout to a US bank, has no exchange and no network fee when you withdraw that same currency, so there is nothing extra to pay. A bank the local networks do not reach is sent by international wire: the transfer cost is the 15 USD wire fee, plus the exchange if the currency changes.
+A euro payout to a eurozone bank, or a dollar payout to a US bank, has no exchange and no bank network fee when you withdraw that same currency. A bank the local networks do not reach is sent by international wire: the transfer cost is the 15 USD wire fee, plus exchange if the currency changes.
 
-It arrives in 1 to 5 business days. It is not instant.
+It arrives in 1 to 5 business days (often 1 to 3 business days, and instant on supported local/SEPA instant corridors).
 
-Each bank payout keeps the transfer cost, the lomi. share (currently 0), and the exchange quote from that send. Those figures are what this page is checked against when the cost changes.
+Each bank payout records the transfer cost, the lomi. share (`0.5%` from `50,000 F CFA` / `$100` / `€100`, `0` below), and the exchange quote from that send. Those figures are what this page is checked against when costs change.
 
 Wave in Côte d'Ivoire is a separate payout, not this bank fee. A saved Wave number is 1%. A number you just added stays on a higher rate for 48 hours, then drops to 1%.
 

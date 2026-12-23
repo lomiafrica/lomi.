@@ -20,7 +20,7 @@ Use **`POST /payouts`** para todo movimento de dinheiro de saída. Como um pagam
 </Callout>
 
 <Callout type="info">
-  Você pode sacar XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. O banco é pago na sua moeda. UEMOA e dinheiro móvel liquidam em F CFA como um corredor local; zona do euro em EUR, Reino Unido em GBP, Canadá em CAD, EUA em USD e outros corredores conforme a tabela de destinos. Se houver diferença, o pagamento é convertido à taxa em Configurações → Taxas, que é 2%.
+  Você pode sacar XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW e BRL. Cada banco é pago na moeda do seu país conforme a tabela de destinos abaixo (saques bancários globais em todo o mundo). Se a moeda do saldo diferir, o saque é convertido à taxa em Configurações → Taxas (0,5% em XOF/EUR/XAF, 1% em USD/GBP/CAD, 1,5% em GHS/KES/MAD/ZAR).
 </Callout>
 
 ## Destinos por país
@@ -29,15 +29,17 @@ Use **`POST /payouts`** para todo movimento de dinheiro de saída. Como um pagam
 
 | Destino | Países | Moeda |
 | --- | --- | --- |
-| Wave | Costa do Marfim | F CFA |
-| MTN | Países MTN ativos na sua conta | F CFA |
-| π-SPI / banco local | Benin, Burkina Faso, Costa do Marfim, Guiné-Bissau, Mali, Níger, Senegal, Togo | F CFA |
-| Banco dos EUA | Estados Unidos | USD |
-| Banco do Reino Unido | Reino Unido | GBP |
-| Banco do Canadá | Canadá | CAD |
-| Banco da zona do euro | Áustria, Bélgica, Chipre, Estônia, Finlândia, França, Alemanha, Grécia, Irlanda, Itália, Letônia, Lituânia, Luxemburgo, Malta, Holanda, Portugal, Eslováquia, Eslovênia, Espanha, Croácia | EUR |
-| Outros IBAN | Andorra, Bulgária, Suíça, Tchéquia, Dinamarca, Gibraltar, Hungria, Islândia, Liechtenstein, Mônaco, Noruega, Polônia, Romênia, Suécia | EUR |
-| Outros bancos | Países restantes | USD |
+| Wave | Costa do Marfim | F CFA (`XOF`) |
+| π-SPI / banco UEMOA | Benin, Burkina Faso, Costa do Marfim, Guiné-Bissau, Mali, Níger, Senegal, Togo | F CFA (`XOF`) |
+| Banco África Central (CEMAC) | Camarões, República Centro-Africana, Chade, Congo, Guiné Equatorial, Gabão | `XAF` |
+| Bancos africanos em moeda local | Nigéria (`NGN`), Gana (`GHS`), Quênia (`KES`), África do Sul (`ZAR`), Marrocos (`MAD`), Ruanda (`RWF`), Botsuana (`BWP`), Gâmbia (`GMD`), Lesoto (`LSL`), Madagascar (`MGA`), Malaui (`MWK`), Namíbia (`NAD`), Zâmbia (`ZMW`) | Moeda local |
+| Banco dos EUA | Estados Unidos | `USD` |
+| Banco do Reino Unido | Reino Unido | `GBP` |
+| Banco do Canadá | Canadá | `CAD` |
+| Banco do Brasil | Brasil | `BRL` |
+| Banco da zona do euro | Áustria, Bélgica, Chipre, Estônia, Finlândia, França, Alemanha, Grécia, Irlanda, Itália, Letônia, Lituânia, Luxemburgo, Malta, Holanda, Portugal, Eslováquia, Eslovênia, Espanha, Croácia | `EUR` |
+| Outros IBAN | Andorra, Bulgária, Suíça, Tchéquia, Dinamarca, Gibraltar, Hungria, Islândia, Liechtenstein, Mônaco, Noruega, Polônia, Romênia, Suécia | `EUR` |
+| Outros bancos no mundo | Países restantes | `USD` |
 
 ### Outra pessoa (`destination: "beneficiary"`)
 

@@ -20,7 +20,7 @@ Use **`POST /payouts`** for all outbound money movement. How a bank payout is pr
 </Callout>
 
 <Callout type="info">
-  You can withdraw XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. The bank is paid in its currency. UEMOA and mobile money settle in F CFA as one local corridor; eurozone in EUR, the UK in GBP, Canada in CAD, the US in USD, and other corridors per the destinations table. If those differ, the payout converts at the rate in Settings → Fees, which is 2%.
+  You can withdraw XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, and BRL. Each bank is paid in its country's currency per the destinations table below (global bank payouts supported worldwide). If the balance currency differs from the bank currency, the payout converts at the rate in Settings → Fees (0.5% on XOF/EUR/XAF, 1% on USD/GBP/CAD, 1.5% on GHS/KES/MAD/ZAR).
 </Callout>
 
 ## Destinations by country
@@ -29,15 +29,17 @@ Use **`POST /payouts`** for all outbound money movement. How a bank payout is pr
 
 | Destination | Countries | Currency |
 | --- | --- | --- |
-| Wave | Côte d'Ivoire | F CFA |
-| MTN | Live MTN countries on your account | F CFA |
-| π-SPI / local bank | Benin, Burkina Faso, Côte d'Ivoire, Guinea-Bissau, Mali, Niger, Senegal, Togo | F CFA |
-| US bank | United States | USD |
-| UK bank | United Kingdom | GBP |
-| Canada bank | Canada | CAD |
-| Eurozone bank | Austria, Belgium, Cyprus, Estonia, Finland, France, Germany, Greece, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Netherlands, Portugal, Slovakia, Slovenia, Spain, Croatia | EUR |
-| Other IBAN | Andorra, Bulgaria, Switzerland, Czechia, Denmark, Gibraltar, Hungary, Iceland, Liechtenstein, Monaco, Norway, Poland, Romania, Sweden | EUR |
-| Other banks | Remaining countries | USD |
+| Wave | Côte d'Ivoire | F CFA (`XOF`) |
+| π-SPI / UEMOA bank | Benin, Burkina Faso, Côte d'Ivoire, Guinea-Bissau, Mali, Niger, Senegal, Togo | F CFA (`XOF`) |
+| Central Africa (CEMAC) bank | Cameroon, Central African Republic, Chad, Congo, Equatorial Guinea, Gabon | `XAF` |
+| African local-currency banks | Nigeria (`NGN`), Ghana (`GHS`), Kenya (`KES`), South Africa (`ZAR`), Morocco (`MAD`), Rwanda (`RWF`), Botswana (`BWP`), Gambia (`GMD`), Lesotho (`LSL`), Madagascar (`MGA`), Malawi (`MWK`), Namibia (`NAD`), Zambia (`ZMW`) | Local currency |
+| US bank | United States | `USD` |
+| UK bank | United Kingdom | `GBP` |
+| Canada bank | Canada | `CAD` |
+| Brazil bank | Brazil | `BRL` |
+| Eurozone bank | Austria, Belgium, Cyprus, Estonia, Finland, France, Germany, Greece, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Netherlands, Portugal, Slovakia, Slovenia, Spain, Croatia | `EUR` |
+| Other IBAN | Andorra, Bulgaria, Switzerland, Czechia, Denmark, Gibraltar, Hungary, Iceland, Liechtenstein, Monaco, Norway, Poland, Romania, Sweden | `EUR` |
+| Other banks worldwide | Remaining countries globally | `USD` |
 
 ### Someone else (`destination: "beneficiary"`)
 

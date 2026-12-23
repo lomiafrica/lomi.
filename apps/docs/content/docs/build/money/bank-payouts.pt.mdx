@@ -13,21 +13,21 @@ Informe o país do banco, o nome na conta e o número da conta. Uma conta UEMOA 
 
 A conta é salva desativada. Você não pode pagar para ela até que seja confirmada. Uma conta da zona do euro, do Reino Unido ou do Vietnã é verificada com o banco: um número que não existe, ou um nome que não é da empresa, é recusado. Bancos UEMOA não publicam verificação de conta, então um nome diferente ainda é salvo. A equipe recebe um e-mail para aceitar ou recusar. Um número que o banco diz não existir é recusado.
 
-Um banco no Benim, Burkina Faso, Costa do Marfim, Guiné-Bissau, Mali, Níger, Senegal ou Togo é pago em F CFA. Um banco da zona do euro é pago em euros. Um banco do Reino Unido é pago em libras. Um banco canadense é pago em dólares canadenses. Um banco dos EUA é pago em dólares. Você pode sacar XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD ou ZAR. Se esse saldo não estiver na moeda do banco, o pagamento converte pela taxa em Configurações → Taxas, que é 2%. Você não converte primeiro como etapa separada.
+Cada banco é pago na moeda do seu país: bancos UEMOA em `XOF`, CEMAC em `XAF`, corredores bancários africanos na moeda local (`NGN`, `GHS`, `KES`, `ZAR`, `MAD`, `RWF`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `ZMW`), zona do euro e IBAN europeus em `EUR`, Reino Unido em `GBP`, Canadá em `CAD`, Brasil em `BRL`, EUA em `USD` e restante do mundo em `USD`. Você pode sacar qualquer uma das 20 moedas suportadas (`XOF`, `USD`, `EUR`, `GBP`, `CAD`, `XAF`, `GHS`, `KES`, `MAD`, `ZAR`, `NGN`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `RWF`, `ZMW`, `BRL`). Se esse saldo não estiver na moeda do banco, o pagamento converte pela taxa em Configurações → Taxas (`0,5%` em XOF/EUR/XAF, `1%` em USD/GBP/CAD, `1,5%` em GHS/KES/MAD/ZAR). Você não converte primeiro como etapa separada.
 
 ## O que você paga
 
 O valor que você digita é o que sai desse saldo. A taxa sai desse valor, e seu banco recebe o restante em sua moeda. Um saldo de 300.000 F CFA pode pagar 300.000 F CFA. A taxa é mostrada abaixo, e o banco recebe 300.000 menos essa taxa. O pagamento não é recusado porque a taxa está lá.
 
-Um pagamento bancário atualmente cobra apenas o **custo de transferência**: a conversão para a moeda do banco e a taxa da rede bancária. A parte da lomi. não é adicionada. A taxa é calculada quando você digita o valor, e essa taxa exata é o que você paga.
+Um pagamento bancário padrão cobra o **custo de transferência** (a conversão para a moeda do banco, se houver, e a taxa da rede bancária) mais a **parte da lomi. de 0,5%** a partir de `50.000 F CFA` (`$100` / `€100`). Abaixo desse limite, aplica-se apenas o custo de transferência. A taxa exata é calculada ao digitar o valor e exibida antes da confirmação.
 
-Um pagamento local para um desses bancos UEMOA é em F CFA. A taxa de rede nessa transferência local é zero. Se você já tem F CFA, não há conversão nesse envio. Se você sacar dólares ou euros para esse banco, a taxa de conversão acima é a taxa.
+Um pagamento local para um banco UEMOA é em F CFA com taxa zero da rede bancária. Se você já tem F CFA, não há conversão nesse envio. Se você sacar dólares ou euros para esse banco, a taxa de conversão acima se aplica.
 
-Um pagamento em euros para um banco da zona do euro, ou um pagamento em dólares para um banco dos EUA, não tem conversão nem taxa de rede quando você saca essa mesma moeda, então não há nada extra a pagar. Um banco que as redes locais não alcançam é enviado por transferência internacional: o custo da transferência é a taxa de transferência de 15 USD, mais a conversão se a moeda mudar.
+Um pagamento em euros para um banco da zona do euro, ou em dólares para um banco dos EUA, não tem conversão nem taxa da rede bancária quando você saca essa mesma moeda. Um banco que as redes locais não alcançam é enviado por transferência internacional: o custo é a taxa de 15 USD, mais a conversão se a moeda mudar.
 
-Chega em 1 a 5 dias úteis. Não é instantâneo.
+Chega em 1 a 5 dias úteis (geralmente 1 a 3 dias úteis, e instantâneo em corredores locais/SEPA instantâneos suportados).
 
-Cada pagamento bancário mantém o custo de transferência, a parte da lomi. (atualmente 0) e a cotação de câmbio desse envio. Esses valores são o que esta página verifica quando o custo muda.
+Cada pagamento bancário registra o custo de transferência, a parte da lomi. (`0,5%` a partir de `50.000 F CFA` / `$100` / `€100`, `0` abaixo) e a cotação de câmbio desse envio. Esses valores são o que esta página verifica quando o custo muda.
 
 Wave na Costa do Marfim é um pagamento separado, não esta taxa bancária. Um número Wave salvo é 1%. Um número que você acabou de adicionar fica em uma taxa mais alta por 48 horas, depois cai para 1%.
 
