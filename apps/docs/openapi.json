@@ -22090,6 +22090,10 @@
                 "$ref": "#/components/schemas/PublicPrefillDto"
               }
             ]
+          },
+          "attorney_name": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -22743,7 +22747,7 @@
           },
           "agreement_version": {
             "type": "string",
-            "example": "v0.2"
+            "example": "v0.3"
           }
         }
       },
