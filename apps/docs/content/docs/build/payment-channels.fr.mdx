@@ -31,19 +31,13 @@ Mêmes colonnes sur chaque page rail. Une cellule vide (`-`) signifie que nous n
 
 ## Marchés et devises
 
-Infrastructure de paiement panafricaine. Le tableau ci-dessous liste les methodes live par pays. SPI est specifique UEMOA/XOF ; Wave est live en Cote d'Ivoire.
+Infrastructure de paiement panafricaine et mondiale. Les cartes, Apple Pay et Google Pay sont disponibles dans **tous les pays d'Afrique sauf le Somaliland** ainsi qu'à l'international dans 20 devises, avec **virements bancaires mondiaux en devise locale** (voir [Virements](/build/money/payouts)). Les rails régionaux (Wave en Côte d'Ivoire, π-SPI dans l'UEMOA en XOF) fonctionnent en complément là où ils sont disponibles.
 
-| Pays | Devise | Moyens disponibles |
+| Couverture | Devises | Moyens disponibles |
 | --- | --- | --- |
-| Côte d'Ivoire | `XOF` | Wave, MTN, cartes, Apple Pay, Google Pay et π-SPI |
-| Bénin | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Burkina Faso | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Guinée-Bissau | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Mali | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Niger | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Sénégal | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Togo | `XOF` | Cartes, Apple Pay, Google Pay et π-SPI |
-| Cartes internationales | enum carte (XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL, selon produit) | Cartes, Apple Pay et Google Pay |
+| Tous les pays d'Afrique (sauf Somaliland) et monde entier | `XOF`, `USD`, `EUR`, `XAF`, `GHS`, `KES`, `MAD`, `ZAR`, `GBP`, `CAD`, `NGN`, `BWP`, `GMD`, `LSL`, `MGA`, `MWK`, `NAD`, `RWF`, `ZMW`, `BRL` | Cartes (Visa, Mastercard, Amex), Apple Pay, Google Pay, virements bancaires mondiaux |
+| Côte d'Ivoire | `XOF` | Wave, π-SPI, cartes, Apple Pay, Google Pay |
+| UEMOA (Bénin, Burkina Faso, Guinée-Bissau, Mali, Niger, Sénégal, Togo) | `XOF` | π-SPI, cartes, Apple Pay, Google Pay |
 
 ## MTN: environnements cibles [#mtn-momo-supported-countries]
 

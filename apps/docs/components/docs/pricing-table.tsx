@@ -1,7 +1,6 @@
 /* @proprietary license */
 
 import {
-  ADD_ON_INTERNATIONAL_CARDS_PERCENT,
   ADD_ON_SUBSCRIPTION_PERCENT,
   bankPayoutFeeLabel,
   CHARGEBACK_INTL_FIXED,
@@ -167,18 +166,10 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
             <tr>
               <td>
                 {locale === 'fr'
-                  ? 'Payout banque (UEMOA et international)'
-                  : 'Bank payout (UEMOA and international)'}
+                  ? 'Payout banque (local et international)'
+                  : 'Bank payout (local and international)'}
               </td>
               <td>{bankPayoutFeeLabel(locale)}</td>
-            </tr>
-            <tr>
-              <td>
-                {locale === 'fr'
-                  ? 'Cartes internationales (extra)'
-                  : 'International cards (add-on)'}
-              </td>
-              <td>+{ADD_ON_INTERNATIONAL_CARDS_PERCENT}%</td>
             </tr>
             <tr>
               <td>
@@ -216,10 +207,10 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
             <tr>
               <td>
                 {locale === 'fr'
-                  ? 'Payout banque (UEMOA et international)'
-                  : 'Bank payout (UEMOA and international)'}
+                  ? 'Payout banque (local et international)'
+                  : 'Bank payout (local and international)'}
               </td>
-              <td>{bankPayoutFeeLabel(locale)}</td>
+              <td>{bankPayoutFeeLabel(locale, 'INTL')}</td>
             </tr>
             <tr>
               <td>
@@ -238,14 +229,6 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
             <tr>
               <td>
                 {locale === 'fr'
-                  ? 'Cartes internationales (extra)'
-                  : 'International cards (add-on)'}
-              </td>
-              <td>+{ADD_ON_INTERNATIONAL_CARDS_PERCENT}%</td>
-            </tr>
-            <tr>
-              <td>
-                {locale === 'fr'
                   ? 'Paiements d’abonnement (extra)'
                   : 'Subscription payments (add-on)'}
               </td>
@@ -257,7 +240,11 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
                   ? 'Conversion de devise'
                   : 'Currency conversion'}
               </td>
-              <td>{xof(FIXED_FEES_XOF.currencyConversion)}</td>
+              <td>
+                {locale === 'fr'
+                  ? '0,5 % (EUR/XOF/XAF) · 1 % (USD/GBP/CAD) · 1,5 % (GHS/KES/MAD/ZAR)'
+                  : '0.5% (EUR/XOF/XAF) · 1% (USD/GBP/CAD) · 1.5% (GHS/KES/MAD/ZAR)'}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -365,8 +352,8 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
             <tr>
               <td>
                 {locale === 'fr'
-                  ? 'Virement bancaire (UEMOA et international)'
-                  : 'Bank transfer (UEMOA and international)'}
+                  ? 'Virement bancaire (local et international)'
+                  : 'Bank transfer (local and international)'}
               </td>
               <td>{bankPayoutFeeLabel(locale)}</td>
             </tr>
@@ -389,8 +376,8 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
             <tr>
               <td>
                 {locale === 'fr'
-                  ? 'Virement bancaire bénéficiaire (UEMOA)'
-                  : 'Beneficiary bank transfer (UEMOA)'}
+                  ? 'Virement bancaire bénéficiaire'
+                  : 'Beneficiary bank transfer'}
               </td>
               <td>{xof(FIXED_FEES_XOF.beneficiaryBankPayout)}</td>
             </tr>

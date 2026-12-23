@@ -20,7 +20,7 @@ Utilisez **`POST /payouts`** pour tous les virements sortants. Le prix d'un vire
 </Callout>
 
 <Callout type="info">
-  Vous pouvez retirer XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. La banque est payee dans sa devise. L'UEMOA/F CFA est un corridor local ; les autres destinations suivent le tableau. Si elles different, le virement convertit au taux dans Reglages.
+  Vous pouvez retirer XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW et BRL. Chaque banque est payée dans la devise de son pays selon le tableau ci-dessous (virements bancaires mondiaux pris en charge). Si la devise du solde diffère, le virement convertit au taux dans Réglages → Frais (0,5 % sur XOF/EUR/XAF, 1 % sur USD/GBP/CAD, 1,5 % sur GHS/KES/MAD/ZAR).
 </Callout>
 
 ## Destinations par pays
@@ -29,13 +29,17 @@ Utilisez **`POST /payouts`** pour tous les virements sortants. Le prix d'un vire
 
 | Destination | Pays | Devise |
 | --- | --- | --- |
-| Wave | Côte d'Ivoire | F CFA |
-| MTN | Pays MTN live sur votre compte | F CFA |
-| π-SPI / banque locale | Bénin, Burkina Faso, Côte d'Ivoire, Guinée-Bissau, Mali, Niger, Sénégal, Togo | F CFA |
-| Banque US | États-Unis | USD |
-| Banque zone euro | Allemagne, Autriche, Belgique, Chypre, Croatie, Espagne, Estonie, Finlande, France, Grèce, Irlande, Italie, Lettonie, Lituanie, Luxembourg, Malte, Pays-Bas, Portugal, Slovaquie, Slovénie | EUR |
-| Autre IBAN | Andorre, Bulgarie, Suisse, Tchéquie, Danemark, Royaume-Uni, Gibraltar, Hongrie, Islande, Liechtenstein, Monaco, Norvège, Pologne, Roumanie, Suède | EUR |
-| Autres banques | Autres pays | USD |
+| Wave | Côte d'Ivoire | F CFA (`XOF`) |
+| π-SPI / banque UEMOA | Bénin, Burkina Faso, Côte d'Ivoire, Guinée-Bissau, Mali, Niger, Sénégal, Togo | F CFA (`XOF`) |
+| Banque Afrique centrale (CEMAC) | Cameroun, République centrafricaine, Tchad, Congo, Guinée équatoriale, Gabon | `XAF` |
+| Banques africaines en devise locale | Nigéria (`NGN`), Ghana (`GHS`), Kenya (`KES`), Afrique du Sud (`ZAR`), Maroc (`MAD`), Rwanda (`RWF`), Botswana (`BWP`), Gambie (`GMD`), Lesotho (`LSL`), Madagascar (`MGA`), Malawi (`MWK`), Namibie (`NAD`), Zambie (`ZMW`) | Devise locale |
+| Banque US | États-Unis | `USD` |
+| Banque Royaume-Uni | Royaume-Uni | `GBP` |
+| Banque Canada | Canada | `CAD` |
+| Banque Brésil | Brésil | `BRL` |
+| Banque zone euro | Allemagne, Autriche, Belgique, Chypre, Croatie, Espagne, Estonie, Finlande, France, Grèce, Irlande, Italie, Lettonie, Lituanie, Luxembourg, Malte, Pays-Bas, Portugal, Slovaquie, Slovénie | `EUR` |
+| Autre IBAN | Andorre, Bulgarie, Suisse, Tchéquie, Danemark, Gibraltar, Hongrie, Islande, Liechtenstein, Monaco, Norvège, Pologne, Roumanie, Suède | `EUR` |
+| Autres banques dans le monde | Autres pays | `USD` |
 
 ### Un tiers (`destination: "beneficiary"`)
 
