@@ -36,5 +36,8 @@ jobs:
         working-directory: apps/api
         env:
           SUPABASE_DB_TEST_URL: ${{ secrets.SUPABASE_DB_TEST_URL }}
-          SUPABASE_DB_PROD_URL: ${{ secrets.SUPABASE_DB_PROD_URL }}
+          # SUPABASE_DB_PROD_URL is not set on this repo. SUPABASE_DB_URL is the
+          # production connection string (backup, payment watch). The script
+          # refuses unless the URL contains the production project ref.
+          SUPABASE_DB_PROD_URL: ${{ secrets.SUPABASE_DB_PROD_URL || secrets.SUPABASE_DB_URL }}
         run: node scripts/schema-parity.mjs

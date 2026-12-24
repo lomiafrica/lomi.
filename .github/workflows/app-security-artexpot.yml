@@ -69,9 +69,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Clone the wrapper (upstream vendored + patched under ArtexPot/)
-        run: git clone https://github.com/lomiafrica/artexpot wrapper
+      # lomiafrica/artexpot is private: a bare clone fails with
+      # "could not read Username". Check out the pinned submodule with the PAT.
+      - name: Check out the wrapper (upstream vendored + patched under ArtexPot/)
+        env:
+          REPO_CHECKOUT_PAT: ${{ secrets.REPO_CHECKOUT_PAT }}
+        run: bash .github/scripts/init-submodules.sh apps/tools/artexpot
 
       - name: Check the tree and self-test
-        working-directory: wrapper
+        working-directory: apps/tools/artexpot
         run: make check && cd ArtexPot && sh demo.sh all

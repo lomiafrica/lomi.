@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Refuse live database access outside backup
-        run: node .github/scripts/assert-ci-avoids-live-db.mjs .github/workflows --allow-db-url .github/workflows/app-backup-supabase.yml --allow-db-url .github/workflows/app-watch-money.yml
+        run: node .github/scripts/assert-ci-avoids-live-db.mjs .github/workflows --allow-db-url .github/workflows/app-backup-supabase.yml --allow-db-url .github/workflows/app-watch-money.yml --allow-db-url .github/workflows/app-check-schema-parity.yml
 
   detect-changes:
     runs-on: ubuntu-latest
