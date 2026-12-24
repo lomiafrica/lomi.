@@ -219,6 +219,9 @@ function installDeps(appRel, dir, { frozen }) {
       "--allow-build=unrs-resolver",
       "--allow-build=@parcel/watcher",
       "--allow-build=@swc/core",
+      // core-js (via jspdf/canvg in the dashboard) only prints a funding banner,
+      // but pnpm 12 fails the install on any unapproved build script.
+      "--allow-build=core-js",
     );
   }
   if (!existsSync(path.join(dir, "pnpm-workspace.yaml"))) {

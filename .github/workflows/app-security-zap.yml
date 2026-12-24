@@ -20,7 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         target:
-          - https://admin.lomi.africa
+          # admin.lomi.africa no longer resolves. The admin moved to
+          # admin.lomihq.com, which sits behind Cloudflare Access, so a public
+          # baseline scan would only see the Access login page.
           - https://dashboard.lomi.africa
     steps:
       - name: ZAP baseline
