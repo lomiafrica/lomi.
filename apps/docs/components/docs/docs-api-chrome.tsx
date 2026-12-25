@@ -24,14 +24,16 @@ export function DocsApiChrome({ locale }: { locale: Language }) {
         </Link>
         . {translate('api.chrome.keys', locale)}
       </p>
-      <p className="mt-2 mb-0">
-        <span className="font-medium text-fd-foreground">
-          {translate('api.chrome.baseUrls', locale)}
-        </span>{' '}
-        <code className="text-fd-foreground">{SANDBOX}</code>
-        {' · '}
-        <code className="text-fd-foreground">{LIVE}</code>
-      </p>
+      <dl className="docs-api-chrome-urls mt-2 mb-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dt>{translate('api.chrome.sandbox', locale)}</dt>
+        <dd className="m-0">
+          <code className="text-fd-foreground">{SANDBOX}</code>
+        </dd>
+        <dt>{translate('api.chrome.live', locale)}</dt>
+        <dd className="m-0">
+          <code className="text-fd-foreground">{LIVE}</code>
+        </dd>
+      </dl>
     </aside>
   );
 }

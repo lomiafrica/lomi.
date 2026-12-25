@@ -46,16 +46,14 @@ export function DocsPageFooter() {
       {previous ? (
         <Link
           href={previous.url}
-          className="group inline-flex min-w-0 max-w-[50%] items-start gap-1 text-sm text-fd-muted-foreground no-underline hover:text-fd-foreground"
+          className="group inline-flex min-w-0 max-w-[50%] items-center gap-1 text-sm text-fd-muted-foreground no-underline hover:text-fd-foreground"
         >
-          <ChevronLeft className="mt-0.5 size-4 shrink-0 rtl:rotate-180" />
-          <span className="min-w-0">
-            <span className="block text-xs">
-              {translate('ui.previousPage', currentLanguage)}
-            </span>
-            <span className="block truncate font-medium text-fd-foreground">
-              {previous.name}
-            </span>
+          <ChevronLeft className="size-4 shrink-0 rtl:rotate-180" />
+          <span className="sr-only">
+            {translate('ui.previousPage', currentLanguage)}
+          </span>
+          <span className="min-w-0 truncate font-medium text-fd-foreground">
+            {previous.name}
           </span>
         </Link>
       ) : (
@@ -65,19 +63,17 @@ export function DocsPageFooter() {
         <Link
           href={next.url}
           className={cn(
-            'group inline-flex min-w-0 max-w-[50%] items-start gap-1 text-sm text-fd-muted-foreground no-underline hover:text-fd-foreground',
+            'group inline-flex min-w-0 max-w-[50%] items-center gap-1 text-sm text-fd-muted-foreground no-underline hover:text-fd-foreground',
             'ml-auto text-end',
           )}
         >
-          <span className="min-w-0">
-            <span className="block text-xs">
-              {translate('ui.nextPage', currentLanguage)}
-            </span>
-            <span className="block truncate font-medium text-fd-foreground">
-              {next.name}
-            </span>
+          <span className="min-w-0 truncate font-medium text-fd-foreground">
+            {next.name}
           </span>
-          <ChevronRight className="mt-0.5 size-4 shrink-0 rtl:rotate-180" />
+          <span className="sr-only">
+            {translate('ui.nextPage', currentLanguage)}
+          </span>
+          <ChevronRight className="size-4 shrink-0 rtl:rotate-180" />
         </Link>
       ) : null}
     </nav>

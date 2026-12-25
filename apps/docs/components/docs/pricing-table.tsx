@@ -241,9 +241,19 @@ export async function PricingTable({ kind }: { kind: PricingTableKind }) {
                   : 'Currency conversion'}
               </td>
               <td>
-                {locale === 'fr'
-                  ? '0,5 % (EUR/XOF/XAF) · 1 % (USD/GBP/CAD) · 1,5 % (GHS/KES/MAD/ZAR)'
-                  : '0.5% (EUR/XOF/XAF) · 1% (USD/GBP/CAD) · 1.5% (GHS/KES/MAD/ZAR)'}
+                <span className="block">
+                  {locale === 'fr'
+                    ? '0,5 % (EUR/XOF/XAF)'
+                    : '0.5% (EUR/XOF/XAF)'}
+                </span>
+                <span className="block">
+                  {locale === 'fr' ? '1 % (USD/GBP/CAD)' : '1% (USD/GBP/CAD)'}
+                </span>
+                <span className="block">
+                  {locale === 'fr'
+                    ? '1,5 % (GHS/KES/MAD/ZAR)'
+                    : '1.5% (GHS/KES/MAD/ZAR)'}
+                </span>
               </td>
             </tr>
           </tbody>

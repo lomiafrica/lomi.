@@ -8,7 +8,6 @@
  */
 
 export const SOUFFLE_NAME = "Souffle";
-export const SOUFFLE_TAGLINE = "West African trade wind — the animated Alizé ring";
 
 export const SOUFFLE_GEOMETRY = {
   slots: 20,

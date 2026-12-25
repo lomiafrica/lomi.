@@ -3,22 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>lomi Direct Charge Integration Reference</title>
+    <title>Direct charge reference</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <main class="container">
       <header>
-        <h1>lomi Direct Charge Integration Reference</h1>
-        <p>
-          Minimal demo for <code>POST /charge/wave</code>, <code>POST /charge/mtn</code>, and
-          <code>POST /charge/card</code>. Card payments use <code>@lomi./sdk</code> Payment
-          Elements — no raw card data touches your server.
-        </p>
+        <h1>Direct charge reference</h1>
       </header>
 
       <section class="card">
-        <h2>1) Wave direct charge</h2>
+        <h2>Wave direct charge</h2>
         <form id="wave-form">
           <label>Amount (XOF)</label>
           <input name="amount" type="number" min="100" step="1" value="1000" required />
@@ -26,14 +21,14 @@
           <input name="customer_name" value="Jane Doe" required />
           <label>Customer email</label>
           <input name="customer_email" type="email" value="jane@example.com" />
-          <label>Customer phone (E.164)</label>
+          <label>Customer phone</label>
           <input name="customer_phone" value="+2250707070707" required />
           <button type="submit">Create Wave charge</button>
         </form>
       </section>
 
       <section class="card">
-        <h2>2) MTN direct charge</h2>
+        <h2>MTN direct charge</h2>
         <form id="mtn-form">
           <label>Amount (XOF)</label>
           <input name="amount" type="number" min="100" step="1" value="1000" required />
@@ -41,7 +36,7 @@
           <input name="customer_name" value="Jane Doe" required />
           <label>Customer email</label>
           <input name="customer_email" type="email" value="jane@example.com" />
-          <label>Customer phone (E.164)</label>
+          <label>Customer phone</label>
           <input name="customer_phone" value="+2250707070707" required />
           <label>Country code</label>
           <input name="country_code" value="CI" maxlength="2" />
@@ -50,10 +45,7 @@
       </section>
 
       <section class="card">
-        <h2>3) Card</h2>
-        <p class="hint">
-          Card fields match hosted checkout. Create the charge, then pay. The card number stays in the field.
-        </p>
+        <h2>Card</h2>
         <form id="card-setup-form">
           <label>Amount</label>
           <input name="amount" type="number" min="1" step="1" value="10000" required />
@@ -63,7 +55,7 @@
           <input name="customer_name" value="Jane Doe" required />
           <label>Customer email</label>
           <input name="customer_email" type="email" value="jane@example.com" required />
-          <button type="submit">Create card charge (get client_secret)</button>
+          <button type="submit">Create card charge</button>
         </form>
 
         <div id="payment-section" class="payment-section">

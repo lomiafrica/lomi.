@@ -1,10 +1,10 @@
 /** Browser download helpers: SVG, PNG rasterization, copy to clipboard. */
 
 export const PNG_SIZES = [
-  { size: 1024, label: "1024 · App Store / iOS" },
-  { size: 512, label: "512 · macOS" },
-  { size: 180, label: "180 · iOS @3x" },
-  { size: 32, label: "32 · favicon" },
+  { size: 1024, label: "1024 App Store" },
+  { size: 512, label: "512 macOS" },
+  { size: 180, label: "180 iOS" },
+  { size: 32, label: "32 favicon" },
 ] as const;
 
 export function downloadBlob(blob: Blob, filename: string): void {

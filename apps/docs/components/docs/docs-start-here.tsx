@@ -17,14 +17,8 @@ export function DocsStartHere({ title, children }: DocsStartHereProps) {
   const columns = Children.toArray(children).filter(isValidElement);
 
   return (
-    <div className="not-prose relative my-8 flex min-h-[200px] w-full flex-col overflow-hidden rounded-lg border border-fd-border bg-fd-card">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_top,white_2%,white_8%,transparent_28%)]"
-      >
-        <div className="absolute inset-0 bg-linear-to-br from-(--ui-color)/30 via-(--ui-color)/10 to-transparent" />
-      </div>
-      <div className="relative z-10 flex h-full flex-col p-5 sm:p-6">
+    <div className="not-prose my-8 flex min-h-[200px] w-full flex-col rounded-lg border border-fd-border bg-fd-card">
+      <div className="flex h-full flex-col p-5 sm:p-6">
         <h2 className="text-xl font-medium tracking-tight text-fd-foreground">
           {title}
         </h2>
