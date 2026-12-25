@@ -4,7 +4,6 @@ import {
   SOUFFLE_NAME,
   SOUFFLE_PLAYS,
   SOUFFLE_PLAY_NAMES,
-  SOUFFLE_TAGLINE,
   renderSouffleSvg,
   sampleSouffle,
   souffleSegmentPath,
@@ -118,23 +117,22 @@ export function SouffleLab() {
       <section className="panel stage-panel" style={{ background: stageBg }}>
         <div className="lab-badge" style={{ color: isLight ? "#0F3D32" : "#F6F3EC" }}>
           <strong>{SOUFFLE_NAME}</strong>
-          <span>{SOUFFLE_TAGLINE}</span>
         </div>
         <div className="stage">
           <SouffleSvg frame={frame} mark={mark} accent={accent} size={310} />
         </div>
         <div className="stage-caption" style={{ color: isLight ? "#0F3D32" : "#d8e6df" }}>
-          {SOUFFLE_NAME} · {mode === "play" ? `play ${play} (${beat + 1}/${SOUFFLE_PLAYS[play].length}) · ` : "mood · "}
+          {mode === "play" ? `${play}, step ${beat + 1} of ${SOUFFLE_PLAYS[play].length}, ` : ""}
           {activeMood}
-          {scrub != null ? ` · ${scrub.toFixed(2)}s` : ""}
+          {scrub != null ? `, ${scrub.toFixed(2)}s` : ""}
         </div>
       </section>
 
       <section className="panel controls">
         <div className="row wrap">
           <div className="segmented">
-            <button className={mode === "mood" ? "on" : ""} onClick={() => setMode("mood")}>Moods ({SOUFFLE_MOODS.length})</button>
-            <button className={mode === "play" ? "on" : ""} onClick={() => setMode("play")}>Plays ({SOUFFLE_PLAY_NAMES.length})</button>
+            <button className={mode === "mood" ? "on" : ""} onClick={() => setMode("mood")}>Moods</button>
+            <button className={mode === "play" ? "on" : ""} onClick={() => setMode("play")}>Plays</button>
           </div>
           <button onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>
           <button onClick={() => { setScrub(null); setT(0); setRun((r) => r + 1); }}>Replay</button>
@@ -167,8 +165,8 @@ export function SouffleLab() {
         </div>
         <div className="row wrap">
           <button onClick={() => setScrub(null)} disabled={scrub == null}>Back to live</button>
-          <button className="primary" onClick={() => exportFrame(true)}>Copy Frame SVG</button>
-          <button onClick={() => exportFrame(false)}>Download Frame SVG</button>
+          <button className="primary" onClick={() => exportFrame(true)}>Copy frame SVG</button>
+          <button onClick={() => exportFrame(false)}>Download frame SVG</button>
         </div>
 
         <h3>All Souffle moods</h3>
@@ -183,7 +181,7 @@ export function SouffleLab() {
       </section>
 
       <section className="panel">
-        <h3>Souffle Colors</h3>
+        <h3>Souffle colors</h3>
         <div className="chips">
           {THEMES.map((th) => (
             <button key={th.id} className="chip" onClick={() => { setBg(th.bg); setBgEnd(th.bgEnd); setMark(th.mark); setAccent(th.accent); }}>
@@ -192,36 +190,33 @@ export function SouffleLab() {
           ))}
         </div>
         <label className="color-field">
-          <span>Well Start (Bg)</span>
+          <span>Background start</span>
           <span className="color-inputs">
             <input type="color" value={bg} onChange={(e) => setBg(e.target.value.toUpperCase())} />
             <input type="text" value={bg} onChange={(e) => setBg(e.target.value)} />
           </span>
         </label>
         <label className="color-field">
-          <span>Well End</span>
+          <span>Background end</span>
           <span className="color-inputs">
             <input type="color" value={bgEnd} onChange={(e) => setBgEnd(e.target.value.toUpperCase())} />
             <input type="text" value={bgEnd} onChange={(e) => setBgEnd(e.target.value)} />
           </span>
         </label>
         <label className="color-field">
-          <span>Ring (Mark)</span>
+          <span>Ring</span>
           <span className="color-inputs">
             <input type="color" value={mark} onChange={(e) => setMark(e.target.value.toUpperCase())} />
             <input type="text" value={mark} onChange={(e) => setMark(e.target.value)} />
           </span>
         </label>
         <label className="color-field">
-          <span>Gust Highlight</span>
+          <span>Gust highlight</span>
           <span className="color-inputs">
             <input type="color" value={accent} onChange={(e) => setAccent(e.target.value.toUpperCase())} />
             <input type="text" value={accent} onChange={(e) => setAccent(e.target.value)} />
           </span>
         </label>
-        <p className="muted small" style={{ marginTop: 14 }}>
-          Named <strong>{SOUFFLE_NAME}</strong> — uses the exact 20-segment tilted Alizé ring geometry (R=382.98/313.34, −12° tilt).
-        </p>
       </section>
       {toast && <div className="toast">{toast}</div>}
     </div>

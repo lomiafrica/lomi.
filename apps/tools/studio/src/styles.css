@@ -20,15 +20,13 @@ input[type="text"] { font: inherit; background: var(--panel-2); color: var(--tex
 input[type="color"] { width: 34px; height: 30px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; }
 label { display: grid; gap: 6px; margin: 8px 0; color: #cfcfd6; }
 .check { display: flex; align-items: center; gap: 8px; }
-h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 18px 0 8px; }
+h3 { font-size: 13px; color: var(--muted); margin: 18px 0 8px; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; line-height: 1.45; }
 
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 .topbar { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(12,12,14,0.9); backdrop-filter: blur(10px); z-index: 5; }
 .brand-title { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; margin-right: auto; }
-.brand-title small { color: var(--muted); font-weight: 400; font-size: 12px; }
-.logo-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: inline-block; }
 .segmented { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
 .segmented button { border: 0; background: transparent; border-radius: 7px; padding: 5px 12px; color: var(--muted); }
 .segmented button.on { background: var(--panel-2); color: var(--text); }
