@@ -24472,6 +24472,10 @@
             "type": "number",
             "example": 400
           },
+          "is_estimate": {
+            "type": "boolean",
+            "description": "True when the presentment amount is a display estimate and the charge stays in the settlement currency shown in `currency`."
+          },
           "switch_token": {
             "type": "string",
             "example": "aps_..."
