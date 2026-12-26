@@ -57,6 +57,13 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: node tooling/scripts/install-app-with-packages.mjs apps/plugins/shopify
 
+      # lomiafrica/shopify@662da5a overrides lift minimatch to 11 (Remix needs
+      # makeRe) and react-router to 8 (react-router-dom 6 needs 6). Repair the
+      # installed tree for this run only; drop once the plugin repo fixes it.
+      - name: Repair Shopify dependency overrides
+        working-directory: ${{ github.workspace }}
+        run: node tooling/scripts/fix-shopify-ci-deps.mjs
+
       - name: Typecheck
         run: pnpm typecheck
 

@@ -170,7 +170,7 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand-title">
-          <span className="logo-dot" /> studio <small>LOMI. INC brand studio</small>
+          Studio
         </div>
         <nav className="segmented">
           {BRANDS.map((b) => (
@@ -198,7 +198,7 @@ export function App() {
       ) : (
         <main className="layout">
           <aside className="panel left">
-            <h3>Artwork ({brand.artworks.length})</h3>
+            <h3>Artwork</h3>
             <div className="artwork-list">
               {brand.artworks.map((a) => (
                 <button key={a.id} className={"artwork-item" + (a.id === artwork.id ? " on" : "")} onClick={() => selectArtwork(a.id)}>
@@ -215,8 +215,6 @@ export function App() {
                 </button>
               ))}
             </div>
-            <p className="muted small">Source: {artwork.source}</p>
-            {artwork.note && <p className="muted small">{artwork.note}</p>}
 
             <h3>Presets</h3>
             {groups.map(({ g, items }) => (
@@ -247,7 +245,7 @@ export function App() {
               <div className="panel-head">
                 <h3>{artwork.name}</h3>
                 <div className="row">
-                  <label className="check"><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} /> Grid / safe zone</label>
+                  <label className="check"><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} /> Safe zone grid</label>
                   <label className="check"><input type="checkbox" checked={state.rounded} onChange={(e) => setState((s) => ({ ...s, rounded: e.target.checked }))} /> Rounded preview</label>
                 </div>
               </div>
@@ -260,10 +258,10 @@ export function App() {
             <div className="panel surfaces">
               <h3>Surfaces</h3>
               <div className="surface-grid">
-                <Surface title="iOS · Light">
+                <Surface title="iOS light">
                   <div className="wallpaper light"><div className="ios-icon"><SvgImage svg={iconSvg} alt="" /></div><span>{brand.name}</span></div>
                 </Surface>
-                <Surface title="iOS · Dark">
+                <Surface title="iOS dark">
                   <div className="wallpaper dark"><div className="ios-icon"><SvgImage svg={iconSvg} alt="" /></div><span>{brand.name}</span></div>
                 </Surface>
                 <Surface title="macOS Dock">
@@ -273,19 +271,19 @@ export function App() {
                     <div className="mac-icon dim" />
                   </div>
                 </Surface>
-                <Surface title="Favicon · browser tab">
+                <Surface title="Browser tab">
                   <div className="tabs">
                     <div className="tab light"><SvgImage svg={iconSvg} size={16} alt="" /><span>{brand.name}</span></div>
                     <div className="tab dark"><SvgImage svg={iconSvg} size={32} alt="" /><span>Dashboard</span></div>
                   </div>
                 </Surface>
-                <Surface title="Header · light">
+                <Surface title="Header light">
                   <div className="header light">
                     <SvgImage svg={renderSvg(artwork, { ...state.colors, background: "#FFFFFF" }, { ...renderOpts, transparent: true, idPrefix: "hl" })} className="header-logo" alt="" />
                     <span className="nav">Products&nbsp;&nbsp;Docs&nbsp;&nbsp;Pricing</span>
                   </div>
                 </Surface>
-                <Surface title="Header · dark">
+                <Surface title="Header dark">
                   <div className="header dark">
                     <SvgImage svg={renderSvg(artwork, { ...state.colors, background: "#0F0F12" }, { ...renderOpts, transparent: artwork.kind !== "icon", idPrefix: "hd" })} className="header-logo" alt="" />
                     <span className="nav">Products&nbsp;&nbsp;Docs&nbsp;&nbsp;Pricing</span>
@@ -316,14 +314,14 @@ export function App() {
             ) : (
               <>
                 {artwork.slots.includes("mark") && (
-                  <ColorField label="Logo / Icon" value={state.colors.mark} onChange={(v) => setColor("mark", v)} />
+                  <ColorField label="Logo" value={state.colors.mark} onChange={(v) => setColor("mark", v)} />
                 )}
                 {artwork.slots.includes("text") && (
-                  <ColorField label="Text / Wordmark" value={state.colors.text ?? state.colors.mark} onChange={(v) => setColor("text", v)} />
+                  <ColorField label="Wordmark" value={state.colors.text ?? state.colors.mark} onChange={(v) => setColor("text", v)} />
                 )}
                 {artwork.slots.includes("accent") && (
                   <ColorField
-                    label={artwork.kind === "wordmark" ? "Period / Accent" : "Accent / Orb"}
+                    label={artwork.kind === "wordmark" ? "Period" : "Accent"}
                     value={state.colors.accent ?? state.colors.mark}
                     onChange={(v) => setColor("accent", v)}
                   />
@@ -332,16 +330,16 @@ export function App() {
                   <>
                     <label className="check">
                       <input type="checkbox" checked={state.iconTile} onChange={(e) => setState((s) => ({ ...s, iconTile: e.target.checked }))} />
-                      Show icon tile background
+                      Icon tile background
                     </label>
                     {state.iconTile && (
-                      <ColorField label="Icon Tile Bg" value={state.colors.iconBg ?? state.colors.background} onChange={(v) => setColor("iconBg", v)} />
+                      <ColorField label="Icon tile background" value={state.colors.iconBg ?? state.colors.background} onChange={(v) => setColor("iconBg", v)} />
                     )}
                   </>
                 )}
                 {artwork.slots.includes("background") && (
                   <ColorField
-                    label={artwork.kind === "lockup" ? "Text / Lockup Bg" : artwork.kind === "wordmark" ? "Text Canvas Bg" : "Icon Background"}
+                    label="Background"
                     value={state.colors.background}
                     onChange={(v) => setColor("background", v)}
                   />
@@ -386,12 +384,12 @@ export function App() {
             </label>
 
             <div className="row wrap">
-              <button onClick={() => setState(initialState(artwork))}>Reset to Default</button>
+              <button onClick={() => setState(initialState(artwork))}>Reset</button>
               <button onClick={randomize}>Randomize</button>
               <button onClick={invert}>Invert</button>
             </div>
 
-            <h3>All brands ({ARTWORKS.length})</h3>
+            <h3>All brands</h3>
             <div className="all-brands">
               {ARTWORKS.map((a) => (
                 <button key={a.id} title={a.name} onClick={() => { setBrandId(a.brand); selectArtwork(a.id); setView("logos"); }}>

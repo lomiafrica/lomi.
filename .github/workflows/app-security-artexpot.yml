@@ -69,8 +69,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # lomiafrica/artexpot is private: a bare clone fails with
+      # "could not read Username". Pass the checkout PAT, and keep testing the
+      # wrapper's default branch, as the bare clone did.
       - name: Clone the wrapper (upstream vendored + patched under ArtexPot/)
-        run: git clone https://github.com/lomiafrica/artexpot wrapper
+        env:
+          REPO_CHECKOUT_PAT: ${{ secrets.REPO_CHECKOUT_PAT }}
+        run: git clone "https://x-access-token:${REPO_CHECKOUT_PAT}@github.com/lomiafrica/artexpot" wrapper
 
       - name: Check the tree and self-test
         working-directory: wrapper

@@ -4,7 +4,6 @@ import {
   ELAN_NAME,
   ELAN_PLAYS,
   ELAN_PLAY_NAMES,
-  ELAN_TAGLINE,
   LOMI_PATHS,
   renderElanSvg,
   sampleElan,
@@ -125,23 +124,22 @@ export function ElanLab() {
       <section className="panel stage-panel" style={{ background: bg }}>
         <div className="lab-badge">
           <strong>{ELAN_NAME}</strong>
-          <span>{ELAN_TAGLINE}</span>
         </div>
         <div className="stage">
           <ElanSvg frame={frame} mark={mark} accent={accent} size={280} />
         </div>
         <div className="stage-caption" style={{ color: bg === "#FFFFFF" ? "#333" : "#bbb" }}>
-          {ELAN_NAME} · {mode === "play" ? `play ${play} (${beat + 1}/${ELAN_PLAYS[play].length}) · ` : "mood · "}
+          {mode === "play" ? `${play}, step ${beat + 1} of ${ELAN_PLAYS[play].length}, ` : ""}
           {activeMood}
-          {scrub != null ? ` · ${scrub.toFixed(2)}s` : ""}
+          {scrub != null ? `, ${scrub.toFixed(2)}s` : ""}
         </div>
       </section>
 
       <section className="panel controls">
         <div className="row wrap">
           <div className="segmented">
-            <button className={mode === "mood" ? "on" : ""} onClick={() => setMode("mood")}>Moods ({ELAN_MOODS.length})</button>
-            <button className={mode === "play" ? "on" : ""} onClick={() => setMode("play")}>Plays ({ELAN_PLAY_NAMES.length})</button>
+            <button className={mode === "mood" ? "on" : ""} onClick={() => setMode("mood")}>Moods</button>
+            <button className={mode === "play" ? "on" : ""} onClick={() => setMode("play")}>Plays</button>
           </div>
           <button onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>
           <button onClick={() => { setScrub(null); setT(0); setRun((r) => r + 1); }}>Replay</button>
@@ -174,8 +172,8 @@ export function ElanLab() {
         </div>
         <div className="row wrap">
           <button onClick={() => setScrub(null)} disabled={scrub == null}>Back to live</button>
-          <button className="primary" onClick={() => exportFrame(true)}>Copy Frame SVG</button>
-          <button onClick={() => exportFrame(false)}>Download Frame SVG</button>
+          <button className="primary" onClick={() => exportFrame(true)}>Copy frame SVG</button>
+          <button onClick={() => exportFrame(false)}>Download frame SVG</button>
         </div>
 
         <h3>All Élan moods</h3>
@@ -190,7 +188,7 @@ export function ElanLab() {
       </section>
 
       <section className="panel">
-        <h3>Élan Colors</h3>
+        <h3>Élan colors</h3>
         <div className="chips">
           {THEMES.map((th) => (
             <button key={th.id} className="chip" onClick={() => { setBg(th.bg); setMark(th.mark); setAccent(th.accent); }}>
@@ -206,22 +204,19 @@ export function ElanLab() {
           </span>
         </label>
         <label className="color-field">
-          <span>Wings (Mark)</span>
+          <span>Wings</span>
           <span className="color-inputs">
             <input type="color" value={mark} onChange={(e) => setMark(e.target.value.toUpperCase())} />
             <input type="text" value={mark} onChange={(e) => setMark(e.target.value)} />
           </span>
         </label>
         <label className="color-field">
-          <span>Orb (Accent)</span>
+          <span>Orb</span>
           <span className="color-inputs">
             <input type="color" value={accent} onChange={(e) => setAccent(e.target.value.toUpperCase())} />
             <input type="text" value={accent} onChange={(e) => setAccent(e.target.value)} />
           </span>
         </label>
-        <p className="muted small" style={{ marginTop: 14 }}>
-          Named <strong>{ELAN_NAME}</strong> — animates the exact 3 production vector paths of lomi. without altering geometry.
-        </p>
       </section>
       {toast && <div className="toast">{toast}</div>}
     </div>

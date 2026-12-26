@@ -179,7 +179,7 @@ function DocsSupportForm({ kind }: { kind: DocsSupportFormKind }) {
               setReference(null);
             }}
           >
-            {t('support.submit')}
+            {t('support.sendAnother')}
           </Button>
         </div>
       </div>
@@ -190,11 +190,8 @@ function DocsSupportForm({ kind }: { kind: DocsSupportFormKind }) {
 
   return (
     <form onSubmit={onSubmit} className={CARD_CLASS}>
-      <p className="text-[13px] leading-relaxed text-fd-muted-foreground">
-        {kind === 'security' ? t('support.securityIntro') : t('support.intro')}
-      </p>
       {submitState === 'error' ? (
-        <p className="mt-3 text-[13px] text-red-600 dark:text-red-400">
+        <p className="mb-3 text-[13px] text-red-600 dark:text-red-400">
           {t(errorKey)}
         </p>
       ) : null}
@@ -213,7 +210,7 @@ function DocsSupportForm({ kind }: { kind: DocsSupportFormKind }) {
         />
       </div>
 
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+      <div className="grid gap-2.5 sm:grid-cols-2">
         <Field label={t('support.name')}>
           <input
             className={FIELD_CLASS}

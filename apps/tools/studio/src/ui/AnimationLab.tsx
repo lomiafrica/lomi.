@@ -4,7 +4,6 @@ import { Silhouette } from "../nomad/Silhouette";
 import { BOT_COLORS, COLOR_LABELS, MARK_FILL, setCanvasLight, type MarkColor } from "../nomad/mark/ink";
 import { RING_PLAYS, type RingPlayName } from "../nomad/mark/plays";
 import { RING_MOOD_NAMES, createRingEngine, piecePath, ringSeed, type RingFrame, type RingMood } from "../nomad/mark/ring";
-import { RING_DRIFT } from "../nomad/mark/ring-motion";
 import { MARK_SILHOUETTES, type MarkSilhouette } from "../nomad/mark/shapes";
 import { downloadSvg, copyText } from "../engine/export";
 
@@ -118,9 +117,9 @@ export function AnimationLab() {
           )}
         </div>
         <div className="stage-caption" style={{ color: light ? "#333" : "#bbb" }}>
-          {mode === "play" ? "play · " + play + " · beat " + (beat + 1) + "/" + RING_PLAYS[play].length + " · " : "mood · "}
+          {mode === "play" ? play + ", step " + (beat + 1) + " of " + RING_PLAYS[play].length + ", " : ""}
           {activeMood}
-          {scrub != null ? " · scrubbed " + scrub.toFixed(2) + "s" : ""}
+          {scrub != null ? ", " + scrub.toFixed(2) + "s" : ""}
         </div>
       </section>
 
@@ -152,7 +151,7 @@ export function AnimationLab() {
         )}
 
         <div className="grid2">
-          <label>Speed ×{speed.toFixed(2)} <span className="muted">(shipped drift {RING_DRIFT})</span>
+          <label>Speed ×{speed.toFixed(2)}
             <input type="range" min={0} max={4} step={0.05} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
           </label>
           <label>Scrub {scrub == null ? "live" : scrub.toFixed(2) + "s"}

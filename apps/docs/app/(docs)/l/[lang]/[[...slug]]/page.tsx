@@ -214,7 +214,10 @@ export default async function Page({
         <div className="docs-page-header">
           <div className="docs-page-header-main">
             <h1 className="docs-page-title font-semibold">{page.data.title}</h1>
-            <p className="docs-page-description">{page.data.description}</p>
+            {page.data.description &&
+            page.data.description.trim() !== page.data.title?.trim() ? (
+              <p className="docs-page-description">{page.data.description}</p>
+            ) : null}
             {mcpTwin ? <DocsTwinLink twin={mcpTwin} locale={locale} /> : null}
           </div>
           <div className="docs-page-actions">

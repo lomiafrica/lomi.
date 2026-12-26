@@ -937,10 +937,8 @@ html.dark .docs-turnstile-mount {
   margin-top: 1rem;
   margin-bottom: 0.25rem;
   padding-inline: 0.75rem;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
   color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
 }
 
@@ -1279,10 +1277,8 @@ html.dark .docs-turnstile-mount {
     margin-top: 1rem;
     margin-bottom: 0.5rem;
     padding-inline: 0.75rem 0.5rem;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
     color: var(--muted-foreground);
   }
 }
@@ -1466,14 +1462,6 @@ html.dark .docs-turnstile-mount {
 }
 
 .dark .docs-page-description {
-  color: #d4d4d8;
-}
-
-.docs-page-pager .text-xs {
-  color: #525252;
-}
-
-.dark .docs-page-pager .text-xs {
   color: #d4d4d8;
 }
 
@@ -2124,10 +2112,8 @@ figure .fd-scroll-container {
 .docs-mcp-index-category {
   margin: 0 0 0.5rem;
   color: var(--color-fd-muted-foreground);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .docs-mcp-index-group {
