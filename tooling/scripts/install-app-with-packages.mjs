@@ -212,17 +212,22 @@ function installDeps(appRel, dir, { frozen }) {
   const args = ["install"];
   const major = pnpmMajorVersion(dir);
   if (major >= 12) {
-    args.push(
-      "--allow-build=esbuild",
-      "--allow-build=workerd",
-      "--allow-build=sharp",
-      "--allow-build=unrs-resolver",
-      "--allow-build=@parcel/watcher",
-      "--allow-build=@swc/core",
+    const disallowed = disallowedBuildsFromWorkspace(dir);
+    for (const pkg of [
+      "esbuild",
+      "workerd",
+      "sharp",
+      "unrs-resolver",
+      "@parcel/watcher",
+      "@swc/core",
       // core-js (via jspdf/canvg in the dashboard) only prints a funding banner,
       // but pnpm 12 fails the install on any unapproved build script.
-      "--allow-build=core-js",
-    );
+      "core-js",
+    ]) {
+      if (!disallowed.has(pkg)) {
+        args.push(`--allow-build=${pkg}`);
+      }
+    }
   }
   if (!existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
     args.push("--ignore-workspace");
@@ -233,6 +238,40 @@ function installDeps(appRel, dir, { frozen }) {
     args.push("--no-frozen-lockfile");
   }
   run("pnpm", args, dir);
+}
+
+/**
+ * pnpm 12 exits ERR_PNPM_OVERRIDING_IGNORED_BUILT_DEPENDENCIES if a CLI
+ * `--allow-build=<pkg>` flag conflicts with a local `pnpm-workspace.yaml`
+ * that explicitly disables `<pkg>` under `allowBuilds` or
+ * `ignoredBuiltDependencies`. Respect the local workspace's opt-outs.
+ */
+function disallowedBuildsFromWorkspace(dir) {
+  const disallowed = new Set();
+  const wsPath = path.join(dir, "pnpm-workspace.yaml");
+  if (!existsSync(wsPath)) return disallowed;
+  let section = null;
+  for (const rawLine of readFileSync(wsPath, "utf8").split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, "");
+    if (!line.trim()) continue;
+    const topMatch = /^([A-Za-z0-9_-]+):\s*$/.exec(line);
+    if (topMatch) {
+      section = topMatch[1];
+      continue;
+    }
+    if (!/^\s/.test(line)) {
+      section = null;
+      continue;
+    }
+    if (section === "allowBuilds") {
+      const m = /^\s+['"]?([^'":\s]+)['"]?\s*:\s*false\s*$/.exec(line);
+      if (m) disallowed.add(m[1]);
+    } else if (section === "ignoredBuiltDependencies") {
+      const m = /^\s*-\s*['"]?([^'":\s]+)['"]?\s*$/.exec(line);
+      if (m) disallowed.add(m[1]);
+    }
+  }
+  return disallowed;
 }
 
 function pnpmMajorVersion(dir) {
