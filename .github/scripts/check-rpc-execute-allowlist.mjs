@@ -41,6 +41,15 @@ const NON_ANON_FALLBACK_RPCS = new Set([
   "get_merchant_from_organization",
 ]);
 
+// Overloads intentionally restricted to `service_role` (excluded from `anon`
+// and `authenticated` while a safer sibling overload remains callable by public
+// browser surfaces). Format: `${proname}(${pg_get_function_identity_arguments})`.
+const SERVICE_ROLE_ONLY_OVERLOADS = new Set([
+  // CORE-496: 1-arg UUID overload lacked email proof and leaked deliverables;
+  // public receipt flows use the 2-arg (text, text) overload.
+  "get_transaction_digital_deliverables(p_transaction_id uuid)",
+]);
+
 const scanPaths = (process.env.PUBLIC_RPC_PATHS || "")
   .split(",")
   .map((entry) => entry.trim())
@@ -96,7 +105,12 @@ function extractPublicRpcNames(files) {
 
 const problems = [];
 
-// 1. Check overload EXECUTE consistency across all public functions.
+// 1. Check overload EXECUTE consistency across all public functions
+//    (and assert SERVICE_ROLE_ONLY_OVERLOADS stay revoked from anon/authenticated).
+const serviceRoleOnlySqlList = [...SERVICE_ROLE_ONLY_OVERLOADS]
+  .map((sig) => `'${sig.replaceAll("'", "''")}'`)
+  .join(",");
+
 const overloadRows = runPsql(`
 WITH fns AS (
   SELECT
@@ -108,27 +122,50 @@ WITH fns AS (
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
 ),
-mismatched AS (
+multi AS (
   SELECT name
   FROM fns
   GROUP BY name
   HAVING count(*) > 1
-    AND (
-      bool_or(anon_exec) <> bool_and(anon_exec)
-      OR bool_or(auth_exec) <> bool_and(auth_exec)
-    )
 )
 SELECT f.name, f.args, f.anon_exec, f.auth_exec
 FROM fns f
-JOIN mismatched m ON m.name = f.name
+LEFT JOIN multi m ON m.name = f.name
+WHERE m.name IS NOT NULL
+  ${serviceRoleOnlySqlList ? `OR (f.name || '(' || f.args || ')') = ANY(ARRAY[${serviceRoleOnlySqlList}])` : ""}
 ORDER BY f.name, f.args;
 `);
 
+const overloadsByName = new Map();
 for (const line of overloadRows) {
   const [name, args, anonExec, authExec] = line.split("|");
-  problems.push(
-    `overload grant mismatch: ${name}(${args}) has anon=${anonExec === "t"} authenticated=${authExec === "t"}`,
-  );
+  const sig = `${name}(${args})`;
+  const anon = anonExec === "t";
+  const auth = authExec === "t";
+  if (SERVICE_ROLE_ONLY_OVERLOADS.has(sig)) {
+    if (anon || auth) {
+      problems.push(
+        `service-role-only overload regressed grants: ${sig} has anon=${anon} authenticated=${auth}`,
+      );
+    }
+    continue;
+  }
+  const list = overloadsByName.get(name) ?? [];
+  list.push({ sig, anon, auth });
+  overloadsByName.set(name, list);
+}
+
+for (const entries of overloadsByName.values()) {
+  if (entries.length < 2) continue;
+  const anonValues = new Set(entries.map((entry) => entry.anon));
+  const authValues = new Set(entries.map((entry) => entry.auth));
+  if (anonValues.size > 1 || authValues.size > 1) {
+    for (const entry of entries) {
+      problems.push(
+        `overload grant mismatch: ${entry.sig} has anon=${entry.anon} authenticated=${entry.auth}`,
+      );
+    }
+  }
 }
 
 // 2. Check every RPC called from anonymous browser surfaces (when sources exist).
@@ -167,7 +204,16 @@ ORDER BY 1, 2;
       problems.push(`missing function: ${name} (called by public browser surface)`);
       continue;
     }
-    for (const entry of overloads) {
+    const publicOverloads = overloads.filter(
+      (entry) => !SERVICE_ROLE_ONLY_OVERLOADS.has(`${name}(${entry.args})`),
+    );
+    if (publicOverloads.length === 0) {
+      problems.push(
+        `missing public overload: ${name} (all overloads are listed in SERVICE_ROLE_ONLY_OVERLOADS)`,
+      );
+      continue;
+    }
+    for (const entry of publicOverloads) {
       if (!entry.anon && !NON_ANON_FALLBACK_RPCS.has(name)) {
         problems.push(`${name}(${entry.args}) is missing EXECUTE for anon`);
       }
