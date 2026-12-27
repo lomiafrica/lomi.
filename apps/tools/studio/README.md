@@ -22,7 +22,7 @@ Brand asset workbench and motion lab for **lomi.**, **Nomad**, **Alizé**, and *
   - `incorporate-monogram` (Monogramme I)
   - `incorporate-charte` (Charte / Document — `incorporate-ios` icon)
   - `incorporate-seuil` (Seuil / Threshold)
-  - `incorporate-wordmark` (`Incorporate by lomi.` wordmark)
+  - `incorporate-wordmark` (Official `Incorporate` wordmark, same custom letterforms as `lomi.`)
   - `incorporate-lockup` (Horizontal Icon + Wordmark lockup)
 
 ## Color Controls (UI & CLI)
