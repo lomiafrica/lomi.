@@ -7,7 +7,7 @@ import { LOMI_DASHBOARD_BLUE } from "./lomi";
 import type { Artwork, Brand, Preset } from "./types";
 
 /**
- * Incorporate by lomi. — built around the exact lomi. Dashboard Blue
+ * Incorporate — built around the exact lomi. Dashboard Blue
  * (lomiafrica/dashboard src/lib/utils/brand-palette.ts "sky" scale:
  *  400: #326FDA, 500: #2667D7, 600: #2563EB, 700: #0F3F9A, 800: #0C327B, 950: #081E4A).
  */
@@ -195,7 +195,7 @@ const portique: Artwork = {
   slots: ["background", "backgroundMid", "backgroundEnd", "mark"],
   presets: ICON_PRESETS,
   defaultPreset: "dashboard-blue",
-  note: "Primary Incorporate by lomi. app icon using the exact lomi. Dashboard Blue scale for cross-app consistency.",
+  note: "Primary Incorporate app icon using the exact lomi. Dashboard Blue scale for cross-app consistency.",
 };
 
 const monogram: Artwork = {
