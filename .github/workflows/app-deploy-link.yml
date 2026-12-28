@@ -59,9 +59,9 @@ jobs:
       - name: Install, test and build
         working-directory: apps/link
         run: |
-          pnpm install --frozen-lockfile
-          pnpm test
-          pnpm build
+          pnpm install --frozen-lockfile --ignore-workspace
+          pnpm --ignore-workspace test
+          pnpm --ignore-workspace build
 
       - name: Deploy to Cloudflare Workers (link.lomi.africa)
         working-directory: apps/link
