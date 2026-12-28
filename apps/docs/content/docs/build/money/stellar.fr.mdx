@@ -1,0 +1,79 @@
+---
+title: Règlement Stellar USDC et Anchor
+description: Comment lomi. règle les reversements marchands en UEMOA via Stellar USDC et expose les endpoints Anchor SEP-1, SEP-6, SEP-10, SEP-12, SEP-24, SEP-31 et SEP-38.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. propose un rail de règlement en USDC sur Stellar ainsi qu’une Anchor Platform pour les corridors UEMOA (Côte d’Ivoire et Sénégal). Les règlements utilisent des opérations Stellar `Payment` classiques en USDC Circle, tandis que la collecte et la distribution XOF de dernier kilomètre passent par Wave, MTN Mobile Money et π-SPI (BCEAO).
+
+<Callout type="info">
+  **Stellar classique uniquement.** lomi. utilise des paiements d’actifs natifs Stellar et les standards Anchor SEP (aucun smart contract personnalisé). Le XOF est coté en devise fiduciaire hors chaîne sur les rails Mobile Money et bancaires locaux, pas comme jeton émis sur la blockchain.
+</Callout>
+
+## Réseaux et découverte (SEP-1)
+
+| Environnement | Fichier SEP-1 `stellar.toml` | URL Anchor | Émetteur USDC |
+| --- | --- | --- | --- |
+| **Mainnet (Public)** | `https://lomi.africa/.well-known/stellar.toml` | `https://anchor.lomi.africa` | `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` (USDC Circle) |
+| **Testnet (Bac à sable)** | `https://stellar.lomi.africa/.well-known/stellar.toml` | `https://anchor-production-5059.up.railway.app` | `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (USDC Testnet Circle) |
+
+Le compte de distribution de trésorerie en production sur Stellar Public est :
+
+```text
+GCK53O55RLLES3CICGN6KHPMGTMLWDISTWSUHJD7QOXHLI4TWXLYKOSK
+```
+
+## Standards Anchor SEP pris en charge
+
+La plateforme Anchor mainnet à `https://anchor.lomi.africa` expose les standards Stellar suivants :
+
+| SEP | Endpoint | Rôle |
+| --- | --- | --- |
+| **SEP-1** | `https://lomi.africa/.well-known/stellar.toml` | Métadonnées d’actifs, clé de signature et découverte des endpoints |
+| **SEP-6** | `https://anchor.lomi.africa/sep6` | Informations et transferts programmatiques de dépôt et retrait |
+| **SEP-10** | `https://anchor.lomi.africa/auth` | Authentification Web par challenge/réponse pour portefeuilles et anchors partenaires |
+| **SEP-12** | `https://anchor.lomi.africa/sep12` | Vérification KYC client reliée au KYB marchand lomi. |
+| **SEP-24** | `https://anchor.lomi.africa/sep24` | Flux interactifs hébergés de dépôt et retrait pour portefeuilles |
+| **SEP-31** | `https://anchor.lomi.africa/sep31` | API d’anchor récepteur transfrontalier pour anchors émetteurs partenaires |
+| **SEP-38** | `https://anchor.lomi.africa/sep38` | Cotations indicatives et fermes entre `stellar:USDC` et `iso4217:XOF` |
+
+Vérifiez directement les capacités actives de l’anchor :
+
+```bash
+curl -sS https://lomi.africa/.well-known/stellar.toml
+curl -sS https://anchor.lomi.africa/sep24/info
+curl -sS https://anchor.lomi.africa/sep31/info
+curl -sS https://anchor.lomi.africa/sep38/info
+```
+
+## Fonctionnement du règlement marchand
+
+1. **Collecte en XOF :** Les clients règlent via le tunnel de paiement ou les liens de paiement lomi. en Mobile Money ou par carte.
+2. **Jambe de règlement USDC :** Les organisations pilotes éligibles règlent sur Stellar Public en USDC Circle (`GA5ZSE…KZVN`). Chaque transaction porte un mémo déterministe reliant le hash Stellar sur chaîne à l’identifiant du reversement lomi.
+3. **Distribution XOF de dernier kilomètre :** Les fonds atteignent les bénéficiaires UEMOA via Wave, MTN Mobile Money ou π-SPI (BCEAO).
+4. **Réconciliation :** Les webhooks et le tableau de bord exposent `stellar_transaction_id`, permettant une vérification indépendante sur Stellar Horizon et une réconciliation à trois voies entre lomi., Stellar Horizon et les reçus de distribution locaux.
+
+<Callout type="warn">
+  Le règlement Stellar mainnet est activé par organisation dans le cadre du pilote en Côte d’Ivoire. Contactez le [support](/start/support) pour demander l’activation ou l’intégration en tant qu’anchor émetteur SEP-31.
+</Callout>
+
+## Conservation et contrôles opérationnels
+
+- **Signature isolée :** Les clés de signature du compte omnibus mainnet sont isolées hors du processus API public, avec des plafonds par transaction et sur 24 heures glissantes en USDC.
+- **Multisignature de trésorerie :** Le compte omnibus mainnet repose sur une configuration à 3 signataires empêchant une clé unique de modifier les seuils critiques du compte.
+- **Séparation des environnements :** Le mainnet (`lomi.africa` / `anchor.lomi.africa`) et le testnet (`stellar.lomi.africa`) disposent de bases de données, d’instances Anchor Platform et de clés de signature distinctes.
+
+## Adaptateur open-source
+
+La configuration Anchor sous licence MIT, l’adaptateur de référence dernier kilomètre, les scripts de réconciliation et les vérifications de mise en production sont publics sur GitHub :
+
+- Dépôt : `https://github.com/lomiafrica/stellar`
+- Parcours interactif Testnet : `https://stellar.lomi.africa`
+
+## Pages connexes
+
+- [Reversements](/build/money/payouts)
+- [Virements bancaires](/build/money/bank-payouts)
+- [Solde et règlement](/build/money/balance-and-settlement)
+- [Gérer les webhooks](/build/reliability/handling-webhooks)
