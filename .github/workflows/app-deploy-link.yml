@@ -1,0 +1,87 @@
+name: lomi · deploy · link
+
+# Deploys lomiafrica/link (Cloudflare Worker "lomi-link", static assets) to https://link.lomi.africa.
+# lomiafrica/link has no deploy workflow and no Cloudflare token, so the deploy runs here,
+# where CLOUDFLARE_API_TOKEN lives. It always builds the link main branch.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/app-deploy-link.yml"
+  repository_dispatch:
+    types: [lomi-deploy-link]
+  workflow_dispatch:
+
+concurrency:
+  group: lomi-deploy-link
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: f3ec53105d62084311b236c7b22a61c1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/actions/checkout-app-submodule
+
+      - name: Checkout link main
+        id: checkout-app
+        uses: ./.github/actions/checkout-app-submodule
+        with:
+          repository: lomiafrica/link
+          submodule-path: apps/link
+          token: ${{ secrets.REPO_CHECKOUT_PAT }}
+          event-name: ${{ github.event_name }}
+          dispatch-sha: ${{ github.event.client_payload.sha }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/link/pnpm-lock.yaml
+
+      - name: Show link commit
+        working-directory: apps/link
+        run: git log -1 --format='link %H %s'
+
+      - name: Install, test and build
+        working-directory: apps/link
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+
+      - name: Deploy to Cloudflare Workers (link.lomi.africa)
+        working-directory: apps/link
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: pnpm dlx wrangler@4 deploy --message "lomi-link $(git rev-parse --short HEAD)"
+
+      - name: Verify live link.lomi.africa
+        working-directory: apps/link
+        run: |
+          expected=$(grep -oE 'assets/index-[^"]+\.js' dist/index.html | head -1)
+          echo "expected bundle: $expected"
+          for i in $(seq 1 12); do
+            live=$(curl -s https://link.lomi.africa/ | grep -oE 'assets/index-[^"]+\.js' | head -1 || true)
+            if [ -n "$expected" ] && [ "$live" = "$expected" ]; then
+              echo "link.lomi.africa serves $live from link $(git rev-parse --short HEAD)."
+              exit 0
+            fi
+            echo "attempt $i: live bundle '$live'"
+            sleep 10
+          done
+          echo "::error::link.lomi.africa is not serving the latest build"
+          exit 1
