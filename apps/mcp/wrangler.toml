@@ -2,7 +2,10 @@ name = "lomi-mcp-edge"
 main = "src/worker/index.ts"
 compatibility_date = "2026-11-29"
 compatibility_flags = ["nodejs_compat"]
-workers_dev = true
+# Served on mcp.lomi.africa. Keep the workers.dev and preview URLs off so the
+# edge host is only reachable through the custom domain.
+workers_dev = false
+preview_urls = false
 routes = ["mcp.lomi.africa/*"]
 
 [vars]

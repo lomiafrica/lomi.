@@ -123,7 +123,8 @@ export function registerSearchToolsMetaTool(
       const response = {
         content: [{ type: "text", text }],
       } satisfies { content: Array<{ type: "text"; text: string }> };
-      if (matches.length === 0) return { ...response, isError: true };
+      // No match is a normal empty result, not an error: an isError result
+      // makes models retry the same search instead of trying another query.
       return response;
     },
   );
