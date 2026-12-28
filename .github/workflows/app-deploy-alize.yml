@@ -1,0 +1,83 @@
+name: lomi · deploy · alize site
+
+# Deploys lomiafrica/alize website/ (Cloudflare Worker "alize-site") to https://alize.africa.
+# lomiafrica/alize has no Cloudflare token of its own, so the deploy runs here, where
+# CLOUDFLARE_API_TOKEN lives. It always deploys the alize main branch, never the
+# apps/alize submodule pin, which lags behind.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/app-deploy-alize.yml"
+  repository_dispatch:
+    types: [lomi-deploy-alize]
+  workflow_dispatch:
+
+concurrency:
+  group: lomi-deploy-alize
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: f3ec53105d62084311b236c7b22a61c1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/actions/checkout-app-submodule
+
+      - name: Checkout alize main
+        id: checkout-app
+        uses: ./.github/actions/checkout-app-submodule
+        with:
+          repository: lomiafrica/alize
+          submodule-path: apps/alize
+          token: ${{ secrets.REPO_CHECKOUT_PAT }}
+          event-name: ${{ github.event_name }}
+          dispatch-sha: ${{ github.event.client_payload.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Show alize commit
+        working-directory: apps/alize
+        run: git log -1 --format='alize %H %s'
+
+      - name: Website worker and client logic tests
+        working-directory: apps/alize
+        run: node --test website/test/worker.test.mjs
+
+      - name: Deploy to Cloudflare Workers (alize.africa)
+        working-directory: apps/alize/website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --keep-vars --message "alize-site $(git rev-parse --short HEAD)"
+
+      - name: Verify live alize.africa
+        run: |
+          for i in $(seq 1 12); do
+            ok=1
+            for p in /faq /guides /llms.txt; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://alize.africa$p" || true)
+              [ "$code" = "200" ] || { ok=0; echo "attempt $i: $p HTTP $code"; }
+            done
+            csp=$(curl -s -D - -o /dev/null https://alize.africa/ | grep -i '^content-security-policy' || true)
+            printf '%s' "$csp" | grep -q 'whop' || { ok=0; echo "attempt $i: CSP has no Whop sources"; }
+            workersdev=$(curl -s https://alize-site.babacar-f3e.workers.dev/ || true)
+            printf '%s' "$workersdev" | grep -q 'error code: 1042' || { ok=0; echo "attempt $i: workers.dev hostname is enabled"; }
+            if [ "$ok" = "1" ]; then
+              echo "alize.africa serves /faq, /guides and /llms.txt, the Whop CSP is live, and workers.dev stays disabled."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::alize.africa is not serving the latest build"
+          exit 1
