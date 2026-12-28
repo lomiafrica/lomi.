@@ -17,12 +17,12 @@ Brand asset workbench and motion lab for **lomi.**, **Nomad**, **Alizé**, and *
   - **Élan** — Interactive Animation Lab for the `lomi.` icon (10 moods, 5 choreographed plays, live color/background controls, SVG frame export)
 - **Nomad** — Day, Night, Dusk, Monogram, Wordmark, Lockup, plus the **Nomad Animation Lab** (12 moods, 4 choreographed plays)
 - **Alizé** — Icon, Ring, Wordmark, Lockup, Card + Icon, plus **Souffle** (Interactive Animation Lab for the 20-segment Alizé trade-wind circle: 10 moods, 5 choreographed plays, live color/background controls, SVG frame export)
-- **Incorporate** (`Incorporate by lomi.`) — Built around the exact `lomi.` Dashboard Blue (`#2563EB`, `#326FDA` → `#0F3F9A`) for cross-app consistency:
+- **Incorporate** — Built around the exact `lomi.` Dashboard Blue (`#2563EB`, `#326FDA` → `#0F3F9A`) for cross-app consistency:
   - `incorporate-icon` (Portique App Icon)
   - `incorporate-monogram` (Monogramme I)
   - `incorporate-charte` (Charte / Document — `incorporate-ios` icon)
   - `incorporate-seuil` (Seuil / Threshold)
-  - `incorporate-wordmark` (`Incorporate by lomi.` wordmark)
+  - `incorporate-wordmark` (Official `Incorporate` wordmark, same custom letterforms as `lomi.`)
   - `incorporate-lockup` (Horizontal Icon + Wordmark lockup)
 
 ## Color Controls (UI & CLI)

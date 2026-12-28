@@ -96,7 +96,7 @@ const wordmark: Artwork = {
   svg: wordmarkSvg,
   width: 1100,
   height: 320,
-  slots: ["background", "backgroundEnd", "text", "accent"],
+  slots: ["background", "backgroundEnd", "text"],
   presets: LOCKUP_PRESETS,
   defaultPreset: "day-light",
 };
@@ -110,7 +110,7 @@ const lockup: Artwork = {
   svg: "",
   width: 1600,
   height: 512,
-  slots: ["background", "backgroundEnd", "iconBg", "mark", "text", "accent"],
+  slots: ["background", "backgroundEnd", "iconBg", "mark", "text"],
   presets: LOCKUP_PRESETS,
   defaultPreset: "day-light",
   lockup: { icon: "nomad-day", wordmark: "nomad-wordmark", layout: "horizontal", iconTile: true },

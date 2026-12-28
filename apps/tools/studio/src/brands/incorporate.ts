@@ -7,7 +7,7 @@ import { LOMI_DASHBOARD_BLUE } from "./lomi";
 import type { Artwork, Brand, Preset } from "./types";
 
 /**
- * Incorporate by lomi. — built around the exact lomi. Dashboard Blue
+ * Incorporate — built around the exact lomi. Dashboard Blue
  * (lomiafrica/dashboard src/lib/utils/brand-palette.ts "sky" scale:
  *  400: #326FDA, 500: #2667D7, 600: #2563EB, 700: #0F3F9A, 800: #0C327B, 950: #081E4A).
  */
@@ -195,7 +195,7 @@ const portique: Artwork = {
   slots: ["background", "backgroundMid", "backgroundEnd", "mark"],
   presets: ICON_PRESETS,
   defaultPreset: "dashboard-blue",
-  note: "Primary Incorporate by lomi. app icon using the exact lomi. Dashboard Blue scale for cross-app consistency.",
+  note: "Primary Incorporate app icon using the exact lomi. Dashboard Blue scale for cross-app consistency.",
 };
 
 const monogram: Artwork = {
@@ -243,13 +243,13 @@ const seuil: Artwork = {
 const wordmark: Artwork = {
   id: "incorporate-wordmark",
   brand: "incorporate",
-  name: "Incorporate by lomi. wordmark",
+  name: "Incorporate wordmark",
   kind: "wordmark",
-  source: "Incorporate by lomi. wordmark in Dashboard Blue (#2563EB)",
+  source: "Official Incorporate wordmark outlines from incorporate.africa (same custom letterforms as the lomi. wordmark)",
   svg: wordmarkSvg,
-  width: 1400,
-  height: 360,
-  slots: ["background", "backgroundEnd", "text", "accent"],
+  width: 6790,
+  height: 1376,
+  slots: ["background", "backgroundEnd", "text"],
   presets: LOCKUP_PRESETS,
   defaultPreset: "dashboard-blue-light",
 };
@@ -263,7 +263,7 @@ const lockup: Artwork = {
   svg: "",
   width: 1600,
   height: 512,
-  slots: ["background", "backgroundEnd", "iconBg", "mark", "text", "accent"],
+  slots: ["background", "backgroundEnd", "iconBg", "mark", "text"],
   presets: LOCKUP_PRESETS,
   defaultPreset: "dashboard-blue-light",
   lockup: { icon: "incorporate-icon", wordmark: "incorporate-wordmark", layout: "horizontal", iconTile: true },
