@@ -23,6 +23,7 @@ import {
   getOpenAiAppsChallenge,
   mcpHttpBasePath,
 } from "../env-config.js";
+import { guardMcpPostBody } from "./body-guard.js";
 import {
   extractSessionMerchantApiKey,
   extractSessionPartnerKey,
@@ -613,6 +614,9 @@ async function handleWorkerFetch(
   const basePath = mcpHttpBasePath();
 
   if (path === basePath || path === `${basePath}/guest`) {
+    const guarded = await guardMcpPostBody(request);
+    if (guarded instanceof Response) return guarded;
+    request = guarded;
     return handleMcpTransport(
       request,
       env,
