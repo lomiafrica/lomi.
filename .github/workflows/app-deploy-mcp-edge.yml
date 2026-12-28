@@ -32,6 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # packages/ is a submodule; @lomi./shared lives there.
+      - name: Checkout workspace packages
+        working-directory: .
+        env:
+          REPO_CHECKOUT_PAT: ${{ secrets.REPO_CHECKOUT_PAT }}
+        run: bash .github/scripts/init-submodules.sh packages
+
       - uses: pnpm/action-setup@v4
         with:
           version: "10"
