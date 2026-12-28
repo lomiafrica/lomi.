@@ -1,0 +1,79 @@
+---
+title: Stellar USDC settlement and Anchor
+description: How lomi. settles UEMOA merchant payouts over Stellar USDC and exposes SEP-1, SEP-6, SEP-10, SEP-12, SEP-24, SEP-31, and SEP-38 anchor endpoints.
+---
+
+import { Callout } from '@/components/docs/docs-callout';
+
+lomi. provides a Stellar USDC settlement rail and Anchor Platform for UEMOA corridors (Côte d'Ivoire and Senegal). Payouts settle using classic Stellar `Payment` operations with Circle USDC while last-mile XOF collection and delivery run over Wave, MTN Mobile Money, and BCEAO π-SPI.
+
+<Callout type="info">
+  **Classic Stellar only.** lomi. uses native Stellar asset payments and standard Anchor SEPs (no custom smart contracts). XOF is fiat-priced off-chain on mobile-money and local bank rails, not an issued on-chain token.
+</Callout>
+
+## Networks and discovery (SEP-1)
+
+| Environment | SEP-1 `stellar.toml` | Anchor base URL | USDC issuer |
+| --- | --- | --- | --- |
+| **Mainnet (Public)** | `https://lomi.africa/.well-known/stellar.toml` | `https://anchor.lomi.africa` | `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` (Circle USDC) |
+| **Testnet (Sandbox)** | `https://stellar.lomi.africa/.well-known/stellar.toml` | `https://anchor-production-5059.up.railway.app` | `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Circle Testnet USDC) |
+
+The production treasury distribution account on Stellar Public is:
+
+```text
+GCK53O55RLLES3CICGN6KHPMGTMLWDISTWSUHJD7QOXHLI4TWXLYKOSK
+```
+
+## Supported Anchor SEPs
+
+The mainnet Anchor Platform at `https://anchor.lomi.africa` exposes standard Stellar Ecosystem Proposals:
+
+| SEP | Endpoint | Purpose |
+| --- | --- | --- |
+| **SEP-1** | `https://lomi.africa/.well-known/stellar.toml` | Asset metadata, signing key, and endpoint discovery |
+| **SEP-6** | `https://anchor.lomi.africa/sep6` | Programmatic deposit and withdrawal info and transfers |
+| **SEP-10** | `https://anchor.lomi.africa/auth` | Web authentication challenge/response for Stellar wallets and partner anchors |
+| **SEP-12** | `https://anchor.lomi.africa/sep12` | Customer KYC verification mapped to lomi. merchant KYB |
+| **SEP-24** | `https://anchor.lomi.africa/sep24` | Hosted interactive deposit and withdrawal flows for wallets |
+| **SEP-31** | `https://anchor.lomi.africa/sep31` | Cross-border receiving anchor API for partner Stellar anchors |
+| **SEP-38** | `https://anchor.lomi.africa/sep38` | Firm and indicative quotes between `stellar:USDC` and `iso4217:XOF` |
+
+Inspect live anchor capabilities directly:
+
+```bash
+curl -sS https://lomi.africa/.well-known/stellar.toml
+curl -sS https://anchor.lomi.africa/sep24/info
+curl -sS https://anchor.lomi.africa/sep31/info
+curl -sS https://anchor.lomi.africa/sep38/info
+```
+
+## How merchant settlement works
+
+1. **Collection in XOF:** Customers pay through lomi. checkout or payment links over mobile money or cards.
+2. **USDC settlement leg:** Eligible pilot organizations settle over Stellar Public using Circle USDC (`GA5ZSE…KZVN`). Each settlement transaction carries a deterministic memo linking the on-chain Stellar transaction hash to the lomi. payout ID.
+3. **Last-mile XOF delivery:** Outbound payouts reach UEMOA beneficiaries over Wave, MTN Mobile Money, or BCEAO π-SPI.
+4. **Reconciliation:** Payout webhooks and dashboard records include `stellar_transaction_id`, allowing independent verification against Stellar Horizon and three-way reconciliation between lomi., Stellar Horizon, and last-mile payout receipts.
+
+<Callout type="warn">
+  Mainnet Stellar settlement is enabled per organization during the Côte d'Ivoire pilot. Contact [support](/start/support) to request enrollment or SEP-31 sending-anchor onboarding.
+</Callout>
+
+## Custody and operational controls
+
+- **Isolated signing:** Signing keys for the mainnet omnibus are isolated outside the public API process, with per-transaction and rolling 24-hour USDC caps.
+- **Treasury multisig:** The mainnet omnibus uses a 3-signer threshold configuration so high-threshold account changes cannot be executed by a single key.
+- **Environment separation:** Mainnet (`lomi.africa` / `anchor.lomi.africa`) and testnet (`stellar.lomi.africa`) run separate databases, Anchor Platform deployments, and signing keys.
+
+## Open-source adapter
+
+The MIT-licensed Stellar anchor configuration, last-mile adapter reference, reconciliation scripts, and mainnet readiness checks are public on GitHub:
+
+- Repository: `https://github.com/lomiafrica/stellar`
+- Testnet interactive walkthrough: `https://stellar.lomi.africa`
+
+## Related pages
+
+- [Payouts](/build/money/payouts)
+- [Bank payouts](/build/money/bank-payouts)
+- [Balance and settlement](/build/money/balance-and-settlement)
+- [Handling webhooks](/build/reliability/handling-webhooks)
