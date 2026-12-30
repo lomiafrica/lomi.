@@ -389,7 +389,7 @@ for await (const tx of lomi.transactions.listAll({ status: 'completed' })) {
 ## Payment Elements
 
 ```typescript
-import { loadLomi } from '@lomi./sdk';
+import { loadLomi } from '@lomi./sdk/elements';
 
 // Tu lomi_pk_… está validado; Elements se ejecutan en la infraestructura de plataforma PCI de lomi.
 const elements = await loadLomi('lomi_pk_test_…');

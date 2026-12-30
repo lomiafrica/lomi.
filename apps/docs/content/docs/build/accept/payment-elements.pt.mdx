@@ -39,8 +39,10 @@ Existem três maneiras de integrar os Pagamentos lomi.:
 
 A mesma página pode exibir Apple Pay e Google Pay acima dos campos de cartão. Esses botões permanecem da Apple e do Google. `loadLomi` registra o domínio da página para você. Você não adiciona o domínio manualmente.
 
+Importe Payment Elements de `@lomi./sdk/elements`. Esta entrada contém apenas o código de pagamento do lado do cliente e funciona em aplicações web, incluindo componentes de cliente do Next.js. Use `@lomi./sdk` no seu servidor Node.js, por exemplo, para verificar assinaturas de webhooks.
+
 ```javascript
-import { loadLomi, mountLomiExpressCheckout, createLomiCardElements, mountLomiCardFields } from '@lomi./sdk';
+import { loadLomi, mountLomiExpressCheckout, createLomiCardElements, mountLomiCardFields } from '@lomi./sdk/elements';
 
 const lomi = await loadLomi('lomi_pk_test_...');
 mountLomiExpressCheckout(lomi, clientSecret, '#wallets');
@@ -100,7 +102,7 @@ Documentação detalhada do endpoint: [Criar cobrança com cartão](/api/charge/
 <Tabs items={['Web (JS)', 'React Native', 'Embedded Checkout']}>
   <Tab value="Web (JS)">
     ```javascript
-    import { loadLomi } from '@lomi./sdk';
+    import { loadLomi } from '@lomi./sdk/elements';
 
     // Inicialize a Lomi
     const lomi = await loadLomi('lomi_pk_your_publishable_key');

@@ -39,8 +39,10 @@ lomi. 支付元素允许您直接在应用内接受信用卡付款，无需将�
 
 同一页面可以在卡片字段上方显示 Apple Pay 和 Google Pay。这些按钮保持 Apple 和 Google 的样式。`loadLomi` 会为您注册页面的域名。您无需自行添加域名。
 
+从 `@lomi./sdk/elements` 导入 Payment Elements。此入口仅包含客户端支付代码，适用于 Web 应用，包括 Next.js 客户端组件。在 Node.js 服务器上使用 `@lomi./sdk`，例如用于验证 Webhook 签名。
+
 ```javascript
-import { loadLomi, mountLomiExpressCheckout, createLomiCardElements, mountLomiCardFields } from '@lomi./sdk';
+import { loadLomi, mountLomiExpressCheckout, createLomiCardElements, mountLomiCardFields } from '@lomi./sdk/elements';
 
 const lomi = await loadLomi('lomi_pk_test_...');
 mountLomiExpressCheckout(lomi, clientSecret, '#wallets');
@@ -100,7 +102,7 @@ const clientSecret = body.data.client_secret;
 <Tabs items={['Web (JS)', 'React Native', 'Embedded Checkout']}>
   <Tab value="Web (JS)">
     ```javascript
-    import { loadLomi } from '@lomi./sdk';
+    import { loadLomi } from '@lomi./sdk/elements';
 
     // 初始化 Lomi
     const lomi = await loadLomi('lomi_pk_your_publishable_key');

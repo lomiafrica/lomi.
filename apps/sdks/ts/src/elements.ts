@@ -6,8 +6,8 @@
  *
  * @example
  * ```ts
- * import { loadLomi } from '@lomi./sdk';
- * import type { Lomi, LomiElements } from '@lomi./sdk';
+ * import { loadLomi } from '@lomi./sdk/elements';
+ * import type { Lomi, LomiElements } from '@lomi./sdk/elements';
  *
  * const lomi: Lomi = await loadLomi('lomi_pk_...');
  * const elements: LomiElements = lomi.elements({ clientSecret });
@@ -192,8 +192,8 @@ const lomiPromiseByPlatformKey = new Map<string, Promise<Lomi | null>>();
  *
  * @example
  * ```ts
- * import { loadLomi } from '@lomi./sdk';
- * import type { Lomi, LomiElements } from '@lomi./sdk';
+ * import { loadLomi } from '@lomi./sdk/elements';
+ * import type { Lomi, LomiElements } from '@lomi./sdk/elements';
  *
  * const lomi: Lomi | null = await loadLomi('lomi_pk_your_key');
  *
