@@ -389,7 +389,7 @@ for await (const tx of lomi.transactions.listAll({ status: 'completed' })) {
 ## Payment Elements
 
 ```typescript
-import { loadLomi } from '@lomi./sdk';
+import { loadLomi } from '@lomi./sdk/elements';
 
 // 你的 lomi_pk_… 已验证；Elements 在 lomi. 的 PCI 平台基础设施上运行。
 const elements = await loadLomi('lomi_pk_test_…');

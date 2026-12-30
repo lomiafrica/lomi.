@@ -7,17 +7,27 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./elements": {
+      "types": "./dist/elements.d.ts",
+      "import": "./dist/elements.js"
     }
   },
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/elements.js"
+  ],
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm run test",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit",
     "dev": "tsc --watch",
     "generate": "node ../scripts/typescript-generate.js",
     "prepublishOnly": "npm run generate && npm run build",
@@ -68,6 +78,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
+    "esbuild": "0.28.2",
     "knip": "5.63.0",
     "openapi-typescript": "^7.13.0",
     "openapi-typescript-codegen": "^0.29.0",

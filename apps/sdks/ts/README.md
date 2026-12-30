@@ -97,6 +97,19 @@ const session = await lomi.network.accountSessions.create({
 await lomi.accounts.getBalance(undefined, { account: "acct_123" });
 ```
 
+## Package entries
+
+Import Payment Elements in browser apps from `@lomi./sdk/elements`. This entry only includes the client-side payment code.
+
+```typescript
+import { loadLomi } from "@lomi./sdk/elements";
+import type { Lomi, LomiElements } from "@lomi./sdk/elements";
+
+const lomi: Lomi | null = await loadLomi("lomi_pk_test_...");
+```
+
+In Node, import the server SDK and `verifyWebhookSignature` from `@lomi./sdk`. The root entry still exports Payment Elements for existing users.
+
 ## Generation
 
 Codegen lives under `apps/sdks/scripts/generate-types-sdk.js`. Run `node scripts/typescript-generate.js` from `apps/sdks` whenever `apps/docs/openapi.json` or `apps/docs/lib/scripts/manual-api/_expected-public-operations.json` changes.
