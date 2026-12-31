@@ -11,7 +11,7 @@ Existem dois tipos de chaves de API secretas correspondentes aos dois ambientes 
 
 Todas as requisições de API devem ser feitas via HTTPS. Requisições feitas via HTTP simples falharão. Requisições de API sem autenticação também falharão.
 
-Envie sua chave **secreta** em toda requisição REST do comerciante. Chaves publicáveis (`lomi_pk_test_...` / `lomi_pk_live_...`) são apenas para fluxos de cartão no navegador ou mobile. Não as envie como `X-API-Key`.
+Envie sua chave **secreta** em toda requisição REST do comerciante. Chaves publicáveis (`lomi_pk_test_...` / `lomi_pk_...`) são apenas para fluxos de cartão no navegador ou mobile. Não as envie como `X-API-Key`.
 
 Cabeçalhos aceitos (case-insensitive):
 
@@ -60,7 +60,7 @@ Para simular pagamentos com cartão e dinheiro móvel (números de cartão de te
 
 Use o ambiente de produção para operações envolvendo transações reais.
 
-- **Chaves de API:** Chaves de API de produção começam com `lomi_sk_live_`.
+- **Chaves de API:** Chaves de API de produção começam com `lomi_sk_`.
 - **URL base:** `https://api.lomi.africa`
 - **Dados:** Processa dados reais. As respostas podem incluir flags de ambiente como `"environment": "live"`.
 

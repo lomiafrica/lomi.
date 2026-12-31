@@ -11,7 +11,7 @@ Deux types de clés secrètes correspondent aux environnements **Test** et **Liv
 
 Les requêtes doivent être en HTTPS. Le HTTP nu échoue. Sans authentification, échec également.
 
-Envoyez votre clé **secrète** sur chaque requête REST marchande. Les clés publiables (`lomi_pk_test_...` / `lomi_pk_live_...`) servent uniquement aux flux carte navigateur ou mobile. Ne les envoyez pas dans `X-API-Key`.
+Envoyez votre clé **secrète** sur chaque requête REST marchande. Les clés publiables (`lomi_pk_test_...` / `lomi_pk_...`) servent uniquement aux flux carte navigateur ou mobile. Ne les envoyez pas dans `X-API-Key`.
 
 En-têtes acceptés (insensibles à la casse) :
 
@@ -58,7 +58,7 @@ Pour simuler les paiements carte et mobile money (numéros de test, Wave, MTN), 
 
 Opérations réelles et transactions véritables.
 
-- **Clés :** préfixe `lomi_sk_live_`.
+- **Clés :** préfixe `lomi_sk_`.
 - **Base URL :** `https://api.lomi.africa`.
 - **Données :** données réelles ; champ du type `"environment": "live"`.
 

@@ -38,7 +38,7 @@ pnpm run dev
 ## Flux carte (résumé)
 
 1. `POST /charge/card` avec montant, devise et `customer_id` ou (`customer_email` + `customer_name`).
-2. Monter [lomi. Elements](/build/accept/payment-elements) avec `lomi_pk_test_…` ou `lomi_pk_live_…` et le `client_secret` retourné.
+2. Monter [lomi. Elements](/build/accept/payment-elements) avec `lomi_pk_test_…` ou `lomi_pk_…` et le `client_secret` retourné.
 3. Écouter `PAYMENT_SUCCEEDED` pour la livraison.
 
 Le montant carte minimum est 1 000 F CFA (0,50 EUR/USD). Le numéro de carte n’atteint jamais votre serveur ni l’API lomi.
@@ -97,7 +97,7 @@ Les opérateurs peuvent créer des charges pour les comptes membres :
 
 ```http
 POST /charge/wave HTTP/1.1
-X-API-KEY: lomi_sk_live_operator_...
+X-API-KEY: lomi_sk_...
 Lomi-Account: acct_1234567890
 ```
 

@@ -42,7 +42,7 @@ export const BRAND_UEMOA_MOBILE_MONEY: readonly string[] = [
   'Mobile money rails include Wave and MTN; SPI connects 64+ mobile money operators and banks.',
   'Live mobile-money payments are asynchronous: confirm final status via webhooks and GET /transactions/{id}.',
   'An amount is the money in that currency. 10000 is 10000 XOF, 10000 USD, and 10000 EUR. XOF is a whole number.',
-  'API keys: lomi_sk_test_* (sandbox) and lomi_sk_live_* (live); the key selects environment, not the hostname alone.',
+  'API keys: lomi_sk_test_* (sandbox) and lomi_sk_* (live); the key selects environment, not the hostname alone.',
 ];
 
 export const BRAND_COMPARISONS: readonly string[] = [
@@ -64,7 +64,7 @@ export const BRAND_NUMERIC_FACTS: readonly string[] = [
   `Sandbox API: ${API_SANDBOX_ORIGIN}`,
   `Live API: ${API_LIVE_ORIGIN}`,
   `MCP server: ${MCP_ORIGIN}/mcp`,
-  'Auth header: X-API-KEY with lomi_sk_test_* or lomi_sk_live_*',
+  'Auth header: X-API-KEY with lomi_sk_test_* or lomi_sk_*',
   'Amounts: 10000 is 10000 XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, and ZAR. Do not convert to cents.',
   'Marketing site: https://lomi.africa',
 ];

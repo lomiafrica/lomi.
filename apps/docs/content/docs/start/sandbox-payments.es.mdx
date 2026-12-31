@@ -25,8 +25,8 @@ Para claves API, URLs base y límites de tasa, consulta **[Autenticación](/star
 | | Prueba | En vivo |
 | --- | --- | --- |
 | **URL base de la API** | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
-| **Clave secreta** | `lomi_sk_test_…` | `lomi_sk_live_…` |
-| **Clave publicable** | `lomi_pk_test_…` | `lomi_pk_live_…` |
+| **Clave secreta** | `lomi_sk_test_…` | `lomi_sk_…` |
+| **Clave publicable** | `lomi_pk_test_…` | `lomi_pk_…` |
 | **Saldos** | Solo **saldo de prueba** del panel | Saldo real del comerciante |
 | **Respuestas** | `"environment": "test"` en recursos | `"environment": "live"` |
 
@@ -261,7 +261,7 @@ Consulta **[Webhooks](/build/reliability)** para detalles de gestión de suscrip
 
 | Síntoma | Causa probable | Qué intentar |
 | --- | --- | --- |
-| Datos en vivo en respuestas de la API | Usando `lomi_sk_live_…` | Cambia a `lomi_sk_test_…` y `https://sandbox.api.lomi.africa` |
+| Datos en vivo en respuestas de la API | Usando `lomi_sk_…` | Cambia a `lomi_sk_test_…` y `https://sandbox.api.lomi.africa` |
 | El pago con tarjeta falla inmediatamente | Número de prueba de rechazo o regla de CVC incorrecta | Usa `4242…` con cualquier vencimiento futuro y cualquier CVC de 3 dígitos |
 | La tarjeta confirma pero no hay saldo de prueba | Webhook no llega a tu stack; entorno incorrecto en la sesión | Asegúrate de que el enlace/sesión sea de prueba; verifica el estado de la transacción en el panel |
 | Clave de prueba pero el checkout se siente "en vivo" | Enlace de pago creado en modo **En vivo** | Recrea el enlace en modo **Prueba** (panel o con una clave API de prueba) |

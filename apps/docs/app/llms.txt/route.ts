@@ -77,7 +77,7 @@ export async function GET() {
     '- **Amounts:** `10000` is 10,000 XOF, 10,000 USD, and 10,000 EUR. Do not convert to cents. XOF is a whole number. USD and EUR may use two decimal places.',
   );
   lines.push(
-    '- **Keys:** `lomi_sk_test_…` / `lomi_sk_live_…`, the **API key selects sandbox vs live**, not the hostname alone.',
+    '- **Keys:** `lomi_sk_test_…` / `lomi_sk_…`, the **API key selects sandbox vs live**, not the hostname alone.',
   );
   lines.push(
     '- **Verify server-side before fulfill:** never trust client-only success; use webhooks + `GET /transactions/{id}`.',

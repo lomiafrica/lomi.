@@ -25,8 +25,8 @@ lomi. **测试环境** 允许您运行完整的支付流程、托管结账、嵌
 | | 测试 | 实时 |
 | --- | --- | --- |
 | **API 基础 URL** | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
-| **密钥** | `lomi_sk_test_…` | `lomi_sk_live_…` |
-| **可发布密钥** | `lomi_pk_test_…` | `lomi_pk_live_…` |
+| **密钥** | `lomi_sk_test_…` | `lomi_sk_…` |
+| **可发布密钥** | `lomi_pk_test_…` | `lomi_pk_…` |
 | **余额** | 仅仪表板**测试余额** | 真实商户余额 |
 | **响应** | 资源上 `"environment": "test"` | 资源上 `"environment": "live"` |
 
@@ -261,7 +261,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/wave" \
 
 | 症状 | 可能原因 | 尝试方法 |
 | --- | --- | --- |
-| API 响应中的实时数据 | 使用 `lomi_sk_live_…` | 切换到 `lomi_sk_test_…` 和 `https://sandbox.api.lomi.africa` |
+| API 响应中的实时数据 | 使用 `lomi_sk_…` | 切换到 `lomi_sk_test_…` 和 `https://sandbox.api.lomi.africa` |
 | 卡片支付立即失败 | 拒绝测试卡号或错误的 CVC 规则 | 使用 `4242…`、任意未来有效期和任意 3 位 CVC |
 | 卡片确认但无测试余额 | Webhook 未到达您的堆栈；会话环境错误 | 确保测试链接/会话；检查仪表板交易状态 |
 | 测试密钥但结账感觉“实时” | 支付链接在**实时**模式下创建 | 在**测试**模式下重新创建链接（仪表板或使用测试 API 密钥） |

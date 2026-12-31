@@ -46,7 +46,7 @@ O final da página usa apenas o rodapé anterior / próximo integrado. Não adic
 ## Verdades de integração (repetir nos guias)
 
 - Um valor é o dinheiro naquela moeda. `10000` são 10.000 USD, 10.000 EUR e 10.000 XOF. USD e EUR podem usar duas casas decimais, como `11.99`. XOF é um número inteiro. Não diga aos leitores para converter para centavos.
-- **A chave da API determina o ambiente**: `lomi_sk_test_…` vs `lomi_sk_live_…`; chave errada contra um ambiente retorna **401**.
+- **A chave da API determina o ambiente**: `lomi_sk_test_…` vs `lomi_sk_…`; chave errada contra um ambiente retorna **401**.
 - **Dinheiro móvel ao vivo é assíncrono**: confirme com webhooks e `GET /transactions/{id}` antes de cumprir pedidos.
 - **Nunca confie apenas no sucesso do cliente**: veja [Verificar pagamentos](/build/reliability/verify-payments).
 

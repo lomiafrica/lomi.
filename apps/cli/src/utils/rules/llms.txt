@@ -11,7 +11,7 @@
 ## Integration quickstart
 
 - **Amounts (XOF):** integer **centimes** (minor units) unless a field documents otherwise.
-- **Keys:** `lomi_sk_test_…` / `lomi_sk_live_…`, the **API key selects sandbox vs live**, not the hostname alone.
+- **Keys:** `lomi_sk_test_…` / `lomi_sk_…`, the **API key selects sandbox vs live**, not the hostname alone.
 - **Verify server-side before fulfill:** never trust client-only success; use webhooks + `GET /transactions/{id}`.
 
 1. Create a merchant account and API keys in the [dashboard](https://dashboard.lomi.africa).

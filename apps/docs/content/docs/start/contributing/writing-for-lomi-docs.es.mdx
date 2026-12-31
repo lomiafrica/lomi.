@@ -46,7 +46,7 @@ Las páginas terminan usando solo el pie de página anterior / siguiente integra
 ## Verdades de integración (repetir en guías)
 
 - Un monto es el dinero en esa moneda. `10000` son 10,000 USD, 10,000 EUR y 10,000 XOF. USD y EUR pueden usar dos decimales, como `11.99`. XOF es un número entero. No indiques a los lectores que conviertan a centavos.
-- **La clave de API determina el entorno**: `lomi_sk_test_…` vs `lomi_sk_live_…`; una clave incorrecta contra un entorno devuelve **401**.
+- **La clave de API determina el entorno**: `lomi_sk_test_…` vs `lomi_sk_…`; una clave incorrecta contra un entorno devuelve **401**.
 - **El dinero móvil en vivo es asíncrono**: confirma con webhooks y `GET /transactions/{id}` antes de cumplir pedidos.
 - **Nunca confíes solo en el éxito del cliente**: consulta [Verify payments](/build/reliability/verify-payments).
 

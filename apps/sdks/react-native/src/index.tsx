@@ -12,7 +12,7 @@ export type { CardFieldInput } from "@stripe/stripe-react-native";
 
 /**
  * lomi. platform publishable keys for Stripe React Native.
- * Merchants pass `lomi_pk_test_…` / `lomi_pk_live_…`; these stay internal.
+ * Merchants pass `lomi_pk_test_…` / `lomi_pk_…`; these stay internal.
  */
 const LOMI_PLATFORM_KEY_LIVE =
   "pk_live_51Ig94GGwgS0qnVOVpvSCeUiAf5RfjFFcv4alY8MpuB1M3X7gz3gMdcAoUA7OjG6e0Y2MAOtCsaYqkdqHT0zhTcC800gRyH9ssq";
@@ -27,7 +27,7 @@ function resolveLomiPlatformPublishableKey(publishableKey: string): string {
 
 // Types
 export interface LomiProviderProps {
-  publishableKey: string; // lomi_pk_test_... or lomi_pk_live_...
+  publishableKey: string; // lomi_pk_test_... or lomi_pk_...
   merchantIdentifier?: string; // Apple Pay merchant ID
   urlScheme?: string; // For 3DS redirects
   children: React.ReactElement | React.ReactElement[];

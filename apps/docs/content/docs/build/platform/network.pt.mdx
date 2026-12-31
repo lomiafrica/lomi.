@@ -382,7 +382,7 @@ Membros com `webhook.receive` também recebem seus próprios webhooks em sua org
 
 1. **Teste.** Abra **Network** no dashboard e conclua o assistente de configuração (perfil da plataforma, regra de taxa padrão, `fees_collector`, `losses_collector`). Com a API, `POST /network/profile` faz a mesma configuração e `GET /network/profile` a lê. Sua Network fica ativa para **teste** imediatamente: convide um membro de teste, escolha **Ativar** nesse membro, depois execute todos os tipos de cobrança, transferência e reembolso com uma chave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa`.
 2. **Solicitar acesso live.** Em **Network → Settings**, clique em **Request live access** e descreva sua plataforma, ou chame `POST /network/live-requests`. A lomi. analisa o caso de uso e a configuração de taxas.
-3. **Aprovação.** Uma vez aprovado, associações live e concessões de capacidade live ficam disponíveis. Convide membros em live (ou reinvite membros de teste), registre webhooks live e alterne para uma chave `lomi_sk_live_...` contra `https://api.lomi.africa`.
+3. **Aprovação.** Uma vez aprovado, associações live e concessões de capacidade live ficam disponíveis. Convide membros em live (ou reinvite membros de teste), registre webhooks live e alterne para uma chave `lomi_sk_...` contra `https://api.lomi.africa`.
 
 Os membros também precisam ser verificados em live: um membro que foi inscrito apenas em teste passa por verificação uma vez ao aceitar o convite live. Veja [Go live](/start/go-live) para o checklist do lado do comerciante.
 ## Testes

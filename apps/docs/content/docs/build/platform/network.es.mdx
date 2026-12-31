@@ -382,7 +382,7 @@ Los miembros con `webhook.receive` también reciben sus propios webhooks en su o
 
 1. **Prueba.** Abre **Network** en el panel y completa el asistente de configuración (perfil de plataforma, regla de comisiones predeterminada, `fees_collector`, `losses_collector`). Con la API, `POST /network/profile` realiza la misma configuración y `GET /network/profile` la consulta. Tu Network está activo para **pruebas** de inmediato: invita a un miembro de prueba, selecciona **Activar** en ese miembro y ejecuta todos los tipos de cobro, transferencia y reembolso con una clave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa`.
 2. **Solicitar acceso en vivo.** En **Network → Configuración**, haz clic en **Solicitar acceso en vivo** y describe tu plataforma, o llama a `POST /network/live-requests`. lomi. revisa el caso de uso y la configuración de comisiones.
-3. **Aprobación.** Una vez aprobado, las membresías en vivo y las concesiones de capacidades en vivo estarán disponibles. Invita miembros en vivo (o reinvita miembros de prueba), registra webhooks en vivo y cambia a una clave `lomi_sk_live_...` contra `https://api.lomi.africa`.
+3. **Aprobación.** Una vez aprobado, las membresías en vivo y las concesiones de capacidades en vivo estarán disponibles. Invita miembros en vivo (o reinvita miembros de prueba), registra webhooks en vivo y cambia a una clave `lomi_sk_...` contra `https://api.lomi.africa`.
 
 Los miembros también deben verificarse en vivo: un miembro que solo se inscribió en pruebas pasa por verificación una vez al aceptar la invitación en vivo. Consulta [Ir a producción](/start/go-live) para la lista de verificación del lado del comerciante.
 ## Pruebas

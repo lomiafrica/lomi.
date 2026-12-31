@@ -382,7 +382,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/refunds" \
 
 1. **测试。** 在仪表板中打开 **Network** 并完成设置向导（平台配置文件、默认费用规则、`fees_collector`、`losses_collector`）。使用 API 时，`POST /network/profile` 执行相同设置，`GET /network/profile` 读取配置。您的 Network 立即在 **测试** 模式下激活：邀请测试成员，选择该成员的 **Activate**，然后使用 `lomi_sk_test_...` 密钥针对 `https://sandbox.api.lomi.africa` 运行每种收费类型、转账和退款。
 2. **申请正式访问。** 在 **Network → Settings** 中，点击 **Request live access** 并描述您的平台，或调用 `POST /network/live-requests`。lomi. 将审核使用场景和费用设置。
-3. **审批。** 审批通过后，正式会员资格和正式功能授权即可使用。在正式环境中邀请成员（或重新邀请测试成员），注册正式 webhook，并切换到 `lomi_sk_live_...` 密钥针对 `https://api.lomi.africa`。
+3. **审批。** 审批通过后，正式会员资格和正式功能授权即可使用。在正式环境中邀请成员（或重新邀请测试成员），注册正式 webhook，并切换到 `lomi_sk_...` 密钥针对 `https://api.lomi.africa`。
 
 会员在正式环境中也必须完成验证：仅在测试环境中注册的会员在接受正式邀请时需完成一次验证。商家端清单请参阅 [Go live](/start/go-live)。
 ## 测试

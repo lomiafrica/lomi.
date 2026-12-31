@@ -17,7 +17,7 @@ const charge = await lomiApi.charges.createCardCharge({
 // Pass charge.client_secret to lomi. Elements on the client with your publishable key.
 ```
 
-Client-side: confirm with `loadLomi('lomi_pk_test_…')` or `loadLomi('lomi_pk_live_…')`. Poll `GET /charge/card/{id}` or listen for webhooks.
+Client-side: confirm with `loadLomi('lomi_pk_test_…')` or `loadLomi('lomi_pk_…')`. Poll `GET /charge/card/{id}` or listen for webhooks.
 
 ## Card hold (deposit)
 

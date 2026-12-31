@@ -39,7 +39,7 @@ pnpm run dev
 ## 卡支付流程（摘要）
 
 1. `POST /charge/card` 提供金额、货币和 `customer_id` 或（`customer_email` + `customer_name`）。
-2. 使用 `lomi_pk_test_…` 或 `lomi_pk_live_…` 以及返回的 `client_secret` 挂载 [lomi. Elements](/build/accept/payment-elements)。
+2. 使用 `lomi_pk_test_…` 或 `lomi_pk_…` 以及返回的 `client_secret` 挂载 [lomi. Elements](/build/accept/payment-elements)。
 3. 监听 `PAYMENT_SUCCEEDED` webhook 以进行履约。
 
 卡支付金额最低 1 000 F CFA（0.50 EUR/USD）。卡支付 `currency` / `currency_code` 接受 XOF、USD、EUR、XAF、GHS、KES、MAD、ZAR、GBP、CAD、NGN、BWP、GMD、LSL、MGA、MWK、NAD、RWF、ZMW、BRL。Wave 和 SPI 扣款仅支持 XOF。卡号不会到达您的服务器或 lomi. API。
@@ -98,7 +98,7 @@ curl -sS -X POST "https://sandbox.api.lomi.africa/charge/mtn" \
 
 ```http
 POST /charge/wave HTTP/1.1
-X-API-KEY: lomi_sk_live_operator_...
+X-API-KEY: lomi_sk_...
 Lomi-Account: acct_1234567890
 ```
 

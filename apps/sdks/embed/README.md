@@ -14,7 +14,7 @@ Create a checkout session on your server (or use a payment link URL), then pass 
 
 ```bash
 curl -X POST https://api.lomi.africa/checkout-sessions \
-  -H "Authorization: Bearer sk_live_..." \
+  -H "Authorization: Bearer lomi_sk_..." \
   -H "Content-Type: application/json" \
   -d '{"amount": 5000, "currency": "XOF", "success_url": "https://yoursite.com/success"}'
 ```

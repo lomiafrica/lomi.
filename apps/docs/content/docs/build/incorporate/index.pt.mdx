@@ -58,7 +58,7 @@ Todo arquivo de empresa passa por uma máquina de estados rigorosa do rascunho �
 
 ## Autenticação e idempotência
 
-- **Endpoints de fundador e plataforma (`/company-formations/*`):** envie sua chave de API do comerciante no cabeçalho `X-API-KEY` (`LOMI_SECRET_KEY`). Use uma chave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa` para testar de ponta a ponta antes de alternar para `lomi_sk_live_...`. Veja [Chaves de API](/start/api-keys).
+- **Endpoints de fundador e plataforma (`/company-formations/*`):** envie sua chave de API do comerciante no cabeçalho `X-API-KEY` (`LOMI_SECRET_KEY`). Use uma chave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa` para testar de ponta a ponta antes de alternar para `lomi_sk_...`. Veja [Chaves de API](/start/api-keys).
 - **Mapa público da rede (`GET /company-formations/network/map`):** não requer chave de API e retorna apenas contagens anônimas de escritórios por país.
 - **Endpoints de parceiro (`/company-formation-partner/*`):** autentique com uma chave de parceiro com escopo (`lomi_inc_...`) em `X-Incorporate-Key` ou um token Bearer de parceiro conectado.
 - **Idempotência:** `POST /company-formations`, `POST /company-formations/:id/submit`, e `POST /company-formations/:id/checkout` exigem um cabeçalho `Idempotency-Key`. Reproduzir a mesma chave e corpo retorna o resultado original com `Idempotency-Cache-Hit: true`. Reutilizar uma chave com um corpo diferente retorna `409 idempotency_key_reused`.

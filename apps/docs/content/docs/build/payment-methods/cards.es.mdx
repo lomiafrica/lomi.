@@ -48,7 +48,7 @@ Las tarjetas funcionan en **checkout alojado** (más rápido) o flujos **embebid
 ## Cargo de tarjeta embebido
 
 1. `POST /charge/card` → recibe `client_secret`.
-2. Confirma con [lomi. Elements](/build/accept/payment-elements) en tu sitio (`lomi_pk_test_…` o `lomi_pk_live_…`).
+2. Confirma con [lomi. Elements](/build/accept/payment-elements) en tu sitio (`lomi_pk_test_…` o `lomi_pk_…`).
 3. Sondea o usa webhook para el `transaction_status` final.
 
 Los importes de tarjeta comienzan en 1 000 F CFA (0,50 EUR/USD). El cambio (`POST /charge/switch`) no está disponible y devuelve `503`.

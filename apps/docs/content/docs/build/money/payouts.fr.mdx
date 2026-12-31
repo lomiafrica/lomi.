@@ -16,7 +16,7 @@ Utilisez **`POST /payouts`** pour tous les virements sortants. Le prix d'un vire
 - **`destination: "beneficiary"`**: paiement à un tiers sur **mobile money** (`wave` ou `mtn`). `recipient.name` et `recipient.phone` requis (numéro libre ; **sans** lien avec `payout_method_id`). Les virements bancaires vers un compte tiers arbitraire ne sont pas pris en charge.
 
 <Callout type="warn">
-  **Les virements Wave et MTN exigent une clé API live** (`lomi_sk_live_…`). Les clés test renvoient `400` pour les virements mobile money, aucun appel prestataire réel.
+  **Les virements Wave et MTN exigent une clé API live** (`lomi_sk_…`). Les clés test renvoient `400` pour les virements mobile money, aucun appel prestataire réel.
 </Callout>
 
 <Callout type="info">

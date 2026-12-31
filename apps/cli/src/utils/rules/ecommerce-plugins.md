@@ -16,7 +16,7 @@ Hub: https://docs.lomi.africa/build/ecommerce-extensions
 
 ## Shared contract
 
-- **Auth**: merchant secret key (`lomi_sk_test_…` / `lomi_sk_live_…`) in `X-API-Key`
+- **Auth**: merchant secret key (`lomi_sk_test_…` / `lomi_sk_…`) in `X-API-Key`
 - **Create session**: `POST /checkout-sessions`
 - **Confirm**: `GET /checkout-sessions/{id}` until `status` is `completed`
 - **Webhooks**: `PAYMENT_SUCCEEDED`, `REFUND_COMPLETED` with `X-Lomi-Signature` (HMAC-SHA256 hex over raw body)

@@ -6,8 +6,8 @@ Use the official TypeScript SDK `@lomi./sdk` to integrate lomi. payments.
 
 - **Production API**: `https://api.lomi.africa`
 - **Sandbox API**: `https://sandbox.api.lomi.africa`
-- **Secret keys**: `lomi_sk_live_…` (production) or `lomi_sk_test_…` (sandbox)
-- **Publishable keys**: `lomi_pk_live_…` or `lomi_pk_test_…`
+- **Secret keys**: `lomi_sk_…` (production) or `lomi_sk_test_…` (sandbox)
+- **Publishable keys**: `lomi_pk_…` or `lomi_pk_test_…`
 
 Environment is determined by your **API key**, not the hostname.
 

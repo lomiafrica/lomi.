@@ -48,7 +48,7 @@ Cards work on **hosted checkout** (fastest) or **embedded** flows with [Payment 
 ## Embedded card charge
 
 1. `POST /charge/card` → receive `client_secret`.
-2. Confirm with [lomi. Elements](/build/accept/payment-elements) on your site (`lomi_pk_test_…` or `lomi_pk_live_…`).
+2. Confirm with [lomi. Elements](/build/accept/payment-elements) on your site (`lomi_pk_test_…` or `lomi_pk_…`).
 3. Poll or webhook for final `transaction_status`.
 
 Card amounts start at 1 000 F CFA (0.50 EUR/USD). Switch (`POST /charge/switch`) is not available and returns `503`.

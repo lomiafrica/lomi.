@@ -46,7 +46,7 @@ import { Callout } from '@/components/docs/docs-callout';
 ## 集成事实（指南中需重复）
 
 - 金额即该货币的金额。`10000` 表示 10,000 USD、10,000 EUR 和 10,000 XOF。USD 和 EUR 可使用两位小数，例如 `11.99`。XOF 为整数。不要告诉读者转换为分。
-- **API 密钥决定环境**：`lomi_sk_test_…` vs `lomi_sk_live_…`；使用错误密钥访问环境将返回 **401**。
+- **API 密钥决定环境**：`lomi_sk_test_…` vs `lomi_sk_…`；使用错误密钥访问环境将返回 **401**。
 - **实时移动货币是异步的**：在完成订单前，请通过 Webhook 和 `GET /transactions/{id}` 确认。
 - **切勿仅信任客户端成功**：参见 [验证支付](/build/reliability/verify-payments)。
 

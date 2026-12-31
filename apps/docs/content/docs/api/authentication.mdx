@@ -11,7 +11,7 @@ There are two types of secret API keys corresponding to lomi.'s two environments
 
 All API requests must be made over HTTPS. Requests made over plain HTTP will fail. API requests without authentication will also fail.
 
-Send your **secret** key on every merchant REST request. Publishable keys (`lomi_pk_test_...` / `lomi_pk_live_...`) are for browser or mobile card flows only. Do not send them as `X-API-Key`.
+Send your **secret** key on every merchant REST request. Publishable keys (`lomi_pk_test_...` / `lomi_pk_...`) are for browser or mobile card flows only. Do not send them as `X-API-Key`.
 
 Accepted headers (case-insensitive):
 
@@ -60,7 +60,7 @@ To simulate card and mobile money payments (test card numbers, Wave, MTN), see *
 
 Use the live environment for production operations involving real transactions.
 
-- **API Keys:** Live API keys start with `lomi_sk_live_`.
+- **API Keys:** Live API keys start with `lomi_sk_`.
 - **Base URL:** `https://api.lomi.africa`
 - **Data:** Processes real data. Responses may include environment flags like `"environment": "live"`.
 
