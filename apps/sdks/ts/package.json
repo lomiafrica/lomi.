@@ -1,6 +1,6 @@
 {
   "name": "@lomi./sdk",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Official TypeScript SDK for the lomi. API",
   "type": "module",
   "main": "dist/index.js",

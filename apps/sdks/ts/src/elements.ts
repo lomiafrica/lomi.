@@ -101,12 +101,13 @@ export function lomiCardStyle(
   const fontSize = appearance?.fontSizePx ?? 13;
   const text = appearance?.colorText ?? preset.text;
   const placeholder = appearance?.colorPlaceholder ?? preset.placeholder;
+  const background = appearance?.colorBackground ?? preset.background;
   const danger = appearance?.colorDanger ?? preset.danger;
   return {
     base: {
       fontSize: `${fontSize}px`,
       color: text,
-      backgroundColor: appearance?.colorBackground ?? preset.background,
+      backgroundColor: background,
       fontWeight: "400",
       fontFamily: appearance?.fontFamily ?? LOMI_CARD_FONT,
       lineHeight: "20px",
@@ -114,6 +115,10 @@ export function lomiCardStyle(
         color: placeholder,
         fontSize: `${Math.max(fontSize, 14)}px`,
         fontWeight: "400",
+      },
+      ":-webkit-autofill": {
+        color: text,
+        backgroundColor: background,
       },
     },
     invalid: {
@@ -276,12 +281,24 @@ export function createLomiElements(
   lomi: Lomi,
   options: CreateLomiElementsOptions,
 ): LomiElements {
+  const isDark = options.theme === "dark" || options.theme === "night";
+  const preset = isDark ? LOMI_CARD_DARK : LOMI_CARD_LIGHT;
+  const autofillRule = {
+    backgroundColor: preset.background,
+    color: preset.text,
+    boxShadow: `0 0 0 1000px ${preset.background} inset`,
+    "-webkit-text-fill-color": preset.text,
+  };
   const elementsOptions: LomiElementsOptions = {
     clientSecret: options.clientSecret,
     appearance: Object.assign(
       {},
       {
         theme: normalizeThemeForStripe(options.theme),
+        rules: {
+          ".Input--autofilled": autofillRule,
+          ".Input:-webkit-autofill": autofillRule,
+        },
       },
       options.borderRadiusPx !== undefined
         ? {
@@ -361,11 +378,27 @@ function cardNode(target: string | HTMLElement): HTMLElement | null {
   return globalThis.document.querySelector(target);
 }
 
+const LOMI_AUTOFILL_STYLE_ID = "lomi-elements-autofill-style";
+
+function ensureLomiCardAutofillStyle(): void {
+  if (!hasDocument(globalThis)) return;
+  const doc = globalThis.document;
+  if (!doc.head || doc.getElementById(LOMI_AUTOFILL_STYLE_ID)) return;
+  const style = doc.createElement("style");
+  style.id = LOMI_AUTOFILL_STYLE_ID;
+  style.textContent =
+    ".StripeElement--webkit-autofill,.StripeElement.StripeElement--webkit-autofill{" +
+    "background:var(--lomi-card-bg,transparent)!important;" +
+    "background-color:var(--lomi-card-bg,transparent)!important;}";
+  doc.head.appendChild(style);
+}
+
 /** Paints the field chrome around the iframes. Stripe cannot style that border. */
 export function applyLomiCardChrome(
   targets: LomiCardFieldTargets,
   appearance?: LomiCardAppearance,
 ): void {
+  ensureLomiCardAutofillStyle();
   const preset =
     appearance?.theme === "dark" ? LOMI_CARD_DARK : LOMI_CARD_LIGHT;
   const background = appearance?.colorBackground ?? preset.background;
@@ -381,6 +414,7 @@ export function applyLomiCardChrome(
     node.style.background = background;
     node.style.borderColor = border;
     node.style.height = `${height}px`;
+    node.style.setProperty("--lomi-card-bg", background);
     node.style.setProperty("--lomi-card-focus", focus);
     if (index === 0) {
       node.style.borderRadius = `${radius}px ${radius}px 0 0`;
