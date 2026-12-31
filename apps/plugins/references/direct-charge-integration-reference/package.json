@@ -15,7 +15,7 @@
     "verify": "node --check server/index.js"
   },
   "dependencies": {
-    "@lomi./sdk": "^1.6.0",
+    "@lomi./sdk": "^1.6.1",
     "cors": "^2.8.6",
     "dotenv": "^16.6.1",
     "express": "^4.22.3"
