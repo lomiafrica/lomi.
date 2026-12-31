@@ -10,7 +10,7 @@ import {
   isString,
   readString,
   type JsonValue,
-} from "@lomi./shared";
+} from "./json-value.js";
 import {
   ApiError,
   LomiAuthError,

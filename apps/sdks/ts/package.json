@@ -30,7 +30,7 @@
     "typecheck": "tsc --noEmit",
     "dev": "tsc --watch",
     "generate": "node ../scripts/typescript-generate.js",
-    "prepublishOnly": "npm run generate && npm run build",
+    "prepublishOnly": "npm run build",
     "publish:npm": "npm publish --access public",
     "knip": "knip --no-config-hints"
   },

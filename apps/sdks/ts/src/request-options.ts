@@ -2,7 +2,7 @@
  * Per-request options (idempotency, connected account, abort).
  */
 
-import type { JsonPrimitive } from "@lomi./shared";
+import type { JsonPrimitive } from "./json-value.js";
 
 export type LomiHeaders = { [key: string]: string };
 export type LomiPathParameters = { [key: string]: string | number };

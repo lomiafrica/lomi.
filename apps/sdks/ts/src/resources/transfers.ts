@@ -12,7 +12,7 @@
  * steps for you.
  */
 
-import type { JsonObject } from "@lomi./shared";
+import type { JsonObject } from "../json-value.js";
 import type { LomiClient } from "../client.js";
 import { requestWithClient } from "../http.js";
 import type { LomiRequestOptions } from "../request-options.js";
