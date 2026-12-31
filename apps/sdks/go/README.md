@@ -359,4 +359,4 @@ Each of these functions takes a value of the given basic type and returns a poin
 
 ## Author
 
-hello@lomi.africa
+hello@lomihq.com

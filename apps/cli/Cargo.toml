@@ -4,7 +4,7 @@ version = "3.4.0"
 edition = "2021"
 description = "Command line interface for lomi.'s payment infrastructure"
 license = "MIT"
-authors = ["lomi. <hello@lomi.africa>"]
+authors = ["lomi. <hello@lomihq.com>"]
 homepage = "https://lomi.africa"
 repository = "https://github.com/lomiafrica/lomi."
 

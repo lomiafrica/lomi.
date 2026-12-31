@@ -117,7 +117,7 @@ Codegen lives under `apps/sdks/scripts/generate-types-sdk.js`. Run `node scripts
 ## Contributing & support
 
 - Monorepo `CONTRIBUTING.md`
-- **[hello@lomi.africa](mailto:hello@lomi.africa)**
+- **[hello@lomihq.com](mailto:hello@lomihq.com)**
 
 ## License
 

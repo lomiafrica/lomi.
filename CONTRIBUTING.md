@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for considering contributing to lomi.! This document will outline how to submit changes to this repository and which conventions to follow. If you are ever in doubt about anything we encourage you to reach out either by submitting an issue here or reaching out [hello@lomi.africa](mailto:hello@lomi.africa) or [via Discord](https://discord.gg/yb4FnBmh).
+Thank you for considering contributing to lomi.! This document will outline how to submit changes to this repository and which conventions to follow. If you are ever in doubt about anything we encourage you to reach out either by submitting an issue here or reaching out [hello@lomihq.com](mailto:hello@lomihq.com) or [via Discord](https://discord.gg/yb4FnBmh).
 
 ## Prerequisites
 

@@ -168,7 +168,7 @@ export async function POST(req: Request) {
   if (!secret) {
     console.error('WEBSITE_EMAILS_SECRET is not configured for docs support');
     return NextResponse.json(
-      { error: 'Support form is unavailable. Email hello@lomi.africa.' },
+      { error: 'Support form is unavailable. Email hello@lomihq.com.' },
       { status: 503 },
     );
   }

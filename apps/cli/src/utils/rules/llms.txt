@@ -98,7 +98,7 @@ Agents can onboard **new merchants** (0→1) via MCP provisioning tools or the `
 
 - Website: https://lomi.africa
 - Documentation: https://docs.lomi.africa
-- Email: hello@lomi.africa
+- Email: hello@lomihq.com
 - GitHub: https://github.com/lomiafrica/lomi./
 - Discord: https://discord.gg/33syDfh9
 - X: https://twitter.com/lomiafrica

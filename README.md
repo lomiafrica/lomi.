@@ -111,7 +111,7 @@ For detailed contribution guidelines, please see our [CONTRIBUTING.md](https://g
 
 ### Community & support
 
-Join our [community Discord](https://discord.gg/yb4FnBmh) for discussions and help, or follow [@lomiafrica](https://twitter.com/lomiafrica) on Twitter for updates. Submit [issues](https://github.com/lomiafrica/lomi./issues) on GitHub for bug reports and feature requests, or contact us directly at [hello@lomi.africa](mailto:hello@lomi.africa).
+Join our [community Discord](https://discord.gg/yb4FnBmh) for discussions and help, or follow [@lomiafrica](https://twitter.com/lomiafrica) on Twitter for updates. Submit [issues](https://github.com/lomiafrica/lomi./issues) on GitHub for bug reports and feature requests, or contact us directly at [hello@lomihq.com](mailto:hello@lomihq.com).
 
 ### Security
 

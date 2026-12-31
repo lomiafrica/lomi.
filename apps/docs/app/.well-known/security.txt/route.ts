@@ -7,7 +7,7 @@ export const revalidate = false;
 
 export function GET() {
   const origin = getDocsSiteOrigin();
-  const body = `Contact: mailto:security@lomi.africa
+  const body = `Contact: mailto:security@lomihq.com
 Contact: https://github.com/lomiafrica/lomi./security/advisories/new
 Expires: 2027-08-24T00:00:00.000Z
 Preferred-Languages: en, fr

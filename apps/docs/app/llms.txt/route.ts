@@ -444,7 +444,7 @@ export async function GET() {
   lines.push('');
   lines.push('- Website: https://lomi.africa');
   lines.push(`- Documentation: ${docsOrigin}/start/overview`);
-  lines.push('- Email: hello@lomi.africa');
+  lines.push('- Email: hello@lomihq.com');
   lines.push('- GitHub: https://github.com/lomiafrica/lomi./');
   lines.push('- Discord: https://discord.gg/33syDfh9');
   lines.push('- X: https://twitter.com/lomiafrica');

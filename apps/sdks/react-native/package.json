@@ -30,7 +30,7 @@
     "react-native",
     "mobile"
   ],
-  "author": "lomi. <hello@lomi.africa> (https://lomi.africa)",
+  "author": "lomi. <hello@lomihq.com> (https://lomi.africa)",
   "license": "MIT",
   "publishConfig": {
     "access": "public"

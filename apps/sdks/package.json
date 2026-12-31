@@ -18,7 +18,7 @@
     "payments",
     "sdk"
   ],
-  "author": "lomi. <hello@lomi.africa>",
+  "author": "lomi. <hello@lomihq.com>",
   "license": "MIT",
   "devDependencies": {
     "openapi-typescript": "^7.8.0"

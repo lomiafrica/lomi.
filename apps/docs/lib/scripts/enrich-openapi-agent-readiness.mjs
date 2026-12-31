@@ -81,7 +81,7 @@ function enrichMerchantSpec(spec) {
   spec.info.contact = {
     name: 'lomi.',
     url: 'https://docs.lomi.africa',
-    email: 'hello@lomi.africa',
+    email: 'hello@lomihq.com',
   };
   spec.info.description =
     `${spec.info.description ?? ''}\n\nRoutes stay unversioned. OpenAPI info.version is the schema release. Send optional Lomi-Version to pin a known schema. Compatibility is additive.`.trim();

@@ -82,7 +82,7 @@ export function buildDocsAgentCard(origin = getDocsSiteOrigin()) {
     description: BRAND_DEFINITION,
     url: origin,
     contact: {
-      email: 'hello@lomi.africa',
+      email: 'hello@lomihq.com',
       url: MARKETING_ORIGIN,
     },
     documentation: origin,

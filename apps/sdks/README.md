@@ -131,6 +131,6 @@ MIT - see [LICENSE](./LICENSE) for details.
 
 ## Support
 
-- **Email:** hello@lomi.africa
+- **Email:** hello@lomihq.com
 - **Docs:** https://docs.lomi.africa
 - **Discord:** https://discord.gg/yb4FnBmh
