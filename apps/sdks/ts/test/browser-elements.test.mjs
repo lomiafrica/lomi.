@@ -176,3 +176,46 @@ test("root entry still provides webhook verification in Node", async () => {
   assert.equal(sdk.verifyWebhookSignature(body, sign(body), secret), true);
   assert.equal(sdk.verifyWebhookSignature(body + " ", v1, secret), false);
 });
+
+test("card and payment element styles preserve theme colors on browser autofill", async () => {
+  const elements = await import(
+    pathToFileURL(path.join(root, "dist/elements.js"))
+  );
+
+  const darkStyle = elements.lomiCardStyle({
+    theme: "dark",
+    colorBackground: "#16181B",
+    colorText: "#F5F5F4",
+  });
+  assert.deepEqual(darkStyle.base?.[":-webkit-autofill"], {
+    color: "#F5F5F4",
+    backgroundColor: "#16181B",
+  });
+
+  const lightStyle = elements.lomiCardStyle({ theme: "light" });
+  assert.deepEqual(lightStyle.base?.[":-webkit-autofill"], {
+    color: "#111827",
+    backgroundColor: "#ffffff",
+  });
+
+  let capturedOptions = null;
+  const fakeLomi = {
+    elements(opts) {
+      capturedOptions = opts;
+      return {};
+    },
+  };
+  elements.createLomiElements(fakeLomi, {
+    clientSecret: "pi_test_secret",
+    theme: "dark",
+  });
+  assert.equal(capturedOptions.appearance.theme, "night");
+  assert.equal(
+    capturedOptions.appearance.rules[".Input--autofilled"].backgroundColor,
+    "#18181b",
+  );
+  assert.equal(
+    capturedOptions.appearance.rules[".Input:-webkit-autofill"].color,
+    "#f4f4f5",
+  );
+});
