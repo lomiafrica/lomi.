@@ -21,8 +21,8 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1
       '@lomi./sdk':
-        specifier: ^1.6.0
-        version: 1.6.0
+        specifier: ^1.6.1
+        version: 1.6.1
       cors:
         specifier: ^2.8.6
         version: 2.8.6
@@ -38,8 +38,8 @@ packages:
   '@lomi./embed@0.1.1':
     resolution: {integrity: sha512-wEo1aJ7twW3HlrXr+I682bjtXKLD0JjzVsIUOnCj2bA11tTl1aIaZOryTLAMo5qg7SES8sI3PatoM8moUxKLig==}
 
-  '@lomi./sdk@1.6.0':
-    resolution: {integrity: sha512-aa+tEr4h5CQ4TWtw3XvJcWjIsSx5bY/kggNUSoeab15rhDCBsgFskUU9q7grT287FhXTXWNEgusXnbTWC/8psA==}
+  '@lomi./sdk@1.6.1':
+    resolution: {integrity: sha512-UW2cpUt/V1Y6ZYC91ikUzPrYmEa1rJ5sNFjDUMaMYgivwAmE6rngsQ+LBpTGvCaGf6ZfwH/jLIgcrmw9WT4xPg==}
     engines: {node: '>=18.0.0'}
 
   '@stripe/stripe-js@4.10.0':
@@ -378,7 +378,7 @@ snapshots:
 
   '@lomi./embed@0.1.1': {}
 
-  '@lomi./sdk@1.6.0':
+  '@lomi./sdk@1.6.1':
     dependencies:
       '@stripe/stripe-js': 4.10.0
       axios: 1.23.0

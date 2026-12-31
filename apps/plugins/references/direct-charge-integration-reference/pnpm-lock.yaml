@@ -9,7 +9,7 @@ overrides:
   proxy-addr: ^2.0.8
   body-parser: ^1.20.9
   fast-uri: ^3.1.5
-  qs: '>=6.16.1'
+  qs: 6.16.1
   follow-redirects: 1.16.2
 
 importers:
@@ -17,8 +17,8 @@ importers:
   .:
     dependencies:
       '@lomi./sdk':
-        specifier: ^1.6.0
-        version: 1.6.0
+        specifier: ^1.6.1
+        version: 1.6.1
       cors:
         specifier: ^2.8.6
         version: 2.8.6
@@ -191,8 +191,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@lomi./sdk@1.6.0':
-    resolution: {integrity: sha512-aa+tEr4h5CQ4TWtw3XvJcWjIsSx5bY/kggNUSoeab15rhDCBsgFskUU9q7grT287FhXTXWNEgusXnbTWC/8psA==}
+  '@lomi./sdk@1.6.1':
+    resolution: {integrity: sha512-UW2cpUt/V1Y6ZYC91ikUzPrYmEa1rJ5sNFjDUMaMYgivwAmE6rngsQ+LBpTGvCaGf6ZfwH/jLIgcrmw9WT4xPg==}
     engines: {node: '>=18.0.0'}
 
   '@stripe/stripe-js@4.10.0':
@@ -467,8 +467,8 @@ packages:
     resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
     engines: {node: '>=10'}
 
-  qs@6.17.1:
-    resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
+  qs@6.16.1:
+    resolution: {integrity: sha512-5Px6J7rfHBAGUhNQ3es4YzcOdBBw0SDcVtThJml4RdnKw4tKs2epA0kPZ+K8X+WiHktT93RHVcQ/3ym5aTCgtg==}
     engines: {node: '>=0.6'}
 
   range-parser@1.2.1:
@@ -616,7 +616,7 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@lomi./sdk@1.6.0':
+  '@lomi./sdk@1.6.1':
     dependencies:
       '@stripe/stripe-js': 4.10.0
       axios: 1.20.0
@@ -662,7 +662,7 @@ snapshots:
       http-errors: 2.0.1
       iconv-lite: 0.4.24
       on-finished: 2.4.1
-      qs: 6.17.1
+      qs: 6.16.1
       raw-body: 2.5.3
       type-is: 1.6.18
       unpipe: 1.0.0
@@ -797,7 +797,7 @@ snapshots:
       parseurl: 1.3.3
       path-to-regexp: 0.1.13
       proxy-addr: 2.0.8
-      qs: 6.17.1
+      qs: 6.16.1
       range-parser: 1.2.1
       safe-buffer: 5.2.1
       send: 0.19.2
@@ -932,7 +932,7 @@ snapshots:
 
   proxy-from-env@2.1.0: {}
 
-  qs@6.17.1:
+  qs@6.16.1:
     dependencies:
       es-define-property: 1.0.1
       side-channel: 1.1.1
