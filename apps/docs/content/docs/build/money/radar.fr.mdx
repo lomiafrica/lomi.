@@ -5,7 +5,7 @@ description: Analysez les encaissements carte et mobile money avec évaluations 
 
 import { Callout } from '@/components/docs/docs-callout';
 
-**lomi. Radar** évalue les **encaissements entrants** (carte, MTN, Wave) avant leur finalisation. Radar est **actif par défaut en mode Surveillance** sans frais : les paiements à risque affichent **Risqué** sans bloquer les ventes légitimes. C'est distinct des [Litiges](/build/money/disputes) (chargebacks carte a posteriori) et des contrôles de retrait plateforme décrits dans [Payouts](/build/money/payouts).
+**lomi. Radar** évalue les **encaissements entrants** (carte, MTN, Wave) avant leur finalisation. Radar est **actif par défaut en mode Surveillance** sans frais : les paiements à risque affichent **À vérifier** sans bloquer les ventes légitimes. C'est distinct des [Litiges](/build/money/disputes) (chargebacks carte a posteriori) et des contrôles de retrait plateforme décrits dans [Payouts](/build/money/payouts).
 
 <Callout type="info">
   Le mode Surveillance est gratuit et actif par défaut pour chaque organisation. Vous pouvez activer ou désactiver chaque règle marchand sans bloquer vos ventes. Les règles plateforme restent toujours actives.
@@ -52,7 +52,7 @@ MCP : `lomi_customers` avec `action=block` ou `action=unblock`.
 | Règle | Rails | Action par défaut |
 | --- | --- | --- |
 | `high_value_charge` | carte, MTN, Wave | Flag ≥ 500 000 XOF (équivalent) |
-| `velocity_charges_1h` | tous | Block > 20 encaissements / client / heure |
+| `velocity_charges_1h` | tous | Block >= 20 encaissements / client / heure |
 | `repeat_phone_24h` | MTN, Wave | Flag même téléphone sur plusieurs clients |
 | `card_country_mismatch` | carte | Flag si le pays de facturation de la carte differe du pays du marchand |
 | `unverified_card_foreign_currency` | carte | Flag cartes USD/EUR sur compte non vérifié (plateforme) |
@@ -79,7 +79,7 @@ Ces événements ne partent que si Radar est actif.
 | --- | --- | --- | --- |
 | Moment | Après chargeback | Avant/pendant encaissement | Au retrait |
 | API | `GET /disputes` | `GET /risk-assessments` | Aucune (interne) |
-| Dashboard | Paramètres → Support → Litiges | Fiche transaction : Normal / Risqué / Bloqué | Message d'erreur retrait |
+| Dashboard | Paramètres → Support → Litiges | Fiche transaction : Normal / À vérifier / Refusé par Radar | Message d'erreur retrait |
 
 ## Frais
 
