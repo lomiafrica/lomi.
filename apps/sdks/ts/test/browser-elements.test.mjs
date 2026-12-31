@@ -219,3 +219,16 @@ test("card and payment element styles preserve theme colors on browser autofill"
     "#f4f4f5",
   );
 });
+test("built SDK and declarations do not depend on private shared packages", () => {
+  const files = fs
+    .readdirSync(path.join(root, "dist"), { recursive: true })
+    .map(String);
+  const offenders = files.filter((file) => {
+    const target = path.join(root, "dist", file);
+    return (
+      fs.statSync(target).isFile() &&
+      fs.readFileSync(target, "utf8").includes("@lomi./shared")
+    );
+  });
+  assert.deepEqual(offenders, []);
+});

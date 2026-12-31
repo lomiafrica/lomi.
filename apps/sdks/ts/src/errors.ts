@@ -1,4 +1,4 @@
-import type { JsonValue } from "@lomi./shared";
+import type { JsonValue } from "./json-value.js";
 
 /**
  * Custom error classes for lomi. SDK
