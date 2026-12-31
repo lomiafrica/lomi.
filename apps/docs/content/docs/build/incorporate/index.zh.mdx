@@ -58,7 +58,7 @@ import { Callout } from '@/components/docs/docs-callout';
 
 ## 认证和幂等性
 
-- **创始人和平台端点（`/company-formations/*`）：** 在 `X-API-KEY` 头中发送商户 API 密钥（`LOMI_SECRET_KEY`）。使用 `lomi_sk_test_...` 密钥对 `https://sandbox.api.lomi.africa` 进行端到端测试，然后切换至 `lomi_sk_live_...`。参见 [API 密钥](/start/api-keys)。
+- **创始人和平台端点（`/company-formations/*`）：** 在 `X-API-KEY` 头中发送商户 API 密钥（`LOMI_SECRET_KEY`）。使用 `lomi_sk_test_...` 密钥对 `https://sandbox.api.lomi.africa` 进行端到端测试，然后切换至 `lomi_sk_...`。参见 [API 密钥](/start/api-keys)。
 - **公共网络地图（`GET /company-formations/network/map`）：** 无需 API 密钥，仅返回按国家匿名化的合作律所数量。
 - **合作方端点（`/company-formation-partner/*`）：** 使用作用域合作方密钥（`lomi_inc_...`）在 `X-Incorporate-Key` 中或已登录的合作方 Bearer 令牌进行认证。
 - **幂等性：** `POST /company-formations`、`POST /company-formations/:id/submit` 和 `POST /company-formations/:id/checkout` 需要 `Idempotency-Key` 头。重放相同密钥和正文返回带 `Idempotency-Cache-Hit: true` 的原始结果。重用密钥但正文不同返回 `409 idempotency_key_reused`。

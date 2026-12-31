@@ -48,7 +48,7 @@ Les cartes fonctionnent en **checkout hébergé** (le plus rapide) ou en flux em
 ## Charge carte embarquée
 
 1. `POST /charge/card` → `client_secret`.
-2. Confirmez avec [lomi. Elements](/build/accept/payment-elements) (`lomi_pk_test_…` ou `lomi_pk_live_…`).
+2. Confirmez avec [lomi. Elements](/build/accept/payment-elements) (`lomi_pk_test_…` ou `lomi_pk_…`).
 3. Webhook ou polling pour le statut final.
 
 Le montant carte minimum est 1 000 F CFA (0,50 EUR/USD). Switch (`POST /charge/switch`) n’est pas disponible et renvoie `503`.

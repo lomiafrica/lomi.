@@ -25,8 +25,8 @@ Para chaves de API, URLs base e limites de taxa, consulte **[Autenticação](/st
 | | Teste | Live |
 | --- | --- | --- |
 | **URL base da API** | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
-| **Chave secreta** | `lomi_sk_test_…` | `lomi_sk_live_…` |
-| **Chave publicável** | `lomi_pk_test_…` | `lomi_pk_live_…` |
+| **Chave secreta** | `lomi_sk_test_…` | `lomi_sk_…` |
+| **Chave publicável** | `lomi_pk_test_…` | `lomi_pk_…` |
 | **Saldos** | Apenas **saldo de teste** no dashboard | Saldo real do comerciante |
 | **Respostas** | `"environment": "test"` nos recursos | `"environment": "live"` |
 
@@ -261,7 +261,7 @@ Consulte **[Webhooks](/build/reliability)** para detalhes de gerenciamento de as
 
 | Sintoma | Causa provável | O que tentar |
 | --- | --- | --- |
-| Dados live nas respostas da API | Usando `lomi_sk_live_…` | Alterne para `lomi_sk_test_…` e `https://sandbox.api.lomi.africa` |
+| Dados live nas respostas da API | Usando `lomi_sk_…` | Alterne para `lomi_sk_test_…` e `https://sandbox.api.lomi.africa` |
 | Pagamento com cartão falha imediatamente | Número de teste de recusa ou regra de CVC incorreta | Use `4242…` com qualquer validade futura e qualquer CVC de 3 dígitos |
 | Cartão confirma mas sem saldo de teste | Webhook não chegando na sua stack; ambiente incorreto na sessão | Garanta link/sessão de teste; verifique o status da transação no dashboard |
 | Chave de teste mas checkout parece "live" | Link de pagamento criado no modo **Live** | Recrie o link no modo **Teste** (dashboard ou com uma chave de API de teste) |

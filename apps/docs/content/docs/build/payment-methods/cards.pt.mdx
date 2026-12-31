@@ -48,7 +48,7 @@ Cartões funcionam no **checkout hospedado** (mais rápido) ou fluxos **incorpor
 ## Cobrança de cartão incorporada
 
 1. `POST /charge/card` → receba `client_secret`.
-2. Confirme com [lomi. Elements](/build/accept/payment-elements) no seu site (`lomi_pk_test_…` ou `lomi_pk_live_…`).
+2. Confirme com [lomi. Elements](/build/accept/payment-elements) no seu site (`lomi_pk_test_…` ou `lomi_pk_…`).
 3. Consulte ou use webhook para o `transaction_status` final.
 
 Valores de cartão começam em 1 000 F CFA (0,50 EUR/USD). A troca (`POST /charge/switch`) não está disponível e retorna `503`.

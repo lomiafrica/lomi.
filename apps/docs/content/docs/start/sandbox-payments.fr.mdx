@@ -25,8 +25,8 @@ Pour les clés API, les URL de base et les limites, voir **[Authentification](/s
 | | Test | Live |
 | --- | --- | --- |
 | **URL API** | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
-| **Clé secrète** | `lomi_sk_test_…` | `lomi_sk_live_…` |
-| **Clé publiable** | `lomi_pk_test_…` | `lomi_pk_live_…` |
+| **Clé secrète** | `lomi_sk_test_…` | `lomi_sk_…` |
+| **Clé publiable** | `lomi_pk_test_…` | `lomi_pk_…` |
 | **Soldes** | **Solde de test** du tableau de bord uniquement | Solde marchand réel |
 | **Réponses** | `"environment": "test"` sur les ressources | `"environment": "live"` |
 
@@ -241,7 +241,7 @@ Voir **[Webhooks](/build/reliability)**. Pour l’automatisation, voir le **[Gui
 
 | Symptôme | Cause probable | Action |
 | --- | --- | --- |
-| Données live dans les réponses API | Utilisation de `lomi_sk_live_…` | Passer à `lomi_sk_test_…` et `https://sandbox.api.lomi.africa` |
+| Données live dans les réponses API | Utilisation de `lomi_sk_…` | Passer à `lomi_sk_test_…` et `https://sandbox.api.lomi.africa` |
 | Échec carte immédiat | Numéro de refus ou règle CVC | Utiliser `4242…`, expiration future, CVC à 3 chiffres |
 | Carte OK mais pas de solde de test | Webhook absent ; mauvais environnement sur la session | Lien/session en test ; statut transaction dans le tableau de bord |
 | Clé de test mais checkout « live » | Lien créé en mode **Live** | Recréer le lien en mode **Test** (tableau de bord ou clé API de test) |

@@ -16,8 +16,8 @@ Review these points before switching from test keys to live keys.
 
 ## Keys and environments
 
-- Production servers use `lomi_sk_live_...`.
-- Frontend card flows use `lomi_pk_live_...` only where required.
+- Production servers use `lomi_sk_...`.
+- Frontend card flows use `lomi_pk_...` only where required.
 - Secret keys are stored in environment variables or a secrets manager.
 - Logs, analytics, and error reporters do not capture keys or `client_secret` values.
 

@@ -390,7 +390,7 @@ Members with `webhook.receive` also get their own webhooks on their organization
 
 1. **Test.** Open **Network** in the dashboard and finish the setup wizard (platform profile, default fee rule, `fees_collector`, `losses_collector`). With the API, `POST /network/profile` does the same setup and `GET /network/profile` reads it. Your Network is active for **test** right away: invite a test member, choose **Activate** on that member, then run every charge type, transfer, and refund with a `lomi_sk_test_...` key against `https://sandbox.api.lomi.africa`.
 2. **Request live access.** In **Network → Settings**, click **Request live access** and describe your platform, or call `POST /network/live-requests`. lomi. reviews the use case and the fee setup.
-3. **Approval.** Once approved, live memberships and live capability grants become available. Invite members in live (or re-invite test members), register live webhooks, and switch to a `lomi_sk_live_...` key against `https://api.lomi.africa`.
+3. **Approval.** Once approved, live memberships and live capability grants become available. Invite members in live (or re-invite test members), register live webhooks, and switch to a `lomi_sk_...` key against `https://api.lomi.africa`.
 
 Members must also be verified in live: a member who was only enrolled in test goes through verification once when they accept the live invite. See [Go live](/start/go-live) for the merchant-side checklist.
 

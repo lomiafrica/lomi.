@@ -58,7 +58,7 @@ Every company file moves through a strict state machine from draft to completion
 
 ## Authentication and idempotency
 
-- **Founder and platform endpoints (`/company-formations/*`):** send your merchant API key in the `X-API-KEY` header (`LOMI_SECRET_KEY`). Use a `lomi_sk_test_...` key against `https://sandbox.api.lomi.africa` to test end to end before switching to `lomi_sk_live_...`. See [API keys](/start/api-keys).
+- **Founder and platform endpoints (`/company-formations/*`):** send your merchant API key in the `X-API-KEY` header (`LOMI_SECRET_KEY`). Use a `lomi_sk_test_...` key against `https://sandbox.api.lomi.africa` to test end to end before switching to `lomi_sk_...`. See [API keys](/start/api-keys).
 - **Public network map (`GET /company-formations/network/map`):** requires no API key and returns anonymized per-country firm counts only.
 - **Partner endpoints (`/company-formation-partner/*`):** authenticate with a scoped partner key (`lomi_inc_...`) in `X-Incorporate-Key` or a signed-in partner Bearer token.
 - **Idempotency:** `POST /company-formations`, `POST /company-formations/:id/submit`, and `POST /company-formations/:id/checkout` require an `Idempotency-Key` header. Replaying the same key and body returns the original result with `Idempotency-Cache-Hit: true`. Reusing a key with a different body returns `409 idempotency_key_reused`.

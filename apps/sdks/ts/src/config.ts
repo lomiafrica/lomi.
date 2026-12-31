@@ -6,7 +6,7 @@ import type { LomiHeaders } from "./request-options.js";
 
 export interface LomiConfig {
   /**
-   * Secret API key (`lomi_sk_test_…` or `lomi_sk_live_…`)
+   * Secret API key (`lomi_sk_test_…` or `lomi_sk_…`)
    */
   apiKey: string;
 

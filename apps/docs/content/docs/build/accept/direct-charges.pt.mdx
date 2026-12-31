@@ -39,7 +39,7 @@ pnpm run dev
 ## Fluxo de cartão (resumo)
 
 1. `POST /charge/card` com valor, moeda e `customer_id` ou (`customer_email` + `customer_name`).
-2. Monte [lomi. Elements](/build/accept/payment-elements) com `lomi_pk_test_…` ou `lomi_pk_live_…` e o `client_secret` retornado.
+2. Monte [lomi. Elements](/build/accept/payment-elements) com `lomi_pk_test_…` ou `lomi_pk_…` e o `client_secret` retornado.
 3. Ouça os webhooks `PAYMENT_SUCCEEDED` para o cumprimento.
 
 Os valores de cartão começam em 1 000 F CFA (0,50 EUR/USD). `currency` / `currency_code` do cartão aceita XOF, USD, EUR, XAF, GHS, KES, MAD, ZAR, GBP, CAD, NGN, BWP, GMD, LSL, MGA, MWK, NAD, RWF, ZMW, BRL. As cobranças Wave e SPI permanecem apenas em XOF. Os números de cartão nunca chegam ao seu servidor ou à API lomi.
@@ -98,7 +98,7 @@ Os operadores podem criar cobranças diretas em nome de contas de membros conect
 
 ```http
 POST /charge/wave HTTP/1.1
-X-API-KEY: lomi_sk_live_operator_...
+X-API-KEY: lomi_sk_...
 Lomi-Account: acct_1234567890
 ```
 

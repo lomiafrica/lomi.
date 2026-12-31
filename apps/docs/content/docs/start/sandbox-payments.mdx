@@ -25,8 +25,8 @@ For API keys, base URLs, and rate limits, see **[Authentication](/start/api-keys
 | | Test | Live |
 | --- | --- | --- |
 | **API base URL** | `https://sandbox.api.lomi.africa` | `https://api.lomi.africa` |
-| **Secret key** | `lomi_sk_test_…` | `lomi_sk_live_…` |
-| **Publishable key** | `lomi_pk_test_…` | `lomi_pk_live_…` |
+| **Secret key** | `lomi_sk_test_…` | `lomi_sk_…` |
+| **Publishable key** | `lomi_pk_test_…` | `lomi_pk_…` |
 | **Balances** | Dashboard **test balance** only | Real merchant balance |
 | **Responses** | `"environment": "test"` on resources | `"environment": "live"` |
 
@@ -261,7 +261,7 @@ See **[Webhooks](/build/reliability)** for subscription management and verificat
 
 | Symptom | Likely cause | What to try |
 | --- | --- | --- |
-| Live data in API responses | Using `lomi_sk_live_…` | Switch to `lomi_sk_test_…` and `https://sandbox.api.lomi.africa` |
+| Live data in API responses | Using `lomi_sk_…` | Switch to `lomi_sk_test_…` and `https://sandbox.api.lomi.africa` |
 | Card payment fails immediately | Decline test number or wrong CVC rule | Use `4242…` with any future expiry and any 3-digit CVC |
 | Card confirms but no test balance | Webhook not reaching your stack; wrong environment on session | Ensure test link/session; check dashboard transaction status |
 | Test key but checkout feels “live” | Payment link created in **Live** mode | Recreate link in **Test** mode (dashboard or with a test API key) |

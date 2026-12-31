@@ -16,7 +16,7 @@ import { Callout } from '@/components/docs/docs-callout';
 - **`destination: "beneficiary"`**：通过**移动通道**（`wave` 或 `mtn`）向第三方付款。需要 `recipient.name` 和 `recipient.phone`（任意 E.164 格式手机号；**不**与 `payout_method_id` 绑定）。不支持向任意账户的银行支付。
 
 <Callout type="warn">
-  **Wave 和 MTN 支付需要有效的 API 密钥**（`lomi_sk_live_…`）。测试密钥对移动支付返回 `400`，不会发起真实提供商转账。
+  **Wave 和 MTN 支付需要有效的 API 密钥**（`lomi_sk_…`）。测试密钥对移动支付返回 `400`，不会发起真实提供商转账。
 </Callout>
 
 <Callout type="info">

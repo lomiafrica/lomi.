@@ -20,7 +20,7 @@ apps/docs/public/docs/images/
    - `*-light.webp` → light mode
    - `*-dark.webp` → dark mode
 4. **Framing:** keep the important UI **centered**: docs crop edges on small screens.
-5. **Secrets:** never ship real `lomi_sk_live_…` keys; blur or use test keys only.
+5. **Secrets:** never ship real `lomi_sk_…` keys; blur or use test keys only.
 
 **Theme toggle**
 

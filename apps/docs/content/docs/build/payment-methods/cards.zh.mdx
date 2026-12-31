@@ -48,7 +48,7 @@ import { DocsAgentIndex } from '@/components/docs/docs-agent-index';
 ## 嵌入式银行卡扣款
 
 1. `POST /charge/card` → 获取 `client_secret`。
-2. 在您的网站上使用 [lomi. Elements](/build/accept/payment-elements) 确认（`lomi_pk_test_…` 或 `lomi_pk_live_…`）。
+2. 在您的网站上使用 [lomi. Elements](/build/accept/payment-elements) 确认（`lomi_pk_test_…` 或 `lomi_pk_…`）。
 3. 轮询或通过 webhook 获取最终 `transaction_status`。
 
 银行卡金额起付 1 000 F CFA（0.50 EUR/USD）。不支持切换（`POST /charge/switch`），返回 `503`。

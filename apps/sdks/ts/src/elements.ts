@@ -165,7 +165,7 @@ function normalizeThemeForStripe(
 
 /**
  * lomi. platform publishable keys for Stripe.js.
- * Merchants pass `lomi_pk_test_…` / `lomi_pk_live_…`; these stay internal.
+ * Merchants pass `lomi_pk_test_…` / `lomi_pk_…`; these stay internal.
  */
 const LOMI_PLATFORM_KEY_LIVE =
   "pk_live_51Ig94GGwgS0qnVOVpvSCeUiAf5RfjFFcv4alY8MpuB1M3X7gz3gMdcAoUA7OjG6e0Y2MAOtCsaYqkdqHT0zhTcC800gRyH9ssq";
@@ -184,7 +184,7 @@ const lomiPromiseByPlatformKey = new Map<string, Promise<Lomi | null>>();
  * Load and initialize lomi. for payment processing.
  *
  * **Note:** Card Payment Elements run on lomi.'s PCI platform infrastructure.
- * Your `lomi_pk_test_…` / `lomi_pk_live_…` key selects test or live Elements.
+ * Your `lomi_pk_test_…` / `lomi_pk_…` key selects test or live Elements.
  * Merchants never handle raw PAN data.
  *
  * @param publishableKey - Your lomi. publishable key (`lomi_pk_…`)

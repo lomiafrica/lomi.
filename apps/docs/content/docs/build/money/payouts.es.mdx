@@ -16,7 +16,7 @@ Usa **`POST /payouts`** para todo movimiento de dinero saliente. El precio y el 
 - **`destination: "beneficiary"`**: paga a un tercero por **canales móviles** (`wave` o `mtn`). Requiere `recipient.name` y `recipient.phone` (cualquier número móvil E.164; **no** vinculado a `payout_method_id`). No se admiten pagos bancarios a cuentas arbitrarias.
 
 <Callout type="warn">
-  **Los pagos Wave y MTN requieren una clave API en vivo** (`lomi_sk_live_…`). Las claves de prueba devuelven `400` para pagos de dinero móvil; no se inicia ninguna transferencia real con el proveedor.
+  **Los pagos Wave y MTN requieren una clave API en vivo** (`lomi_sk_…`). Las claves de prueba devuelven `400` para pagos de dinero móvil; no se inicia ninguna transferencia real con el proveedor.
 </Callout>
 
 <Callout type="info">

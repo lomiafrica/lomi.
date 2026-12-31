@@ -101,7 +101,7 @@ export function buildDocsAgentCard(origin = getDocsSiteOrigin()) {
     authentication: {
       type: 'apiKey',
       headerName: 'X-API-KEY',
-      format: 'lomi_sk_test_* or lomi_sk_live_*',
+      format: 'lomi_sk_test_* or lomi_sk_*',
       env: 'LOMI_SECRET_KEY',
       alternative: {
         type: 'bearer',
@@ -150,7 +150,7 @@ export function buildDocsMcpServerCard(origin = getDocsSiteOrigin()) {
     authentication: {
       optional: false,
       schemes: ['oauth', 'apiKey'],
-      note: 'Browser OAuth (recommended) or x-lomi-api-key / X-API-KEY with lomi_sk_test_* / lomi_sk_live_*. Env: LOMI_SECRET_KEY.',
+      note: 'Browser OAuth (recommended) or x-lomi-api-key / X-API-KEY with lomi_sk_test_* / lomi_sk_*. Env: LOMI_SECRET_KEY.',
     },
   };
 }
@@ -258,7 +258,7 @@ export function buildAgentSkillMarkdown(origin = getDocsSiteOrigin()): string {
     '## Do not use when',
     '',
     '- You only need a generic global card gateway outside UEMOA.',
-    '- You would inject a live secret (`lomi_sk_live_*`) into a chat, docs page, or client bundle.',
+    '- You would inject a live secret (`lomi_sk_*`) into a chat, docs page, or client bundle.',
     '',
     '## Happy path',
     '',

@@ -58,7 +58,7 @@ Cada expediente de empresa avanza por una máquina de estados estricta desde el 
 
 ## Autenticación e idempotencia
 
-- **Endpoints de fundadores y plataformas (`/company-formations/*`):** envía tu clave de API de comerciante en la cabecera `X-API-KEY` (`LOMI_SECRET_KEY`). Usa una clave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa` para probar de extremo a extremo antes de cambiar a `lomi_sk_live_...`. Consulta [Claves de API](/start/api-keys).
+- **Endpoints de fundadores y plataformas (`/company-formations/*`):** envía tu clave de API de comerciante en la cabecera `X-API-KEY` (`LOMI_SECRET_KEY`). Usa una clave `lomi_sk_test_...` contra `https://sandbox.api.lomi.africa` para probar de extremo a extremo antes de cambiar a `lomi_sk_...`. Consulta [Claves de API](/start/api-keys).
 - **Mapa público de la red (`GET /company-formations/network/map`):** no requiere clave de API y solo devuelve recuentos anónimos de despachos por país.
 - **Endpoints de socios (`/company-formation-partner/*`):** autentícate con una clave de socio con ámbito (`lomi_inc_...`) en `X-Incorporate-Key` o un token Bearer de socio con sesión iniciada.
 - **Idempotencia:** `POST /company-formations`, `POST /company-formations/:id/submit` y `POST /company-formations/:id/checkout` requieren una cabecera `Idempotency-Key`. Reproducir la misma clave y cuerpo devuelve el resultado original con `Idempotency-Cache-Hit: true`. Reutilizar una clave con un cuerpo diferente devuelve `409 idempotency_key_reused`.
