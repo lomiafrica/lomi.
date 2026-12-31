@@ -5,7 +5,7 @@ description: Screen incoming card and mobile-money charges with risk assessments
 
 import { Callout } from '@/components/docs/docs-callout';
 
-**lomi. Radar** evaluates **incoming** charges (card, MTN, Wave) before they complete. Radar is **on in Monitor mode by default** at no cost: risky charges show a **Risky** label without blocking legitimate sales, while normal charges show **Normal**. It is separate from [Disputes](/build/money/disputes) (card chargebacks after the fact) and from platform payout controls described in [Payouts](/build/money/payouts).
+**lomi. Radar** evaluates **incoming** charges (card, MTN, Wave) before they complete. Radar is **on in Monitor mode by default** at no cost: completed payments that match a rule show a **Needs review** label without blocking legitimate sales, while normal payments show **Normal**. It is separate from [Disputes](/build/money/disputes) (card chargebacks after the fact) and from platform payout controls described in [Payouts](/build/money/payouts).
 
 <Callout type="info">
   Monitor mode is free and on by default for every organization. You can toggle individual merchant rules on or off anytime without blocking sales. Platform rules (including unverified accounts taking USD or EUR cards) always stay active.
@@ -51,10 +51,10 @@ MCP: `lomi_customers` with `action=block` or `action=unblock`.
 
 | Rule | Rails | Default action |
 | --- | --- | --- |
-| `high_value_charge` | card, MTN, Wave | Flag ≥ 500,000 XOF equivalent |
-| `velocity_charges_1h` | all | Block > 20 charges / customer / hour |
-| `repeat_phone_24h` | MTN, Wave | Flag same phone across customers |
-| `card_country_mismatch` | card | Flag when card billing country differs from merchant/business country |
+| `high_value_charge` | card, MTN, Wave | Flag above merchant's 99th percentile over 90 days (500,000 XOF fallback for new accounts) |
+| `velocity_charges_1h` | all | Block >= 20 completed payments / customer / hour |
+| `repeat_phone_24h` | MTN, Wave | Flag same phone across >= 3 customers with completed payments in 24h |
+| `card_country_mismatch` | card | Flag when card billing country is outside the WAEMU region (off by default) |
 | `unverified_card_foreign_currency` | card | Flag USD/EUR cards on unverified accounts (platform) |
 
 ## List risk assessments
@@ -96,7 +96,7 @@ These events fire only while Radar is on. Payload includes `assessment_id`, `tra
 | --- | --- | --- | --- |
 | Timing | After chargeback | Before/during charge | At withdrawal |
 | API | `GET /disputes` | `GET /risk-assessments` | None (internal) |
-| Dashboard | Settings → Support → Disputes | Transaction sheet: Normal / Risky / Blocked | Withdrawal error message |
+| Dashboard | Settings → Support → Disputes | Transaction sheet: Normal / Needs review / Refused by Radar | Withdrawal error message |
 
 ## Factor fees
 
