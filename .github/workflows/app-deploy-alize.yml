@@ -70,11 +70,13 @@ jobs:
               [ "$code" = "200" ] || { ok=0; echo "attempt $i: $p HTTP $code"; }
             done
             csp=$(curl -s -D - -o /dev/null https://alize.africa/ | grep -i '^content-security-policy' || true)
-            printf '%s' "$csp" | grep -q 'whop' || { ok=0; echo "attempt $i: CSP has no Whop sources"; }
+            for source in https://js.stripe.com https://api.stripe.com https://hooks.stripe.com https://api.lomi.africa; do
+              printf '%s' "$csp" | tr -d '\r' | tr '; ' '\n\n' | grep -Fxq "$source" || { ok=0; echo "attempt $i: CSP is missing $source"; }
+            done
             workersdev=$(curl -s https://alize-site.babacar-f3e.workers.dev/ || true)
             printf '%s' "$workersdev" | grep -q 'error code: 1042' || { ok=0; echo "attempt $i: workers.dev hostname is enabled"; }
             if [ "$ok" = "1" ]; then
-              echo "alize.africa serves /faq, /guides and /llms.txt, the Whop CSP is live, and workers.dev stays disabled."
+              echo "alize.africa serves /faq, /guides and /llms.txt, the lomi. Payment Elements CSP is live, and workers.dev stays disabled."
               exit 0
             fi
             sleep 10
