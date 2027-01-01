@@ -51,26 +51,16 @@ cd apps/plugins
 4. Add **Pay with lomi.** block on cart theme.
 5. Cart pay → hosted checkout → draft order completed on `PAYMENT_SUCCEEDED`.
 
-## Bubble
-
-1. Install **lomi.** plugin in Bubble editor ([docs](https://docs.lomi.africa/build/ecommerce-extensions/bubble)).
-2. **Plugins → lomi.**: Development API key + webhook secret (test values).
-3. Run **Test API connection** action: `ok` true, `environment` test, `webhook_secret_configured` true.
-4. On **Create checkout session**, set `bubble_thing_type` (e.g. `Order`) and `bubble_thing_id` (unique Thing id). These land in session `metadata` so webhooks can update the correct record.
-5. Create checkout session and complete sandbox payment; mark Thing paid on `PAYMENT_SUCCEEDED` (idempotent: safe if webhook retries).
-
-**Metadata contract:** `bubble_thing_id`, `bubble_thing_type`, and `bubble_page` are stored on every session. Webhook handlers should read them from parsed metadata and only update the Thing when status is not already paid.
-
 ## Pass criteria
 
-- Setup health (or Bubble test connection) green for API key and `GET /me`
+- Setup health green for API key and `GET /me`
 - Test payment completes on hosted checkout
 - Store/order state updates without manual API calls
 - Misconfigured key shows actionable error (not raw HTTP status only)
 
 ## Troubleshooting
 
-- **401 on API**: wrong key for environment; use test key with test mode / Development keys in Bubble.
+- **401 on API**: wrong key for environment; use the test key with test mode.
 - **Webhook not firing**: URL mismatch, wrong signing secret, or missing `PAYMENT_SUCCEEDED` subscription.
 - **Currency errors**: shop currency must be XOF, USD, EUR, GBP, CAD, XAF, GHS, KES, MAD, or ZAR.
 

@@ -10,7 +10,6 @@ Official store plugins create hosted checkout sessions and handle webhooks for y
 | Magento 2 | https://docs.lomi.africa/build/ecommerce-extensions/magento | https://github.com/lomiafrica/magento |
 | PrestaShop | https://docs.lomi.africa/build/ecommerce-extensions/prestashop | https://github.com/lomiafrica/prestashop |
 | Shopify | https://docs.lomi.africa/build/ecommerce-extensions/shopify | https://github.com/lomiafrica/shopify |
-| Bubble | https://docs.lomi.africa/build/ecommerce-extensions/bubble | https://github.com/lomiafrica/bubble |
 
 Hub: https://docs.lomi.africa/build/ecommerce-extensions
 

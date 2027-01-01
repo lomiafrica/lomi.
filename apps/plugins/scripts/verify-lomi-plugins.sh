@@ -99,7 +99,7 @@ file_must_exist() {
   fi
 }
 
-# Private platform submodules (shopify, bubble) are not checked out in CI
+# Private platform submodules (shopify) are not checked out in CI
 # because the default token cannot clone them. Skip their checks when absent;
 # they are validated where the submodule is available (local/dev with access).
 plugin_present() {
@@ -175,15 +175,6 @@ else
   echo "  SKIP (shopify submodule not checked out)"
 fi
 
-echo "- Bubble"
-if plugin_present "$PLUGINS_DIR/bubble"; then
-  search_must_exist "$LOMI_API_CONTRACT_RE" \
-    "$PLUGINS_DIR/bubble"
-  echo "  PASS"
-else
-  echo "  SKIP (bubble submodule not checked out)"
-fi
-
 log "3/8 Validating integration_source attribution (must match DB enum)"
 
 echo "- Woo → woocommerce"
@@ -210,26 +201,12 @@ else
   echo "  SKIP (shopify submodule not checked out)"
 fi
 
-echo "- Bubble → bubble"
-if plugin_present "$PLUGINS_DIR/bubble"; then
-  search_must_exist "integration_source: 'bubble'|integration_source: \"bubble\"" \
-    "$PLUGINS_DIR/bubble"
-  echo "  PASS"
-else
-  echo "  SKIP (bubble submodule not checked out)"
-fi
-
 log "4/8 Validating XOF amount handling (whole francs, not minor units)"
 
 search_must_exist "=== 'XOF'" "$PLUGINS_DIR/magento/Gateway/LomiApiClient.php"
 search_must_exist "=== 'XOF'" "$PLUGINS_DIR/prestashop/lomi/lomi.php"
 search_must_exist "'XOF' => 0" "$PLUGINS_DIR/woo/includes/class-wc-gateway-lomi.php"
-if plugin_present "$PLUGINS_DIR/bubble"; then
-  search_must_exist "code === 'XOF'" "$PLUGINS_DIR/bubble/lib/lomi-server-helpers.js"
-  echo "PASS: XOF special-casing present in Magento, PrestaShop, Woo, and Bubble."
-else
-  echo "PASS: XOF special-casing present in Magento, PrestaShop, and Woo (Bubble skipped)."
-fi
+echo "PASS: XOF special-casing present in Magento, PrestaShop, and Woo."
 
 log "5/8 Validating checkout branding assets"
 
@@ -239,15 +216,7 @@ file_must_exist "$PLUGINS_DIR/prestashop/lomi/views/css/checkout-branding.css"
 file_must_exist "$PLUGINS_DIR/prestashop/lomi/views/img/pay-with-lomi.webp"
 file_must_exist "$PLUGINS_DIR/woo/assets/css/checkout-branding.css"
 search_must_exist "wc-lomi-checkout-branding" "$PLUGINS_DIR/woo"
-if plugin_present "$PLUGINS_DIR/bubble"; then
-  file_must_exist "$PLUGINS_DIR/bubble/assets/images/pay-with-lomi.webp"
-  file_must_exist "$PLUGINS_DIR/bubble/assets/images/secured-by-lomi.webp"
-  file_must_exist "$PLUGINS_DIR/bubble/assets/js/lomi-embed.js"
-  file_must_exist "$PLUGINS_DIR/bubble/elements/LOM-branding/params.json"
-  echo "PASS: branding CSS and pay-with image present on Magento, PrestaShop, Woo, and Bubble."
-else
-  echo "PASS: branding CSS and pay-with image present on Magento, PrestaShop, and Woo (Bubble skipped)."
-fi
+echo "PASS: branding CSS and pay-with image present on Magento, PrestaShop, and Woo."
 
 log "6/8 Validating test/live webhook secret switching"
 
@@ -257,9 +226,6 @@ search_must_exist "REFUND_COMPLETED" "$PLUGINS_DIR/magento/Controller/Payment/We
 search_must_exist "getWebhookSecret|LOMI_TEST_WEBHOOK_SECRET|LOMI_LIVE_WEBHOOK_SECRET" "$PLUGINS_DIR/prestashop"
 search_must_exist "test_webhook_secret|live_webhook_secret|webhook_secret" "$PLUGINS_DIR/woo/includes/class-wc-gateway-lomi.php"
 search_must_exist "sandbox\.api\.lomi\.africa|api\.lomi\.africa" "$PLUGINS_DIR/magento/Gateway/LomiApiClient.php"
-if plugin_present "$PLUGINS_DIR/bubble"; then
-  search_must_exist "sandbox\.api\.lomi\.africa|api\.lomi\.africa" "$PLUGINS_DIR/bubble/actions/LOM-create_session/server.js"
-fi
 search_must_exist "sandbox\.api\.lomi\.africa|api\.lomi\.africa" "$PLUGINS_DIR/prestashop/lomi/classes/LomiApiClient.php"
 echo "PASS: test/live API base URLs and webhook secret fields detected."
 
@@ -269,14 +235,7 @@ file_must_exist "$PLUGINS_DIR/woo/assets/js/checkout-abandon.js"
 file_must_exist "$PLUGINS_DIR/magento/view/frontend/web/js/checkout-abandon.js"
 file_must_exist "$PLUGINS_DIR/prestashop/lomi/views/js/checkout-abandon.js"
 file_must_exist "$PLUGINS_DIR/prestashop/lomi/controllers/front/abandon.php"
-if plugin_present "$PLUGINS_DIR/bubble"; then
-  file_must_exist "$PLUGINS_DIR/bubble/assets/js/checkout-abandon.js"
-  file_must_exist "$PLUGINS_DIR/bubble/actions/LOM-parse_webhook/server.js"
-  search_must_exist "PAYMENT_SUCCEEDED" "$PLUGINS_DIR/bubble"
-  echo "PASS: abandon recovery assets present on Woo, Magento, PrestaShop, and Bubble."
-else
-  echo "PASS: abandon recovery assets present on Woo, Magento, and PrestaShop (Bubble skipped)."
-fi
+echo "PASS: abandon recovery assets present on Woo, Magento, and PrestaShop."
 
 log "7/8 Scanning plugin trees for broken image path references"
 python3 "$SCRIPT_DIR/scan_broken_images.py"

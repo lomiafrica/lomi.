@@ -1,6 +1,6 @@
 {
   "title": "E‑commerce",
-  "description": "Hosted checkout plugins for WooCommerce, Magento, PrestaShop, Shopify, and Bubble.",
+  "description": "Hosted checkout plugins for WooCommerce, Magento, PrestaShop, and Shopify.",
   "icon": "Store",
-  "pages": ["index", "woocommerce", "magento", "prestashop", "shopify", "bubble"]
+  "pages": ["index", "woocommerce", "magento", "prestashop", "shopify"]
 }

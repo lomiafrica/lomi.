@@ -15,8 +15,7 @@ Usage:
 Runs:
   1) verify-lomi-plugins.sh — static API contract, branding, legacy brand scan
   2) test_webhook_signature.mjs — HMAC-SHA256 webhook contract
-  3) test_bubble_json.mjs — Bubble plugin JSON parse smoke (skipped if submodule empty)
-  4) Woo build + release zip validation (unless --fast or --skip-woo)
+  3) Woo build + release zip validation (unless --fast or --skip-woo)
 
 Options:
   --fast      Static checks only (no Woo pnpm build / zip)
@@ -55,19 +54,16 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
-log "1/4 Static plugin parity (verify-lomi-plugins.sh)"
+log "1/3 Static plugin parity (verify-lomi-plugins.sh)"
 bash "${SCRIPT_DIR}/verify-lomi-plugins.sh"
 
-log "2/4 Webhook signature contract"
+log "2/3 Webhook signature contract"
 node "${SCRIPT_DIR}/test_webhook_signature.mjs"
 
-log "3/4 Bubble JSON smoke"
-node "${SCRIPT_DIR}/test_bubble_json.mjs"
-
 if [[ "${SKIP_WOO}" == "1" || "${FAST}" == "1" ]]; then
-  log "4/4 Woo release zip — SKIPPED"
+  log "3/3 Woo release zip — SKIPPED"
 else
-  log "4/4 Woo build + release zip"
+  log "3/3 Woo build + release zip"
   WOO_DIR="${PLUGINS_DIR}/woo"
   if [[ ! -f "${WOO_DIR}/woo-lomi.php" ]]; then
     echo "FAIL: woo submodule not initialized (${WOO_DIR})"

@@ -1,13 +1,12 @@
 {
   "title": "Comercio electrónico",
-  "description": "Plugins de pago alojado para WooCommerce, Magento, PrestaShop, Shopify y Bubble.",
+  "description": "Plugins de pago alojado para WooCommerce, Magento, PrestaShop y Shopify.",
   "icon": "Store",
   "pages": [
     "index",
     "woocommerce",
     "magento",
     "prestashop",
-    "shopify",
-    "bubble"
+    "shopify"
   ]
 }
