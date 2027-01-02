@@ -5,7 +5,7 @@
  * bake the key into JS, so this script reads it from the live bundle and probes
  * Supabase. The key is never printed.
  *
- * Env: APP (one app name, or "all"). Optional BUZZ_WEBHOOK_URL (legacy fallback: SLACK_WEBHOOK_URL).
+ * Env: APP (one app name, or "all"). Optional BUZZ_WEBHOOK_URL (legacy fallbacks: LEGACY_WEBHOOK_URL, then SLACK_WEBHOOK_URL).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
