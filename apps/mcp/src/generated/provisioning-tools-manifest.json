@@ -1052,7 +1052,7 @@
           "write": false,
           "wantsBody": false,
           "title": "Countries, entity types and prices you file",
-          "description": "active entries receive files; pending entries wait for staff review. Scope: partner.read.",
+          "description": "active entries receive files; pending entries wait for staff review. missingOfficialFees lists services that still need official state fees. Scope: partner.read.",
           "tags": [
             "Company formation partners"
           ],
@@ -1068,7 +1068,7 @@
           "write": true,
           "wantsBody": true,
           "title": "Change your coverage and prices",
-          "description": "Replaces the list. A new price on an active entry applies to files routed from now on. A new country or entity type is pending until staff approve it; a removed one stops receiving files. Owner or key with partner.write.",
+          "description": "Replaces the list. A new price on an active entry applies to files routed from now on. A new country or entity type is pending until staff approve it; a removed one stops receiving files. New entries need official_fees and existing official fees cannot be removed (application_incomplete, details.issues code official_fees_required); entries saved without them earlier may be kept. Owner or key with partner.write.",
           "tags": [
             "Company formation partners"
           ],
