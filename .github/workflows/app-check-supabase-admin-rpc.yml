@@ -110,15 +110,17 @@ jobs:
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
 
-      - name: Notify Slack on drift
+      - name: Notify Buzz on drift
         if: failure() && steps.admin_rpc.outputs.exit_code == '1'
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BUZZ_WEBHOOK_URL: ${{ secrets.BUZZ_WEBHOOK_URL }}
+          LEGACY_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          if [ -z "${SLACK_WEBHOOK_URL:-}" ]; then
-            echo "SLACK_WEBHOOK_URL not set; skipping notification"
+          WEBHOOK_URL="${BUZZ_WEBHOOK_URL:-$LEGACY_WEBHOOK_URL}"
+          if [ -z "${WEBHOOK_URL:-}" ]; then
+            echo "BUZZ_WEBHOOK_URL not set; skipping notification"
             exit 0
           fi
-          curl -sS -X POST "$SLACK_WEBHOOK_URL" \
+          curl -sS -X POST "$WEBHOOK_URL" \
             -H 'Content-Type: application/json' \
             -d "{\"text\":\"Supabase admin RPC EXECUTE drift on ${TARGET} (${GITHUB_REPOSITORY}, ${GITHUB_REF_NAME}). See ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}"

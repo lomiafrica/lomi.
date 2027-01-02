@@ -273,7 +273,7 @@ git push origin <BRANCH_NAME>
 4. **网站镜像**：`cd apps/website && node scripts/build/sync-openapi.mjs`，然后在 `lomiafrica/website` 仓库中提交 `public/openapi.json` 和 `public/agent-openapi.json`，并更新 monorepo 子模块指针。
 5. **MCP 工具**（如果允许列表已更改）：`cd apps/mcp && pnpm generate`。
 
-CI 在 API/docs/website 更改时运行 `.github/workflows/app-parity.yml`；当设置 `SLACK_WEBHOOK_URL` 时，每周 cron 会将失败发布到 `#devops`。
+CI 在 API/docs/website 更改时运行 `.github/workflows/app-parity.yml`；当设置 `BUZZ_WEBHOOK_URL` 时，每周 cron 会将失败发布到 Buzz 的 `#devops`。
 
 <DocsNextSteps>
   <DocsNextStep href="/start/contributing/code-of-conduct" hint="我们如何合作">

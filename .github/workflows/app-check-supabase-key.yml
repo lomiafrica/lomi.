@@ -23,5 +23,6 @@ jobs:
       - name: Probe production apps
         env:
           APP: all
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BUZZ_WEBHOOK_URL: ${{ secrets.BUZZ_WEBHOOK_URL }}
+          LEGACY_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: node .github/scripts/verify-shipped-supabase-key.mjs

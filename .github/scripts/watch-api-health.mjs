@@ -4,7 +4,7 @@
  * stops writing responses, so a TCP or status-page check stays green.
  *
  * Exit 0 when both hosts answer /health with HTTP 200.
- * Exit 1 and post an urgent Slack message when either does not.
+ * Exit 1 and post an urgent Buzz message when either does not.
  */
 const HOSTS = [
   "https://api.lomi.africa/health",
@@ -54,9 +54,12 @@ async function probeTwice(url) {
 }
 
 async function notify(failures) {
-  const webhook = process.env.SLACK_WEBHOOK_URL;
+  const webhook =
+    process.env.BUZZ_WEBHOOK_URL ||
+    process.env.LEGACY_WEBHOOK_URL ||
+    process.env.SLACK_WEBHOOK_URL;
   if (!webhook) {
-    console.error("SLACK_WEBHOOK_URL not set; skipping notification");
+    console.error("BUZZ_WEBHOOK_URL not set; skipping notification");
     return;
   }
   const run = process.env.GITHUB_SERVER_URL
@@ -77,7 +80,7 @@ async function notify(failures) {
     body: JSON.stringify({ text }),
   });
   if (!response.ok) {
-    console.error(`Slack webhook failed (${response.status})`);
+    console.error(`Buzz webhook failed (${response.status})`);
   }
 }
 

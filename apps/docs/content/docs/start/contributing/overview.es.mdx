@@ -273,7 +273,7 @@ Cuando cambies la API pública de comerciantes o añadas una página de producto
 4. **Espejos del sitio web**: `cd apps/website && node scripts/build/sync-openapi.mjs`, luego confirma `public/openapi.json` y `public/agent-openapi.json` en el repositorio `lomiafrica/website` y actualiza el puntero del submódulo del monorepositorio.
 5. **Herramientas MCP** (si cambió la lista de permitidos): `cd apps/mcp && pnpm generate`.
 
-CI ejecuta `.github/workflows/app-parity.yml` en cambios de API/docs/sitio web; un cron semanal publica fallos en `#devops` cuando `SLACK_WEBHOOK_URL` está configurado.
+CI ejecuta `.github/workflows/app-parity.yml` en cambios de API/docs/sitio web; un cron semanal publica fallos en `#devops` en Buzz cuando `BUZZ_WEBHOOK_URL` está configurado.
 
 <DocsNextSteps>
   <DocsNextStep href="/start/contributing/code-of-conduct" hint="Cómo trabajamos juntos">

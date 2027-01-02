@@ -5,7 +5,7 @@
  * bake the key into JS, so this script reads it from the live bundle and probes
  * Supabase. The key is never printed.
  *
- * Env: APP (one app name, or "all"). Optional SLACK_WEBHOOK_URL.
+ * Env: APP (one app name, or "all"). Optional BUZZ_WEBHOOK_URL (legacy fallbacks: LEGACY_WEBHOOK_URL, then SLACK_WEBHOOK_URL).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -174,10 +174,13 @@ async function checkHostWithRetry(origin) {
   return failure;
 }
 
-async function notifySlack(failures) {
-  const webhook = process.env.SLACK_WEBHOOK_URL;
+async function notifyBuzz(failures) {
+  const webhook =
+    process.env.BUZZ_WEBHOOK_URL ||
+    process.env.LEGACY_WEBHOOK_URL ||
+    process.env.SLACK_WEBHOOK_URL;
   if (!webhook) {
-    console.error("SLACK_WEBHOOK_URL not set; skipping notification");
+    console.error("BUZZ_WEBHOOK_URL not set; skipping notification");
     return;
   }
   const run = process.env.GITHUB_SERVER_URL
@@ -196,7 +199,7 @@ async function notifySlack(failures) {
     body: JSON.stringify({ text }),
   });
   if (!response.ok) {
-    console.error(`Slack webhook failed (${response.status})`);
+    console.error(`Buzz webhook failed (${response.status})`);
   }
 }
 
@@ -223,7 +226,7 @@ async function main() {
   }
 
   if (failures.length === 0) return;
-  await notifySlack(failures);
+  await notifyBuzz(failures);
   process.exit(1);
 }
 

@@ -1,4 +1,4 @@
-name: lomi · notify · slack · github
+name: lomi · notify · buzz · github
 
 on:
   issues:
@@ -8,22 +8,23 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: app-notify-slack-github-${{ github.ref }}
+  group: app-notify-buzz-github-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   notify-devops:
     runs-on: ubuntu-latest
     steps:
-      - name: Notify #devops on Slack
+      - name: Notify #devops on Buzz
         uses: actions/github-script@v7
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BUZZ_WEBHOOK_URL: ${{ secrets.BUZZ_WEBHOOK_URL }}
+          LEGACY_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         with:
           script: |
-            const webhook = process.env.SLACK_WEBHOOK_URL;
+            const webhook = process.env.BUZZ_WEBHOOK_URL || process.env.LEGACY_WEBHOOK_URL;
             if (!webhook) {
-              core.info('SLACK_WEBHOOK_URL not set; skipping notification');
+              core.info('BUZZ_WEBHOOK_URL not set; skipping notification');
               return;
             }
 
@@ -31,7 +32,7 @@ jobs:
 
             if (context.eventName === 'workflow_dispatch') {
               payload = {
-                text: `:white_check_mark: *GitHub → Slack test* for \`${context.repo.owner}/${context.repo.repo}\`\nNotifications for new issues and pull requests will post to *#devops*.`,
+                text: `:white_check_mark: *GitHub → Buzz test* for \`${context.repo.owner}/${context.repo.repo}\`\nNotifications for new issues and pull requests will post to *#devops*.`,
               };
             } else {
               const isIssue = context.eventName === 'issues';
@@ -52,7 +53,7 @@ jobs:
 
             const body = await response.text();
             if (!response.ok) {
-              core.setFailed(`Slack webhook failed (${response.status}): ${body}`);
+              core.setFailed(`Buzz webhook failed (${response.status}): ${body}`);
               return;
             }
 
