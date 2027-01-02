@@ -36,6 +36,8 @@ on:
         required: true
       CLOUDFLARE_API_TOKEN:
         required: true
+      BUZZ_WEBHOOK_URL:
+        required: false
       SLACK_WEBHOOK_URL:
         required: false
 
@@ -160,7 +162,8 @@ jobs:
         env:
           APP: ${{ inputs.app }}
           APP_DIR: ${{ steps.wd.outputs.dir }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BUZZ_WEBHOOK_URL: ${{ secrets.BUZZ_WEBHOOK_URL }}
+          LEGACY_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: node .github/scripts/verify-shipped-supabase-key.mjs
 
       - name: Verify live boot in headless Chromium
@@ -177,13 +180,15 @@ jobs:
         working-directory: ${{ steps.wd.outputs.dir }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BUZZ_WEBHOOK_URL: ${{ secrets.BUZZ_WEBHOOK_URL }}
+          LEGACY_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           APP: ${{ inputs.app }}
         run: |
           echo "::error::Post-deploy verification failed for ${APP}; rolling back Cloudflare Worker to the previous working version."
           npx -y wrangler@4 rollback --name "${APP}" --yes --message "Auto-rollback: post-deploy verification failed (run ${GITHUB_RUN_ID})"
-          if [ -n "${SLACK_WEBHOOK_URL}" ]; then
-            curl -sS -X POST "${SLACK_WEBHOOK_URL}" \
+          WEBHOOK_URL="${BUZZ_WEBHOOK_URL:-$LEGACY_WEBHOOK_URL}"
+          if [ -n "${WEBHOOK_URL}" ]; then
+            curl -sS -X POST "${WEBHOOK_URL}" \
               -H 'Content-Type: application/json' \
               -d "{\"text\":\"Auto-rolled back Cloudflare Worker \`${APP}\` after post-deploy verification failed. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}" || true
           fi

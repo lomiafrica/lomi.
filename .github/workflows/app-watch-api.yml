@@ -21,7 +21,8 @@ jobs:
       - name: Checkout probe script
         uses: actions/checkout@v5
 
-      - name: Probe API HTTP and alert Slack
+      - name: Probe API HTTP and alert Buzz
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          BUZZ_WEBHOOK_URL: ${{ secrets.BUZZ_WEBHOOK_URL }}
+          LEGACY_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: node .github/scripts/watch-api-health.mjs
