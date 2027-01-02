@@ -9678,9 +9678,54 @@
         ]
       }
     },
+    "/company-formation-partner/application/official-fees": {
+      "post": {
+        "description": "Owner of a submitted application only. Sets official_fees on services that have none; the application stays submitted. Returns the application. 409 conflict if a listed service already has fees; 409 application_not_editable outside review; 400 with details.issues code official_fees_exceed_partner_fee when fees reach an all-inclusive price.",
+        "operationId": "fillPartnerApplicationOfficialFees",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FillMissingOfficialFeesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sign in with a confirmed email (Supabase Auth session as Bearer)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add missing official fees to an application under review",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
     "/company-formation-partner/application/submit": {
       "post": {
-        "description": "Checks the profile, the professional proof for your kind of firm, coverage with prices, and a payout account in the firm’s own name. application_incomplete lists what is missing; payout_holder_mismatch means the account holder is not the firm.",
+        "description": "Checks the profile, the professional proof for your kind of firm, coverage with prices, and a payout account in the firm’s own name. Every service needs official_fees (0 allowed). application_incomplete lists what is missing; when official fees are missing, error details.issues carries official_fees_required per service. payout_holder_mismatch means the account holder is not the firm.",
         "operationId": "submitPartnerApplication",
         "parameters": [
           {
@@ -9715,7 +9760,7 @@
     },
     "/company-formation-partner/auth/send-link": {
       "post": {
-        "description": "Generates a single-use Supabase Auth magic link + 6-digit OTP server-side and emails it directly without requiring a browser CAPTCHA.",
+        "description": "Verifies Cloudflare Turnstile, generates a single-use Supabase Auth magic link + 6-digit OTP server-side, and emails it.",
         "operationId": "sendIncorporateAuthLink",
         "parameters": [
           {
@@ -9743,6 +9788,12 @@
           "200": {
             "description": "Sign-in email sent."
           },
+          "400": {
+            "description": "captcha_failed or disposable_email_not_allowed."
+          },
+          "403": {
+            "description": "captcha_failed, network_blocked, or signup_blocked."
+          },
           "429": {
             "description": "rate_limited: too many requests."
           }
@@ -9755,7 +9806,7 @@
     },
     "/company-formation-partner/coverage": {
       "get": {
-        "description": "active entries receive files; pending entries wait for staff review. Scope: partner.read.",
+        "description": "active entries receive files; pending entries wait for staff review. missingOfficialFees lists services that still need official state fees. Scope: partner.read.",
         "operationId": "getPartnerCoverage",
         "parameters": [
           {
@@ -9788,7 +9839,7 @@
         ]
       },
       "put": {
-        "description": "Replaces the list. A new price on an active entry applies to files routed from now on. A new country or entity type is pending until staff approve it; a removed one stops receiving files. Owner or key with partner.write.",
+        "description": "Replaces the list. A new price on an active entry applies to files routed from now on. A new country or entity type is pending until staff approve it; a removed one stops receiving files. New entries need official_fees and existing official fees cannot be removed (application_incomplete, details.issues code official_fees_required); entries saved without them earlier may be kept. Owner or key with partner.write.",
         "operationId": "updatePartnerCoverage",
         "parameters": [
           {
@@ -10012,6 +10063,51 @@
           }
         ],
         "summary": "Partners whose application saves were refused 3 or more times",
+        "tags": [
+          "Company formation support"
+        ]
+      }
+    },
+    "/company-formation-support/official-fees-reminders": {
+      "post": {
+        "description": "Previews who would be emailed. Sends only with dry_run=false, at most once per application. Never runs automatically. Scope: network.review.",
+        "operationId": "supportSendOfficialFeesReminders",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficialFeesReminderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "403": {
+            "description": "scope_forbidden: network.read, network.review or network.assign is missing."
+          }
+        },
+        "security": [
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "One-off reminder to firms missing official fees",
         "tags": [
           "Company formation support"
         ]
@@ -22454,6 +22550,10 @@
             "type": "string",
             "description": "Trade register or firm registration number."
           },
+          "tax_number": {
+            "type": "string",
+            "description": "Tax / fiscal identifier (NIF, NINEA, ICE, KRA PIN, TIN)."
+          },
           "professional_number": {
             "type": "string",
             "description": "Bar roll, notary chamber or licence number. Required for lawyers and notaries."
@@ -22520,7 +22620,7 @@
           "includes_official_fees": {
             "type": "boolean",
             "example": false,
-            "description": "True when your price already includes the registry fees."
+            "description": "True when your price already includes the registry fees. official_fees is still required, as the portion of that price paid to the state."
           }
         },
         "required": [
@@ -22583,7 +22683,7 @@
           },
           "official_fees": {
             "type": "number",
-            "description": "Official government/registry fees at cost, when known."
+            "description": "Original official state/registry fees at cost. May be left empty while saving a draft, but is required before the application can be submitted or approved, and for any new service added after approval. 0 means the service has no state fees. Required in every official_fee_mode: with an all-inclusive price it is the state portion inside that price; with variable_by_capital it is the baseline at the standard or minimum share capital."
           },
           "notary_fees": {
             "type": "number",
@@ -22601,7 +22701,8 @@
               "provision",
               "included",
               "unknown"
-            ]
+            ],
+            "description": "How official fees work. No mode exempts a service from official_fees."
           },
           "capital_deposit_mode": {
             "type": "string",
@@ -22789,6 +22890,64 @@
           "text"
         ]
       },
+      "MissingOfficialFeesEntryDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "example": "BJ"
+          },
+          "legal_form": {
+            "type": "string",
+            "example": "SARL"
+          },
+          "service_type": {
+            "type": "string",
+            "enum": [
+              "incorporation",
+              "name_reservation",
+              "domiciliation",
+              "tax_registration",
+              "bank_account_opening",
+              "social_security_registration",
+              "trade_licence",
+              "annual_returns",
+              "accounting",
+              "company_secretary",
+              "amendments",
+              "dissolution",
+              "work_permit",
+              "trademark",
+              "e_signature"
+            ],
+            "default": "incorporation"
+          },
+          "official_fees": {
+            "type": "number",
+            "example": 17000,
+            "description": "Official state fees in the service currency. 0 if none."
+          }
+        },
+        "required": [
+          "country",
+          "legal_form",
+          "official_fees"
+        ]
+      },
+      "FillMissingOfficialFeesDto": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingOfficialFeesEntryDto"
+            }
+          }
+        },
+        "required": [
+          "services"
+        ]
+      },
       "SendPartnerAuthLinkDto": {
         "type": "object",
         "properties": {
@@ -22810,6 +22969,10 @@
               "pt"
             ],
             "default": "fr"
+          },
+          "turnstile_token": {
+            "type": "string",
+            "description": "Cloudflare Turnstile verification token (required when Turnstile is configured and in production)."
           }
         },
         "required": [
@@ -22829,6 +22992,39 @@
         "required": [
           "coverage"
         ]
+      },
+      "OfficialFeesReminderDto": {
+        "type": "object",
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "default": true,
+            "description": "Only false sends emails. Anything else previews."
+          },
+          "states": {
+            "type": "array",
+            "default": [
+              "approved",
+              "submitted"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "approved",
+                "submitted",
+                "draft",
+                "rejected"
+              ]
+            }
+          },
+          "application_ids": {
+            "description": "Limit the run to these application ids.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "DecisionDto": {
         "type": "object",
