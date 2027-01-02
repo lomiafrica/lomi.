@@ -256,7 +256,7 @@ Lorsque vous modifiez l’API marchande publique ou une page produit sur lomi.af
 4. **Miroirs site** : `cd apps/website && node scripts/build/sync-openapi.mjs`, puis committer `public/openapi.json` et `public/agent-openapi.json` dans le dépôt `lomiafrica/website` et mettre à jour le sous-module.
 5. **Outils MCP** (si la allowlist change) : `cd apps/mcp && pnpm generate`.
 
-Le workflow `.github/workflows/app-parity.yml` tourne sur les changements API/docs/website ; un cron hebdomadaire alerte `#devops` si `SLACK_WEBHOOK_URL` est défini.
+Le workflow `.github/workflows/app-parity.yml` tourne sur les changements API/docs/website ; un cron hebdomadaire alerte `#devops` sur Buzz si `BUZZ_WEBHOOK_URL` est défini.
 
 <DocsNextSteps>
   <DocsNextStep href="/start/contributing/code-of-conduct" hint="Comment on travaille ensemble">
