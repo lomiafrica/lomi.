@@ -10953,7 +10953,126 @@
             "incorporate-key": []
           }
         ],
-        "summary": "Add or change the payout account (owner)",
+        "summary": "Add or change the primary payout account (owner)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/payout-account/secondary": {
+      "put": {
+        "description": "Allows keeping a second own-name account on file (for example a USD bank account alongside a local currency account). Must match the firm legal or trade name and requires staff verification before payouts.",
+        "operationId": "savePartnerSecondaryPayoutAccount",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Add or replace a secondary own-name payout account (owner)",
+        "tags": [
+          "Company formation partners"
+        ]
+      },
+      "delete": {
+        "operationId": "removePartnerSecondaryPayoutAccount",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Remove the secondary payout account (owner)",
+        "tags": [
+          "Company formation partners"
+        ]
+      }
+    },
+    "/company-formation-partner/payout-account/secondary/make-primary": {
+      "post": {
+        "operationId": "promotePartnerSecondaryPayoutAccount",
+        "parameters": [
+          {
+            "name": "Lomi-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional schema version pin. Echoes OpenAPI info.version (currently 1.2.0). Routes stay unversioned.",
+            "schema": {
+              "type": "string",
+              "example": "1.2.0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid partner key or partner sign-in."
+          },
+          "403": {
+            "description": "scope_forbidden: the key or your role does not allow that action. Team, keys, webhooks and the agreement need a signed-in owner."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "incorporate-key": []
+          }
+        ],
+        "summary": "Make the secondary payout account your primary payout account (owner)",
         "tags": [
           "Company formation partners"
         ]
@@ -19425,7 +19544,12 @@
           },
           "payout": {
             "type": "boolean",
-            "description": "After the transfer posts, pay the same amount out from the Member Account to its default payout method. The preview covers both movements. A test key posts the transfer and records a simulated completed payout without calling a live rail. A live key uses the same payout path as POST /payouts, including its hold rules. Idempotency-Key and confirmation_token still apply to the whole call."
+            "description": "After the transfer posts, pay the same amount out from the Member Account to its default payout method (or the specific payout_method_id when provided). The preview covers both movements. A test key posts the transfer and records a simulated completed payout without calling a live rail. A live key uses the same payout path as POST /payouts, including its hold rules. Idempotency-Key and confirmation_token still apply to the whole call."
+          },
+          "payout_method_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional payout_method_id on the Member Account to pay out to when payout is true. Omit to use the currency-matched or default verified payout method."
           },
           "confirmation_token": {
             "type": "string",
@@ -19626,6 +19750,11 @@
           },
           "branch_code": {
             "type": "string"
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "USD",
+            "description": "Optional ledger currency for bank accounts (for example USD on a local-rail African bank). Defaults to the currency derived from country."
           }
         },
         "required": [
@@ -20128,6 +20257,11 @@
               "mtn"
             ],
             "description": "Mobile money only: wave or mtn (MTN MoMo). When omitted, lomi. reads it from bank_name."
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "USD",
+            "description": "Optional ledger currency for bank accounts (for example USD on a local-rail African bank). Defaults to the currency derived from country."
           },
           "is_default": {
             "type": "boolean"
