@@ -29,7 +29,7 @@
         {
           "name": "ecommerce-plugins",
           "title": "E-commerce plugins",
-          "label": "Official WooCommerce, Magento, PrestaShop, Shopify, and Bubble extensions",
+          "label": "Official WooCommerce, Magento, PrestaShop, and Shopify extensions",
           "path": "ecommerce-plugins.md",
           "applyTo": "**/*"
         },
@@ -96,7 +96,7 @@
         {
           "name": "ecommerce-plugins",
           "title": "E-commerce plugins",
-          "label": "Official WooCommerce, Magento, PrestaShop, Shopify, and Bubble extensions",
+          "label": "Official WooCommerce, Magento, PrestaShop, and Shopify extensions",
           "path": "ecommerce-plugins.md",
           "applyTo": "**/*"
         },

@@ -39,7 +39,6 @@ Antes de pasar a producción, lee también [Integración API](/start/first-payme
 | Magento 2 | Composer VCS desde [magento](https://github.com/lomiafrica/magento) o copiar a `app/code/Lomi/Payments/` |
 | PrestaShop | Comprimir la carpeta `lomi/` desde [prestashop](https://github.com/lomiafrica/prestashop) |
 | Shopify | [Panel](https://dashboard.lomi.africa) → **Ajustes → Métodos de pago → Conectores** (instalación personalizada, sin zip) |
-| Bubble | [Editor de Bubble](https://bubble.io/home/plugins) → **Plugins → Añadir plugins → lomi.** (o sincronización GitHub), configuración paso a paso [aquí](/build/ecommerce-extensions/bubble) |
 
 ## Elige tu plataforma
 
@@ -64,11 +63,6 @@ Antes de pasar a producción, lee también [Integración API](/start/first-payme
     description="App personalizada, pago del carrito con dinero móvil y tarjetas"
     href="/build/ecommerce-extensions/shopify"
   />
-  <Card
-    title="Bubble"
-    description="Plugin sin código para Bubble.io, checkout redirigido o embebido"
-    href="/build/ecommerce-extensions/bubble"
-  />
 </Cards>
 
 <Callout type="info">
@@ -79,7 +73,7 @@ Antes de pasar a producción, lee también [Integración API](/start/first-payme
 
 ¿No estás en una plataforma compatible o estás creando un flujo personalizado? Estas opciones te ofrecen el mismo checkout alojado sin un plugin de tienda:
 
-- **[Widget embebido](/build/accept/checkout)**, un botón y modal de checkout listos para usar en cualquier sitio (incluyendo Bubble y HTML personalizado).
+- **[Widget embebido](/build/accept/checkout)**, un botón y modal de checkout listos para usar en cualquier sitio, incluyendo HTML personalizado.
 - **[Checkout alojado](/build/accept/checkout)**, la página de lomi. a la que redirigen los plugins a los compradores.
 - **[Tienda](https://store.lomi.africa)**, páginas de productos del comerciante y flujos de suscripción (`display_on_storefront` en productos del catálogo).
 - **[CLI](/build/cli)**, crea y prueba sesiones de checkout desde tu terminal.
@@ -89,7 +83,7 @@ Antes de pasar a producción, lee también [Integración API](/start/first-payme
 
 | Quieres… | Usa |
 | --- | --- |
-| Añadir pagos a una tienda compatible (Woo, Magento, PrestaShop, Shopify, Bubble) | El **plugin** de esa plataforma |
+| Añadir pagos a una tienda compatible (Woo, Magento, PrestaShop, Shopify) | El **plugin** de esa plataforma |
 | Añadir un botón de checkout a un sitio personalizado o página sin código | **[Widget embebido](/build/accept/checkout)** |
 | Control total desde tu propio backend | La **[API pública](/start/first-payment)** (`POST /checkout-sessions`) |
 | Vender desde un catálogo de productos alojado (sin plugin de tienda) | **[Tienda](https://store.lomi.africa)** con [Productos](/build/billing/products) (`display_on_storefront`) |

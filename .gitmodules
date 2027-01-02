@@ -44,10 +44,6 @@
 	path = apps/plugins/shopify
 	url = https://github.com/lomiafrica/shopify.git
 	branch = main
-[submodule "apps/plugins/bubble"]
-	path = apps/plugins/bubble
-	url = https://github.com/lomiafrica/bubble.git
-	branch = main
 [submodule "apps/tools/gsc-mcp"]
 	path = apps/tools/gsc-mcp
 	url = https://github.com/lomiafrica/gsc-mcp.git
